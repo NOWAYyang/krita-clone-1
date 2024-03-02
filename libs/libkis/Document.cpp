@@ -1132,3 +1132,18 @@ void Document::removeAnnotation(const QString &type)
     KisImageSP image = d->document->image().toStrongRef();
     image->removeAnnotation(type);
 }
+
+void Document::setAutosave(bool active)
+{
+    if(active) {
+        d->document->setNormalAutoSaveInterval();
+    }
+    else {
+        d->document->setInfiniteAutoSaveInterval();
+    }
+}
+
+bool Document::autosave()
+{
+    return d->document->isAutoSaveActivated();
+}

@@ -1717,6 +1717,11 @@ void KisDocument::setInfiniteAutoSaveInterval()
     setAutoSaveDelay(-1);
 }
 
+bool KisDocument::isAutoSaveActivated()
+{
+    return d->autoSaveTimer->isActive();
+}
+
 KoDocumentInfo *KisDocument::documentInfo() const
 {
     return d->docInfo;

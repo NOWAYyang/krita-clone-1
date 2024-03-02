@@ -271,6 +271,11 @@ public:
     bool loadNativeFormat(const QString & file);
 
     /**
+     * indictae if autosave is activated or deactivated (by setInfiniteAutoSaveInterval())
+     */
+    bool isAutoSaveActivated();
+
+    /**
      * Set standard autosave interval that is set by a config file
      */
     void setNormalAutoSaveInterval();
