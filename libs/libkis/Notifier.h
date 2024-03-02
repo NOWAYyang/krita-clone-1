@@ -103,6 +103,8 @@ Q_SIGNALS:
      */
     void imageUpdated(Document *image);
 
+    void imageGuidesUpdated(Document *image);
+
     /**
      * @brief viewCreated is emitted whenever a new view is created.
      * @param view the view
@@ -139,6 +141,7 @@ private Q_SLOTS:
     void imageIsBeingSaved(const QString &filename, KisDocument *document);
     void imageModified(bool modified, KisDocument *document);
     void imageUpdated(KisDocument *document);
+    void imageGuidesUpdated(KisDocument *document);
 
     void viewCreated(KisView *view);
     void viewClosed(KisView *view);

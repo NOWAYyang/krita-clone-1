@@ -8,11 +8,11 @@ public:
     bool operator==(const Document &other) const;
     bool operator!=(const Document &other) const;
 
+public Q_SLOTS:
     QList<qreal> horizontalGuides() const;
     QList<qreal> verticalGuides() const;
     bool guidesVisible() const;
     bool guidesLocked() const;
-public Q_SLOTS:
 
     Document *clone() const /Factory/;
     Node * activeNode() const  /Factory/;

@@ -78,6 +78,8 @@
 #include "KisPlaybackEngine.h"
 #include "KisPlaybackEngineQT.h"
 
+#include "kis_guides_config.h"
+
 #ifdef HAVE_MLT
 #include "KisPlaybackEngineMLT.h"
 #endif
@@ -221,6 +223,7 @@ void KisPart::addDocument(KisDocument *document, bool notify)
         connect(document, SIGNAL(sigSavingStart(QString)), SLOT(slotDocumentIsBeingSaved(QString)));
         connect(document, SIGNAL(modified(bool)), SLOT(slotDocumentModified(bool)));
         connect(document, SIGNAL(sigUpdated()), SLOT(slotDocumentUpdated()));
+        connect(document, SIGNAL(sigGuidesConfigChanged(KisGuidesConfig)), SLOT(slotGuidesConfigUpdated(KisGuidesConfig)));
     }
 }
 
@@ -479,6 +482,12 @@ void KisPart::slotDocumentUpdated()
 {
     KisDocument *document = qobject_cast<KisDocument*>(sender());
     emit sigDocumentUpdated(document);
+}
+
+void KisPart::slotGuidesConfigUpdated(const KisGuidesConfig &config)
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentGuidesConfigUpdated(document);
 }
 
 void KisPart::removeMainWindow(KisMainWindow *mainWindow)

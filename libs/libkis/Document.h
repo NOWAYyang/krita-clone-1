@@ -42,6 +42,7 @@ public:
     bool operator==(const Document &other) const;
     bool operator!=(const Document &other) const;
 
+public Q_SLOTS:
     /**
      * @brief horizontalGuides
      * The horizontal guides.
@@ -67,8 +68,6 @@ public:
      * @return whether the guides are locked.
      */
     bool guidesLocked() const;
-
-public Q_SLOTS:
 
     /**
      * @brief clone create a shallow clone of this document.

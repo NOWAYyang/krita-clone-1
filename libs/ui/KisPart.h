@@ -35,7 +35,7 @@ class KisAnimationCachePopulator;
 class KisMainWindow;
 class KisInputManager;
 class KisViewManager;
-
+class KisGuidesConfig;
 
 /**
  * KisPart a singleton class which provides the main entry point to the application.
@@ -230,6 +230,7 @@ Q_SIGNALS:
     void sigDocumentRemoved(const QString &filename);
     void sigDocumentModified(bool modified, KisDocument *document);
     void sigDocumentUpdated(KisDocument *document);
+    void sigDocumentGuidesConfigUpdated(KisDocument *document);
     void sigMainWindowIsBeingCreated(KisMainWindow *window);
     void sigMainWindowCreated();
 
@@ -319,6 +320,7 @@ private Q_SLOTS:
     void slotDocumentModified(bool modified);
     void slotDocumentSaved(const QString &filePath);
     void slotDocumentIsBeingSaved(const QString &filePath);
+    void slotGuidesConfigUpdated(const KisGuidesConfig &config);
 
 private:
 
