@@ -225,8 +225,11 @@ Q_SIGNALS:
     void sigViewAdded(KisView *view);
     void sigViewRemoved(KisView *view);
     void sigDocumentAdded(KisDocument *document);
-    void sigDocumentSaved(const QString &url);
+    void sigDocumentIsBeingSaved(const QString &filename, KisDocument *document);
+    void sigDocumentSaved(const QString &url, KisDocument *document);
     void sigDocumentRemoved(const QString &filename);
+    void sigDocumentModified(bool modified, KisDocument *document);
+    void sigDocumentUpdated(KisDocument *document);
     void sigMainWindowIsBeingCreated(KisMainWindow *window);
     void sigMainWindowCreated();
 
@@ -312,7 +315,10 @@ private:
 
 private Q_SLOTS:
 
+    void slotDocumentUpdated();
+    void slotDocumentModified(bool modified);
     void slotDocumentSaved(const QString &filePath);
+    void slotDocumentIsBeingSaved(const QString &filePath);
 
 private:
 

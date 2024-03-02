@@ -23,8 +23,11 @@ Notifier::Notifier(QObject *parent)
     connect(qApp, SIGNAL(aboutToQuit()), SIGNAL(applicationClosing()));
 
     connect(KisPart::instance(), SIGNAL(sigDocumentAdded(KisDocument*)), SLOT(imageCreated(KisDocument*)));
-    connect(KisPart::instance(), SIGNAL(sigDocumentSaved(QString)), SIGNAL(imageSaved(QString)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentSaved(QString, KisDocument*)), SLOT(imageSaved(QString, KisDocument*)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentIsBeingSaved(QString, KisDocument*)), SLOT(imageIsBeingSaved(QString, KisDocument*)));
     connect(KisPart::instance(), SIGNAL(sigDocumentRemoved(QString)), SIGNAL(imageClosed(QString)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentModified(bool, KisDocument*)), SLOT(imageModified(bool, KisDocument*)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentUpdated(KisDocument*)), SLOT(imageUpdated(KisDocument*)));
 
     connect(KisPart::instance(), SIGNAL(sigViewAdded(KisView*)), SLOT(viewCreated(KisView*)));
     connect(KisPart::instance(), SIGNAL(sigViewRemoved(KisView*)), SLOT(viewClosed(KisView*)));
@@ -59,6 +62,34 @@ void Notifier::imageCreated(KisDocument* document)
 {
     Document *doc = new Document(document, false);
     emit imageCreated(doc);
+    delete doc;
+}
+
+void Notifier::imageSaved(const QString &filename, KisDocument *document)
+{
+    Document *doc = new Document(document, false);
+    emit imageSaved(filename, doc);
+    delete doc;
+}
+
+void Notifier::imageIsBeingSaved(const QString &filename, KisDocument *document)
+{
+    Document *doc = new Document(document, false);
+    emit imageIsBeingSaved(filename, doc);
+    delete doc;
+}
+
+void Notifier::imageModified(bool modified, KisDocument *document)
+{
+    Document *doc = new Document(document, false);
+    emit imageModified(modified, doc);
+    delete doc;
+}
+
+void Notifier::imageUpdated(KisDocument *document)
+{
+    Document *doc = new Document(document, false);
+    emit imageUpdated(doc);
     delete doc;
 }
 

@@ -218,6 +218,9 @@ void KisPart::addDocument(KisDocument *document, bool notify)
             emit sigDocumentAdded(document);
         }
         connect(document, SIGNAL(sigSavingFinished(QString)), SLOT(slotDocumentSaved(QString)));
+        connect(document, SIGNAL(sigSavingStart(QString)), SLOT(slotDocumentIsBeingSaved(QString)));
+        connect(document, SIGNAL(modified(bool)), SLOT(slotDocumentModified(bool)));
+        connect(document, SIGNAL(sigUpdated()), SLOT(slotDocumentUpdated()));
     }
 }
 
@@ -448,8 +451,8 @@ void KisPart::slotDocumentSaved(const QString &filePath)
     // We used to use doc->path(), but it does not contain the correct output
     // file path when doing an export, therefore we now pass it directly from
     // the sigSavingFinished signal.
-    // KisDocument *doc = qobject_cast<KisDocument*>(sender());
-    emit sigDocumentSaved(filePath);
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentSaved(filePath, document);
 
     QUrl url = QUrl::fromLocalFile(filePath);
     KisRecentFileIconCache::instance()->reloadFileIcon(url);
@@ -458,6 +461,24 @@ void KisPart::slotDocumentSaved(const QString &filePath)
     }
     QUrl oldUrl = d->pendingAddRecentUrlMap.take(url);
     addRecentURLToAllMainWindows(url, oldUrl);
+}
+
+void KisPart::slotDocumentIsBeingSaved(const QString &filePath)
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentIsBeingSaved(filePath, document);
+}
+
+void KisPart::slotDocumentModified(bool modified)
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentModified(modified, document);
+}
+
+void KisPart::slotDocumentUpdated()
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentUpdated(document);
 }
 
 void KisPart::removeMainWindow(KisMainWindow *mainWindow)

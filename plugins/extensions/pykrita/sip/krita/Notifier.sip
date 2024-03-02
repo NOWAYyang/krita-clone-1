@@ -12,8 +12,11 @@ public:
 Q_SIGNALS:
     void applicationClosing();
     void imageCreated(Document*  image);
-    void imageSaved(const QString &filename);
+    void imageSaved(const QString &filename, Document *image);
+    void imageIsBeingSaved(const QString &filename, Document *image);
     void imageClosed(const QString &filename);
+    void imageModified(bool modified, Document *image);
+    void imageUpdated(Document *image);
     void viewCreated(View *view);
     void viewClosed(View *view);
     void windowIsBeingCreated(Window *window);

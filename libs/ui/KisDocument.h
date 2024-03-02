@@ -469,6 +469,7 @@ Q_SIGNALS:
     * Emitted when the document is modified
     */
     void modified(bool);
+    void sigUpdated();
 
     void sigReadWriteChanged(bool value);
     void sigRecoveredChanged(bool value);
@@ -476,6 +477,7 @@ Q_SIGNALS:
 
     void sigLoadingFinished();
 
+    void sigSavingStart(const QString &filePath);
     void sigSavingFinished(const QString &filePath);
 
     void sigGuidesConfigChanged(const KisGuidesConfig &config);

@@ -865,6 +865,8 @@ bool KisDocument::saveAs(const QString &_path, const QByteArray &mimeType, bool 
 {
     using namespace KritaUtils;
 
+    emit sigSavingStart(_path);
+
     KisUsageLogger::log(QString("Saving Document %9 as %1 (mime: %2). %3 * %4 pixels, %5 layers.  %6 frames, "
                                 "%7 framerate. Export configuration: %8")
                             .arg(_path, QString::fromLatin1(mimeType), QString::number(d->image->width()),
@@ -2051,6 +2053,8 @@ void KisDocument::setModified(bool mod)
     if (!mod) {
         d->imageModifiedWithoutUndo = mod;
     }
+
+    emit sigUpdated();
 
     if (mod == isModified())
         return;

@@ -57,8 +57,19 @@ Q_SIGNALS:
     /**
      * @brief imageSaved is emitted whenever a document is saved.
      * @param filename the filename of the document that has been saved.
+     * @param image the Document that has been saved
      */
-    void imageSaved(const QString &filename);
+    void imageSaved(const QString &filename, Document *image);
+
+    /**
+     * @brief imageIsBeingSaved is emitted whenever a document is about to be saved saved.
+     * @param filename the filename of the document that will be saved been saved.
+     * Please note, the filename may not mathc to Document filename:
+     * - A new Document don't have filename yet at
+     * - A Document 'saved as', current filename may not match saving filename
+     * @param image the Document about to be saved
+     */
+    void imageIsBeingSaved(const QString &filename, Document *image);
 
     /**
      * @brief imageClosed is emitted whenever the last view on an image is closed. The image
@@ -66,6 +77,31 @@ Q_SIGNALS:
      * @param filename the filename of the image.
      */
     void imageClosed(const QString &filename);
+
+    /**
+     * @brief imageModified is emitted when document modified status change
+     * So it could be emitted when a modification is done (and status is 'modified'),
+     * or when a modification is undone (and status is back to 'unmodified')
+     *
+     * Modification made on a document already in 'modified' state won't emit signal
+     * => connect imageUpdated() if a signal to track any change on document is needed
+     *
+     * @param modified the current modified status for document
+     * @param image the Document that has been modified
+     */
+    void imageModified(bool modified, Document *image);
+
+    /**
+     * @brief imageUpdated is emitted when document is updated
+     *
+     * All modifications made on a document, even if already in 'modified' state, will emit signal
+     * => connect imageModified() if a signal to track 'modification' status change on document is needed
+     *
+     * Please note a lot a signals can be emitted and can slow down Krita if executed code behind signal is slow
+     *
+     * @param image the Document that has been updated
+     */
+    void imageUpdated(Document *image);
 
     /**
      * @brief viewCreated is emitted whenever a new view is created.
@@ -99,6 +135,10 @@ Q_SIGNALS:
 private Q_SLOTS:
 
     void imageCreated(KisDocument *document);
+    void imageSaved(const QString &filename, KisDocument *document);
+    void imageIsBeingSaved(const QString &filename, KisDocument *document);
+    void imageModified(bool modified, KisDocument *document);
+    void imageUpdated(KisDocument *document);
 
     void viewCreated(KisView *view);
     void viewClosed(KisView *view);
