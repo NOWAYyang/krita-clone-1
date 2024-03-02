@@ -49,37 +49,52 @@ Q_SIGNALS:
     void applicationClosing();
 
     /**
-     * @brief imageCreated is emitted whenever a new image is created and registered with
-     * the application.
+     * @brief DEPRECATED - use documentCreated() instead
      */
     void imageCreated(Document *image);
 
     /**
-     * @brief imageSaved is emitted whenever a document is saved.
-     * @param filename the filename of the document that has been saved.
-     * @param image the Document that has been saved
+     * @brief documentCreated is emitted whenever a new document is created and registered with
+     * the application.
      */
-    void imageSaved(const QString &filename, Document *image);
+    void documentCreated(Document *document);
 
     /**
-     * @brief imageIsBeingSaved is emitted whenever a document is about to be saved saved.
+     * @brief DEPRECATED - use documentSaved() instead
+     */
+    void imageSaved(const QString &filename);
+
+    /**
+     * @brief documentSaved is emitted whenever a document is saved.
+     * @param filename the filename of the document that has been saved.
+     * @param document the Document that has been saved
+     */
+    void documentSaved(const QString &filename, Document *document);
+
+    /**
+     * @brief documentIsBeingSaved is emitted whenever a document is about to be saved saved.
      * @param filename the filename of the document that will be saved been saved.
      * Please note, the filename may not mathc to Document filename:
      * - A new Document don't have filename yet at
      * - A Document 'saved as', current filename may not match saving filename
-     * @param image the Document about to be saved
+     * @param document the Document about to be saved
      */
-    void imageIsBeingSaved(const QString &filename, Document *image);
+    void documentIsBeingSaved(const QString &filename, Document *document);
 
     /**
-     * @brief imageClosed is emitted whenever the last view on an image is closed. The image
-     * does not exist anymore in Krita
-     * @param filename the filename of the image.
+     * @brief DEPRECATED - use documentClosed() instead
      */
     void imageClosed(const QString &filename);
 
     /**
-     * @brief imageModified is emitted when document modified status change
+     * @brief documentClosed is emitted whenever the last view on a document is closed.
+     * The document does not exist anymore in Krita
+     * @param filename the filename of the document.
+     */
+    void documentClosed(const QString &filename);
+
+    /**
+     * @brief documentModified is emitted when document modified status change
      * So it could be emitted when a modification is done (and status is 'modified'),
      * or when a modification is undone (and status is back to 'unmodified')
      *
@@ -87,23 +102,29 @@ Q_SIGNALS:
      * => connect imageUpdated() if a signal to track any change on document is needed
      *
      * @param modified the current modified status for document
-     * @param image the Document that has been modified
+     * @param document the Document that has been modified
      */
-    void imageModified(bool modified, Document *image);
+    void documentModified(bool modified, Document *document);
 
     /**
-     * @brief imageUpdated is emitted when document is updated
+     * @brief documentUpdated is emitted when document is updated
      *
      * All modifications made on a document, even if already in 'modified' state, will emit signal
      * => connect imageModified() if a signal to track 'modification' status change on document is needed
      *
      * Please note a lot a signals can be emitted and can slow down Krita if executed code behind signal is slow
      *
-     * @param image the Document that has been updated
+     * @param document the Document that has been updated
      */
-    void imageUpdated(Document *image);
+    void documentUpdated(Document *document);
 
-    void imageGuidesUpdated(Document *image);
+    /**
+     * @brief documentGuidesUpdated is emitted when guides configuration for document is modified
+     * Configuration can be a guides themselves, guides color, guide line type, guide snap, ...
+     *
+     * @param document the Document that has been updated
+     */
+    void documentGuidesUpdated(Document *image);
 
     /**
      * @brief viewCreated is emitted whenever a new view is created.
@@ -136,12 +157,13 @@ Q_SIGNALS:
 
 private Q_SLOTS:
 
-    void imageCreated(KisDocument *document);
-    void imageSaved(const QString &filename, KisDocument *document);
-    void imageIsBeingSaved(const QString &filename, KisDocument *document);
-    void imageModified(bool modified, KisDocument *document);
-    void imageUpdated(KisDocument *document);
-    void imageGuidesUpdated(KisDocument *document);
+    void slotDocumentCreated(KisDocument *document);
+    void slotDocumentClosed(const QString &filename);
+    void slotDocumentSaved(const QString &filename, KisDocument *document);
+    void slotDocumentIsBeingSaved(const QString &filename, KisDocument *document);
+    void slotDocumentModified(bool modified, KisDocument *document);
+    void slotDocumentUpdated(KisDocument *document);
+    void slotDocumentGuidesUpdated(KisDocument *document);
 
     void viewCreated(KisView *view);
     void viewClosed(KisView *view);

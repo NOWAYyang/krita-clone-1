@@ -22,13 +22,13 @@ Notifier::Notifier(QObject *parent)
 {
     connect(qApp, SIGNAL(aboutToQuit()), SIGNAL(applicationClosing()));
 
-    connect(KisPart::instance(), SIGNAL(sigDocumentAdded(KisDocument*)), SLOT(imageCreated(KisDocument*)));
-    connect(KisPart::instance(), SIGNAL(sigDocumentSaved(QString, KisDocument*)), SLOT(imageSaved(QString, KisDocument*)));
-    connect(KisPart::instance(), SIGNAL(sigDocumentIsBeingSaved(QString, KisDocument*)), SLOT(imageIsBeingSaved(QString, KisDocument*)));
-    connect(KisPart::instance(), SIGNAL(sigDocumentRemoved(QString)), SIGNAL(imageClosed(QString)));
-    connect(KisPart::instance(), SIGNAL(sigDocumentModified(bool, KisDocument*)), SLOT(imageModified(bool, KisDocument*)));
-    connect(KisPart::instance(), SIGNAL(sigDocumentUpdated(KisDocument*)), SLOT(imageUpdated(KisDocument*)));
-    connect(KisPart::instance(), SIGNAL(sigDocumentGuidesConfigUpdated(KisDocument*)), SLOT(imageGuidesUpdated(KisDocument*)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentAdded(KisDocument*)), SLOT(slotDocumentCreated(KisDocument*)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentSaved(QString, KisDocument*)), SLOT(slotDocumentSaved(QString, KisDocument*)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentIsBeingSaved(QString, KisDocument*)), SLOT(slotDocumentIsBeingSaved(QString, KisDocument*)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentRemoved(QString)), SLOT(slotDocumentClosed(QString)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentModified(bool, KisDocument*)), SLOT(slotDocumentModified(bool, KisDocument*)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentUpdated(KisDocument*)), SLOT(slotDocumentUpdated(KisDocument*)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentGuidesConfigUpdated(KisDocument*)), SLOT(slotDocumentGuidesUpdated(KisDocument*)));
 
 
     connect(KisPart::instance(), SIGNAL(sigViewAdded(KisView*)), SLOT(viewCreated(KisView*)));
@@ -60,45 +60,53 @@ void Notifier::setActive(bool value)
     blockSignals(!value);
 }
 
-void Notifier::imageCreated(KisDocument* document)
+void Notifier::slotDocumentCreated(KisDocument* document)
 {
     Document *doc = new Document(document, false);
     emit imageCreated(doc);
+    emit documentCreated(doc);
     delete doc;
 }
 
-void Notifier::imageSaved(const QString &filename, KisDocument *document)
+void Notifier::slotDocumentSaved(const QString &filename, KisDocument *document)
 {
     Document *doc = new Document(document, false);
-    emit imageSaved(filename, doc);
+    emit imageSaved(filename);
+    emit documentSaved(filename, doc);
     delete doc;
 }
 
-void Notifier::imageIsBeingSaved(const QString &filename, KisDocument *document)
+void Notifier::slotDocumentIsBeingSaved(const QString &filename, KisDocument *document)
 {
     Document *doc = new Document(document, false);
-    emit imageIsBeingSaved(filename, doc);
+    emit documentIsBeingSaved(filename, doc);
     delete doc;
 }
 
-void Notifier::imageModified(bool modified, KisDocument *document)
+void Notifier::slotDocumentModified(bool modified, KisDocument *document)
 {
     Document *doc = new Document(document, false);
-    emit imageModified(modified, doc);
+    emit documentModified(modified, doc);
     delete doc;
 }
 
-void Notifier::imageUpdated(KisDocument *document)
+void Notifier::slotDocumentClosed(const QString &filename)
+{
+    emit imageClosed(filename);
+    emit documentClosed(filename);
+}
+
+void Notifier::slotDocumentUpdated(KisDocument *document)
 {
     Document *doc = new Document(document, false);
-    emit imageUpdated(doc);
+    emit documentUpdated(doc);
     delete doc;
 }
 
-void Notifier::imageGuidesUpdated(KisDocument *document)
+void Notifier::slotDocumentGuidesUpdated(KisDocument *document)
 {
     Document *doc = new Document(document, false);
-    emit imageGuidesUpdated(doc);
+    emit documentGuidesUpdated(doc);
     delete doc;
 }
 
