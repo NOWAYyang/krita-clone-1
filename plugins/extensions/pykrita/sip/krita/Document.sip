@@ -110,6 +110,10 @@ public Q_SLOTS:
     void removeAnnotation(const QString &type);
     void setAutosave(bool active);
     bool autosave();
+    QColor guidesColor() const;
+    void setGuidesColor(QColor color);
+    QString guidesLineType() const;
+    void setGuidesLineType(const QString &lineType);
 private:
 
 };

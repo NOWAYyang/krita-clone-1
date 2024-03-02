@@ -943,6 +943,39 @@ print(root.childNodes())
      */
     bool autosave();
 
+    /**
+     * @brief Returns guide color
+     * @return The color for guides in current document
+     */
+    QColor guidesColor() const;
+
+    /**
+     * @brief Set guide color
+     * @param color The color to apply for guides
+     */
+    void setGuidesColor(QColor color);
+
+    /**
+     * @brief Returns guide line type
+     * @return The line type for guides in current document
+     * Can be:
+     * - "solid"
+     * - "dashed"
+     * - "dotted"
+     */
+    QString guidesLineType() const;
+
+    /**
+     * @brief Set guide line type
+     * @param lineType The line type  to apply for guides
+     * Can be:
+     * - "solid"
+     * - "dashed"
+     * - "dotted"
+     */
+    void setGuidesLineType(const QString &lineType);
+
+
 private:
 
     friend class Krita;

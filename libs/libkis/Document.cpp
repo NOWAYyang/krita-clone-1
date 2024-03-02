@@ -868,6 +868,23 @@ bool Document::guidesLocked() const
     return d->document->guidesConfig().lockGuides();
 }
 
+QColor Document::guidesColor() const
+{
+    return d->document->guidesConfig().guidesColor();
+}
+
+QString Document::guidesLineType() const
+{
+    KisGuidesConfig::LineTypeInternal lineType = d->document->guidesConfig().guidesLineType();
+    if(lineType == KisGuidesConfig::LineTypeInternal::LINE_DASHED) {
+        return "dashed";
+    }
+    else if(lineType == KisGuidesConfig::LineTypeInternal::LINE_DOTTED) {
+        return "dotted";
+    }
+    return "solid";
+}
+
 Document *Document::clone() const
 {
     if (!d->document) return 0;
@@ -925,6 +942,30 @@ void Document::setGuidesLocked(bool locked)
     if (!d->document) return;
     KisGuidesConfig config = d->document->guidesConfig();
     config.setLockGuides(locked);
+    d->document->setGuidesConfig(config);
+}
+
+void Document::setGuidesColor(QColor color)
+{
+    if (!d->document) return;
+    KisGuidesConfig config = d->document->guidesConfig();
+    config.setGuidesColor(color);
+    d->document->setGuidesConfig(config);
+}
+
+void Document::setGuidesLineType(const QString &lineType)
+{
+    if (!d->document) return;
+    KisGuidesConfig config = d->document->guidesConfig();
+    if(lineType == "dashed") {
+        config.setGuidesLineType(KisGuidesConfig::LineTypeInternal::LINE_DASHED);
+    }
+    else if(lineType == "dotted") {
+        config.setGuidesLineType(KisGuidesConfig::LineTypeInternal::LINE_DOTTED);
+    }
+    else {
+        config.setGuidesLineType(KisGuidesConfig::LineTypeInternal::LINE_SOLID);
+    }
     d->document->setGuidesConfig(config);
 }
 
