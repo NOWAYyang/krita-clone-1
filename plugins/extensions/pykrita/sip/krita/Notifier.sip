@@ -22,6 +22,7 @@ Q_SIGNALS:
     void documentModified(bool modified, Document *document);
     void documentUpdated(Document *document);
     void documentGuidesUpdated(Document *document);
+    void documentGridUpdated(Document *document);
 
     void viewCreated(View *view);
     void viewClosed(View *view);

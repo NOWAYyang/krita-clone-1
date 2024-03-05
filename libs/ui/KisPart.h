@@ -36,6 +36,7 @@ class KisMainWindow;
 class KisInputManager;
 class KisViewManager;
 class KisGuidesConfig;
+class KisGridConfig;
 
 /**
  * KisPart a singleton class which provides the main entry point to the application.
@@ -231,6 +232,7 @@ Q_SIGNALS:
     void sigDocumentModified(bool modified, KisDocument *document);
     void sigDocumentUpdated(KisDocument *document);
     void sigDocumentGuidesConfigUpdated(KisDocument *document);
+    void sigDocumentGridConfigUpdated(KisDocument *document);
     void sigMainWindowIsBeingCreated(KisMainWindow *window);
     void sigMainWindowCreated();
 
@@ -321,6 +323,7 @@ private Q_SLOTS:
     void slotDocumentSaved(const QString &filePath);
     void slotDocumentIsBeingSaved(const QString &filePath);
     void slotGuidesConfigUpdated(const KisGuidesConfig &config);
+    void slotGridConfigUpdated(const KisGridConfig &config);
 
 private:
 

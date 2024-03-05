@@ -127,6 +127,13 @@ Q_SIGNALS:
     void documentGuidesUpdated(Document *image);
 
     /**
+     * @brief documentGridUpdated is emitted when grid configuration for document is modified
+     *
+     * @param document the Document that has been updated
+     */
+    void documentGridUpdated(Document *document);
+
+    /**
      * @brief viewCreated is emitted whenever a new view is created.
      * @param view the view
      */
@@ -164,12 +171,12 @@ private Q_SLOTS:
     void slotDocumentModified(bool modified, KisDocument *document);
     void slotDocumentUpdated(KisDocument *document);
     void slotDocumentGuidesUpdated(KisDocument *document);
+    void slotDocumentGridUpdated(KisDocument *document);
 
     void viewCreated(KisView *view);
     void viewClosed(KisView *view);
 
     void windowIsBeingCreated(KisMainWindow *window);
-
 
 private:
     struct Private;

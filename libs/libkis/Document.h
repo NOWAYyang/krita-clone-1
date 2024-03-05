@@ -974,6 +974,245 @@ print(root.childNodes())
      */
     void setGuidesLineType(const QString &lineType);
 
+    /**
+     * @brief Returns snap to guide status for document.
+     * @return If snap to guides is active on document, return True.
+     */
+    bool guidesSnap() const;
+
+    /**
+     * @brief Activate or deactivate snap to guides for document
+     * @param snap Set to True to activate snap to guide.
+     */
+    void setGuidesSnap(bool snap);
+
+    /**
+     * @brief Returns grid visibility for document.
+     * @return If grid is visible, return True.
+     */
+    bool gridVisible() const;
+
+    /**
+     * @brief Set grid visibility for document.
+     * @param snap Set to True to get grid visible.
+     */
+    void setGridVisible(bool visible);
+
+    /**
+     * @brief Returns snap to grid status for document.
+     * @return If snap to grid is active on document, return True.
+     */
+    bool gridSnap() const;
+
+    /**
+     * @brief Activate or deactivate snap to grid for document
+     * @param snap Set to True to activate snap to grid.
+     */
+    void setGridSnap(bool snap);
+
+    /**
+     * @brief Returns grid offset (in pixels, from origin) for document.
+     * @return A QPoint that define X and Y offset.
+     */
+    QPoint gridOffset() const;
+
+    /**
+     * @brief Define grid offset (in pixels, from origin) for document.
+     * @param offset A QPoint that define X and Y offset.
+     */
+    void setGridOffset(QPoint offset);
+
+    /**
+     * @brief Returns grid spacing (in pixels) for document.
+     * Spacing value is used for grid type "rectangular".
+     * @return A QPoint that define X and Y spacing.
+     */
+    QPoint gridSpacing() const;
+
+    /**
+     * @brief Set grid spacing (in pixels) for document.
+     * Spacing value is used for grid type "rectangular".
+     * @param spacing A QPoint that define X and Y spacing.
+     */
+    void setGridSpacing(QPoint spacing);
+
+    /**
+     * @brief Returns number of grid subdivision for document.
+     * Subdivision value is used for grid type "rectangular".
+     * @return A positive integer value, starting from 1
+     */
+    int gridSubdivision() const;
+
+    /**
+     * @brief Set number of grid subdivision for document.
+     * Subdivision value is used for grid type "rectangular".
+     * @param subdivision A positive integer value, starting from 1
+     */
+    void setGridSubdivision(int subdivision);
+
+    /**
+     * @brief Returns left angle (in degrees) of isometric grid for document.
+     * AngleLeft value is used for grid type "isometric".
+     * @return A positive decimal value, in range [0.00 - 89.00]
+     */
+    qreal gridAngleLeft() const;
+
+    /**
+     * @brief Set left angle (in degrees) of isometric grid for document.
+     * AngleLeft value is used for grid type "isometric".
+     * @param angleLeft A positive decimal value, in range [0.00 - 89.00]
+     */
+    void setGridAngleLeft(qreal angleLeft);
+
+    /**
+     * @brief Returns right angle (in degrees) of isometric grid for document.
+     * AngleRight value is used for grid type "isometric".
+     * @return A positive decimal value, in range [0.00 - 89.00]
+     */
+    qreal gridAngleRight() const;
+
+    /**
+     * @brief Set right angle (in degrees) of isometric grid for document.
+     * AngleRight value is used for grid type "isometric".
+     * @param angleRight A positive decimal value, in range [0.00 - 89.00]
+     */
+    void setGridAngleRight(qreal angleRight);
+
+    /**
+     * @brief Returns grid cell spacing (in pixels) for document.
+     * Cell spacing value is used for grid type "isometric".
+     * @return A positive integer value, minimum value is 10
+     */
+    int gridCellSpacing() const;
+
+    /**
+     * @brief Set grid cell spacing (in pixels) for document.
+     * Cell spacing value is used for grid type "isometric".
+     * @param cellSpacing A QPoint that define X and Y spacing.
+     */
+    void setGridCellSpacing(int cellSpacing);
+
+    /**
+     * @brief Returns current grid type applied for document.
+     * @return The grid type can be:
+     * - "rectangular"
+     * - "isometric"
+     */
+    QString gridType() const;
+
+    /**
+     * @brief Set current grid type applied for document.
+     * @param gridType The grid type can be:
+     * - "rectangular"
+     * - "isometric"
+     */
+    void setGridType(const QString &gridType);
+
+    /**
+     * @brief Returns status of "Aspect locked" property for offset values
+     * (X and Y values are linked to keep ratio)
+     * @return If locked, return True.
+     */
+    bool gridOffsetAspectLocked() const;
+
+    /**
+     * @brief Set status of "Aspect locked" property for offset values
+     * (X and Y values are linked to keep ratio)
+     * @param offsetAspectLocked Set to True lock aspect.
+     */
+    void setGridOffsetAspectLocked(bool offsetAspectLocked);
+
+    /**
+     * @brief Returns status of "Aspect locked" property for spacing values
+     * (mean, X and Y values are linked to keep ratio)
+     * SpacingAspectLocked value is used for grid type "rectangular".
+     * @return If locked, return True.
+     */
+    bool gridSpacingAspectLocked() const;
+
+    /**
+     * @brief Set status of "Aspect locked" property for spacing values
+     * (X and Y values are linked to keep ratio)
+     * SpacingAspectLocked value is used for grid type "rectangular".
+     * @param spacingAspectLocked Set to True lock aspect.
+     */
+    void setGridSpacingAspectLocked(bool spacingAspectLocked);
+
+    /**
+     * @brief Returns grid main line type
+     * @return The main line type for grid in current document
+     * Can be:
+     * - "solid"
+     * - "dashed"
+     * - "dotted"
+     */
+    QString gridLineTypeMain() const;
+
+    /**
+     * @brief Set grid main line type
+     * @param lineType The main line type to apply for grid
+     * Can be:
+     * - "solid"
+     * - "dashed"
+     * - "dotted"
+     */
+    void setGridLineTypeMain(const QString &lineType);
+
+    /**
+     * @brief Returns grid subdivision line type
+     * @return The subdivision line type for grid in current document
+     * Can be:
+     * - "solid"
+     * - "dashed"
+     * - "dotted"
+     *
+     * LineTypeSubdivision value is used for grid type "rectangular".
+     */
+    QString gridLineTypeSubdivision() const;
+
+    /**
+     * @brief Set grid subdivision line type
+     * @param lineType The subdivision line type to apply for grid
+     * Can be:
+     * - "solid"
+     * - "dashed"
+     * - "dotted"
+     *
+     * LineTypeSubdivision value is used for grid type "rectangular".
+     */
+    void setGridLineTypeSubdivision(const QString &lineType);
+
+    /**
+     * @brief Returns grid main line color
+     * @return The color for grid main line
+     */
+    QColor gridColorMain() const;
+
+    /**
+     * @brief Set grid main line color
+     * @param color The color to apply for grid main line
+     */
+    void setGridColorMain(QColor colorMain);
+
+    /**
+     * @brief Returns grid subdivision line color
+     * ColorSubdivision value is used for grid type "rectangular".
+     * @return The color for grid subdivision line
+     */
+    QColor gridColorSubdivision() const;
+
+    /**
+     * @brief Set grid subdivision line color
+     * ColorSubdivision value is used for grid type "rectangular".
+     * @param color The color to apply for grid subdivision line
+     */
+    void setGridColorSubdivision(QColor colorSubdivision);
+
+    /**
+     * @brief Returns if grid properies match default grid settings
+     * @return True if grid properies match default grid settings
+     */
+    bool gridIsDefault() const;
 
 private:
 

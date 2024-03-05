@@ -29,6 +29,7 @@ Notifier::Notifier(QObject *parent)
     connect(KisPart::instance(), SIGNAL(sigDocumentModified(bool, KisDocument*)), SLOT(slotDocumentModified(bool, KisDocument*)));
     connect(KisPart::instance(), SIGNAL(sigDocumentUpdated(KisDocument*)), SLOT(slotDocumentUpdated(KisDocument*)));
     connect(KisPart::instance(), SIGNAL(sigDocumentGuidesConfigUpdated(KisDocument*)), SLOT(slotDocumentGuidesUpdated(KisDocument*)));
+    connect(KisPart::instance(), SIGNAL(sigDocumentGridConfigUpdated(KisDocument*)), SLOT(slotDocumentGridUpdated(KisDocument*)));
 
 
     connect(KisPart::instance(), SIGNAL(sigViewAdded(KisView*)), SLOT(viewCreated(KisView*)));
@@ -107,6 +108,13 @@ void Notifier::slotDocumentGuidesUpdated(KisDocument *document)
 {
     Document *doc = new Document(document, false);
     emit documentGuidesUpdated(doc);
+    delete doc;
+}
+
+void Notifier::slotDocumentGridUpdated(KisDocument *document)
+{
+    Document *doc = new Document(document, false);
+    emit documentGridUpdated(doc);
     delete doc;
 }
 
