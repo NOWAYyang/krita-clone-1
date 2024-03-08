@@ -68,6 +68,7 @@
 #include <kis_undo_adapter.h>
 #include <commands/kis_set_global_selection_command.h>
 
+
 struct Document::Private {
     Private() {}
     QPointer<KisDocument> document;
@@ -831,6 +832,7 @@ void Document::refreshProjection()
 
 QList<qreal> Document::horizontalGuides() const
 {
+    qWarning() << "DEPRECATED Document.horizontalGuides() - use Document.guidesConfig() instead";
     QList<qreal> lines;
     if (!d->document || !d->document->image()) return lines;
     KisCoordinatesConverter converter;
@@ -846,6 +848,7 @@ QList<qreal> Document::horizontalGuides() const
 
 QList<qreal> Document::verticalGuides() const
 {
+    qWarning() << "DEPRECATED Document.verticalGuides() - use Document.guidesConfig() instead";
     QList<qreal> lines;
     if (!d->document || !d->document->image()) return lines;
     KisCoordinatesConverter converter;
@@ -861,29 +864,14 @@ QList<qreal> Document::verticalGuides() const
 
 bool Document::guidesVisible() const
 {
+    qWarning() << "DEPRECATED Document.guidesVisible() - use Document.guidesConfig() instead";
     return d->document->guidesConfig().showGuides();
 }
 
 bool Document::guidesLocked() const
 {
+    qWarning() << "DEPRECATED Document.guidesLocked() - use Document.guidesConfig() instead";
     return d->document->guidesConfig().lockGuides();
-}
-
-QColor Document::guidesColor() const
-{
-    return d->document->guidesConfig().guidesColor();
-}
-
-QString Document::guidesLineType() const
-{
-    KisGuidesConfig::LineTypeInternal lineType = d->document->guidesConfig().guidesLineType();
-    if(lineType == KisGuidesConfig::LineTypeInternal::LINE_DASHED) {
-        return "dashed";
-    }
-    else if(lineType == KisGuidesConfig::LineTypeInternal::LINE_DOTTED) {
-        return "dotted";
-    }
-    return "solid";
 }
 
 Document *Document::clone() const
@@ -900,6 +888,7 @@ Document *Document::clone() const
 
 void Document::setHorizontalGuides(const QList<qreal> &lines)
 {
+    qWarning() << "DEPRECATED Document.setHorizontalGuides() - use Document.guidesConfig() instead";
     if (!d->document) return;
     KisGuidesConfig config = d->document->guidesConfig();
     KisCoordinatesConverter converter;
@@ -916,6 +905,7 @@ void Document::setHorizontalGuides(const QList<qreal> &lines)
 
 void Document::setVerticalGuides(const QList<qreal> &lines)
 {
+    qWarning() << "DEPRECATED Document.setVerticalGuides() - use Document.guidesConfig() instead";
     if (!d->document) return;
     KisGuidesConfig config = d->document->guidesConfig();
     KisCoordinatesConverter converter;
@@ -932,6 +922,7 @@ void Document::setVerticalGuides(const QList<qreal> &lines)
 
 void Document::setGuidesVisible(bool visible)
 {
+    qWarning() << "DEPRECATED Document.setGuidesVisible() - use Document.guidesConfig() instead";
     if (!d->document) return;
     KisGuidesConfig config = d->document->guidesConfig();
     config.setShowGuides(visible);
@@ -940,45 +931,10 @@ void Document::setGuidesVisible(bool visible)
 
 void Document::setGuidesLocked(bool locked)
 {
+    qWarning() << "DEPRECATED Document.setGuidesLocked() - use Document.guidesConfig() instead";
     if (!d->document) return;
     KisGuidesConfig config = d->document->guidesConfig();
     config.setLockGuides(locked);
-    d->document->setGuidesConfig(config);
-}
-
-void Document::setGuidesColor(QColor color)
-{
-    if (!d->document) return;
-    KisGuidesConfig config = d->document->guidesConfig();
-    config.setGuidesColor(color);
-    d->document->setGuidesConfig(config);
-}
-
-void Document::setGuidesLineType(const QString &lineType)
-{
-    if (!d->document) return;
-    KisGuidesConfig config = d->document->guidesConfig();
-    if(lineType == "dashed") {
-        config.setGuidesLineType(KisGuidesConfig::LineTypeInternal::LINE_DASHED);
-    }
-    else if(lineType == "dotted") {
-        config.setGuidesLineType(KisGuidesConfig::LineTypeInternal::LINE_DOTTED);
-    }
-    else {
-        config.setGuidesLineType(KisGuidesConfig::LineTypeInternal::LINE_SOLID);
-    }
-    d->document->setGuidesConfig(config);
-}
-
-bool Document::guidesSnap() const
-{
-    return d->document->guidesConfig().snapToGuides();
-}
-void Document::setGuidesSnap(bool snap)
-{
-    if (!d->document) return;
-    KisGuidesConfig config = d->document->guidesConfig();
-    config.setSnapToGuides(snap);
     d->document->setGuidesConfig(config);
 }
 
@@ -1443,4 +1399,97 @@ void Document::setGridColorSubdivision(QColor colorSubdivision)
 bool Document::gridIsDefault() const
 {
     return d->document->gridConfig().isDefault();
+}
+
+
+GuidesConfig *Document::guidesConfig()
+{
+    // The way Krita manage guides position is a little bit strange
+    //
+    // Let's say, set a guide at a position of 100pixels from UI
+    // In KisGuidesConfig, the saved position (using KoUnit 'px') is set taking in account the
+    // document resolution
+    // So:
+    //  100px at 300dpi ==> the stored value will be 72 * 100 / 300.00 = 24.00
+    //  100px at 600dpi ==> the stored value will be 72 * 100 / 600.00 = 12.00
+    // We have a position saved in 'pt', with unit 'px'
+    // This is also what is saved in maindoc.xml...
+    //
+    // The weird thing in this process:
+    // - use unit 'px' as what is reallt stored is 'pt'
+    // - use 'pt' to store an information that should be 'px' (because 100pixels is 100pixels whatever the
+    //   resolution of document)
+    //
+    // But OK, it works like this and reviewing this is probably a huge workload, and also there'll be
+    // a problem with old saved documents (taht's store 100px@300dpi as '24.00')
+    //
+    // The solution here is, before restitue the guideConfig to user, the internal value is transformed...
+    KisGuidesConfig *tmpConfig = new KisGuidesConfig(d->document->guidesConfig());
+
+    if (d->document && d->document->image()) {
+        KisCoordinatesConverter converter;
+        converter.setImage(d->document->image());
+
+        QTransform transform = converter.imageToDocumentTransform().inverted();
+
+        QList<qreal> transformedLines;
+        QList<qreal> untransformedLines = tmpConfig->horizontalGuideLines();
+        for (int i = 0; i< untransformedLines.size(); i++) {
+            qreal untransformedLine = untransformedLines[i];
+            transformedLines.append(transform.map(QPointF(untransformedLine, untransformedLine)).x());
+        }
+        tmpConfig->setHorizontalGuideLines(transformedLines);
+
+        transformedLines.clear();
+        untransformedLines = tmpConfig->verticalGuideLines();
+        for (int i = 0; i< untransformedLines.size(); i++) {
+            qreal untransformedLine = untransformedLines[i];
+            transformedLines.append(transform.map(QPointF(untransformedLine, untransformedLine)).y());
+        }
+        tmpConfig->setVerticalGuideLines(transformedLines);
+    }
+    else {
+        // unable to proceed to transform, return no guides
+        tmpConfig->removeAllGuides();
+    }
+
+    GuidesConfig *guideConfig = new GuidesConfig(tmpConfig);
+    return guideConfig;
+}
+
+void Document::setGuidesConfig(GuidesConfig *guidesConfig)
+{
+    if (!d->document) return;
+    // Like for guidesConfig() method, need to manage transform from internal stored value
+    // to pixels values
+    KisGuidesConfig tmpConfig = guidesConfig->guidesConfig();
+
+    if(d->document->image()) {
+        KisCoordinatesConverter converter;
+        converter.setImage(d->document->image());
+
+        QTransform transform = converter.imageToDocumentTransform();
+
+        QList<qreal> transformedLines;
+        QList<qreal> untransformedLines = tmpConfig.horizontalGuideLines();
+        for (int i = 0; i< untransformedLines.size(); i++) {
+            qreal untransformedLine = untransformedLines[i];
+            transformedLines.append(transform.map(QPointF(untransformedLine, untransformedLine)).x());
+        }
+        tmpConfig.setHorizontalGuideLines(transformedLines);
+
+        transformedLines.clear();
+        untransformedLines = tmpConfig.verticalGuideLines();
+        for (int i = 0; i< untransformedLines.size(); i++) {
+            qreal untransformedLine = untransformedLines[i];
+            transformedLines.append(transform.map(QPointF(untransformedLine, untransformedLine)).x());
+        }
+        tmpConfig.setVerticalGuideLines(transformedLines);
+    }
+    else {
+        // unable to proceed to transform, set no guides
+        tmpConfig.removeAllGuides();
+    }
+
+    d->document->setGuidesConfig(tmpConfig);
 }

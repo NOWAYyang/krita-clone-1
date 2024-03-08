@@ -110,12 +110,6 @@ public Q_SLOTS:
     void removeAnnotation(const QString &type);
     void setAutosave(bool active);
     bool autosave();
-    bool guidesSnap() const;
-    void setGuidesSnap(bool snap);
-    QColor guidesColor() const;
-    void setGuidesColor(QColor color);
-    QString guidesLineType() const;
-    void setGuidesLineType(const QString &lineType);
 
     bool gridVisible() const;
     void setGridVisible(bool visible);
@@ -148,6 +142,10 @@ public Q_SLOTS:
     QColor gridColorSubdivision() const;
     void setGridColorSubdivision(QColor colorSubdivision);
     bool gridIsDefault() const;
+
+    GuidesConfig *guidesConfig();
+    void setGuidesConfig(GuidesConfig *guidesConfig);
+
 private:
 
 };
