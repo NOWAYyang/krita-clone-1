@@ -1159,249 +1159,6 @@ bool Document::autosave()
 }
 
 
-
-//--------------------------------------------
-
-bool Document::gridVisible() const
-{
-    return d->document->gridConfig().showGrid();
-}
-
-void Document::setGridVisible(bool visible)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setShowGrid(visible);
-    d->document->setGridConfig(config);
-}
-
-bool Document::gridSnap() const
-{
-    return d->document->gridConfig().showGrid();
-}
-
-void Document::setGridSnap(bool snap)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setSnapToGrid(snap);
-    d->document->setGridConfig(config);
-}
-
-QPoint Document::gridOffset() const
-{
-    return d->document->gridConfig().offset();
-}
-
-void Document::setGridOffset(QPoint offset)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setOffset(offset);
-    d->document->setGridConfig(config);
-}
-
-QPoint Document::gridSpacing() const
-{
-    return d->document->gridConfig().spacing();
-}
-
-void Document::setGridSpacing(QPoint spacing)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setSpacing(spacing);
-    d->document->setGridConfig(config);
-}
-
-int Document::gridSubdivision() const
-{
-    return d->document->gridConfig().subdivision();
-}
-
-void Document::setGridSubdivision(int subdivision)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setSubdivision(subdivision);
-    d->document->setGridConfig(config);
-}
-
-qreal Document::gridAngleLeft() const
-{
-    return d->document->gridConfig().angleLeft();
-}
-
-void Document::setGridAngleLeft(qreal angleLeft)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setAngleLeft(angleLeft);
-    d->document->setGridConfig(config);
-}
-
-qreal Document::gridAngleRight() const
-{
-    return d->document->gridConfig().angleRight();
-}
-
-void Document::setGridAngleRight(qreal angleRight)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setAngleRight(angleRight);
-    d->document->setGridConfig(config);
-}
-
-int Document::gridCellSpacing() const
-{
-    return d->document->gridConfig().cellSpacing();
-}
-
-void Document::setGridCellSpacing(int cellSpacing)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setCellSpacing(cellSpacing);
-    d->document->setGridConfig(config);
-}
-
-QString Document::gridType() const
-{
-    KisGridConfig::GridType type = d->document->gridConfig().gridType();
-    if(type == KisGridConfig::GridType::GRID_ISOMETRIC) {
-        return "isometric";
-    }
-    return "rectangular";
-}
-
-void Document::setGridType(const QString &gridType)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    if(gridType == "isometric") {
-        config.setGridType(KisGridConfig::GridType::GRID_ISOMETRIC);
-    }
-    else {
-        config.setGridType(KisGridConfig::GridType::GRID_RECTANGULAR);
-    }
-    d->document->setGridConfig(config);
-}
-
-bool Document::gridOffsetAspectLocked() const
-{
-    return d->document->gridConfig().offsetAspectLocked();
-}
-
-void Document::setGridOffsetAspectLocked(bool offsetAspectLocked)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setOffsetAspectLocked(offsetAspectLocked);
-    d->document->setGridConfig(config);
-}
-
-bool Document::gridSpacingAspectLocked() const
-{
-    return d->document->gridConfig().spacingAspectLocked();
-}
-
-void Document::setGridSpacingAspectLocked(bool spacingAspectLocked)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setSpacingAspectLocked(spacingAspectLocked);
-    d->document->setGridConfig(config);
-}
-
-QString Document::gridLineTypeMain() const
-{
-    KisGridConfig::LineTypeInternal type = d->document->gridConfig().lineTypeMain();
-    if(type == KisGridConfig::LineTypeInternal::LINE_DASHED) {
-        return "dashed";
-    }
-    else if(type == KisGridConfig::LineTypeInternal::LINE_DOTTED) {
-        return "dotted";
-    }
-    return "solid";
-}
-
-void Document::setGridLineTypeMain(const QString &lineType)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    if(lineType == "dashed") {
-        config.setLineTypeMain(KisGridConfig::LineTypeInternal::LINE_DASHED);
-    }
-    else if(lineType == "dotted") {
-        config.setLineTypeMain(KisGridConfig::LineTypeInternal::LINE_DOTTED);
-    }
-    else {
-        config.setLineTypeMain(KisGridConfig::LineTypeInternal::LINE_SOLID);
-    }
-    d->document->setGridConfig(config);
-}
-
-QString Document::gridLineTypeSubdivision() const
-{
-    KisGridConfig::LineTypeInternal type = d->document->gridConfig().lineTypeSubdivision();
-    if(type == KisGridConfig::LineTypeInternal::LINE_DASHED) {
-        return "dashed";
-    }
-    else if(type == KisGridConfig::LineTypeInternal::LINE_DOTTED) {
-        return "dotted";
-    }
-    return "solid";
-}
-
-void Document::setGridLineTypeSubdivision(const QString &lineType)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    if(lineType == "dashed") {
-        config.setLineTypeSubdivision(KisGridConfig::LineTypeInternal::LINE_DASHED);
-    }
-    else if(lineType == "dotted") {
-        config.setLineTypeSubdivision(KisGridConfig::LineTypeInternal::LINE_DOTTED);
-    }
-    else {
-        config.setLineTypeSubdivision(KisGridConfig::LineTypeInternal::LINE_SOLID);
-    }
-    d->document->setGridConfig(config);
-}
-
-QColor Document::gridColorMain() const
-{
-    return d->document->gridConfig().colorMain();
-}
-
-void Document::setGridColorMain(QColor colorMain)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setColorMain(colorMain);
-    d->document->setGridConfig(config);
-}
-
-QColor Document::gridColorSubdivision() const
-{
-    return d->document->gridConfig().colorSubdivision();
-}
-
-void Document::setGridColorSubdivision(QColor colorSubdivision)
-{
-    if (!d->document) return;
-    KisGridConfig config = d->document->gridConfig();
-    config.setColorSubdivision(colorSubdivision);
-    d->document->setGridConfig(config);
-}
-
-bool Document::gridIsDefault() const
-{
-    return d->document->gridConfig().isDefault();
-}
-
-
 GuidesConfig *Document::guidesConfig()
 {
     // The way Krita manage guides position is a little bit strange
@@ -1493,3 +1250,19 @@ void Document::setGuidesConfig(GuidesConfig *guidesConfig)
 
     d->document->setGuidesConfig(tmpConfig);
 }
+
+
+GridConfig *Document::gridConfig()
+{
+    KisGridConfig *tmpConfig = new KisGridConfig(d->document->gridConfig());
+    GridConfig *gridConfig = new GridConfig(tmpConfig);
+    return gridConfig;
+}
+
+void Document::setGridConfig(GridConfig *gridConfig)
+{
+    if (!d->document) return;
+    KisGridConfig tmpConfig = gridConfig->gridConfig();
+    d->document->setGridConfig(tmpConfig);
+}
+

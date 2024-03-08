@@ -111,40 +111,11 @@ public Q_SLOTS:
     void setAutosave(bool active);
     bool autosave();
 
-    bool gridVisible() const;
-    void setGridVisible(bool visible);
-    bool gridSnap() const;
-    void setGridSnap(bool snap);
-    QPoint gridOffset() const;
-    void setGridOffset(QPoint offset);
-    QPoint gridSpacing() const;
-    void setGridSpacing(QPoint spacing);
-    int gridSubdivision() const;
-    void setGridSubdivision(int subdivision);
-    qreal gridAngleLeft() const;
-    void setGridAngleLeft(qreal angleLeft);
-    qreal gridAngleRight() const;
-    void setGridAngleRight(qreal angleRight);
-    int gridCellSpacing() const;
-    void setGridCellSpacing(int cellSpacing);
-    QString gridType() const;
-    void setGridType(const QString &gridType);
-    bool gridOffsetAspectLocked() const;
-    void setGridOffsetAspectLocked(bool offsetAspectLocked);
-    bool gridSpacingAspectLocked() const;
-    void setGridSpacingAspectLocked(bool spacingAspectLocked);
-    QString gridLineTypeMain() const;
-    void setGridLineTypeMain(const QString &lineType);
-    QString gridLineTypeSubdivision() const;
-    void setGridLineTypeSubdivision(const QString &lineType);
-    QColor gridColorMain() const;
-    void setGridColorMain(QColor colorMain);
-    QColor gridColorSubdivision() const;
-    void setGridColorSubdivision(QColor colorSubdivision);
-    bool gridIsDefault() const;
-
     GuidesConfig *guidesConfig();
     void setGuidesConfig(GuidesConfig *guidesConfig);
+
+    GridConfig *gridConfig();
+    void setGridConfig(GridConfig *gridConfig);
 
 private:
 
