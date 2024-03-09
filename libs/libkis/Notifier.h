@@ -134,6 +134,13 @@ Q_SIGNALS:
     void documentGridUpdated(Document *document);
 
     /**
+     * @brief documentAudioLevelUpdated is emitted when document audio volume is modified
+     *
+     * @param document the Document for which audio level has been updated
+     */
+    void documentAudioLevelUpdated(Document *document);
+
+    /**
      * @brief viewCreated is emitted whenever a new view is created.
      * @param view the view
      */
@@ -172,6 +179,7 @@ private Q_SLOTS:
     void slotDocumentUpdated(KisDocument *document);
     void slotDocumentGuidesUpdated(KisDocument *document);
     void slotDocumentGridUpdated(KisDocument *document);
+    void slotDocumentAudioLevelUpdated(KisDocument *document);
 
     void viewCreated(KisView *view);
     void viewClosed(KisView *view);

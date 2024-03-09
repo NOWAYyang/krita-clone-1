@@ -233,6 +233,7 @@ Q_SIGNALS:
     void sigDocumentUpdated(KisDocument *document);
     void sigDocumentGuidesConfigUpdated(KisDocument *document);
     void sigDocumentGridConfigUpdated(KisDocument *document);
+    void sigDocumentAudioLevelUpdated(KisDocument *document);
     void sigMainWindowIsBeingCreated(KisMainWindow *window);
     void sigMainWindowCreated();
 
@@ -322,9 +323,9 @@ private Q_SLOTS:
     void slotDocumentModified(bool modified);
     void slotDocumentSaved(const QString &filePath);
     void slotDocumentIsBeingSaved(const QString &filePath);
-    void slotGuidesConfigUpdated(const KisGuidesConfig &config);
-    void slotGridConfigUpdated(const KisGridConfig &config);
-
+    void slotDocumentGuidesConfigUpdated(const KisGuidesConfig &config);
+    void slotDocumentGridConfigUpdated(const KisGridConfig &config);
+    void slotDocumentAudioLevelUpdated(const qreal level);
 private:
 
     Q_DISABLE_COPY(KisPart)

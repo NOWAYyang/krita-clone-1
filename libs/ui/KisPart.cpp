@@ -224,8 +224,9 @@ void KisPart::addDocument(KisDocument *document, bool notify)
         connect(document, SIGNAL(sigSavingStart(QString)), SLOT(slotDocumentIsBeingSaved(QString)));
         connect(document, SIGNAL(modified(bool)), SLOT(slotDocumentModified(bool)));
         connect(document, SIGNAL(sigUpdated()), SLOT(slotDocumentUpdated()));
-        connect(document, SIGNAL(sigGuidesConfigChanged(KisGuidesConfig)), SLOT(slotGuidesConfigUpdated(KisGuidesConfig)));
-        connect(document, SIGNAL(sigGridConfigChanged(KisGridConfig)), SLOT(slotGridConfigUpdated(KisGridConfig)));
+        connect(document, SIGNAL(sigGuidesConfigChanged(KisGuidesConfig)), SLOT(slotDocumentGuidesConfigUpdated(KisGuidesConfig)));
+        connect(document, SIGNAL(sigGridConfigChanged(KisGridConfig)), SLOT(slotDocumentGridConfigUpdated(KisGridConfig)));
+        connect(document, SIGNAL(sigAudioLevelChanged(qreal)), SLOT(slotDocumentAudioLevelUpdated(qreal)));
     }
 }
 
@@ -486,16 +487,22 @@ void KisPart::slotDocumentUpdated()
     emit sigDocumentUpdated(document);
 }
 
-void KisPart::slotGuidesConfigUpdated(const KisGuidesConfig &config)
+void KisPart::slotDocumentGuidesConfigUpdated(const KisGuidesConfig &config)
 {
     KisDocument *document = qobject_cast<KisDocument*>(sender());
     emit sigDocumentGuidesConfigUpdated(document);
 }
 
-void KisPart::slotGridConfigUpdated(const KisGridConfig &config)
+void KisPart::slotDocumentGridConfigUpdated(const KisGridConfig &config)
 {
     KisDocument *document = qobject_cast<KisDocument*>(sender());
     emit sigDocumentGridConfigUpdated(document);
+}
+
+void KisPart::slotDocumentAudioLevelUpdated(const qreal level)
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentAudioLevelUpdated(document);
 }
 
 void KisPart::removeMainWindow(KisMainWindow *mainWindow)

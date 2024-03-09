@@ -117,6 +117,10 @@ public Q_SLOTS:
     GridConfig *gridConfig();
     void setGridConfig(GridConfig *gridConfig);
 
+    qreal audioLevel() const;
+    void setAudioLevel(const qreal level);
+
+
 private:
 
 };
