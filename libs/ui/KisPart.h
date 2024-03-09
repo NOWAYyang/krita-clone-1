@@ -234,6 +234,7 @@ Q_SIGNALS:
     void sigDocumentGuidesConfigUpdated(KisDocument *document);
     void sigDocumentGridConfigUpdated(KisDocument *document);
     void sigDocumentAudioLevelUpdated(KisDocument *document);
+    void sigDocumentAudioTracksUpdated(KisDocument *document);
     void sigMainWindowIsBeingCreated(KisMainWindow *window);
     void sigMainWindowCreated();
 
@@ -326,6 +327,7 @@ private Q_SLOTS:
     void slotDocumentGuidesConfigUpdated(const KisGuidesConfig &config);
     void slotDocumentGridConfigUpdated(const KisGridConfig &config);
     void slotDocumentAudioLevelUpdated(const qreal level);
+    void slotDocumentAudioTracksUpdated();
 private:
 
     Q_DISABLE_COPY(KisPart)

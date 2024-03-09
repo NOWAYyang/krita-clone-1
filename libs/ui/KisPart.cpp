@@ -227,6 +227,7 @@ void KisPart::addDocument(KisDocument *document, bool notify)
         connect(document, SIGNAL(sigGuidesConfigChanged(KisGuidesConfig)), SLOT(slotDocumentGuidesConfigUpdated(KisGuidesConfig)));
         connect(document, SIGNAL(sigGridConfigChanged(KisGridConfig)), SLOT(slotDocumentGridConfigUpdated(KisGridConfig)));
         connect(document, SIGNAL(sigAudioLevelChanged(qreal)), SLOT(slotDocumentAudioLevelUpdated(qreal)));
+        connect(document, SIGNAL(sigAudioTracksChanged()), SLOT(slotDocumentAudioTracksUpdated()));
     }
 }
 
@@ -503,6 +504,12 @@ void KisPart::slotDocumentAudioLevelUpdated(const qreal level)
 {
     KisDocument *document = qobject_cast<KisDocument*>(sender());
     emit sigDocumentAudioLevelUpdated(document);
+}
+
+void KisPart::slotDocumentAudioTracksUpdated()
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentAudioTracksUpdated(document);
 }
 
 void KisPart::removeMainWindow(KisMainWindow *mainWindow)

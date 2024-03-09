@@ -23,8 +23,8 @@ Q_SIGNALS:
     void documentUpdated(Document *document);
     void documentGuidesUpdated(Document *document);
     void documentGridUpdated(Document *document);
-
     void documentAudioLevelUpdated(Document *document);
+    void documentAudioTracksUpdated(Document *document);
 
     void viewCreated(View *view);
     void viewClosed(View *view);
