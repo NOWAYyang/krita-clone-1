@@ -466,9 +466,15 @@ Q_SIGNALS:
     void clearStatusBarMessage();
 
     /**
-    * Emitted when the document is modified
+    * Emitted when the document 'modified' state change
     */
     void modified(bool);
+
+    /**
+    * Emitted when the document is modified
+    * The signal is emitted behind a signal compressor
+    * This signal is more designed for PyKrita API usage than for internal Krita usage
+    */
     void sigUpdated();
 
     void sigReadWriteChanged(bool value);
@@ -521,6 +527,8 @@ private Q_SLOTS:
     void slotDocumentCloningCancelled();
 
     void slotPerformIdleRoutines();
+
+    void slotDelayedDocumentUpdated();
 
 private:
 

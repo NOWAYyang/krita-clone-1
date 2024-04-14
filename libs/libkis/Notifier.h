@@ -113,6 +113,8 @@ Q_SIGNALS:
      * => connect imageModified() if a signal to track 'modification' status change on document is needed
      *
      * Please note a lot a signals can be emitted and can slow down Krita if executed code behind signal is slow
+     * To reduce workload, the signal is behind a compressor with a delay of 250ms
+     * This means that signal is emitted 250ms after the last document update
      *
      * @param document the Document that has been updated
      */
