@@ -297,10 +297,11 @@ void KisZoomAction::cursorMovedAbsolute(const QPointF &startPos, const QPointF &
     if (d->mode == ZoomModeShortcut ||
         d->mode == RelativeZoomModeShortcut) {
 
-        const qreal zoom = inputManager()->canvas()->viewManager()->zoomController()->zoomAction()->effectiveZoom();
-        const qreal logDistance = std::pow(2.0, qreal(diff.y()) / qreal(stepCont));
-
         KisConfig cfg(true);
+
+        const qreal zoom = inputManager()->canvas()->viewManager()->zoomController()->zoomAction()->effectiveZoom();
+        const qreal logDistance = std::pow(2.0, qreal(cfg.zoomHorizontal() ? -diff.x() : diff.y()) / qreal(stepCont));
+
         qreal newZoom = zoom;
         if (cfg.readEntry<bool>("InvertMiddleClickZoom", false)) {
             newZoom = d->startZoom / logDistance;
@@ -324,16 +325,19 @@ void KisZoomAction::cursorMovedAbsolute(const QPointF &startPos, const QPointF &
     } else if (d->mode == DiscreteZoomModeShortcut ||
                d->mode == RelativeDiscreteZoomModeShortcut) {
 
+        KisConfig cfg(true);
+
         QPoint stillPoint = d->mode == RelativeDiscreteZoomModeShortcut ?
             startPos.toPoint() : QPoint();
 
-        qreal currentDiff = qreal(diff.y()) / stepDisc - d->lastDiscreteZoomDistance;
+        qreal axisDiff = qreal(cfg.zoomHorizontal() ? -diff.x() : diff.y());
+        qreal currentDiff = axisDiff / stepDisc - d->lastDiscreteZoomDistance;
 
         bool zoomIn = currentDiff > 0;
         while (qAbs(currentDiff) > 1.0) {
             d->zoomTo(zoomIn, stillPoint);
             d->lastDiscreteZoomDistance += zoomIn ? 1.0 : -1.0;
-            currentDiff = qreal(diff.y()) / stepDisc - d->lastDiscreteZoomDistance;
+            currentDiff = axisDiff / stepDisc - d->lastDiscreteZoomDistance;
         }
     }
 }

@@ -516,6 +516,15 @@ void KisConfig::setUseEraserBrushOpacity(bool value)
     KisConfigNotifier::instance()->notifyConfigChanged();
 }
 
+QPoint KisConfig::getDefaultGridSpacing(bool defaultValue) const
+{
+    return (defaultValue ? QPoint(16, 16) : m_cfg.readEntry("defaultGridSpacing", QPoint(16, 16)));
+}
+
+void KisConfig::setDefaultGridSpacing(QPoint gridSpacing)
+{
+    m_cfg.writeEntry("defaultGridSpacing", gridSpacing);
+}
 
 QString KisConfig::getMDIBackgroundColor(bool defaultValue) const
 {
@@ -909,6 +918,18 @@ void KisConfig::setGridSubdivisionStyle(quint32 v) const
     m_cfg.writeEntry("gridsubdivisionstyle", v);
 }
 
+quint32 KisConfig::getGridIsoVerticalStyle(bool defaultValue) const
+{
+    int v = m_cfg.readEntry("gridisoverticalstyle", 0);
+    v = qBound(0, v, 3);
+    return (defaultValue ? 0 : v);
+}
+
+void KisConfig::setGridIsoVerticalStyle(quint32 v) const
+{
+    m_cfg.writeEntry("gridisoverticalstyle", v);
+}
+
 QColor KisConfig::getGridMainColor(bool defaultValue) const
 {
     QColor col(99, 99, 99);
@@ -929,6 +950,17 @@ QColor KisConfig::getGridSubdivisionColor(bool defaultValue) const
 void KisConfig::setGridSubdivisionColor(const QColor & v) const
 {
     m_cfg.writeEntry("gridsubdivisioncolor", v);
+}
+
+QColor KisConfig::getGridIsoVerticalColor(bool defaultValue) const
+{
+    QColor col(150, 150, 150);
+    return (defaultValue ? col : m_cfg.readEntry("gridisoverticalcolor", col));
+}
+
+void KisConfig::setGridIsoVerticalColor(const QColor & v) const
+{
+    m_cfg.writeEntry("gridisoverticalcolor", v);
 }
 
 QColor KisConfig::getPixelGridColor(bool defaultValue) const
@@ -1196,6 +1228,16 @@ bool KisConfig::saveSessionOnQuit(bool defaultValue) const
 void KisConfig::setSaveSessionOnQuit(bool value)
 {
     m_cfg.writeEntry("saveSessionOnQuit", value);
+}
+
+bool KisConfig::hideDevFundBanner(bool defaultValue) const
+{
+    return defaultValue ? false : m_cfg.readEntry("hideDevFundBanner", false);
+}
+
+void KisConfig::setHideDevFundBanner(bool value)
+{
+    m_cfg.writeEntry("hideDevFundBanner", value);
 }
 
 qreal KisConfig::outlineSizeMinimum(bool defaultValue) const
@@ -2015,6 +2057,16 @@ void KisConfig::setTrimFramesImport(bool trim)
     m_cfg.writeEntry("TrimFramesImport", trim);
 }
 
+QString KisConfig::exportMimeType(bool defaultValue) const
+{
+    return (defaultValue ? 0 : m_cfg.readEntry("defaultExportMimeType", QString()));
+}
+
+void KisConfig::setExportMimeType(const QString &defaultExportMimeType)
+{
+    m_cfg.writeEntry("defaultExportMimeType", defaultExportMimeType);
+}
+
 bool KisConfig::toolOptionsInDocker(bool defaultValue) const
 {
     return (defaultValue ? true : m_cfg.readEntry("ToolOptionsInDocker", true));
@@ -2379,6 +2431,16 @@ void KisConfig::setActivateTransformToolAfterPaste(bool value)
     m_cfg.writeEntry("activateTransformToolAfterPaste", value);
 }
 
+bool KisConfig::zoomHorizontal(bool defaultValue) const
+{
+    return defaultValue ? false : m_cfg.readEntry("zoomHorizontal", false);
+}
+
+void KisConfig::setZoomHorizontal(bool value)
+{
+    m_cfg.writeEntry("zoomHorizontal", value);
+}
+
 KisConfig::RootSurfaceFormat KisConfig::rootSurfaceFormat(bool defaultValue) const
 {
     const QString configPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
@@ -2486,6 +2548,21 @@ bool KisConfig::useLayerSelectionCheckbox(bool defaultValue) const
 void KisConfig::setUseLayerSelectionCheckbox(bool value)
 {
     m_cfg.writeEntry("useLayerSelectionCheckbox", value);
+}
+
+KisConfig::AssistantsDrawMode KisConfig::assistantsDrawMode(bool defaultValue) const
+{
+    if (defaultValue) {
+        return ASSISTANTS_DRAW_MODE_DIRECT;
+    }
+
+    return static_cast<AssistantsDrawMode>(
+                m_cfg.readEntry("assistantsDrawMode", static_cast<int>(ASSISTANTS_DRAW_MODE_DIRECT)));
+}
+
+void  KisConfig::setAssistantsDrawMode(AssistantsDrawMode value)
+{
+    m_cfg.writeEntry("assistantsDrawMode", static_cast<int>(value));
 }
 
 #include <QDomDocument>

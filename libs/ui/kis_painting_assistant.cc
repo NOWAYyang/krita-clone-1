@@ -24,6 +24,8 @@
 #include <QDomElement>
 #include <QDomDocument>
 #include <QPainterPath>
+#include <QDebug>
+#include <memory>
 
 Q_GLOBAL_STATIC(KisPaintingAssistantFactoryRegistry, s_instance)
 
@@ -130,6 +132,11 @@ struct KisPaintingAssistant::Private {
         bool outlineVisible {true};
         bool isLocal {false};
         bool isLocked {false};
+        //The isDuplicating flag only exists to draw the duplicate button depressed when pressed
+        bool isDuplicating {false};
+        bool followBrushPosition {false};
+        bool adjustedPositionValid {false};
+        QPointF adjustedBrushPosition;
 
         KisCanvas2* m_canvas {nullptr};
 
@@ -165,7 +172,7 @@ struct KisPaintingAssistant::Private {
     const int mainLineWidth {2}; // for "drawPath" etc.
     const int errorLineWidth {2};
 
-
+    int decorationThickness{1};
 
 };
 
@@ -177,6 +184,16 @@ KisPaintingAssistant::Private::Private()
 KisPaintingAssistant::Private::Private(const Private &rhs)
     : s(rhs.s)
 {
+}
+
+void KisPaintingAssistant::copySharedData(KisPaintingAssistantSP assistant)
+{
+    /*Clones do not get a copy of the shared data, so this function is nessesary to copy
+    the SharedData struct from the old assistant to this one. The function returns a reference to
+    a new SharedData object copied from the original*/
+    this->d->s = (QSharedPointer<KisPaintingAssistant::Private::SharedData>)new KisPaintingAssistant::Private::SharedData;
+    QSharedPointer<KisPaintingAssistant::Private::SharedData> sd = assistant->d->s;
+    *this->d->s = *sd;
 }
 
 KisPaintingAssistantHandleSP KisPaintingAssistant::Private::reuseOrCreateHandle(QMap<KisPaintingAssistantHandleSP, KisPaintingAssistantHandleSP> &handleMap, KisPaintingAssistantHandleSP origHandle, KisPaintingAssistant *q, bool registerAssistant)
@@ -241,10 +258,7 @@ KisPaintingAssistant::KisPaintingAssistant(const QString& id, const QString& nam
 KisPaintingAssistant::KisPaintingAssistant(
     const KisPaintingAssistant &rhs,
     QMap<KisPaintingAssistantHandleSP, KisPaintingAssistantHandleSP> &handleMap)
-    : m_followBrushPosition(rhs.m_followBrushPosition)
-    , m_adjustedPositionValid(rhs.m_adjustedPositionValid)
-    , m_adjustedBrushPosition(rhs.m_adjustedBrushPosition)
-    , m_hasBeenInsideLocalRect(rhs.m_hasBeenInsideLocalRect)
+    : m_hasBeenInsideLocalRect(rhs.m_hasBeenInsideLocalRect)
     , d(new Private(*(rhs.d)))
 {
     dbgUI << "creating handles...";
@@ -279,20 +293,20 @@ void KisPaintingAssistant::setSnappingActive(bool set)
 
 void KisPaintingAssistant::endStroke()
 {
-    m_adjustedPositionValid = false;
-    m_followBrushPosition = false;
+    d->s->adjustedPositionValid = false;
+    d->s->followBrushPosition = false;
     m_hasBeenInsideLocalRect = false;
 }
 
 void KisPaintingAssistant::setAdjustedBrushPosition(const QPointF position)
 {
-    m_adjustedBrushPosition = position;
-    m_adjustedPositionValid = true;
+    d->s->adjustedBrushPosition = position;
+    d->s->adjustedPositionValid = true;
 }
 
 void KisPaintingAssistant::setFollowBrushPosition(bool follow)
 {
-    m_followBrushPosition = follow;
+    d->s->followBrushPosition = follow;
 }
 
 QPointF KisPaintingAssistant::getEditorPosition() const
@@ -325,6 +339,16 @@ void KisPaintingAssistant::setLocked(bool value)
     d->s->isLocked = value;
 }
 
+void KisPaintingAssistant::setDuplicating(bool value)
+{
+    d->s->isDuplicating = value;
+}
+
+bool KisPaintingAssistant::isDuplicating()
+{
+    return d->s->isDuplicating;
+}
+
 QPointF KisPaintingAssistant::editorWidgetOffset()
 {
     return d->s->editorWidgetOffset;
@@ -346,7 +370,9 @@ void KisPaintingAssistant::drawPath(QPainter& painter, const QPainterPath &path,
     }
 
     painter.save();
-    QPen pen_a(paintingColor, secondaryLine ? d->secondaryLineWidth : d->mainLineWidth);
+
+    QPen pen_a(paintingColor, (secondaryLine ? d->secondaryLineWidth : d->mainLineWidth) * d->decorationThickness);
+
     pen_a.setCosmetic(true);
     painter.setPen(pen_a);
     painter.drawPath(path);
@@ -367,8 +393,7 @@ void KisPaintingAssistant::drawPreview(QPainter& painter, const QPainterPath &pa
 void KisPaintingAssistant::drawError(QPainter &painter, const QPainterPath &path)
 {
     painter.save();
-    qreal size = painter.device() ? d->errorLineWidth*painter.device()->devicePixelRatioF() : d->errorLineWidth;
-    QPen pen_a(QColor(255, 0, 0, 125), size);
+    QPen pen_a(QColor(255, 0, 0, 125), d->errorLineWidth * d->decorationThickness);
     pen_a.setCosmetic(true);
     painter.setPen(pen_a);
     painter.drawPath(path);
@@ -764,6 +789,12 @@ void KisPaintingAssistant::saveXmlList(QDomDocument& doc, QDomElement& assistant
         assistantElement.setAttribute("filename", QString("perspective ellipse%1.assistant").arg(count));
         assistantsElement.appendChild(assistantElement);
     }
+    else if (d->s->id == "curvilinear-perspective"){
+        QDomElement assistantElement = doc.createElement("assistant");
+        assistantElement.setAttribute("type", "curvilinear-perspective");
+        assistantElement.setAttribute("filename", QString("curvilinear-perspective%1.assistant").arg(count));
+        assistantsElement.appendChild(assistantElement);
+    }
 }
 
 void KisPaintingAssistant::findPerspectiveAssistantHandleLocation() {
@@ -1050,6 +1081,23 @@ QPointF KisPaintingAssistant::pixelToView(const QPoint pixelCoords) const
     return d->s->m_canvas->viewConverter()->documentToView(documentCoord);
 }
 
+QPointF KisPaintingAssistant::effectiveBrushPosition(const KisCoordinatesConverter *converter, KisCanvas2* canvas) const
+{
+    QPointF mousePos;
+
+    if (d->s->followBrushPosition && d->s->adjustedPositionValid) {
+        mousePos = converter->documentToWidget(d->s->adjustedBrushPosition);
+    } else if (canvas) {
+        // FIXME: this may be simple and cheap, but it's only integer precision!
+        mousePos= canvas->canvasWidget()->mapFromGlobal(QCursor::pos());
+    } else {
+        //...of course, you need to have access to a canvas-widget for that.//
+        mousePos = QCursor::pos(); //this'll give an offset//
+        dbgUI << "no canvas given for assistant, you may have passed arguments incorrectly:";
+    }
+    return mousePos;
+}
+
 KisPaintingAssistantHandleSP KisPaintingAssistant::firstLocalHandle() const
 {
     return 0;
@@ -1079,6 +1127,11 @@ QRectF KisPaintingAssistant::getLocalRect() const
 double KisPaintingAssistant::norm2(const QPointF& p)
 {
     return p.x() * p.x() + p.y() * p.y();
+}
+
+void KisPaintingAssistant::setDecorationThickness(int thickness)
+{
+    d->decorationThickness = thickness;
 }
 
 QList<KisPaintingAssistantSP> KisPaintingAssistant::cloneAssistantList(const QList<KisPaintingAssistantSP> &list)

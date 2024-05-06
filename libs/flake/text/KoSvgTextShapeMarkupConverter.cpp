@@ -121,8 +121,6 @@ bool KoSvgTextShapeMarkupConverter::convertFromSvg(const QString &svgText, const
         return false;
     }
 
-    d->shape->resetTextShape();
-
     KoDocumentResourceManager resourceManager;
     SvgParser parser(&resourceManager);
     parser.setResolution(boundsInPixels, pixelsPerInch);
@@ -199,7 +197,7 @@ bool KoSvgTextShapeMarkupConverter::convertFromHtml(const QString &htmlText, QSt
     QXmlStreamReader htmlReader(htmlText);
     QXmlStreamWriter svgWriter(&svgBuffer);
 
-    svgWriter.setAutoFormatting(true);
+    svgWriter.setAutoFormatting(false);
 
     QStringRef elementName;
 
@@ -211,9 +209,11 @@ bool KoSvgTextShapeMarkupConverter::convertFromHtml(const QString &htmlText, QSt
     //previous style string is for keeping formatting proper on linebreaks and appendstyle is for specific tags
     QString previousStyleString;
     QString appendStyle;
+    bool firstElement = true;
 
     while (!htmlReader.atEnd()) {
         QXmlStreamReader::TokenType token = htmlReader.readNext();
+        QLatin1String elName = firstElement? QLatin1String("text"): QLatin1String("tspan");
         switch (token) {
         case QXmlStreamReader::StartElement:
         {
@@ -232,13 +232,15 @@ bool KoSvgTextShapeMarkupConverter::convertFromHtml(const QString &htmlText, QSt
 
             if (elementName == "body") {
                 debugFlake << "\tstart Element" << elementName;
-                svgWriter.writeStartElement("text");
+                svgWriter.writeStartElement(elName);
+                firstElement = false;
                 appendStyle = QString();
             }
             else if (elementName == "p") {
                 // new line
                 debugFlake << "\t\tstart Element" << elementName;
-                svgWriter.writeStartElement("tspan");
+                svgWriter.writeStartElement(elName);
+                firstElement = false;
                 newLine = true;
                 if (em.isEmpty()) {
                     em = bodyEm;
@@ -248,23 +250,42 @@ bool KoSvgTextShapeMarkupConverter::convertFromHtml(const QString &htmlText, QSt
             }
             else if (elementName == "span") {
                 debugFlake << "\tstart Element" << elementName;
-                svgWriter.writeStartElement("tspan");
+                svgWriter.writeStartElement(elName);
+                firstElement = false;
                 appendStyle = QString();
             }
             else if (elementName == "b" || elementName == "strong") {
                 debugFlake << "\tstart Element" << elementName;
-                svgWriter.writeStartElement("tspan");
+                svgWriter.writeStartElement(elName);
+                firstElement = false;
                 appendStyle = "font-weight:700;";
             }
             else if (elementName == "i" || elementName == "em") {
                 debugFlake << "\tstart Element" << elementName;
-                svgWriter.writeStartElement("tspan");
+                svgWriter.writeStartElement(elName);
+                firstElement = false;
                 appendStyle = "font-style:italic;";
             }
             else if (elementName == "u") {
                 debugFlake << "\tstart Element" << elementName;
-                svgWriter.writeStartElement("tspan");
+                svgWriter.writeStartElement(elName);
+                firstElement = false;
                 appendStyle = "text-decoration:underline";
+            }
+            else if (elementName == "font") {
+                debugFlake << "\tstart Element" << elementName;
+                svgWriter.writeStartElement(elName);
+                firstElement = false;
+                appendStyle = QString();
+                if (htmlReader.attributes().hasAttribute("color")) {
+                    svgWriter.writeAttribute("fill", htmlReader.attributes().value("color").toString());
+                }
+            }
+            else if (elementName == "pre") {
+                debugFlake << "\tstart Element" << elementName;
+                svgWriter.writeStartElement(elName);
+                firstElement = false;
+                appendStyle = "white-space:pre";
             }
 
             QXmlStreamAttributes attributes = htmlReader.attributes();
@@ -347,10 +368,11 @@ bool KoSvgTextShapeMarkupConverter::convertFromHtml(const QString &htmlText, QSt
                 *styles = htmlReader.text().toString();
             }
             else {
-                if (!htmlReader.isWhitespace()) {
+                //TODO: Think up what to do with mix of pretty-print and <BR> (what libreoffice uses).
+                //if (!htmlReader.isWhitespace()) {
                     debugFlake << "\tCharacters:" << htmlReader.text();
                     svgWriter.writeCharacters(htmlReader.text().toString());
-                }
+                //}
             }
             break;
         }
@@ -1356,6 +1378,7 @@ QVector<QTextFormat> KoSvgTextShapeMarkupConverter::stylesFromString(QStringList
     charFormat.setTextOutline(currentCharFormat.textOutline());
     QTextBlockFormat blockFormat;
     QScopedPointer<SvgGraphicsContext> context(new SvgGraphicsContext());
+    const KoSvgTextProperties resolved = KoSvgTextProperties::defaultProperties();
 
     for (int i=0; i<styles.size(); i++) {
         if (!styles.at(i).isEmpty()){
@@ -1374,7 +1397,7 @@ QVector<QTextFormat> KoSvgTextShapeMarkupConverter::stylesFromString(QStringList
             }
 
             if (property == "font-size") {
-                qreal val = SvgUtil::parseUnitX(context.data(), value);
+                qreal val = SvgUtil::parseUnitX(context.data(), resolved, value);
                 charFormat.setFontPointSize(val);
             }
 
@@ -1486,13 +1509,13 @@ QVector<QTextFormat> KoSvgTextShapeMarkupConverter::stylesFromString(QStringList
             }
 
             if (property == "letter-spacing") {
-                qreal val = SvgUtil::parseUnitX(context.data(), value);
+                qreal val = SvgUtil::parseUnitX(context.data(), resolved, value);
                 charFormat.setFontLetterSpacingType(QFont::AbsoluteSpacing);
                 charFormat.setFontLetterSpacing(val);
             }
 
             if (property == "word-spacing") {
-                qreal val = SvgUtil::parseUnitX(context.data(), value);
+                qreal val = SvgUtil::parseUnitX(context.data(), resolved, value);
                 charFormat.setFontWordSpacing(val);
             }
 
@@ -1500,7 +1523,7 @@ QVector<QTextFormat> KoSvgTextShapeMarkupConverter::stylesFromString(QStringList
                 if (value == "auto") {
                     charFormat.setFontKerning(true);
                 } else {
-                    qreal val = SvgUtil::parseUnitX(context.data(), value);
+                    qreal val = SvgUtil::parseUnitX(context.data(), resolved, value);
                     charFormat.setFontKerning(false);
                     charFormat.setFontLetterSpacingType(QFont::AbsoluteSpacing);
                     charFormat.setFontLetterSpacing(charFormat.fontLetterSpacing() + val);
@@ -1601,7 +1624,7 @@ QVector<QTextFormat> KoSvgTextShapeMarkupConverter::stylesFromString(QStringList
             }
 
             if (property == "inline-size") {
-                const qreal val = SvgUtil::parseUnitX(context.data(), value);
+                const qreal val = SvgUtil::parseUnitX(context.data(), resolved, value);
                 if (val > 0.0) {
                     extraStyles.inlineSize = val;
                 }

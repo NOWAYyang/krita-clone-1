@@ -11,8 +11,10 @@
 #include "KoSvgTextShape.h"
 
 #include "KoSvgText.h"
+#include "KoSvgTextContentElement.h"
 
 #include <kis_assert.h>
+#include <KisForest.h>
 
 #include <QFont>
 #include <QImage>
@@ -26,6 +28,8 @@
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
+
+constexpr qreal SHAPE_PRECISION = 1e-6; ///< Value that indcates the precision for testing coordinates for text-in-shape layout.
 
 class KoPathShape;
 struct raqm_glyph_t;
@@ -41,6 +45,22 @@ enum class LineEdgeBehaviour {
     Collapse, ///< Collapse if first or last in line.
     ForceHang, ///< Force hanging at the start or end of a line, never measured for justfication.
     ConditionallyHang ///< Only hang if no space otherwise, only measured for justification if not hanging.
+};
+
+struct CursorInfo {
+    QLineF caret; ///< Caret for this characterResult
+    QVector<int> graphemeIndices; ///< The text-string indices of graphemes starting here, starting grapheme is not present.
+    QVector<QPointF> offsets; ///< The advance offsets for each grapheme index.
+    bool rtl = false; ///< Whether the current glyph is right-to-left, as opposed to the markup.
+    bool isWordBoundary = false;
+    QColor color; ///< Which color the current position has.
+};
+
+struct CursorPos {
+    int cluster; ///< Which character result this position belongs in.
+    int index; ///< Which grapheme this position belongs with.
+    int offset; ///< Which offset this position belongs with.
+    bool synthetic = false; ///< Whether this position was inserted to have a visual indicator.
 };
 
 namespace Glyph {
@@ -82,6 +102,7 @@ struct CharacterResult {
 
     QRectF boundingBox;
     int visualIndex = -1;
+    int plaintTextIndex = -1;
     QPointF cssPosition = QPointF(); ///< the position in accordance with the CSS specs, as opossed to the SVG spec.
     QPointF baselineOffset = QPointF(); ///< The computed baseline offset, will be applied
                                         ///< when calculating the line-offset during line breaking.
@@ -104,6 +125,8 @@ struct CharacterResult {
     QRectF lineHeightBox; ///< The box representing the line height of this char
     QFont::Style fontStyle = QFont::StyleNormal;
     int fontWeight = 400;
+
+    CursorInfo cursorInfo;
 
     KoSvgText::TextAnchor anchor = KoSvgText::AnchorStart;
     KoSvgText::Direction direction = KoSvgText::DirectionLeftToRight;
@@ -224,16 +247,20 @@ struct LineBox {
         for (int i=0; i<chunks.size(); i++) {
             LineChunk chunk = chunks.at(i);
             if (isHorizontal) {
-                if ((pos.x() < qMax(chunk.length.p1().x(), chunk.length.p2().x())) &&
-                        (pos.x() >= qMin(chunk.length.p1().x(), chunk.length.p2().x()))) {
+                qreal min = qMin(chunk.length.p1().x(), chunk.length.p2().x()) - SHAPE_PRECISION;
+                qreal max = qMax(chunk.length.p1().x(), chunk.length.p2().x()) + SHAPE_PRECISION;
+                if ((pos.x() < max) &&
+                        (pos.x() >= min)) {
                         currentChunk = i;
                         break;
                 }
             } else {
-                if ((pos.y() < qMax(chunk.length.p1().y(), chunk.length.p2().y())) &&
-                        (pos.y() >= qMin(chunk.length.p1().y(), chunk.length.p2().y()))) {
-                        currentChunk = i;
-                        break;
+                qreal min = qMin(chunk.length.p1().y(), chunk.length.p2().y()) - SHAPE_PRECISION;
+                qreal max = qMax(chunk.length.p1().y(), chunk.length.p2().y()) + SHAPE_PRECISION;
+                if ((pos.y() < max) &&
+                        (pos.y() >= min)) {
+                    currentChunk = i;
+                    break;
                 }
             }
         }
@@ -243,9 +270,31 @@ struct LineBox {
         if (chunks.isEmpty()) return true;
         return chunks.at(currentChunk).chunkIndices.isEmpty();
     }
+
 };
 
-class KoSvgTextShape::Private
+/**
+ * A representation of a single leaf of the KisForest<KoTextContentElement>
+ **/
+struct SubChunk {
+
+    SubChunk(KisForest<KoSvgTextContentElement>::child_iterator leaf):
+        associatedLeaf(leaf){
+
+    }
+
+    QString text;
+    QString originalText;
+    KisForest<KoSvgTextContentElement>::child_iterator associatedLeaf;
+    QVector<QPair<int, int>> newToOldPositions; ///< For transformed strings, we need to know which
+    bool textInPath = false;
+    bool firstTextInPath = false; ///< We need to mark the first text in path as an anchored chunk.
+                                  ///< original index matches which new index;
+    KoSvgTextProperties inheritedProps;
+    QSharedPointer<KoShapeBackground> bg;
+};
+
+class KRITAFLAKE_EXPORT KoSvgTextShape::Private
 {
 public:
     // NOTE: the cache data is shared between all the instances of
@@ -254,7 +303,8 @@ public:
 
     Private() = default;
 
-    Private(const Private &rhs) {
+    Private(const Private &rhs)
+        : textData(rhs.textData) {
         Q_FOREACH (KoShape *shape, rhs.shapesInside) {
             KoShape *clonedShape = shape->cloneShape();
             KIS_ASSERT_RECOVER(clonedShape) { continue; }
@@ -280,10 +330,21 @@ public:
     QList<KoShape*> shapesInside;
     QList<KoShape*> shapesSubtract;
 
+    KisForest<KoSvgTextContentElement> textData;
+    bool isLoading = false; ///< Turned on when loading in text data, blocks updates to shape listeners.
+
+
     QVector<CharacterResult> result;
     QVector<LineBox> lineBoxes;
 
-    void relayout(const KoSvgTextShape *q);
+    QVector<CursorPos> cursorPos;
+    QMap<int, int> logicalToVisualCursorPos;
+
+    QString plainText;
+    bool isBidi = false;
+    QPointF initialTextPosition = QPointF();
+
+    void relayout();
 
     bool loadGlyph(const QTransform &ftTF,
                    const QMap<int, KoSvgText::TabSizeInfo> &tabSizeInfo,
@@ -300,10 +361,10 @@ public:
                                                raqm_glyph_t &currentGlyph,
                                                CharacterResult &charResult) const;
 
-    void clearAssociatedOutlines(const KoShape *rootShape);
-    void resolveTransforms(const KoShape *rootShape, QString text, QVector<CharacterResult> &result, int &currentIndex, bool isHorizontal, bool wrapped, bool textInPath, QVector<KoSvgText::CharTransformation> &resolved, QVector<bool> collapsedChars);
+    void clearAssociatedOutlines();
+    void resolveTransforms(KisForest<KoSvgTextContentElement>::child_iterator currentTextElement, QString text, QVector<CharacterResult> &result, int &currentIndex, bool isHorizontal, bool wrapped, bool textInPath, QVector<KoSvgText::CharTransformation> &resolved, QVector<bool> collapsedChars);
 
-    void applyTextLength(const KoShape *rootShape, QVector<CharacterResult> &result, int &currentIndex, int &resolvedDescendentNodes, bool isHorizontal);
+    void applyTextLength(KisForest<KoSvgTextContentElement>::child_iterator currentTextElement, QVector<CharacterResult> &result, int &currentIndex, int &resolvedDescendentNodes, bool isHorizontal);
     static void applyAnchoring(QVector<CharacterResult> &result, bool isHorizontal);
     static qreal
     characterResultOnPath(CharacterResult &cr, qreal length, qreal offset, bool isHorizontal, bool isClosed);
@@ -312,8 +373,8 @@ public:
                                            bool isHorizontal,
                                            qreal offset,
                                            bool isClosed);
-    static void applyTextPath(const KoShape *rootShape, QVector<CharacterResult> &result, bool isHorizontal);
-    void computeFontMetrics(const KoShape *rootShape,
+    static void applyTextPath(KisForest<KoSvgTextContentElement>::child_iterator parent, QVector<CharacterResult> &result, bool isHorizontal, QPointF &startPos);
+    void computeFontMetrics(KisForest<KoSvgTextContentElement>::child_iterator parent, const KoSvgTextProperties &parentProps,
                             const QMap<int, int> &parentBaselineTable,
                             qreal parentFontSize,
                             QPointF superScript,
@@ -322,11 +383,11 @@ public:
                             int &currentIndex,
                             qreal res,
                             bool isHorizontal);
-    void handleLineBoxAlignment(const KoShape *rootShape,
+    void handleLineBoxAlignment(KisForest<KoSvgTextContentElement>::child_iterator parent,
                             QVector<CharacterResult> &result, QVector<LineBox> lineBoxes,
                             int &currentIndex,
                             bool isHorizontal);
-    void computeTextDecorations(const KoShape *rootShape,
+    void computeTextDecorations(KisForest<KoSvgTextContentElement>::child_iterator currentTextElement,
                                 const QVector<CharacterResult>& result,
                                 const QMap<int, int>& logicalToVisual,
                                 qreal minimumDecorationThickness,
@@ -336,7 +397,23 @@ public:
                                 int &currentIndex,
                                 bool isHorizontal,
                                 bool ltr,
-                                bool wrapping);
+                                bool wrapping,
+                                const KoSvgText::TextDecorationUnderlinePosition underlinePosH = KoSvgText::TextDecorationUnderlinePosition::UnderlineAuto,
+                                const KoSvgText::TextDecorationUnderlinePosition underlinePosV = KoSvgText::TextDecorationUnderlinePosition::UnderlineAuto);
+    QMap<KoSvgText::TextDecoration, QPainterPath> generateDecorationPaths(KisForest<KoSvgTextContentElement>::child_iterator currentTextElement,
+                                                                          const int &start, const int &end,
+                                                                          const QVector<CharacterResult> &result,
+                                                                          QPainterPathStroker &stroker,
+                                                                          const bool isHorizontal,
+                                                                          const KoSvgText::TextDecorations &decor,
+                                                                          const qreal &minimumDecorationThickness,
+                                                                          const KoSvgText::TextDecorationStyle style = KoSvgText::TextDecorationStyle::Solid,
+                                                                          const bool textDecorationSkipInset = false,
+                                                                          const KoPathShape *currentTextPath = nullptr,
+                                                                          const qreal currentTextPathOffset = 0.0,
+                                                                          const bool textPathSide = false,
+                                                                          const KoSvgText::TextDecorationUnderlinePosition underlinePosH = KoSvgText::TextDecorationUnderlinePosition::UnderlineAuto,
+                                                                          const KoSvgText::TextDecorationUnderlinePosition underlinePosV = KoSvgText::TextDecorationUnderlinePosition::UnderlineAuto);
     void paintPaths(QPainter &painter,
                     const QPainterPath &outlineRect,
                     const KoShape *rootShape,
@@ -345,11 +422,163 @@ public:
                     int &currentIndex);
     QList<KoShape *> collectPaths(const KoShape *rootShape, QVector<CharacterResult> &result, int &currentIndex);
     void paintDebug(QPainter &painter,
-                    const QPainterPath &outlineRect,
-                    const KoShape *rootShape,
                     const QVector<CharacterResult> &result,
-                    QPainterPath &chunk,
                     int &currentIndex);
+
+    /// Get the number of characters for the whole subtree of this node.
+    static int numChars(KisForest<KoSvgTextContentElement>::child_iterator parent, bool withControls = false) {
+        int count = parent->numChars(withControls);
+        for (auto it = KisForestDetail::childBegin(parent); it != KisForestDetail::childEnd(parent); it++) {
+            count += numChars(it, withControls);
+        }
+        return count;
+    }
+
+    /// Get the child count of the current node. A node without children is a text node.
+    static int childCount(KisForest<KoSvgTextContentElement>::child_iterator it) {
+        return std::distance(KisForestDetail::childBegin(it), KisForestDetail::childEnd(it));
+    }
+    /**
+     * Return a linearized representation of a subtree of text "subchunks".
+     */
+    static QVector<SubChunk> collectSubChunks(KisForest<KoSvgTextContentElement>::child_iterator it, KoSvgTextProperties parent, bool textInPath, bool &firstTextInPath);
+
+    /**
+     * @brief findTextContentElementForIndex
+     * Finds the given leaf of the current tree-wide string index.
+     * @param tree -- tree to search in.
+     * @param currentIndex -- currentIndex, will always be set to the start index of the found element.
+     * @param sought -- index sought.
+     * @param skipZeroWidth -- whether to explicitely skip zero-width chunks. Remove text may set this to true, while inserting text into empty chunks requires this to be false.
+     * @return iterator -- found iterator. Will default to tree end if nothing is found.
+     */
+    static KisForest<KoSvgTextContentElement>::depth_first_tail_iterator findTextContentElementForIndex(KisForest<KoSvgTextContentElement> &tree,
+                                                                                                        int &currentIndex,
+                                                                                                        int sought,
+                                                                                                        bool skipZeroWidth = false)
+    {
+        auto it = tree.depthFirstTailBegin();
+        for (; it != tree.depthFirstTailEnd(); it++) {
+            if (childCount(siblingCurrent(it)) > 0) {
+                continue;
+            }
+            int length = it->numChars(false);
+            if (length == 0 && skipZeroWidth) {
+                continue;
+            }
+
+            if (sought == currentIndex || (sought > currentIndex && sought < currentIndex + length)) {
+                break;
+            } else {
+                currentIndex += length;
+            }
+        }
+        return it;
+    }
+    /**
+     * @brief splitContentElement
+     * split the contentElement in tree at index into two nodes.
+     * @param tree -- tree to work on.
+     * @param index -- index
+     * @return whether it was successful.
+     */
+    static bool splitContentElement(KisForest<KoSvgTextContentElement> &tree, int index) {
+        int currentIndex = 0;
+
+        // If there's only a single root element, don't bother searching.
+        auto contentElement = depth(tree) == 1? tree.depthFirstTailBegin(): findTextContentElementForIndex(tree, currentIndex, index, true);
+        if (contentElement == tree.depthFirstTailEnd()) return false;
+
+        bool suitableStartIndex = siblingCurrent(contentElement) == tree.childBegin()? index >= currentIndex: index > currentIndex;
+        bool suitableEndIndex = siblingCurrent(contentElement) == tree.childBegin()? true: index < currentIndex + contentElement->numChars(false);
+
+        if (suitableStartIndex && suitableEndIndex) {
+            KoSvgTextContentElement duplicate = KoSvgTextContentElement();
+            duplicate.text = contentElement->text;
+            int start = index - currentIndex;
+            int length = contentElement->numChars(false) - start;
+            int zero = 0;
+            duplicate.removeText(start, length);
+
+            // TODO: handle localtransforms better; annoyingly, this requires whitespace handling
+
+            if (siblingCurrent(contentElement) != tree.childBegin()
+                    && !contentElement->textPath
+                    && contentElement->textLength.isAuto
+                    && contentElement->localTransformations.isEmpty()) {
+                contentElement->removeText(zero, start);
+                duplicate.properties = contentElement->properties;
+                tree.insert(siblingCurrent(contentElement), duplicate);
+            } else {
+                KoSvgTextContentElement duplicate2 = KoSvgTextContentElement();
+                duplicate2.text = contentElement->text;
+                duplicate2.removeText(zero, start);
+                contentElement->text.clear();
+                duplicate.properties.inheritFrom(contentElement->properties);
+                duplicate2.properties.inheritFrom(contentElement->properties);
+                tree.insert(childBegin(contentElement), duplicate);
+                tree.insert(childEnd(contentElement), duplicate2);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * @brief cleanUp
+     * This cleans up the tree by...
+     * - Removing empty text elements that are not the root or text paths.
+     * - Merging sibling elements with similar properties.
+     * - Merging single children with parent if possible.
+     * @param tree -- tree to clean up
+     */
+    static void cleanUp(KisForest<KoSvgTextContentElement> &tree) {
+        for (auto it = tree.depthFirstTailBegin(); it != tree.depthFirstTailEnd(); it++) {
+            const int children = childCount(siblingCurrent(it));
+            if (children == 0) {
+
+                // Remove empty leafs that are not the root or text paths.
+                const int length = it->numChars(false);
+                if (length == 0 && siblingCurrent(it) != tree.childBegin() && !it->textPath) {
+                    tree.erase(siblingCurrent(it));
+                } else {
+                    // check if siblings are similar.
+                    auto siblingPrev = siblingCurrent(it);
+                    KoSvgText::UnicodeBidi bidi = KoSvgText::UnicodeBidi(it->properties.property(KoSvgTextProperties::UnicodeBidiId,
+                                                                                                 QVariant(KoSvgText::BidiNormal)).toInt());
+                    siblingPrev--;
+                    if (!isEnd(siblingPrev)
+                            && siblingPrev != siblingCurrent(it)
+                            && (siblingPrev->localTransformations.isEmpty() && it->localTransformations.isEmpty())
+                            && (!siblingPrev->textPath && !it->textPath)
+                            && (siblingPrev->textLength.isAuto && it->textLength.isAuto)
+                            && (siblingPrev->properties == it->properties)
+                            && (bidi != KoSvgText::BidiIsolate && bidi != KoSvgText::BidiIsolateOverride)) {
+                        // TODO: handle localtransforms better; annoyingly, this requires whitespace handling
+                        siblingPrev->text += it->text;
+                        tree.erase(siblingCurrent(it));
+                    }
+                }
+            } else if (children == 1) {
+                // merge single children into parents if possible.
+                auto child = childBegin(siblingCurrent(it));
+                if ((child->localTransformations.isEmpty() && it->localTransformations.isEmpty())
+                        && (!child->textPath && !it->textPath)
+                        && (child->textLength.isAuto && it->textLength.isAuto)
+                        && (!child->properties.hasNonInheritableProperties() || !it->properties.hasNonInheritableProperties())) {
+                    if (it->properties.hasNonInheritableProperties()) {
+                        KoSvgTextProperties props = it->properties;
+                        props.setAllButNonInheritableProperties(child->properties);
+                        child->properties = props;
+                    } else {
+                        child->properties.inheritFrom(it->properties);
+                    }
+                    tree.move(child, siblingCurrent(it));
+                    tree.erase(siblingCurrent(it));
+                }
+            }
+        }
+    }
 };
 
 #endif // KO_SVG_TEXT_SHAPE_P_H

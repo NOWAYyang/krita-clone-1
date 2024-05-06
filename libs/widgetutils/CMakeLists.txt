@@ -39,6 +39,7 @@ set(kritawidgetutils_LIB_SRCS
     kis_multipliers_double_slider_spinbox.cpp
     kis_spin_box_unit_manager.cpp
     kis_font_family_combo_box.cpp
+    KisFontFamilyValidator.cpp
     KisWrappableHBoxLayout.cpp
     KisPopupSelfActivatingLineEdit.cpp
     KisRecentFilesManager.cpp
@@ -46,7 +47,7 @@ set(kritawidgetutils_LIB_SRCS
     KisOptionButtonStrip.cpp
     KisRepaintDebugger.cpp
     KisMenuStyleDontCloseOnAlt.cpp
-    KisSpinBoxPluralHelper.cpp
+    KisSpinBoxI18nHelper.cpp
     KisScreenMigrationTracker.cpp
 
     config/kcolorscheme.cpp
@@ -83,6 +84,7 @@ set(kritawidgetutils_LIB_SRCS
     xmlgui/ktoggletoolbaraction.cpp
     xmlgui/ktoolbar.cpp
     xmlgui/ktoolbarhandler.cpp
+    xmlgui/KisToolBarStateModel.cpp
     xmlgui/kundoactions.cpp
     xmlgui/kxmlguibuilder.cpp
     xmlgui/kxmlguiclient.cpp
@@ -116,6 +118,8 @@ target_include_directories(kritawidgetutils
     PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/config>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/xmlgui>
+    PRIVATE
+    ${Qt5Gui_PRIVATE_INCLUDE_DIRS}
 )
 
 generate_export_header(kritawidgetutils BASE_NAME kritawidgetutils)

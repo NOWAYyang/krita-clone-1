@@ -10,6 +10,7 @@
 
 #include <KisGlobalResourcesInterface.h>
 
+#include <jxl/version.h>
 #include <jxl/color_encoding.h>
 #include <jxl/encode_cxx.h>
 #include <jxl/resizable_parallel_runner_cxx.h>
@@ -356,6 +357,11 @@ KisImportExportErrorCode JPEGXLExport::convert(KisDocument *document, QIODevice 
 {
     KIS_SAFE_ASSERT_RECOVER_RETURN_VALUE(io->isWritable(), ImportExportCodes::NoAccessToWrite);
 
+    dbgFile << QString("libjxl version: %1.%2.%3")
+                   .arg(JPEGXL_MAJOR_VERSION)
+                   .arg(JPEGXL_MINOR_VERSION)
+                   .arg(JPEGXL_PATCH_VERSION);
+
     KisImageSP image = document->savingImage();
     const QRect bounds = image->bounds();
 
@@ -634,9 +640,12 @@ KisImportExportErrorCode JPEGXLExport::convert(KisDocument *document, QIODevice 
 
         const ColorPrimaries primaries = cs->profile()->getColorPrimaries();
 
-        if ((cfg->getBool("lossless") && conversionPolicy == ConversionPolicy::KeepTheSame)
+        if ((cfg->getBool("lossless") && conversionPolicy == ConversionPolicy::KeepTheSame
+             && !cfg->getBool("forceCicpLossless"))
             || (!hasPrimaries && !(cs->colorModelId() == GrayAColorModelID)) || !isSupportedTRC) {
             const QByteArray profile = cs->profile()->rawData();
+
+            dbgFile << "Saving with ICC profile";
 
             if (JXL_ENC_SUCCESS
                 != JxlEncoderSetICCProfile(enc.get(), reinterpret_cast<const uint8_t *>(profile.constData()), static_cast<size_t>(profile.size()))) {
@@ -644,6 +653,8 @@ KisImportExportErrorCode JPEGXLExport::convert(KisDocument *document, QIODevice 
                 return ImportExportCodes::InternalError;
             }
         } else {
+            dbgFile << "Saving with CICP profile";
+
             if (cs->colorModelId() == GrayAColorModelID) {
                 // XXX: JXL can't parse custom white point for grayscale (yet) and returned as linear on roundtrip so
                 // let's use default D65 as whitepoint instead...
@@ -814,7 +825,33 @@ KisImportExportErrorCode JPEGXLExport::convert(KisDocument *document, QIODevice 
                                    : v >= 30 ? 0.1 + (100 - v) * 0.09
                                        : 53.0 / 3000.0 * v * v - 23.0 / 20.0 * v + 25.0;
             dbgFile << "libjxl distance equivalent: " << distance;
-            return JxlEncoderSetFrameDistance(frameSettings, distance) == JXL_ENC_SUCCESS;
+            if (JxlEncoderSetFrameDistance(frameSettings, distance) != JXL_ENC_SUCCESS) {
+                errFile << "JxlEncoderSetFrameDistance failed";
+                return false;
+            }
+#if JPEGXL_NUMERIC_VERSION >= JPEGXL_COMPUTE_NUMERIC_VERSION(0, 9, 0)
+            // Lossless alpha (extra channel), only available on libjxl 0.9.0+
+            if (!cfg->getBool("lossless")) {
+                if (cfg->getBool("losslessAlpha")) {
+                    if (JxlEncoderSetExtraChannelDistance(frameSettings,
+                                                          (cs->colorModelId() == CMYKAColorModelID) ? 1 : 0,
+                                                          0)
+                        != JXL_ENC_SUCCESS) {
+                        errFile << "JxlEncoderSetExtraChannelDistance failed";
+                        return false;
+                    }
+                } else {
+                    if (JxlEncoderSetExtraChannelDistance(frameSettings,
+                                                          (cs->colorModelId() == CMYKAColorModelID) ? 1 : 0,
+                                                          distance)
+                        != JXL_ENC_SUCCESS) {
+                        errFile << "JxlEncoderSetExtraChannelDistance failed";
+                        return false;
+                    }
+                }
+            }
+#endif
+            return true;
         };
 
         // XXX: Workaround for a buggy lossy F32.
@@ -832,14 +869,16 @@ KisImportExportErrorCode JPEGXLExport::convert(KisDocument *document, QIODevice 
         }();
 
         // XXX: Workaround for a buggy lossless patches. Set to disable instead.
-        // TODO Kampidh: revisit this when upstream got fixed.
+        // Patch only for libjxl under v0.9.0
         //
         // See: https://github.com/libjxl/libjxl/issues/2463
         const int setPatches = [&]() -> int {
+#if JPEGXL_NUMERIC_VERSION < JPEGXL_COMPUTE_NUMERIC_VERSION(0, 9, 0)
             if ((cfg->getInt("effort", 7) > 4) && !cfg->getBool("flattenLayers", true)) {
                 warnFile << "Using workaround for layer exports, disabling patches option on effort > 4";
                 return 0;
             }
+#endif
             return cfg->getInt("patches", -1);
         }();
 
@@ -890,8 +929,18 @@ KisImportExportErrorCode JPEGXLExport::convert(KisDocument *document, QIODevice 
     }
 
     {
-        if (image->animationInterface()->hasAnimation()
-            && cfg->getBool("haveAnimation", true)) {
+        const bool isAnimated = [&]() {
+            if (image->animationInterface()->hasAnimation() && cfg->getBool("haveAnimation", true)) {
+                KisLayerUtils::flattenImage(image, nullptr);
+                image->waitForDone();
+
+                const KisNodeSP projection = image->rootLayer()->firstChild();
+                return projection->isAnimated() && projection->hasEditablePaintDevice();
+            }
+            return false;
+        }();
+
+        if (isAnimated) {
             // Flatten the image, projections don't have keyframes.
             KisLayerUtils::flattenImage(image, nullptr);
             image->waitForDone();
@@ -1292,7 +1341,9 @@ KisPropertiesConfigurationSP JPEGXLExport::defaultConfiguration(const QByteArray
     cfg->setProperty("lossyQuality", 100);
     cfg->setProperty("forceModular", false);
     cfg->setProperty("modularSetVal", -1);
+    cfg->setProperty("losslessAlpha", false);
 
+    cfg->setProperty("forceCicpLossless", false);
     cfg->setProperty("floatingPointConversionOption", "KeepSame");
     cfg->setProperty("HLGnominalPeak", 1000.0);
     cfg->setProperty("HLGgamma", 1.2);

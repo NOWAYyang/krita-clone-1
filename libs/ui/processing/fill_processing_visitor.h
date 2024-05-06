@@ -41,6 +41,7 @@ public:
     void setStopGrowingAtDarkestPixel(bool stopGrowingAtDarkestPixel);
     void setFillThreshold(int fillThreshold);
     void setOpacitySpread(int opacitySpread);
+    void setCloseGap(int gap);
     void setRegionFillingMode(KisFillPainter::RegionFillingMode regionFillingMode);
     void setRegionFillingBoundaryColor(const KoColor &regionFillingBoundaryColor);
     void setContinuousFillMode(ContinuousFillMode continuousFillMode);
@@ -51,6 +52,7 @@ public:
     void setUseCustomBlendingOptions(bool useCustomBlendingOptions);
     void setCustomOpacity(int customOpacity);
     void setCustomCompositeOp(const QString &customCompositeOp);
+    void setOutDirtyRect(QSharedPointer<QRect> outDirtyRect);
     void setProgressHelper(QSharedPointer<ProgressHelper> progressHelper);
 
 private:
@@ -80,6 +82,7 @@ private:
     bool m_stopGrowingAtDarkestPixel;
     int m_fillThreshold;
     int m_opacitySpread;
+    int m_closeGap;
     KisFillPainter::RegionFillingMode m_regionFillingMode;
     KoColor m_regionFillingBoundaryColor;
 
@@ -93,6 +96,8 @@ private:
     bool m_useCustomBlendingOptions;
     int m_customOpacity;
     QString m_customCompositeOp;
+
+    QSharedPointer<QRect> m_outDirtyRect;
 
     QSharedPointer<ProgressHelper> m_progressHelper {nullptr};
 };

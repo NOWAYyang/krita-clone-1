@@ -46,12 +46,10 @@ KisSelectionDecoration::KisSelectionDecoration(QPointer<KisView>_view)
     : KisCanvasDecoration("selection", _view),
       m_signalCompressor(50 /*ms*/, KisSignalCompressor::FIRST_ACTIVE),
       m_offset(0),
-      m_mode(Ants),
-      m_migrationTracker(new KisScreenMigrationTracker(_view->mainWindow(), this))
+      m_mode(Ants)
 {
-    connect(m_migrationTracker, &KisScreenMigrationTracker::sigScreenOrResolutionChanged,
-            this, &KisSelectionDecoration::initializePens);
-    initializePens(m_migrationTracker->currentScreen());
+    initializePens();
+    connect(this->view()->canvasBase()->resourceManager(), SIGNAL(canvasResourceChanged(int, const QVariant&)), this, SLOT(slotCanvasResourcesChanged(int, const QVariant&)));
 
     connect(KisConfigNotifier::instance(), SIGNAL(configChanged()), SLOT(slotConfigChanged()));
     connect(KisImageConfigNotifier::instance(), SIGNAL(configChanged()), SLOT(slotConfigChanged()));
@@ -91,21 +89,13 @@ bool KisSelectionDecoration::selectionIsActive()
             selection->isVisible();
 }
 
-void KisSelectionDecoration::initializePens(QScreen *screen)
+void KisSelectionDecoration::initializePens()
 {
     KisPaintingTweaks::initAntsPen(&m_antsPen, &m_outlinePen,
                                    ANT_LENGTH, ANT_SPACE);
 
-    int penWidth = qRound(screen->devicePixelRatio());
-
-    if (penWidth > 1) {
-        m_antsPen.setWidth(penWidth);
-        m_outlinePen.setWidth(penWidth);
-    }
-    else {
-        m_antsPen.setCosmetic(true);
-        m_outlinePen.setCosmetic(true);
-    }
+    m_antsPen.setWidth(decorationThickness());
+    m_outlinePen.setWidth(decorationThickness());
 }
 
 void KisSelectionDecoration::selectionChanged()
@@ -170,6 +160,14 @@ void KisSelectionDecoration::slotConfigChanged()
     m_opacity = imageConfig.selectionOutlineOpacity();
     m_maskColor = imageConfig.selectionOverlayMaskColor();
     m_antialiasSelectionOutline = cfg.antialiasSelectionOutline();
+}
+
+void KisSelectionDecoration::slotCanvasResourcesChanged(int key, const QVariant &v)
+{
+    Q_UNUSED(v);
+    if (key == KoCanvasResource::DecorationThickness) {
+        initializePens();
+    }
 }
 
 void KisSelectionDecoration::antsAttackEvent()

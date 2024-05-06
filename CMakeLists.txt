@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16.0 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.19.0 FATAL_ERROR)
 
 set(SUPPORTED_LANGUAGES CXX C)
 
@@ -264,6 +264,8 @@ add_feature_info("Precompiled Headers" KRITA_ENABLE_PCH "precompiled headers mak
 
 option(DISABLE_PO_INSTALLATION "Disable installation of po files" OFF)
 
+option(USE_EXTERNAL_RAQM "Fetch Raqm dependency online instead of the embedded one" OFF)
+
 set(ADDRESS_SANITIZER_ENABLED FALSE)
 if (ECM_ENABLE_SANITIZERS MATCHES address)
     set(ADDRESS_SANITIZER_ENABLED TRUE)
@@ -403,6 +405,7 @@ find_package(KF5 ${MIN_FRAMEWORKS_VERSION} REQUIRED COMPONENTS
         CoreAddons
         GuiAddons
         I18n
+        ItemModels
         ItemViews
         WindowSystem
 )
@@ -449,9 +452,8 @@ QCoreApplication::setAttribute(Qt::AA_MSWindowsUseWinTabAPI);
     configure_file(config_use_qt_tablet_windows.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config_use_qt_tablet_windows.h)
 endif ()     
 
-
-set(CMAKE_REQUIRED_INCLUDES ${Qt5Core_INCLUDE_DIRS} ${Qt5Gui_INCLUDE_DIRS})
-set(CMAKE_REQUIRED_LIBRARIES ${Qt5Core_LIBRARIES} ${Qt5Gui_LIBRARIES})
+set(CMAKE_REQUIRED_INCLUDES ${Qt5Core_INCLUDE_DIRS} ${Qt5Gui_INCLUDE_DIRS} ${Qt5Widgets_INCLUDE_DIRS})
+set(CMAKE_REQUIRED_LIBRARIES ${Qt5Core_LIBRARIES} ${Qt5Gui_LIBRARIES} ${Qt5Widgets_LIBRARIES})
 
 CHECK_CXX_SOURCE_COMPILES("
 #include <QSurfaceFormat>
@@ -477,6 +479,17 @@ HAVE_HIGH_DPI_SCALE_FACTOR_ROUNDING_POLICY
 )
 configure_file(config-high-dpi-scale-factor-rounding-policy.h.in ${CMAKE_CURRENT_BINARY_DIR}/config-high-dpi-scale-factor-rounding-policy.h)
 
+CHECK_CXX_SOURCE_COMPILES("
+#include <QMdiArea>
+int main(int argc, char *argv[]) {
+QMdiArea area;
+area.setOption(QMdiArea::AlwaysShowSubwindowNameInTitleBar);
+}
+"
+HAVE_QMDIAREA_ALWAYS_SHOW_SUBWINDOW_TITLE
+)
+configure_file(config-qmdiarea-always-show-subwindow-title.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-qmdiarea-always-show-subwindow-title.h)
+
 if (WIN32)
     CHECK_CXX_SOURCE_COMPILES("
 #include <QtPlatformHeaders/QWindowsWindowFunctions>
@@ -487,6 +500,7 @@ QWindowsWindowFunctions::setHasBorderInFullScreenDefault(true);
     HAVE_SET_HAS_BORDER_IN_FULL_SCREEN_DEFAULT
     )
     configure_file(config-set-has-border-in-full-screen-default.h.in ${CMAKE_CURRENT_BINARY_DIR}/config-set-has-border-in-full-screen-default.h)
+
 endif (WIN32)
 
 unset(CMAKE_REQUIRED_INCLUDES)
@@ -526,7 +540,7 @@ if (Qt5QuickWidgets_FOUND)
 endif()
 
 
-if (NOT WIN32 AND NOT APPLE AND NOT ANDROID)
+if (NOT WIN32 AND NOT APPLE AND NOT ANDROID AND NOT HAIKU)
 
     find_package(Qt5 ${MIN_QT_VERSION} REQUIRED X11Extras)
 
@@ -746,10 +760,13 @@ endif()
 # set custom krita plugin installdir
 if (ANDROID)
     # use default ABI
-    if (NOT ANDROID_ABI)
+    if (NOT DEFINED ANDROID_ABI)
         set (ANDROID_ABI arm64-v8a)
     endif()
-    set (ANDROID_SDK_ROOT $ENV{ANDROID_SDK_ROOT})
+    if (NOT DEFINED ANDROID_SDK_ROOT)
+        message (FATAL_ERROR "ANDROID_SDK_ROOT argument is not set")
+    endif()
+
     set (KRITA_PLUGIN_INSTALL_DIR ${LIB_INSTALL_DIR})
     # set (DATA_INSTALL_DIR ${CMAKE_INSTALL_PREFIX}/assets)
 
@@ -771,10 +788,7 @@ endif()
 
 # FIXME: Still hardcoded
 if (ANDROID)
-    set (Boost_INCLUDE_DIR          ${CMAKE_CURRENT_BINARY_DIR}/i/${ANDROID_ABI}/include/boost-1_80)
-    set (Boost_LIBRARY_DIR          ${CMAKE_CURRENT_BINARY_DIR}/i/${ANDROID_ABI}/lib)
-    set (KF5_LIBRARIES              ${CMAKE_CURRENT_BINARY_DIR}/i/lib)
-
+    set (Boost_COMPILER clang)
     find_package(unwindstack REQUIRED)
 endif()
 
@@ -1056,7 +1070,12 @@ endif()
 ##
 ## Test for xsimd
 ##
-foreach(xsimd_version 8.1.0 9 10)
+## xsimd has `SameMajorVersion` compatibility option set
+## in `write_basic_package_version_file`, so we cannot just
+## write a version range in the find_package call. Instead we
+## should try all the supported versions manually
+##
+foreach(xsimd_version 8.1.0 9 10 11 12)
     if(NOT xsimd_FOUND)
         find_package(xsimd ${xsimd_version})
     endif()
@@ -1267,9 +1286,6 @@ if (ANDROID)
 
   # To assist stdcpp-path in deployment.json file
   set(ANDROID_SYSROOT_PREFIX "${ANDROID_TOOLCHAIN_ROOT}/sysroot/usr" CACHE STRING "" FORCE)
-
-  # otherwise ECM can't find the libs and throws a big error at us.
-  list (APPEND ECM_ADDITIONAL_FIND_ROOT_PATH ${KRITA_3rdparty_LIB_PREFIX})
 
   # copied regex from ECM's toolchain
   string(REGEX REPLACE "-(clang)?([0-9].[0-9])?$" "" ECM_ANDROID_STL_ARCH ${ANDROID_TOOLCHAIN_NAME})

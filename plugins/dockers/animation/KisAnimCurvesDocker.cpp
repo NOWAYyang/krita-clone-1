@@ -129,6 +129,7 @@ KisAnimCurvesDockerTitlebar::KisAnimCurvesDockerTitlebar(QWidget* parent) :
 
     sbValueRegister = new KisDoubleParseSpinBox(this);
     sbValueRegister->setPrefix(i18nc("Value (Keep short!)", "Val:"));
+    sbValueRegister->setToolTip(i18n("Value register"));
     sbValueRegister->setRange(-99000.f, 99000.f);
     widgetAreaLayout->addWidget(sbValueRegister);
 
@@ -143,12 +144,14 @@ KisAnimCurvesDockerTitlebar::KisAnimCurvesDockerTitlebar(QWidget* parent) :
     btnZoomHori = new KisZoomButton(this);
     btnZoomHori->setAutoRaise(true);
     btnZoomHori->setIcon(KisIconUtils::loadIcon("zoom-horizontal"));
+    btnZoomHori->setToolTip(i18n("Zoom horizontally"));
     btnZoomHori->setIconSize(QSize(22, 22));
     widgetAreaLayout->addWidget(btnZoomHori);
 
     btnZoomVert = new KisZoomButton(this);
     btnZoomVert->setAutoRaise(true);
     btnZoomVert->setIcon(KisIconUtils::loadIcon("zoom-vertical"));
+    btnZoomVert->setToolTip(i18n("Zoom vertically"));
     btnZoomVert->setIconSize(QSize(22, 22));
     widgetAreaLayout->addWidget(btnZoomVert);
 
@@ -657,7 +660,7 @@ void KisAnimCurvesDocker::slotAddAllEnabledKeys()
      * we should add a dropdown check-box set of actions that can
      * enable and disable keys. For now, we will just consider all channels
      * enabled. */
-    KUndo2Command* parentCMD = new KUndo2Command; //TODO: give undo name once out of string freeze...
+    KUndo2Command* parentCMD = new KUndo2Command(kundo2_i18n("Add Scalar Keyframes"));
 
     //This should eventually be a list of all currently enabled channels.
     QList<KoID> ids = {

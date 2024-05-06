@@ -137,7 +137,7 @@ KisShapeLayerCanvas::KisShapeLayerCanvas(const KoColorSpace *cs, KisDefaultBound
         : KisShapeLayerCanvasBase(parent)
         , m_projection(new KisPaintDevice(parent, cs, defaultBounds))
         , m_parentLayer(parent)
-        , m_asyncUpdateSignalCompressor(100, KisSignalCompressor::FIRST_INACTIVE)
+        , m_asyncUpdateSignalCompressor(25, KisSignalCompressor::FIRST_ACTIVE)
         , m_safeForcedConnection(std::bind(&KisShapeLayerCanvas::slotStartAsyncRepaint, this))
 {
     /**
@@ -154,7 +154,7 @@ KisShapeLayerCanvas::KisShapeLayerCanvas(const KisShapeLayerCanvas &rhs, KisShap
         : KisShapeLayerCanvasBase(rhs, parent)
         , m_projection(new KisPaintDevice(*rhs.m_projection))
         , m_parentLayer(parent)
-        , m_asyncUpdateSignalCompressor(100, KisSignalCompressor::FIRST_INACTIVE)
+        , m_asyncUpdateSignalCompressor(25, KisSignalCompressor::FIRST_ACTIVE)
         , m_safeForcedConnection(std::bind(&KisShapeLayerCanvas::slotStartAsyncRepaint, this))
 {
     /**
@@ -421,8 +421,10 @@ void KisShapeLayerCanvas::repaint()
     QImage image(MASK_IMAGE_WIDTH, MASK_IMAGE_HEIGHT, QImage::Format_ARGB32);
     QPainter tempPainter(&image);
 
-    tempPainter.setRenderHint(QPainter::Antialiasing);
-    tempPainter.setRenderHint(QPainter::TextAntialiasing);
+    if(m_parentLayer->antialiased()) {
+        tempPainter.setRenderHint(QPainter::Antialiasing);
+        tempPainter.setRenderHint(QPainter::TextAntialiasing);
+    }
 
     quint8 * dstData = new quint8[MASK_IMAGE_WIDTH * MASK_IMAGE_HEIGHT * m_projection->pixelSize()];
 

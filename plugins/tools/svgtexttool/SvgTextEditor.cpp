@@ -54,6 +54,7 @@
 #include <KoColorPopupAction.h>
 #include <svg/SvgUtil.h>
 
+#include <KisSpinBoxI18nHelper.h>
 #include <KisScreenColorSampler.h>
 #include <kis_icon.h>
 #include <kis_config.h>
@@ -246,7 +247,6 @@ SvgTextEditor::SvgTextEditor(QWidget *parent, Qt::WindowFlags flags)
     m_textEditorWidget.setupUi(m_page);
     setCentralWidget(m_page);
 
-    m_textEditorWidget.chkVertical->setVisible(false);
 #ifndef Q_OS_WIN
     KCharSelect *charSelector = new KCharSelect(m_charSelectDialog, 0, KCharSelect::AllGuiElements);
     m_charSelectDialog->setMainWidget(charSelector);
@@ -379,7 +379,9 @@ void SvgTextEditor::setInitialShape(KoSvgTextShape *shape)
             m_textEditorWidget.svgStylesEdit->setPlainText(styles);
             m_textEditorWidget.svgTextEdit->document()->setModified(false);
 
-            if (shape->isRichTextPreferred() &&
+            /// Todo: remove this bool when removing rich text editor.
+            bool richtextPreferred = false;
+            if (richtextPreferred &&
                 converter.convertSvgToDocument(svg, doc)) {
 
                 m_textEditorWidget.richTextEdit->setDocument(doc);
@@ -428,9 +430,9 @@ void SvgTextEditor::save()
                     qWarning()<<"new converter doesn't work!";
             }
             m_textEditorWidget.richTextEdit->document()->setModified(false);
-            emit textUpdated(m_shape, svg, styles, true);
+            emit textUpdated(m_shape, svg, styles);
         } else if (isSvgSourceEditorTabActive()) {
-            emit textUpdated(m_shape, m_textEditorWidget.svgTextEdit->document()->toPlainText(), m_textEditorWidget.svgStylesEdit->document()->toPlainText(), false);
+            emit textUpdated(m_shape, m_textEditorWidget.svgTextEdit->document()->toPlainText(), m_textEditorWidget.svgStylesEdit->document()->toPlainText());
             m_textEditorWidget.svgTextEdit->document()->setModified(false);
         }
     }
@@ -1575,7 +1577,7 @@ void SvgTextEditor::createActions()
     spnLineHeight->setToolTip(i18n("Line height"));
     spnLineHeight->setRange(-1.0, 1000.0);
     spnLineHeight->setSingleStep(10.0);
-    spnLineHeight->setSuffix(i18n("%"));
+    KisSpinBoxI18nHelper::setText(spnLineHeight, i18nc("{n} is the number value, % is the percent sign", "{n}%"));
     spnLineHeight->setSpecialValueText(i18nc("Default line height for text", "Normal"));
     connect(spnLineHeight, SIGNAL(valueChanged(double)), SLOT(setLineHeight(double)));
     lineHeightLayout->addWidget(spnLineHeight);

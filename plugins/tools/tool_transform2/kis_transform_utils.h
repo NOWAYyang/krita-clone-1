@@ -83,8 +83,7 @@ public:
 
     static KisTransformWorker createTransformWorker(const ToolTransformArgs &config,
                                                     KisPaintDeviceSP device,
-                                                    KoUpdaterPtr updater,
-                                                    QVector3D *transformedCenter /* OUT */);
+                                                    KoUpdaterPtr updater);
 
     static void transformDevice(const ToolTransformArgs &config,
                                 KisPaintDeviceSP device,
@@ -98,7 +97,8 @@ public:
     static void transformDeviceWithCroppedDst(const ToolTransformArgs &config,
                                               KisPaintDeviceSP srcDevice,
                                               KisPaintDeviceSP dstDevice,
-                                              KisProcessingVisitor::ProgressHelper *helper);
+                                              KisProcessingVisitor::ProgressHelper *helper,
+                                              bool forceSubPixelTranslation);
 
     static QRect needRect(const ToolTransformArgs &config,
                           const QRect &rc,

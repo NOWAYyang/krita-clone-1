@@ -36,6 +36,7 @@
 #include <canvas/kis_canvas2.h>
 #include <widgets/kis_cmb_composite.h>
 #include <kis_slider_spin_box.h>
+#include <kis_canvas_resource_provider.h>
 #include <kis_cursor.h>
 #include <kis_color_filter_combo.h>
 #include <KisAngleSelector.h>
@@ -60,6 +61,7 @@
 #include <kis_shape_controller.h>
 #include <kis_image_animation_interface.h>
 #include <kis_canvas_resource_provider.h>
+#include <KisSpinBoxI18nHelper.h>
 
 #include "kis_icon_utils.h"
 
@@ -70,10 +72,15 @@ KisToolFill::KisToolFill(KoCanvasBase * canvas)
     , m_referenceNodeList(nullptr)
     , m_previousTime(0)
     , m_compressorFillUpdate(150, KisSignalCompressor::FIRST_ACTIVE)
+    , m_dirtyRect(nullptr)
     , m_fillStrokeId(nullptr)
 {
     setObjectName("tool_fill");
     connect(&m_compressorFillUpdate, SIGNAL(timeout()), SLOT(slotUpdateFill()));
+
+    KisCanvas2 *kritaCanvas = dynamic_cast<KisCanvas2*>(canvas);
+
+    connect(kritaCanvas->viewManager()->canvasResourceProvider(), SIGNAL(sigEffectiveCompositeOpChanged()), SLOT(resetCursorStyle()));
 }
 
 KisToolFill::~KisToolFill()
@@ -82,7 +89,11 @@ KisToolFill::~KisToolFill()
 
 void KisToolFill::resetCursorStyle()
 {
-    KisToolPaint::resetCursorStyle();
+    if (isEraser() && !m_useCustomBlendingOptions) {
+        useCursor(KisCursor::load("tool_fill_eraser_cursor.png", 6, 6));
+    } else {
+        KisToolPaint::resetCursorStyle();
+    }
 
     overrideCursorIfNotEditable();
 }
@@ -166,11 +177,14 @@ void KisToolFill::beginPrimaryAction(KoPointerEvent *event)
     m_seedPoints.append(lastImagePosition);
     beginFilling(lastImagePosition);
     m_isFilling = true;
+
+    slotUpdateFill();
 }
 
 void KisToolFill::continuePrimaryAction(KoPointerEvent *event)
 {
-    if (!m_isFilling || m_effectiveFillMode != FillMode_FillContiguousRegion) {
+    if (!m_isFilling || m_effectiveFillMode != FillMode_FillContiguousRegion ||
+        m_continuousFillMode == ContinuousFillMode_DoNotUse) {
         return;
     }
     
@@ -196,7 +210,6 @@ void KisToolFill::endPrimaryAction(KoPointerEvent *)
 {
     if (m_isFilling) {
         m_compressorFillUpdate.stop();
-        slotUpdateFill();
         endFilling();
     }
 
@@ -318,6 +331,7 @@ void KisToolFill::beginFilling(const QPoint &seedPoint)
         m_fillMask = new KisSelection;
     }
 
+    m_dirtyRect.reset(new QRect);
     m_transform.reset();
     m_transform.rotate(m_patternRotation);
     const qreal normalizedScale = m_patternScale * 0.01;
@@ -354,6 +368,7 @@ void KisToolFill::addFillingOperation(const QVector<QPoint> &seedPoints)
                                  m_opacitySpread == 100 &&
                                  m_useSelectionAsBoundary == false &&
                                  !m_antiAlias && m_sizemod == 0 && m_feather == 0 &&
+                                 m_closeGap == 0 &&
                                  m_reference == Reference_CurrentLayer;
 
         visitor->setSeedPoints(seedPoints);
@@ -376,6 +391,7 @@ void KisToolFill::addFillingOperation(const QVector<QPoint> &seedPoints)
         }
         visitor->setFillThreshold(m_threshold);
         visitor->setOpacitySpread(m_opacitySpread);
+        visitor->setCloseGap(m_closeGap);
         visitor->setUseSelectionAsBoundary(m_useSelectionAsBoundary);
         visitor->setAntiAlias(m_antiAlias);
         visitor->setSizeMod(m_sizemod);
@@ -390,6 +406,7 @@ void KisToolFill::addFillingOperation(const QVector<QPoint> &seedPoints)
             visitor->setContinuousFillMask(m_fillMask);
             visitor->setContinuousFillReferenceColor(m_referenceColor);
         }
+        visitor->setOutDirtyRect(m_dirtyRect);
 
         image()->addJob(
             m_fillStrokeId,
@@ -445,6 +462,7 @@ void KisToolFill::addFillingOperation(const QVector<QPoint> &seedPoints)
                 visitor->setCustomOpacity(customOpacity);
                 visitor->setCustomCompositeOp(m_customCompositeOp);
             }
+            visitor->setOutDirtyRect(m_dirtyRect);
             visitor->setProgressHelper(progressHelper);
 
             image()->addJob(
@@ -467,7 +485,7 @@ void KisToolFill::addUpdateOperation()
     image()->addJob(
         m_fillStrokeId,
         new KisStrokeStrategyUndoCommandBased::Data(
-            KUndo2CommandSP(new KisUpdateCommand(currentNode(), image()->bounds(), image().data())),
+            KUndo2CommandSP(new KisUpdateCommand(currentNode(), m_dirtyRect, image().data())),
             false,
             KisStrokeJobData::SEQUENTIAL,
             KisStrokeJobData::EXCLUSIVE
@@ -484,6 +502,7 @@ void KisToolFill::endFilling()
     image()->endStroke(m_fillStrokeId);
     m_fillStrokeId = nullptr;
     m_fillMask = nullptr;
+    m_dirtyRect = nullptr;
 }
 
 void KisToolFill::slotUpdateFill()
@@ -526,16 +545,18 @@ QWidget* KisToolFill::createOptionWidget()
     m_sliderPatternScale = new KisDoubleSliderSpinBox;
     m_sliderPatternScale->setRange(0, 10000, 2);
     m_sliderPatternScale->setSoftMaximum(500);
-    m_sliderPatternScale->setPrefix(i18nc("The pattern 'scale' spinbox prefix in fill tool options", "Scale: "));
-    m_sliderPatternScale->setSuffix(i18n("%"));
+    KisSpinBoxI18nHelper::setText(
+        m_sliderPatternScale,
+        i18nc("The pattern 'scale' spinbox in fill tool options; {n} is the number value, % is the percent sign",
+              "Scale: {n}%"));
     m_angleSelectorPatternRotation = new KisAngleSelector;
     m_angleSelectorPatternRotation->setFlipOptionsMode(KisAngleSelector::FlipOptionsMode_ContextMenu);
     m_angleSelectorPatternRotation->setIncreasingDirection(KisAngleGauge::IncreasingDirection_Clockwise);
     m_checkBoxCustomBlendingOptions = new QCheckBox(i18n("Use custom blending options"));
     m_sliderCustomOpacity = new KisSliderSpinBox;
     m_sliderCustomOpacity->setRange(0, 100);
-    m_sliderCustomOpacity->setPrefix(i18n("Opacity: "));
-    m_sliderCustomOpacity->setSuffix(i18n("%"));
+    KisSpinBoxI18nHelper::setText(m_sliderCustomOpacity,
+                                  i18nc("{n} is the number value, % is the percent sign", "Opacity: {n}%"));
     m_comboBoxCustomCompositeOp = new KisCompositeOpComboBox;
 
     KisOptionButtonStrip *optionButtonStripContiguousFillMode = new KisOptionButtonStrip;
@@ -549,9 +570,17 @@ QWidget* KisToolFill::createOptionWidget()
     m_sliderThreshold->setPrefix(i18nc("The 'threshold' spinbox prefix in fill tool options", "Threshold: "));
     m_sliderThreshold->setRange(1, 100);
     m_sliderSpread = new KisSliderSpinBox;
-    m_sliderSpread->setPrefix(i18nc("The 'spread' spinbox prefix in fill tool options", "Spread: "));
-    m_sliderSpread->setSuffix(i18n("%"));
     m_sliderSpread->setRange(0, 100);
+    KisSpinBoxI18nHelper::setText(
+        m_sliderSpread,
+        i18nc("The 'spread' spinbox in fill tool options; {n} is the number value, % is the percent sign",
+              "Spread: {n}%"));
+
+    m_sliderCloseGap = new KisSliderSpinBox;
+    m_sliderCloseGap->setPrefix(i18nc("The 'close gap' spinbox prefix in fill tool options", "Close Gap: "));
+    m_sliderCloseGap->setRange(0, 32);
+    m_sliderCloseGap->setSuffix(i18n(" px"));
+
     m_checkBoxSelectionAsBoundary =
         new QCheckBox(
             i18nc("The 'use selection as boundary' checkbox in fill tool to use selection borders as boundary when filling",
@@ -564,7 +593,8 @@ QWidget* KisToolFill::createOptionWidget()
     KisOptionCollectionWidget *containerGrow = new KisOptionCollectionWidget;
     m_sliderGrow = new KisSliderSpinBox;
     m_sliderGrow->setPrefix(i18nc("The 'grow/shrink' spinbox prefix in fill tool options", "Grow: "));
-    m_sliderGrow->setRange(-40, 40);
+    m_sliderGrow->setRange(-400, 400);
+    m_sliderGrow->setSoftRange(-40, 40);
     m_sliderGrow->setSuffix(i18n(" px"));
     m_buttonStopGrowingAtDarkestPixel = new QToolButton;
     m_buttonStopGrowingAtDarkestPixel->setAutoRaise(true);
@@ -575,7 +605,8 @@ QWidget* KisToolFill::createOptionWidget()
     containerGrow->setOrientation(Qt::Horizontal);
     m_sliderFeather = new KisSliderSpinBox;
     m_sliderFeather->setPrefix(i18nc("The 'feather' spinbox prefix in fill tool options", "Feather: "));
-    m_sliderFeather->setRange(0, 40);
+    m_sliderFeather->setRange(0, 400);
+    m_sliderFeather->setSoftRange(0, 40);
     m_sliderFeather->setSuffix(i18n(" px"));
 
     KisOptionButtonStrip *optionButtonStripReference = new KisOptionButtonStrip;
@@ -594,6 +625,8 @@ QWidget* KisToolFill::createOptionWidget()
 
     KisOptionButtonStrip *optionButtonStripDragFill =
         new KisOptionButtonStrip;
+    m_buttonDragFillDoNotUse = optionButtonStripDragFill->addButton(
+        KisIconUtils::loadIcon("dialog-cancel"));
     m_buttonDragFillAny = optionButtonStripDragFill->addButton(
         KisIconUtils::loadIcon("different-regions"));
     m_buttonDragFillSimilar = optionButtonStripDragFill->addButton(
@@ -621,6 +654,7 @@ QWidget* KisToolFill::createOptionWidget()
     m_buttonContiguousFillBoundaryColor->setToolTip(i18n("Boundary color"));
     m_sliderThreshold->setToolTip(i18n("Set the color similarity tolerance of the fill. Increasing threshold increases the range of similar colors to be filled."));
     m_sliderSpread->setToolTip(i18n("Set the extent of the opaque portion of the fill. Decreasing spread decreases opacity of fill areas depending on color similarity."));
+    m_sliderCloseGap->setToolTip(i18n("Close gaps in lines up to the set amount"));
     m_checkBoxSelectionAsBoundary->setToolTip(i18n("Set if the contour of the active selection should be treated as a boundary when filling the region"));
 
     m_checkBoxAntiAlias->setToolTip(i18n("Smooths the edges of the fill"));
@@ -632,6 +666,7 @@ QWidget* KisToolFill::createOptionWidget()
     m_buttonReferenceAll->setToolTip(i18n("Fill regions found from the merging of all layers"));
     m_buttonReferenceLabeled->setToolTip(i18n("Fill regions found from the merging of layers with specific color labels"));
 
+    m_buttonDragFillDoNotUse->setToolTip(i18n("Dragging will not fill different regions"));
     m_buttonDragFillAny->setToolTip(i18n("Dragging will fill regions of any color"));
     m_buttonDragFillSimilar->setToolTip(i18n("Dragging will fill only regions similar in color to the initial region (useful for filling line-art)"));
 
@@ -681,6 +716,7 @@ QWidget* KisToolFill::createOptionWidget()
     sectionRegionExtent->setWidgetVisible("buttonContiguousFillBoundaryColor", false);
     sectionRegionExtent->appendWidget("sliderThreshold", m_sliderThreshold);
     sectionRegionExtent->appendWidget("sliderSpread", m_sliderSpread);
+    sectionRegionExtent->appendWidget("sliderCloseGap", m_sliderCloseGap);
     sectionRegionExtent->appendWidget("checkBoxSelectionAsBoundary", m_checkBoxSelectionAsBoundary);
     m_optionWidget->appendWidget("sectionRegionExtent", sectionRegionExtent);
 
@@ -713,6 +749,7 @@ QWidget* KisToolFill::createOptionWidget()
         m_buttonWhatToFillSimilar->setChecked(true);
         m_optionWidget->setWidgetVisible("sectionDragFill", false);
         sectionRegionExtent->setWidgetVisible("checkBoxSelectionAsBoundary", false);
+        sectionRegionExtent->setWidgetVisible("sliderCloseGap", false);
     }
     sectionRegionExtent->setPrimaryWidgetVisible(m_fillMode == FillMode_FillContiguousRegion);
     if (m_fillType == FillType_FillWithBackgroundColor) {
@@ -742,6 +779,7 @@ QWidget* KisToolFill::createOptionWidget()
     m_buttonContiguousFillBoundaryColor->setColor(m_contiguousFillBoundaryColor);
     m_sliderThreshold->setValue(m_threshold);
     m_sliderSpread->setValue(m_opacitySpread);
+    m_sliderCloseGap->setValue(m_closeGap);
     m_checkBoxSelectionAsBoundary->setChecked(m_useSelectionAsBoundary);
     m_checkBoxAntiAlias->setChecked(m_antiAlias);
     m_sliderGrow->setValue(m_sizemod);
@@ -753,7 +791,9 @@ QWidget* KisToolFill::createOptionWidget()
         m_buttonReferenceLabeled->setChecked(true);
         sectionReference->setWidgetVisible("widgetLabels", true);
     }
-    if (m_continuousFillMode == ContinuousFillMode_FillSimilarRegions) {
+    if (m_continuousFillMode == ContinuousFillMode_DoNotUse) {
+        m_buttonDragFillDoNotUse->setChecked(true);
+    } else if (m_continuousFillMode == ContinuousFillMode_FillSimilarRegions) {
         m_buttonDragFillSimilar->setChecked(true);
     }
     m_widgetLabels->setSelection(m_selectedColorLabels);
@@ -788,6 +828,7 @@ QWidget* KisToolFill::createOptionWidget()
             SLOT(slot_buttonContiguousFillBoundaryColor_changed(const KoColor&)));
     connect(m_sliderThreshold, SIGNAL(valueChanged(int)), SLOT(slot_sliderThreshold_valueChanged(int)));
     connect(m_sliderSpread, SIGNAL(valueChanged(int)), SLOT(slot_sliderSpread_valueChanged(int)));
+    connect(m_sliderCloseGap, SIGNAL(valueChanged(int)), SLOT(slot_sliderCloseGap_valueChanged(int)));
     connect(m_checkBoxSelectionAsBoundary,
             SIGNAL(toggled(bool)),
             SLOT(slot_checkBoxSelectionAsBoundary_toggled(bool)));
@@ -861,6 +902,7 @@ void KisToolFill::loadConfiguration()
     m_contiguousFillBoundaryColor = loadContiguousFillBoundaryColorFromConfig();
     m_threshold = m_configGroup.readEntry<int>("thresholdAmount", 8);
     m_opacitySpread = m_configGroup.readEntry<int>("opacitySpread", 100);
+    m_closeGap = m_configGroup.readEntry<int>("closeGapAmount", 0);
     m_useSelectionAsBoundary = m_configGroup.readEntry<bool>("useSelectionAsBoundary", true);
     m_antiAlias = m_configGroup.readEntry<bool>("antiAlias", false);
     m_sizemod = m_configGroup.readEntry<int>("growSelection", 0);
@@ -899,7 +941,9 @@ void KisToolFill::loadConfiguration()
     }
     {
         const QString continuousFillModeStr = m_configGroup.readEntry<QString>("continuousFillMode", "fillAnyRegion");
-        if (continuousFillModeStr == "fillSimilarRegions") {
+        if (continuousFillModeStr == "doNotUse") {
+            m_continuousFillMode = ContinuousFillMode_DoNotUse;
+        } else if (continuousFillModeStr == "fillSimilarRegions") {
             m_continuousFillMode = ContinuousFillMode_FillSimilarRegions;
         } else {
             m_continuousFillMode = ContinuousFillMode_FillAnyRegion;
@@ -949,6 +993,8 @@ void KisToolFill::slot_optionButtonStripWhatToFill_buttonToggled(
         m_optionWidget->widgetAs<KisOptionCollectionWidgetWithHeader*>("sectionRegionExtent")
             ->setWidgetVisible("buttonContiguousFillBoundaryColor", m_contiguousFillMode == ContiguousFillMode_BoundaryFill);
         m_optionWidget->widgetAs<KisOptionCollectionWidgetWithHeader*>("sectionRegionExtent")
+            ->setWidgetVisible("sliderCloseGap", true);
+        m_optionWidget->widgetAs<KisOptionCollectionWidgetWithHeader*>("sectionRegionExtent")
             ->setWidgetVisible("checkBoxSelectionAsBoundary", true);
         m_fillMode = FillMode_FillContiguousRegion;
         m_configGroup.writeEntry("whatToFill", "fillContiguousRegion");
@@ -961,6 +1007,8 @@ void KisToolFill::slot_optionButtonStripWhatToFill_buttonToggled(
             ->setPrimaryWidgetVisible(false);
         m_optionWidget->widgetAs<KisOptionCollectionWidgetWithHeader*>("sectionRegionExtent")
             ->setWidgetVisible("buttonContiguousFillBoundaryColor", false);
+        m_optionWidget->widgetAs<KisOptionCollectionWidgetWithHeader*>("sectionRegionExtent")
+            ->setWidgetVisible("sliderCloseGap", false);
         m_optionWidget->widgetAs<KisOptionCollectionWidgetWithHeader*>("sectionRegionExtent")
             ->setWidgetVisible("checkBoxSelectionAsBoundary", false);
         m_fillMode = FillMode_FillSimilarRegions;
@@ -1094,6 +1142,15 @@ void KisToolFill::slot_sliderSpread_valueChanged(int value)
     m_configGroup.writeEntry("opacitySpread", value);
 }
 
+void KisToolFill::slot_sliderCloseGap_valueChanged(int value)
+{
+    if (value == m_closeGap) {
+        return;
+    }
+    m_closeGap = value;
+    m_configGroup.writeEntry("closeGapAmount", value);
+}
+
 void KisToolFill::slot_checkBoxSelectionAsBoundary_toggled(bool checked)
 {
     if (checked == m_useSelectionAsBoundary) {
@@ -1188,11 +1245,17 @@ void KisToolFill::slot_optionButtonStripDragFill_buttonToggled(
         return;
     }
     m_continuousFillMode = button == m_buttonDragFillAny
-                                     ? ContinuousFillMode_FillAnyRegion
-                                     : ContinuousFillMode_FillSimilarRegions;
+                            ? ContinuousFillMode_FillAnyRegion
+                            : button == m_buttonDragFillDoNotUse
+                                ? ContinuousFillMode_DoNotUse
+                                : ContinuousFillMode_FillSimilarRegions;
     m_configGroup.writeEntry(
         "continuousFillMode",
-        button == m_buttonDragFillAny ? "fillAnyRegion" : "fillSimilarRegions"
+        button == m_buttonDragFillAny
+            ? "fillAnyRegion"
+            : button == m_buttonDragFillDoNotUse
+                ? "doNotUse"
+                : "fillSimilarRegions"
     );
 }
 
@@ -1207,6 +1270,7 @@ void KisToolFill::slot_buttonReset_clicked()
     m_comboBoxCustomCompositeOp->selectCompositeOp(KoID(COMPOSITE_OVER));
     m_sliderThreshold->setValue(8);
     m_sliderSpread->setValue(100);
+    m_sliderCloseGap->setValue(0);
     m_checkBoxSelectionAsBoundary->setChecked(true);
     m_checkBoxAntiAlias->setChecked(false);
     m_sliderGrow->setValue(0);

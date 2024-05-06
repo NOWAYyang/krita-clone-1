@@ -226,8 +226,7 @@ enum BaselineShiftMode {
     ShiftNone, ///< No shift.
     ShiftSub, ///< Use parent font metric for 'subscript'.
     ShiftSuper, ///< Use parent font metric for 'superscript'.
-    ShiftPercentage ///< Percentage of the current fontsize.
-    // note: we convert all the <length> values into the relative font values!
+    ShiftLengthPercentage ///< Css Length Percentage, percentage is em.
 };
 
 enum LengthAdjust {
@@ -346,6 +345,50 @@ Q_DECLARE_FLAGS(HangingPunctuations, HangingPunctuation)
 Q_DECLARE_OPERATORS_FOR_FLAGS(HangingPunctuations)
 
 /**
+ * CssLengthPercentage is a struct that represents the CSS length-percentage,
+ * which is Css' way of saying that an attribute can be either a length (which
+ * are unit-based, including font-relative units) or a percentage (which is
+ * relative to a value on a case-by-case basis).
+ *
+ * Most percentages in SVG are viewport based, which we just resolve during
+ * parsing, because KoShapes do not know anything about the doc they're in. A
+ * handful are font-size based, which we resolve to em, and this is also what
+ * this struct defaults to. A very small subset (text-indent and text path
+ * start-offset) are relative to other things, and these are solved during
+ * text-layout.
+ *
+ * We currently use this for both Lengths and LengthPercentages (always saving
+ * as EM when it is a Length, in the case of TabSize). Whether and how a
+ * percentage should be resolved is defined in the CSS specs in the section a
+ * given property is specified.
+ */
+struct CssLengthPercentage : public boost::equality_comparable<CssLengthPercentage> {
+    enum UnitType {
+        Absolute, ///< Pt, everything needs to be converted to pt for this to work.
+        Percentage, /// 0 to 1.0
+        Em, /// multiply by Font-size
+        Ex, /// multiply by font-x-height.
+    };
+
+    CssLengthPercentage() {}
+    CssLengthPercentage(qreal value, UnitType unit = Absolute): value(value), unit(unit) {}
+
+    qreal value = 0.0;
+    UnitType unit = Absolute;
+
+    void convertToAbsolute(const qreal fontSizeInPt, const qreal fontXHeightInPt, const UnitType percentageUnit = Em);
+
+    bool operator==(const CssLengthPercentage & other) const {
+        return qFuzzyCompare(value, other.value) && unit == other.unit;
+    }
+};
+
+QDebug KRITAFLAKE_EXPORT operator<<(QDebug dbg, const KoSvgText::CssLengthPercentage &value);
+
+// Not all properties support percentage, so this ensures % is saved as em as a fallback.
+QString writeLengthPercentage(const CssLengthPercentage &length, bool percentageAsEm = false);
+
+/**
  * AutoValue represents the "auto-or-real" values used in SVG
  *
  * Some SVG attributes can be set to either "auto" or some floating point
@@ -362,11 +405,30 @@ struct AutoValue : public boost::equality_comparable<AutoValue>
     qreal customValue = 0.0;
 
     bool operator==(const AutoValue & other) const {
-        return isAuto == other.isAuto && (isAuto || customValue == other.customValue);
+        return isAuto == other.isAuto && (isAuto || qFuzzyCompare(customValue, other.customValue));
     }
 };
 
+struct AutoLengthPercentage : public boost::equality_comparable<AutoLengthPercentage>
+{
+    AutoLengthPercentage() {}
+    AutoLengthPercentage(CssLengthPercentage _length)
+        : isAuto(false), length(_length) {}
+    AutoLengthPercentage(qreal _customValue, CssLengthPercentage::UnitType unit = CssLengthPercentage::Absolute)
+        : isAuto(false), length(_customValue, unit) {}
+
+    bool isAuto = true;
+    CssLengthPercentage length;
+
+    bool operator==(const AutoLengthPercentage & other) const {
+        return isAuto == other.isAuto && (isAuto || length == other.length);
+    }
+};
+
+
+
 QDebug KRITAFLAKE_EXPORT operator<<(QDebug dbg, const KoSvgText::AutoValue &value);
+QDebug KRITAFLAKE_EXPORT operator<<(QDebug dbg, const KoSvgText::AutoLengthPercentage &value);
 
 inline QVariant fromAutoValue(const KoSvgText::AutoValue &value) {
     return QVariant::fromValue(value);
@@ -376,6 +438,8 @@ AutoValue parseAutoValueX(const QString &value, const SvgLoadingContext &context
 AutoValue parseAutoValueY(const QString &value, const SvgLoadingContext &context, const QString &autoKeyword = "auto");
 AutoValue parseAutoValueXY(const QString &value, const SvgLoadingContext &context, const QString &autoKeyword = "auto");
 AutoValue parseAutoValueAngular(const QString &value, const SvgLoadingContext &context, const QString &autoKeyword = "auto");
+
+AutoLengthPercentage parseAutoLengthPercentageXY(const QString &value, const SvgLoadingContext &context, const QString &autoKeyword = "auto", QRectF bbox = QRectF(), bool percentageIsViewPort = true);
 
 WritingMode parseWritingMode(const QString &value);
 Direction parseDirection(const QString &value);
@@ -442,6 +506,9 @@ TextPathSide parseTextPathSide(const QString &value);
 
 QString writeAutoValue(const AutoValue &value, const QString &autoKeyword = "auto");
 
+// Not all properties support percentages, so in that case, save percentage as em.
+QString writeAutoLengthPercentage(const AutoLengthPercentage &value, const QString &autoKeyword = "auto", bool percentageToEm = false);
+
 QString writeWritingMode(WritingMode value, bool svg1_1 = false);
 QString writeDirection(Direction value);
 QString writeUnicodeBidi(UnicodeBidi value);
@@ -449,7 +516,7 @@ QString writeTextOrientation(TextOrientation orientation);
 QString writeTextAnchor(TextAnchor value);
 QString writeDominantBaseline(Baseline value);
 QString writeAlignmentBaseline(Baseline value);
-QString writeBaselineShiftMode(BaselineShiftMode value, qreal portion);
+QString writeBaselineShiftMode(BaselineShiftMode value, CssLengthPercentage shift);
 QString writeLengthAdjust(LengthAdjust value);
 
 QString writeTextPathMethod(TextPathMethod value);
@@ -523,14 +590,12 @@ QString writeTextTransform(TextTransformInfo textTransform);
 struct TextIndentInfo : public boost::equality_comparable<TextIndentInfo> {
     TextIndentInfo() = default;
 
-    qreal value = 0.0; ///< The indentation length or percentage.
-    bool isPercentage = false; ///< Interpret the value as a percentage of the
-                               ///< total run length of a box.
+    CssLengthPercentage length;
     bool hanging = false; ///< Flip the lines to which text-indent is applied.
     bool eachLine = false; ///< Apply the text-indent to each line following a hardbreak.
     bool operator==(const TextIndentInfo &rhs) const
     {
-        return (value == rhs.value) && (isPercentage == rhs.isPercentage) && (hanging == rhs.hanging) && (eachLine == rhs.eachLine);
+        return (length == rhs.length) && (hanging == rhs.hanging) && (eachLine == rhs.eachLine);
     }
 };
 
@@ -545,11 +610,13 @@ struct TabSizeInfo : public boost::equality_comparable<TabSizeInfo> {
     qreal value = 8; ///< A length or a number. Length is currently marked 'at-risk'.
     bool isNumber = true; ///< Multiply by width of 'space' character, including
                           ///< word- and letter-spacing.
+    CssLengthPercentage length;
     qreal extraSpacing = 0.0; ///< Extra spacing due word or letter-spacing. Not
                               ///< written to css and only used during layout.
     bool operator==(const TabSizeInfo &rhs) const
     {
-        return (value == rhs.value) && (isNumber == rhs.isNumber);
+        bool val = isNumber? qFuzzyCompare(value, rhs.value): length == rhs.length;
+        return (val) && (isNumber == rhs.isNumber);
     }
 };
 TabSizeInfo parseTabSize(const QString &value, const SvgLoadingContext &context);
@@ -558,83 +625,22 @@ QDebug KRITAFLAKE_EXPORT operator<<(QDebug dbg, const KoSvgText::TabSizeInfo &va
 
 
 struct LineHeightInfo : public boost::equality_comparable<LineHeightInfo> {
+    CssLengthPercentage length;
     qreal value = 1.0; /// Length or number.
     bool isNumber = false; /// It's a number indicating the lineHeight;
     bool isNormal = true; /// The 'auto' value.
 
     bool operator==(const LineHeightInfo &rhs) const
     {
-        return (value == rhs.value) && (isNumber == rhs.isNumber)  && (isNormal == rhs.isNormal);
+        bool toggles = (isNumber == rhs.isNumber && isNormal == rhs.isNormal);
+        bool val = isNumber? qFuzzyCompare(value, rhs.value): length == rhs.length;
+        return (toggles && val);
     }
 };
 
 LineHeightInfo parseLineHeight(const QString &value, const SvgLoadingContext &context);
 QString writeLineHeight(LineHeightInfo lineHeight);
 QDebug KRITAFLAKE_EXPORT operator<<(QDebug dbg, const KoSvgText::LineHeightInfo &value);
-/**
- * @brief The AssociatedShapeWrapper struct is a special shared-pointer-like class
- * to store a safe reference to the associated shape. It implements the shape listener
- * interface and handles 'delete' signal to safely shutdown the link.
- *
- * It is used in KoSvgCharChunkFormat to store a backward link to a shape containing this
- * subchunk of text, so that the layout engine could notify the shape, where its text
- * is located.
- */
-struct AssociatedShapeWrapper : public KoShape::ShapeChangeListener
-{
-    AssociatedShapeWrapper();
-    AssociatedShapeWrapper(KoSvgTextChunkShape *shape);
-    AssociatedShapeWrapper(const AssociatedShapeWrapper &rhs);
-    AssociatedShapeWrapper& operator=(const AssociatedShapeWrapper &rhs);
-
-    /**
-     * @brief isValid shows whether the link to the associated shape is still valid
-     * @return true if the link is valid
-     */
-    bool isValid() const;
-
-    /**
-     * @brief addCharacterRect notifies the associated shape that one of its characters
-     *                         occupies the location \p rect. The shape is expected to add
-     *                         this rect to its outline.
-     * @param rect the rectangle associated by the shape
-     * @see KoSvgTextChunkShapeLayoutInterface::addAssociatedOutline
-     */
-    void addCharacterRect(const QRectF &rect);
-
-    void notifyShapeChanged(KoShape::ChangeType type, KoShape *shape) override;
-
-    KoSvgTextChunkShape *shape()
-    {
-        return m_shape;
-    }
-
-private:
-    KoSvgTextChunkShape *m_shape = nullptr;
-};
-
-struct KoSvgCharChunkFormat : public QTextCharFormat
-{
-    enum SvgCharProperty {
-        TextAnchor = UserProperty + 1,
-        AssociatedShape
-    };
-
-    inline void setTextAnchor(KoSvgText::TextAnchor value) {
-        setProperty(TextAnchor, int(value));
-    }
-    inline KoSvgText::TextAnchor textAnchor() const {
-        return KoSvgText::TextAnchor(intProperty(TextAnchor));
-    }
-
-    inline void setAssociatedShape(KoSvgTextChunkShape *shape) {
-        setProperty(AssociatedShape, QVariant::fromValue(AssociatedShapeWrapper(shape)));
-    }
-
-    inline AssociatedShapeWrapper associatedShapeWrapper() const {
-        return property(AssociatedShape).value<AssociatedShapeWrapper>();
-    }
-};
 
 /**
  * @brief BackgroundProperty is a special wrapper around KoShapeBackground for managing it in KoSvgTextProperties
@@ -676,7 +682,9 @@ QDebug KRITAFLAKE_EXPORT operator<<(QDebug dbg, const KoSvgText::StrokeProperty 
 
 } // namespace KoSvgText
 
+Q_DECLARE_METATYPE(KoSvgText::CssLengthPercentage)
 Q_DECLARE_METATYPE(KoSvgText::AutoValue)
+Q_DECLARE_METATYPE(KoSvgText::AutoLengthPercentage)
 Q_DECLARE_METATYPE(KoSvgText::TextDecorations)
 Q_DECLARE_METATYPE(KoSvgText::HangingPunctuations)
 Q_DECLARE_METATYPE(KoSvgText::TextSpaceTrims)
@@ -686,6 +694,5 @@ Q_DECLARE_METATYPE(KoSvgText::TextTransformInfo)
 Q_DECLARE_METATYPE(KoSvgText::TextIndentInfo)
 Q_DECLARE_METATYPE(KoSvgText::TabSizeInfo)
 Q_DECLARE_METATYPE(KoSvgText::LineHeightInfo)
-Q_DECLARE_METATYPE(KoSvgText::AssociatedShapeWrapper)
 
 #endif // KOSVGTEXT_H

@@ -77,6 +77,7 @@
 #include "kis_signals_blocker.h"
 #include "kis_color_filter_combo.h"
 #include "kis_node_filter_proxy_model.h"
+#include <KisSpinBoxI18nHelper.h>
 
 #include "kis_selection.h"
 #include "kis_processing_applicator.h"
@@ -164,12 +165,12 @@ LayerBox::LayerBox()
     , m_thumbnailSizeCompressor(100, KisSignalCompressor::FIRST_INACTIVE)
     , m_treeIndentationCompressor(100, KisSignalCompressor::FIRST_INACTIVE)
     , m_infoTextOpacityCompressor(100, KisSignalCompressor::FIRST_INACTIVE)
+    , m_nodeOpacityCompressor(200, KisSignalCompressor::FIRST_INACTIVE)
 {
     KisConfig cfg(false);
 
     QWidget* mainWidget = new QWidget(this);
     setWidget(mainWidget);
-    m_opacityDelayTimer.setSingleShot(true);
 
     m_wdgLayerBox->setupUi(mainWidget);
 
@@ -202,15 +203,18 @@ LayerBox::LayerBox()
     m_wdgLayerBox->bnLower->setEnabled(false);
     m_wdgLayerBox->bnRaise->setEnabled(false);
 
+    m_wdgLayerBox->doubleOpacity->setRange(0, 100, 0);
     if (cfg.sliderLabels()) {
         m_wdgLayerBox->opacityLabel->hide();
-        m_wdgLayerBox->doubleOpacity->setPrefix(QString("%1:  ").arg(i18n("Opacity")));
+        KisSpinBoxI18nHelper::setText(m_wdgLayerBox->doubleOpacity,
+                                      i18nc("{n} is the number value, % is the percent sign", "Opacity: {n}%"));
+    } else {
+        KisSpinBoxI18nHelper::setText(m_wdgLayerBox->doubleOpacity,
+                                      i18nc("{n} is the number value, % is the percent sign", "{n}%"));
     }
-    m_wdgLayerBox->doubleOpacity->setRange(0, 100, 0);
-    m_wdgLayerBox->doubleOpacity->setSuffix(i18n("%"));
 
     connect(m_wdgLayerBox->doubleOpacity, SIGNAL(valueChanged(qreal)), SLOT(slotOpacitySliderMoved(qreal)));
-    connect(&m_opacityDelayTimer, SIGNAL(timeout()), SLOT(slotOpacityChanged()));
+    connect(&m_nodeOpacityCompressor, SIGNAL(timeout()), SLOT(slotOpacityChanged()));
 
     connect(m_wdgLayerBox->cmbComposite, SIGNAL(activated(int)), SLOT(slotCompositeOpChanged(int)));
 
@@ -389,8 +393,8 @@ LayerBox::LayerBox()
 
     // info-text opacity slider
     infoTextOpacitySlider = new KisSliderSpinBox(this);
-    infoTextOpacitySlider->setPrefix(QString("%1:  ").arg(i18n("Opacity")));
-    infoTextOpacitySlider->setSuffix(i18n("%"));
+    KisSpinBoxI18nHelper::setText(infoTextOpacitySlider,
+                                  i18nc("{n} is the number value, % is the percent sign", "Opacity: {n}%"));
     infoTextOpacitySlider->setToolTip(i18nc("@item:tooltip", "Blending info text opacity"));
     // 55% is the opacity of nonvisible layer text
     infoTextOpacitySlider->setRange(55, 100);
@@ -857,16 +861,14 @@ void LayerBox::slotCompositeOpChanged(int index)
 void LayerBox::slotOpacityChanged()
 {
     if (!m_canvas) return;
-    m_blockOpacityUpdate = true;
     m_nodeManager->setNodeOpacity(m_changedOpacityNode, convertOpacityToInt(m_newOpacity));
-    m_blockOpacityUpdate = false;
 }
 
 void LayerBox::slotOpacitySliderMoved(qreal opacity)
 {
     m_newOpacity = opacity;
     m_changedOpacityNode = m_activeNode;
-    m_opacityDelayTimer.start(200);
+    m_nodeOpacityCompressor.start();
 }
 
 void LayerBox::slotCollapsed(const QModelIndex &index)
@@ -1245,6 +1247,8 @@ void LayerBox::updateLayerOpMenu(const QModelIndex &index, QMenu &menu) {
             addActionToMenu(convertToMenu, "convert_to_filter_mask");
             addActionToMenu(convertToMenu, "convert_to_selection_mask");
             addActionToMenu(convertToMenu, "convert_to_file_layer");
+            addActionToMenu(convertToMenu, "convert_to_animated");
+            addActionToMenu(convertToMenu, "layercolorspaceconversion");
 
             QMenu *splitAlphaMenu = menu.addMenu(i18n("S&plit Alpha"));
             addActionToMenu(splitAlphaMenu, "split_alpha_into_mask");

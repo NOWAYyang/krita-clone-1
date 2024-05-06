@@ -8,14 +8,17 @@
 #define KOSVGTEXTPROPERTIES_H
 
 #include "kritaflake_export.h"
+#include "KoFlakeTypes.h"
+#include "KoSvgText.h"
 
 #include <QScopedPointer>
 #include <QVariant>
 #include <QList>
 
+#include <boost/operators.hpp>
+
 class SvgLoadingContext;
-
-
+class KoShapeBackground;
 
 /**
  * KoSvgTextProperties represents the text attributes defined in SVG DOM tree
@@ -35,7 +38,7 @@ class SvgLoadingContext;
  * QVariant-based comparison operator. If the property value in a child and a
  * parent is not the same, then it is not inherited.
  */
-class KRITAFLAKE_EXPORT KoSvgTextProperties
+class KRITAFLAKE_EXPORT KoSvgTextProperties : public boost::equality_comparable<KoSvgTextProperties>
 {
 public:
     /**
@@ -52,8 +55,8 @@ public:
         BaselineShiftValueId, ///< Double
         KerningId, ///< KoSvgText::AutoValue
         TextOrientationId, ///< KoSvgText::TextOrientation
-        LetterSpacingId, ///< KoSvgText::AutoValue
-        WordSpacingId, ///< KoSvgText::AutoValue
+        LetterSpacingId, ///< KoSvgText::AutoLengthPercentage
+        WordSpacingId, ///< KoSvgText::AutoLengthPercentage
 
         FontFamiliesId, ///< QStringList
         FontStyleId, ///< QFont::Style
@@ -90,6 +93,9 @@ public:
         TextDecorationPositionVerticalId, ///< KoSvgText::TextDecorationUnderlinePosition
         FillId, ///< KoSvgText::BackgroundProperty
         StrokeId, ///< KoSvgText::StrokeProperty
+        Opacity, ///< Double, SVG shape opacity.
+        PaintOrder, ///< QVector<KoShape::PaintOrder>
+        Visiblity, ///< Bool, CSS visibility
 
         TextLanguage, ///< a language string.
 
@@ -120,6 +126,7 @@ public:
 
     KoSvgTextProperties(const KoSvgTextProperties &rhs);
     KoSvgTextProperties& operator=(const KoSvgTextProperties &rhs);
+    bool operator==(const KoSvgTextProperties &rhs);
 
     /**
      * Set the property \p id to \p value
@@ -171,7 +178,15 @@ public:
      * property is inheritable according to SVG and this set does not define
      * it.
      */
-    void inheritFrom(const KoSvgTextProperties &parentProperties);
+    void inheritFrom(const KoSvgTextProperties &parentProperties, bool resolve = false);
+
+    /**
+     * @brief resolveRelativeValues
+     * resolve the font-relative values.
+     * @param fontSize -- fontsize to resolve 'em' to.
+     * @param xHeight -- xHeight to resolve 'ex' to.
+     */
+    void resolveRelativeValues(const qreal fontSize = 12.0, const qreal xHeight = 6.0);
 
     /**
      * Return true if the property \p id is inherited from \p parentProperties.
@@ -180,6 +195,12 @@ public:
      * value.
      */
     bool inheritsProperty(PropertyId id, const KoSvgTextProperties &parentProperties) const;
+
+    /// Test whether it has non-inheritable properties set.
+    bool hasNonInheritableProperties() const;
+
+    /// Used to merge child properties into parent properties
+    void setAllButNonInheritableProperties(const KoSvgTextProperties &properties);
 
     /**
      * Return a set of properties that ar **not** inherited from \p
@@ -217,6 +238,8 @@ public:
 
     QFont generateFont() const;
 
+    qreal xHeight() const;
+
     /**
      * @brief fontFeaturesForText
      * Returns a harfbuzz friendly list of opentype font-feature settings using
@@ -236,6 +259,12 @@ public:
      * @return a map of axis-tags and their values.
      */
     QMap<QString, qreal> fontAxisSettings() const;
+
+    QSharedPointer<KoShapeBackground> background() const;
+    KoShapeStrokeModelSP stroke() const;
+
+    KoSvgText::CssLengthPercentage fontSize() const;
+    void setFontSize(const KoSvgText::CssLengthPercentage length);
 
     /**
      * Return a list of supported XML attribute names (defined in SVG)

@@ -97,6 +97,8 @@ public:
     const QString& name() const;
     bool isSnappingActive() const;
     void setSnappingActive(bool set);
+    //copy SharedData from an assistant to this
+    void copySharedData(KisPaintingAssistantSP assistant);
 
 
     /**
@@ -145,6 +147,18 @@ public:
      * @param value set the indication if the assistant is locked (= cannot be moved, or edited in any way) or not
      */
     void setLocked(bool value);
+    /**
+     * @brief isDuplicating
+     * @return If the duplication button is pressed
+     */
+    /*The duplication button must be depressed when the user clicks it. This getter function indicates to the 
+    render function when the button is clicked*/
+    bool isDuplicating();
+    /**
+     * @brief setDuplicating
+     * @param value setter function sets the indication that the duplication button is pressed
+     */
+    void setDuplicating(bool value);
 
     QPointF editorWidgetOffset();
     void setEditorWidgetOffset(QPointF offset);
@@ -161,7 +175,7 @@ public:
     QColor assistantCustomColor();
     void setAssistantGlobalColorCache(const QColor &color);
 
-    virtual void drawAssistant(QPainter& gc, const QRectF& updateRect, const KisCoordinatesConverter *converter, bool cached = true,KisCanvas2 *canvas=0, bool assistantVisible=true, bool previewVisible=true);
+    virtual void drawAssistant(QPainter& gc, const QRectF& updateRect, const KisCoordinatesConverter *converter, bool cached, KisCanvas2 *canvas=0, bool assistantVisible=true, bool previewVisible=true);
     void uncache();
     const QList<KisPaintingAssistantHandleSP>& handles() const;
     QList<KisPaintingAssistantHandleSP> handles();
@@ -231,6 +245,8 @@ public:
     void drawX(QPainter& painter, const QPointF& pt);
     static double norm2(const QPointF& p);
 
+    void setDecorationThickness(int thickness);
+
 protected:
     explicit KisPaintingAssistant(const KisPaintingAssistant &rhs, QMap<KisPaintingAssistantHandleSP, KisPaintingAssistantHandleSP> &handleMap);
 
@@ -243,6 +259,13 @@ protected:
     QList<KisPaintingAssistantHandleSP> m_handles;
 
     QPointF pixelToView(const QPoint pixelCoords) const;
+    /**
+     * @brief Query the effective brush position to be used for preview lines.
+     * This is inteded to be used for painting the dynamic preview lines for assistants
+     * that feature them. Affected by setAdjustedBrushPosition() and setFollowBrushPosition().
+     * @return the effective brush (cursor) position in widget coordinates
+     */
+    QPointF effectiveBrushPosition(const KisCoordinatesConverter *converter, KisCanvas2 *canvas) const;
 
     /**
      * @brief firstLocalHandle
@@ -281,11 +304,6 @@ public:
     static QList<KisPaintingAssistantSP> cloneAssistantList(const QList<KisPaintingAssistantSP> &list);
 
 protected:
-
-    bool m_followBrushPosition {false};
-    bool m_adjustedPositionValid {false};
-    QPointF m_adjustedBrushPosition;
-
     bool m_hasBeenInsideLocalRect {false};
 
 private:

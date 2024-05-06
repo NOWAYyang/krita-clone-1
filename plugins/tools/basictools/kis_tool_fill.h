@@ -72,6 +72,7 @@ public:
 
     enum ContinuousFillMode
     {
+        ContinuousFillMode_DoNotUse,
         ContinuousFillMode_FillAnyRegion,
         ContinuousFillMode_FillSimilarRegions
     };
@@ -116,6 +117,7 @@ private:
     KoColor m_contiguousFillBoundaryColor;
     int m_threshold {8};
     int m_opacitySpread {100};
+    int m_closeGap {0};
     bool m_useSelectionAsBoundary {true};
 
     bool m_antiAlias {true};
@@ -141,6 +143,7 @@ private:
     bool m_isDragging {false};
     QPoint m_fillStartWidgetPosition;
     KisSignalCompressor m_compressorFillUpdate;
+    QSharedPointer<QRect> m_dirtyRect;
     QVector<QPoint> m_seedPoints;
     KisStrokeId m_fillStrokeId;
     KisNodeSP m_previousNode {nullptr};
@@ -167,6 +170,7 @@ private:
     KisColorButton *m_buttonContiguousFillBoundaryColor {nullptr};
     KisSliderSpinBox *m_sliderThreshold {nullptr};
     KisSliderSpinBox *m_sliderSpread {nullptr};
+    KisSliderSpinBox *m_sliderCloseGap {nullptr};
     QCheckBox *m_checkBoxSelectionAsBoundary {nullptr};
 
     QCheckBox *m_checkBoxAntiAlias {nullptr};
@@ -179,6 +183,7 @@ private:
     KoGroupButton *m_buttonReferenceLabeled {nullptr};
     KisColorLabelSelectorWidget *m_widgetLabels {nullptr};
 
+    KoGroupButton *m_buttonDragFillDoNotUse {nullptr};
     KoGroupButton *m_buttonDragFillAny {nullptr};
     KoGroupButton *m_buttonDragFillSimilar {nullptr};
 
@@ -206,6 +211,7 @@ private Q_SLOTS:
     void slot_buttonContiguousFillBoundaryColor_changed(const KoColor &color);
     void slot_sliderThreshold_valueChanged(int value);
     void slot_sliderSpread_valueChanged(int value);
+    void slot_sliderCloseGap_valueChanged(int value);
     void slot_checkBoxSelectionAsBoundary_toggled(bool checked);
     void slot_checkBoxAntiAlias_toggled(bool checked);
     void slot_sliderGrow_valueChanged(int value);

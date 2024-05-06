@@ -19,65 +19,61 @@
 #include <SvgLoadingContext.h>
 #include <SvgUtil.h>
 
-#include <KoSvgTextChunkShape.h>
-#include <KoSvgTextChunkShapeLayoutInterface.h>
+#include <KisStaticInitializer.h>
 
+KIS_DECLARE_STATIC_INITIALIZER {
+    qRegisterMetaType<KoSvgText::CssLengthPercentage>("KoSvgText::CssLengthPercentage");
+    QMetaType::registerEqualsComparator<KoSvgText::CssLengthPercentage>();
+    QMetaType::registerDebugStreamOperator<KoSvgText::CssLengthPercentage>();
 
-namespace {
+    qRegisterMetaType<KoSvgText::AutoValue>("KoSvgText::AutoValue");
+    QMetaType::registerEqualsComparator<KoSvgText::AutoValue>();
+    QMetaType::registerDebugStreamOperator<KoSvgText::AutoValue>();
 
-struct TextPropertiesStaticRegistrar {
-    TextPropertiesStaticRegistrar() {
-        qRegisterMetaType<KoSvgText::AutoValue>("KoSvgText::AutoValue");
-        QMetaType::registerEqualsComparator<KoSvgText::AutoValue>();
-        QMetaType::registerDebugStreamOperator<KoSvgText::AutoValue>();
+    qRegisterMetaType<KoSvgText::AutoLengthPercentage>("KoSvgText::AutoLengthPercentage");
+    QMetaType::registerEqualsComparator<KoSvgText::AutoLengthPercentage>();
+    QMetaType::registerDebugStreamOperator<KoSvgText::AutoLengthPercentage>();
 
-        qRegisterMetaType<KoSvgText::BackgroundProperty>("KoSvgText::BackgroundProperty");
-        QMetaType::registerEqualsComparator<KoSvgText::BackgroundProperty>();
-        QMetaType::registerDebugStreamOperator<KoSvgText::BackgroundProperty>();
+    qRegisterMetaType<KoSvgText::BackgroundProperty>("KoSvgText::BackgroundProperty");
+    QMetaType::registerEqualsComparator<KoSvgText::BackgroundProperty>();
+    QMetaType::registerDebugStreamOperator<KoSvgText::BackgroundProperty>();
 
-        qRegisterMetaType<KoSvgText::StrokeProperty>("KoSvgText::StrokeProperty");
-        QMetaType::registerEqualsComparator<KoSvgText::StrokeProperty>();
-        QMetaType::registerDebugStreamOperator<KoSvgText::StrokeProperty>();
+    qRegisterMetaType<KoSvgText::StrokeProperty>("KoSvgText::StrokeProperty");
+    QMetaType::registerEqualsComparator<KoSvgText::StrokeProperty>();
+    QMetaType::registerDebugStreamOperator<KoSvgText::StrokeProperty>();
 
-        qRegisterMetaType<KoSvgText::TextTransformInfo>("KoSvgText::TextTransformInfo");
-        QMetaType::registerEqualsComparator<KoSvgText::TextTransformInfo>();
-        QMetaType::registerDebugStreamOperator<KoSvgText::TextTransformInfo>();
+    qRegisterMetaType<KoSvgText::TextTransformInfo>("KoSvgText::TextTransformInfo");
+    QMetaType::registerEqualsComparator<KoSvgText::TextTransformInfo>();
+    QMetaType::registerDebugStreamOperator<KoSvgText::TextTransformInfo>();
 
-        qRegisterMetaType<KoSvgText::TextIndentInfo>("KoSvgText::TextIndentInfo");
-        QMetaType::registerEqualsComparator<KoSvgText::TextIndentInfo>();
-        QMetaType::registerDebugStreamOperator<KoSvgText::TextIndentInfo>();
+    qRegisterMetaType<KoSvgText::TextIndentInfo>("KoSvgText::TextIndentInfo");
+    QMetaType::registerEqualsComparator<KoSvgText::TextIndentInfo>();
+    QMetaType::registerDebugStreamOperator<KoSvgText::TextIndentInfo>();
 
-        qRegisterMetaType<KoSvgText::TabSizeInfo>("KoSvgText::TabSizeInfo");
-        QMetaType::registerEqualsComparator<KoSvgText::TabSizeInfo>();
-        QMetaType::registerDebugStreamOperator<KoSvgText::TabSizeInfo>();
+    qRegisterMetaType<KoSvgText::TabSizeInfo>("KoSvgText::TabSizeInfo");
+    QMetaType::registerEqualsComparator<KoSvgText::TabSizeInfo>();
+    QMetaType::registerDebugStreamOperator<KoSvgText::TabSizeInfo>();
 
-        qRegisterMetaType<KoSvgText::LineHeightInfo>("KoSvgText::LineHeightInfo");
-        QMetaType::registerEqualsComparator<KoSvgText::LineHeightInfo>();
-        QMetaType::registerDebugStreamOperator<KoSvgText::LineHeightInfo>();
-
-        qRegisterMetaType<KoSvgText::AssociatedShapeWrapper>("KoSvgText::AssociatedShapeWrapper");
-    }
-};
-
-static TextPropertiesStaticRegistrar textPropertiesStaticRegistrar;
-
+    qRegisterMetaType<KoSvgText::LineHeightInfo>("KoSvgText::LineHeightInfo");
+    QMetaType::registerEqualsComparator<KoSvgText::LineHeightInfo>();
+    QMetaType::registerDebugStreamOperator<KoSvgText::LineHeightInfo>();
 }
 
 namespace KoSvgText {
 
 AutoValue parseAutoValueX(const QString &value, const SvgLoadingContext &context, const QString &autoKeyword)
 {
-    return value == autoKeyword ? AutoValue() : SvgUtil::parseUnitX(context.currentGC(), value);
+    return value == autoKeyword ? AutoValue() : SvgUtil::parseUnitX(context.currentGC(), context.resolvedProperties(), value);
 }
 
 AutoValue parseAutoValueY(const QString &value, const SvgLoadingContext &context, const QString &autoKeyword)
 {
-    return value == autoKeyword ? AutoValue() : SvgUtil::parseUnitY(context.currentGC(), value);
+    return value == autoKeyword ? AutoValue() : SvgUtil::parseUnitY(context.currentGC(), context.resolvedProperties(), value);
 }
 
 AutoValue parseAutoValueXY(const QString &value, const SvgLoadingContext &context, const QString &autoKeyword)
 {
-    return value == autoKeyword ? AutoValue() : SvgUtil::parseUnitXY(context.currentGC(), value);
+    return value == autoKeyword ? AutoValue() : SvgUtil::parseUnitXY(context.currentGC(), context.resolvedProperties(), value);
 }
 
 AutoValue parseAutoValueAngular(const QString &value, const SvgLoadingContext &context, const QString &autoKeyword)
@@ -149,7 +145,7 @@ BaselineShiftMode parseBaselineShiftMode(const QString &value)
     return value == "baseline" ? ShiftNone :
            value == "sub" ? ShiftSub :
            value == "super" ? ShiftSuper :
-           ShiftPercentage;
+           ShiftLengthPercentage;
 }
 
 LengthAdjust parseLengthAdjust(const QString &value)
@@ -230,12 +226,12 @@ QString writeAlignmentBaseline(Baseline value)
         "auto";
 }
 
-QString writeBaselineShiftMode(BaselineShiftMode value, qreal portion)
+QString writeBaselineShiftMode(BaselineShiftMode value, CssLengthPercentage shift)
 {
     return value == ShiftNone ? "baseline" :
            value == ShiftSub ? "sub" :
            value == ShiftSuper ? "super" :
-           SvgUtil::toPercentage(portion);
+           writeLengthPercentage(shift);
 }
 
 QString writeLengthAdjust(LengthAdjust value)
@@ -429,60 +425,6 @@ QDebug operator<<(QDebug dbg, const StrokeProperty &prop)
 
     dbg.nospace() << ")";
     return dbg.space();
-}
-
-AssociatedShapeWrapper::AssociatedShapeWrapper()
-{
-}
-
-AssociatedShapeWrapper::AssociatedShapeWrapper(KoSvgTextChunkShape *shape)
-    : m_shape(shape)
-{
-    if (m_shape) {
-        m_shape->addShapeChangeListener(this);
-    }
-}
-
-AssociatedShapeWrapper::AssociatedShapeWrapper(const AssociatedShapeWrapper &rhs)
-    : AssociatedShapeWrapper(rhs.m_shape)
-{
-}
-
-AssociatedShapeWrapper &AssociatedShapeWrapper::operator=(const AssociatedShapeWrapper &rhs)
-{
-    if (m_shape) {
-        m_shape->removeShapeChangeListener(this);
-        m_shape = 0;
-    }
-
-    m_shape = rhs.m_shape;
-
-    if (m_shape) {
-        m_shape->addShapeChangeListener(this);
-    }
-
-    return *this;
-}
-
-bool AssociatedShapeWrapper::isValid() const
-{
-    return m_shape;
-}
-
-void AssociatedShapeWrapper::notifyShapeChanged(KoShape::ChangeType type, KoShape *shape)
-{
-    KIS_SAFE_ASSERT_RECOVER_RETURN(shape == m_shape);
-
-    if (type == KoShape::Deleted) {
-        m_shape = 0;
-    }
-}
-
-void AssociatedShapeWrapper::addCharacterRect(const QRectF &rect)
-{
-    if (m_shape) {
-        m_shape->layoutInterface()->addAssociatedOutline(rect);
-    }
 }
 
 TextPathMethod parseTextPathMethod(const QString &value)
@@ -858,24 +800,14 @@ TextIndentInfo parseTextIndent(const QString &value, const SvgLoadingContext &co
     const QStringList values = value.toLower().split(" ");
     TextIndentInfo textIndent;
     Q_FOREACH (const QString &param, values) {
-        bool ok = false;
-        qreal parsed = 0.0;
-        if (param.endsWith("%")) {
-            parsed = SvgUtil::fromPercentage(param, &ok);
-            textIndent.isPercentage = true;
-        } else {
-            parsed = SvgUtil::parseUnitXY(context.currentGC(), param);
-            ok = true;
-        }
-
         if (param == "hanging") {
             textIndent.hanging = true;
         } else if (param == "each-line") {
             textIndent.eachLine = true;
-        } else if (ok) {
-            textIndent.value = parsed;
         } else {
-            qWarning() << "Unknown parameter in text-indent" << param;
+            textIndent.length = SvgUtil::parseTextUnitStruct(context.currentGC(), param);
+            //ToDo: figure out how to detect value is number.
+            //qWarning() << "Unknown parameter in text-indent" << param;
         }
     }
     return textIndent;
@@ -884,11 +816,7 @@ TextIndentInfo parseTextIndent(const QString &value, const SvgLoadingContext &co
 QString writeTextIndent(const TextIndentInfo textIndent)
 {
     QStringList values;
-    QString indentVal = QString::number(textIndent.value);
-    if (textIndent.isPercentage) {
-        indentVal += "%";
-    }
-    values.append(indentVal);
+    values.append(writeLengthPercentage(textIndent.length));
     if (textIndent.hanging) {
         values.append("hanging");
     }
@@ -901,13 +829,10 @@ QString writeTextIndent(const TextIndentInfo textIndent)
 TabSizeInfo parseTabSize(const QString &value, const SvgLoadingContext &context)
 {
     TabSizeInfo tabSizeInfo;
-    bool ok = false;
-    qreal parsed = KisDomUtils::toDouble(value, &ok);
-    if (!ok) {
-        parsed = SvgUtil::parseUnitXY(context.currentGC(), value);
+    tabSizeInfo.value = KisDomUtils::toDouble(value, &tabSizeInfo.isNumber);
+    if (!tabSizeInfo.isNumber) {
+        tabSizeInfo.length = SvgUtil::parseTextUnitStruct(context.currentGC(), value);
     }
-    tabSizeInfo.value = parsed;
-    tabSizeInfo.isNumber = ok;
     return tabSizeInfo;
 }
 
@@ -915,7 +840,12 @@ QString writeTabSize(const TabSizeInfo tabSize)
 {
     QString val = KisDomUtils::toString(tabSize.value);
     if (!tabSize.isNumber) {
-        val += "pt";
+
+        // Tabsize does not support percentage, so if we accidentally set it somewhere, convert to em.
+        val = writeLengthPercentage(tabSize.length, true);
+        if (tabSize.length == CssLengthPercentage::Absolute) {
+            val += "px"; // In SVG, due to browsers, the default unit is css px. Krita scales these to pt.
+        }
     }
     return val;
 }
@@ -997,19 +927,15 @@ LineHeightInfo parseLineHeight(const QString &value, const SvgLoadingContext &co
     if (lineHeight.isNumber) {
         lineHeight.value = parsed;
     } else {
-        if (value.endsWith("%")) {
-            qreal percent = SvgUtil::fromPercentage(value);
-            lineHeight.value = SvgUtil::parseUnitXY(context.currentGC(), QString::number(percent)+"em");
-        } else {
-            lineHeight.value = SvgUtil::parseUnitXY(context.currentGC(), value);
-        }
+        lineHeight.length = SvgUtil::parseTextUnitStruct(context.currentGC(), value);
     }
 
     // Negative line-height is invalid
-    if (!lineHeight.isNormal && lineHeight.value < 0) {
+    if (!lineHeight.isNormal && (lineHeight.value < 0 || lineHeight.length.value < 0)) {
         lineHeight.isNormal = true;
         lineHeight.isNumber = false;
         lineHeight.value = 0;
+        lineHeight.length.value = 0;
     }
 
     return lineHeight;
@@ -1020,7 +946,10 @@ QString writeLineHeight(LineHeightInfo lineHeight)
     if (lineHeight.isNormal) return QString("normal");
     QString val = KisDomUtils::toString(lineHeight.value);
     if (!lineHeight.isNumber) {
-        val += "pt";
+        val = writeLengthPercentage(lineHeight.length);
+        if (lineHeight.length.unit == CssLengthPercentage::Absolute) {
+            val += "px"; // In SVG, due to browsers, the default unit is css px. Krita scales these to pt.
+        }
     }
     return val;
 }
@@ -1038,6 +967,75 @@ QDebug operator<<(QDebug dbg, const LineHeightInfo &value)
     }
 
     dbg.nospace() << ")";
+    return dbg.space();
+}
+
+QDebug operator<<(QDebug dbg, const CssLengthPercentage &value)
+{
+    dbg.nospace() << "Length(";
+
+    if (value.unit == CssLengthPercentage::Percentage) {
+        dbg.nospace() << value.value << "%";
+    } else if (value.unit == CssLengthPercentage::Em) {
+        dbg.nospace() << value.value << "em";
+    } else if (value.unit == CssLengthPercentage::Ex) {
+        dbg.nospace() << value.value << "ex";
+    } else {
+        dbg.nospace() << value.value << "(pt)";
+    }
+
+    dbg.nospace() << ")";
+    return dbg.space();
+}
+
+QString writeLengthPercentage(const CssLengthPercentage &length, bool percentageAsEm)
+{
+    QString val;
+    if (length.unit == CssLengthPercentage::Percentage && !percentageAsEm) {
+        val = KisDomUtils::toString(length.value*100.0) + "%";
+    } else {
+        val = KisDomUtils::toString(length.value);
+        if (length.unit == CssLengthPercentage::Em || length.unit == CssLengthPercentage::Percentage) {
+            val += "em";
+        } else if (length.unit == CssLengthPercentage::Ex) {
+            val += "ex";
+        }
+    }
+    return val;
+}
+
+void CssLengthPercentage::convertToAbsolute(const qreal fontSizeInPt, const qreal fontXHeightInPt, const CssLengthPercentage::UnitType percentageUnit) {
+    UnitType u = unit;
+    if (u == Percentage) {
+        u = percentageUnit;
+    }
+    if (u == Em) {
+        value = value * fontSizeInPt;
+    } else if (u == Ex) {
+        value = value * fontXHeightInPt;
+    }
+    unit = Absolute;
+}
+
+AutoLengthPercentage parseAutoLengthPercentageXY(const QString &value, const SvgLoadingContext &context, const QString &autoKeyword, QRectF bbox, bool percentageIsViewPort)
+{
+    return value == autoKeyword ? AutoLengthPercentage()
+                                : percentageIsViewPort? AutoLengthPercentage(SvgUtil::parseUnitStruct(context.currentGC(), value, true, true, bbox))
+                                                      : AutoLengthPercentage(SvgUtil::parseTextUnitStruct(context.currentGC(), value));
+}
+
+QString writeAutoLengthPercentage(const AutoLengthPercentage &value, const QString &autoKeyword, bool percentageToEm)
+{
+    return value.isAuto ? autoKeyword : writeLengthPercentage(value.length, percentageToEm);
+}
+
+QDebug operator<<(QDebug dbg, const KoSvgText::AutoLengthPercentage &value)
+{
+    if (value.isAuto) {
+        dbg.nospace() << "auto";
+    } else {
+        dbg.nospace() << value.length;
+    }
     return dbg.space();
 }
 

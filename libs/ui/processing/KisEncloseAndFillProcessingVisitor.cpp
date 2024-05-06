@@ -26,6 +26,7 @@ KisEncloseAndFillProcessingVisitor::KisEncloseAndFillProcessingVisitor(
         bool regionSelectionIncludeSurroundingRegions,
         int fillThreshold,
         int fillOpacitySpread,
+        int closeGap,
         bool antiAlias,
         int expand,
         bool stopGrowingAtDarkestPixel,
@@ -36,7 +37,8 @@ KisEncloseAndFillProcessingVisitor::KisEncloseAndFillProcessingVisitor(
         bool useBgColor,
         bool useCustomBlendingOptions,
         int customOpacity,
-        const QString &customCompositeOp
+        const QString &customCompositeOp,
+        QSharedPointer<QRect> outDirtyRect
 )
     : m_referencePaintDevice(referencePaintDevice)
     , m_enclosingMask(enclosingMask)
@@ -49,6 +51,7 @@ KisEncloseAndFillProcessingVisitor::KisEncloseAndFillProcessingVisitor(
     , m_regionSelectionIncludeSurroundingRegions(regionSelectionIncludeSurroundingRegions)
     , m_fillThreshold(fillThreshold)
     , m_fillOpacitySpread(fillOpacitySpread)
+    , m_closeGap(closeGap)
     , m_useSelectionAsBoundary(useSelectionAsBoundary)
     , m_antiAlias(antiAlias)
     , m_expand(expand)
@@ -60,6 +63,7 @@ KisEncloseAndFillProcessingVisitor::KisEncloseAndFillProcessingVisitor(
     , m_useCustomBlendingOptions(useCustomBlendingOptions)
     , m_customOpacity(customOpacity)
     , m_customCompositeOp(customCompositeOp)
+    , m_outDirtyRect(outDirtyRect)
 {}
 
 void KisEncloseAndFillProcessingVisitor::visitExternalLayer(KisExternalLayer *layer, KisUndoAdapter *undoAdapter)
@@ -99,6 +103,7 @@ void KisEncloseAndFillProcessingVisitor::fillPaintDevice(KisPaintDeviceSP device
     painter.setRegionSelectionIncludeSurroundingRegions(m_regionSelectionIncludeSurroundingRegions);
     painter.setFillThreshold(m_fillThreshold);
     painter.setOpacitySpread(m_fillOpacitySpread);
+    painter.setCloseGap(m_closeGap);
     painter.setUseSelectionAsBoundary((m_selection.isNull() || !m_selection->hasNonEmptyPixelSelection()) ? false : m_useSelectionAsBoundary);
     painter.setAntiAlias(m_antiAlias);
     painter.setSizemod(m_expand);
@@ -118,6 +123,14 @@ void KisEncloseAndFillProcessingVisitor::fillPaintDevice(KisPaintDeviceSP device
     }
 
     painter.endTransaction(undoAdapter);
+
+    if (m_outDirtyRect) {
+        *m_outDirtyRect = m_enclosingMask->selectedRect();
+        QVector<QRect> dirtyRects = painter.takeDirtyRegion();
+        Q_FOREACH(const QRect &r, dirtyRects) {
+            *m_outDirtyRect = m_outDirtyRect->united(r);
+        }
+    }
 }
 
 void KisEncloseAndFillProcessingVisitor::visitColorizeMask(KisColorizeMask *mask, KisUndoAdapter *undoAdapter)

@@ -32,6 +32,7 @@ public:
         bool regionSelectionIncludeSurroundingRegions,
         int fillThreshold,
         int fillOpacitySpread,
+        int closeGap,
         bool antiAlias,
         int expand,
         bool stopGrowingAtDarkestPixel,
@@ -42,7 +43,8 @@ public:
         bool useBgColor,
         bool useCustomBlendingOptions,
         int customOpacity,
-        const QString &customCompositeOp
+        const QString &customCompositeOp,
+        QSharedPointer<QRect> outDirtyRect
     );
 
 private:
@@ -64,6 +66,7 @@ private:
     bool m_regionSelectionIncludeSurroundingRegions {true};
     int m_fillThreshold {8};
     int m_fillOpacitySpread {100};
+    int m_closeGap {0};
     bool m_useSelectionAsBoundary {true};
     bool m_antiAlias {false};
     int m_expand {0};
@@ -75,6 +78,7 @@ private:
     bool m_useCustomBlendingOptions;
     int m_customOpacity;
     QString m_customCompositeOp;
+    QSharedPointer<QRect> m_outDirtyRect;
 };
 
 #endif

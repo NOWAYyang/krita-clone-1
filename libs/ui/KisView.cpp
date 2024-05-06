@@ -39,6 +39,7 @@
 #include <QMoveEvent>
 #include <QMdiSubWindow>
 #include <QFileInfo>
+#include <QScreen>
 
 #include <kis_image.h>
 #include <kis_node.h>
@@ -49,7 +50,6 @@
 #include <kis_selection.h>
 
 #include "KisDocument.h"
-#include "KisImageSignals.h"
 #include "KisImportExportManager.h"
 #include "KisMainWindow.h"
 #include "KisMimeDatabase.h"
@@ -58,7 +58,6 @@
 #include "KisRemoteFileFetcher.h"
 #include "KisSynchronizedConnection.h"
 #include "KisViewManager.h"
-#include "dialogs/kis_dlg_paste_format.h"
 #include "input/kis_input_manager.h"
 #include "kis_canvas2.h"
 #include "kis_canvas_controller.h"
@@ -71,19 +70,14 @@
 #include "kis_image_manager.h"
 #include "kis_import_catcher.h"
 #include "kis_mimedata.h"
-#include "kis_mirror_axis.h"
 #include "kis_node_commands_adapter.h"
 #include "kis_node_manager.h"
 #include "kis_paint_layer.h"
 #include "kis_painting_assistants_decoration.h"
-#include "kis_processing_applicator.h"
-#include "kis_progress_widget.h"
 #include "kis_resources_snapshot.h"
 #include "kis_selection_manager.h"
 #include "kis_shape_controller.h"
 #include "kis_signal_compressor.h"
-#include "kis_statusbar.h"
-#include "kis_tool_freehand.h"
 #include "kis_zoom_manager.h"
 #include "krita_utils.h"
 #include "processing/fill_processing_visitor.h"
@@ -94,6 +88,9 @@
 #include <commands_new/kis_update_command.h>
 #include <kis_command_utils.h>
 #include <KisScreenMigrationTracker.h>
+#include "kis_memory_statistics_server.h"
+#include "kformat.h"
+
 
 //static
 QString KisView::newObjectName()
@@ -193,6 +190,7 @@ public:
                 m_connected = false;
             }
         }
+
     private:
         QWidget * m_widget = 0;
         int m_stretch;
@@ -209,7 +207,6 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     , d(new Private(this, document, viewManager))
 {
     Q_ASSERT(document);
-    connect(document, SIGNAL(titleModified(QString,bool)), this, SIGNAL(titleModified(QString,bool)));
     setObjectName(newObjectName());
 
     d->document = document;
@@ -240,7 +237,6 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     setAcceptDrops(true);
 
     connect(d->document, SIGNAL(sigLoadingFinished()), this, SLOT(slotLoadingFinished()));
-    connect(d->document, SIGNAL(sigSavingFinished(QString)), this, SLOT(slotSavingFinished()));
 
     d->referenceImagesDecoration = new KisReferenceImagesDecoration(this, document, /* viewReady = */ false);
     d->canvas.addDecoration(d->referenceImagesDecoration);
@@ -251,7 +247,17 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     d->paintingAssistantsDecoration->setVisible(true);
 
     d->showFloatingMessage = cfg.showCanvasMessages();
-    d->zoomManager.updateScreenResolution(this);
+    slotScreenOrResolutionChanged();
+
+    connect(document, SIGNAL(sigReadWriteChanged(bool)), this, SLOT(slotUpdateDocumentTitle()));
+    connect(document, SIGNAL(sigRecoveredChanged(bool)), this, SLOT(slotUpdateDocumentTitle()));
+    connect(document, SIGNAL(sigPathChanged(QString)), this, SLOT(slotUpdateDocumentTitle()));
+    connect(KisMemoryStatisticsServer::instance(),
+            SIGNAL(sigUpdateMemoryStatistics()),
+            SLOT(slotUpdateDocumentTitle()));
+    connect(document, SIGNAL(modified(bool)), this, SLOT(setWindowModified(bool)));
+    slotUpdateDocumentTitle();
+    setWindowModified(document->isModified());
 }
 
 KisView::~KisView()
@@ -791,6 +797,8 @@ void KisView::dropEvent(QDropEvent *event)
         KisStrokeId fillStrokeId = image()->startStroke(strategy);
         KIS_SAFE_ASSERT_RECOVER_RETURN(fillStrokeId);
 
+        QSharedPointer<QRect> dirtyRect = QSharedPointer<QRect>(new QRect);
+
         KisResourcesSnapshotSP resources =
             new KisResourcesSnapshot(image(), d->viewManager->activeNode(), d->viewManager->canvasResourceProvider()->resourceManager());
 
@@ -845,6 +853,8 @@ void KisView::dropEvent(QDropEvent *event)
                 visitor->setCustomOpacity(customOpacity);
                 visitor->setCustomCompositeOp(customCompositeOp);
             }
+            visitor->setOutDirtyRect(dirtyRect);
+
             image()->addJob(
                 fillStrokeId,
                 new KisStrokeStrategyUndoCommandBased::Data(
@@ -861,6 +871,7 @@ void KisView::dropEvent(QDropEvent *event)
             const int grow = configGroup.readEntry("growSelection", 0);
             const bool stopGrowingAtDarkestPixel = configGroup.readEntry<bool>("stopGrowingAtDarkestPixel", false);
             const int feather = configGroup.readEntry("featherAmount", 0);
+            const int closeGap = configGroup.readEntry("closeGapAmount", 0);
             QString sampleLayersMode = configGroup.readEntry("sampleLayersMode", "");
             if (sampleLayersMode.isEmpty()) {
                 if (configGroup.readEntry("sampleMerged", false)) {
@@ -964,6 +975,7 @@ void KisView::dropEvent(QDropEvent *event)
                                          opacitySpread == 100 &&
                                          useSelectionAsBoundary == false &&
                                          !antiAlias && grow == 0 && feather == 0 &&
+                                         closeGap == 0 &&
                                          sampleLayersMode == "currentLayer";
 
                 FillProcessingVisitor *visitor = new FillProcessingVisitor(referencePaintDevice,
@@ -981,12 +993,14 @@ void KisView::dropEvent(QDropEvent *event)
                 }
                 visitor->setFillThreshold(threshold);
                 visitor->setOpacitySpread(opacitySpread);
+                visitor->setCloseGap(closeGap);
                 visitor->setAntiAlias(antiAlias);
                 visitor->setUseCustomBlendingOptions(useCustomBlendingOptions);
                 if (useCustomBlendingOptions) {
                     visitor->setCustomOpacity(customOpacity);
                     visitor->setCustomCompositeOp(customCompositeOp);
                 }
+                visitor->setOutDirtyRect(dirtyRect);
                 
                 image()->addJob(
                     fillStrokeId,
@@ -1036,6 +1050,7 @@ void KisView::dropEvent(QDropEvent *event)
                     visitor->setSeedPoint(imgCursorPos);
                     visitor->setSelectionOnly(true);
                     visitor->setProgressHelper(progressHelper);
+                    visitor->setOutDirtyRect(dirtyRect);
 
                     image()->addJob(
                         fillStrokeId,
@@ -1053,7 +1068,7 @@ void KisView::dropEvent(QDropEvent *event)
         image()->addJob(
             fillStrokeId,
             new KisStrokeStrategyUndoCommandBased::Data(
-                KUndo2CommandSP(new KisUpdateCommand(d->viewManager->activeNode(), image()->bounds(), image().data())),
+                KUndo2CommandSP(new KisUpdateCommand(d->viewManager->activeNode(), dirtyRect, image().data())),
                 false,
                 KisStrokeJobData::SEQUENTIAL,
                 KisStrokeJobData::EXCLUSIVE
@@ -1216,6 +1231,11 @@ void KisView::slotScreenOrResolutionChanged()
      * slotMigratedToScreen() when a migration happens
      */
     d->zoomManager.updateScreenResolution(this);
+
+    if (d->canvas.resourceManager() && d->screenMigrationTracker.currentScreen()) {
+        int penWidth = qRound(d->screenMigrationTracker.currentScreen()->devicePixelRatio());
+        d->canvas.resourceManager()->setDecorationThickness(qMax(penWidth, 1));
+    }
 }
 
 QScreen* KisView::currentScreen() const
@@ -1238,6 +1258,30 @@ void KisView::slotThemeChanged(QPalette pal)
     if (canvasController()) {
         canvasController()->setPalette(pal);
     }
+}
+
+void KisView::slotUpdateDocumentTitle()
+{
+    QString title = d->document->caption();
+
+    if (!d->document->isReadWrite()) {
+        title += " " + i18n("Write Protected");
+    }
+
+    if (d->document->isRecovered()) {
+        title += " " + i18n("Recovered");
+    }
+
+    // show the file size for the document
+    KisMemoryStatisticsServer::Statistics fileSizeStats = KisMemoryStatisticsServer::instance()->fetchMemoryStatistics(d->document->image());
+
+    if (fileSizeStats.imageSize) {
+        title += QString(" (").append( KFormat().formatByteSize(qreal(fileSizeStats.imageSize))).append( ") ");
+    }
+
+    title += "[*]";
+
+    this->setWindowTitle(title);
 }
 
 void KisView::resetImageSizeAndScroll(bool changeCentering,
@@ -1456,27 +1500,9 @@ void KisView::slotLoadingFinished()
     connect(image(), SIGNAL(sigProfileChanged(const KoColorProfile*)), this, SIGNAL(sigProfileChanged(const KoColorProfile*)));
     connect(image(), SIGNAL(sigSizeChanged(QPointF,QPointF)), this, SIGNAL(sigSizeChanged(QPointF,QPointF)));
 
-    KisNodeSP activeNode = document()->preActivatedNode();
-
-    if (!activeNode) {
-        activeNode = image()->rootLayer()->lastChild();
-    }
-
-    while (activeNode && !activeNode->inherits("KisLayer")) {
-        activeNode = activeNode->prevSibling();
-    }
-
-    setCurrentNode(activeNode);
     connect(&d->screenMigrationTracker, SIGNAL(sigScreenChanged(QScreen*)), this, SLOT(slotMigratedToScreen(QScreen*)));
     connect(&d->screenMigrationTracker, SIGNAL(sigScreenOrResolutionChanged(QScreen*)), this, SLOT(slotScreenOrResolutionChanged()));
     zoomManager()->updateImageBoundsSnapping();
-}
-
-void KisView::slotSavingFinished()
-{
-    if (d->viewManager && d->viewManager->mainWindow()) {
-        d->viewManager->mainWindow()->updateCaption();
-    }
 }
 
 void KisView::slotImageResolutionChanged()

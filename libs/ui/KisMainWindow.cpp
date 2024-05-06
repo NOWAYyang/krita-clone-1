@@ -69,17 +69,17 @@
 #include <kxmlguiclient.h>
 #include <kguiitem.h>
 #include <kwindowconfig.h>
-#include <kformat.h>
 #include <kacceleratormanager.h>
 
 #include <KoResourcePaths.h>
 #include <KoToolFactoryBase.h>
 #include <KoToolRegistry.h>
-#include "KoDockFactoryBase.h"
-#include "KoDockWidgetTitleBar.h"
-#include "KoDocumentInfoDlg.h"
-#include "KoDocumentInfo.h"
-#include "KoFileDialog.h"
+#include <KoDockFactoryBase.h>
+#include <KoDockWidgetTitleBar.h>
+#include <kis_utility_title_bar.h>
+#include <KoDocumentInfoDlg.h>
+#include <KoDocumentInfo.h>
+#include <KoFileDialog.h>
 #include <kis_icon.h>
 #include <KoToolManager.h>
 #include <KoZoomController.h>
@@ -126,7 +126,6 @@
 #include <KisImportExportFilter.h>
 #include "KisImportExportManager.h"
 #include "kis_mainwindow_observer.h"
-#include "kis_memory_statistics_server.h"
 #include "kis_node.h"
 #include "KisOpenPane.h"
 #include "kis_paintop_box.h"
@@ -153,7 +152,9 @@
 #include "KisUiFont.h"
 #include <KisResourceUserOperations.h>
 #include "KisRecentFilesManager.h"
-
+#include "KisWidgetConnectionUtils.h"
+#include "KisToolBarStateModel.h"
+#include <config-qmdiarea-always-show-subwindow-title.h>
 
 #include <mutex>
 
@@ -207,6 +208,9 @@ public:
         mdiArea->setActivationOrder(QMdiArea::ActivationHistoryOrder);
         mdiArea->setDocumentMode(true);
         mdiArea->setOption(QMdiArea::DontMaximizeSubWindowOnActivation);
+#ifdef HAVE_QMDIAREA_ALWAYS_SHOW_SUBWINDOW_TITLE
+        mdiArea->setOption(QMdiArea::AlwaysShowSubwindowNameInTitleBar);
+#endif /* HAVE_QMDIAREA_ALWAYS_SHOW_SUBWINDOW_TITLE */
 
         commandBar = new KateCommandBar(parent);
     }
@@ -221,6 +225,7 @@ public:
     KisViewManager *viewManager {nullptr};
 
     QPointer<KisView> activeView;
+    KisSignalAutoConnectionsStore activeViewConnections;
 
     QList<QAction *> toolbarList;
 
@@ -280,9 +285,9 @@ public:
     KoToolDocker *toolOptionsDocker {nullptr};
 
     QCloseEvent *deferredClosingEvent {nullptr};
-
+#ifndef Q_OS_HAIKU
     Digikam::ThemeManager *themeManager {nullptr};
-
+#endif
     QScrollArea *welcomeScroller {nullptr};
     KisWelcomePageWidget *welcomePage {nullptr};
 
@@ -350,8 +355,9 @@ KisMainWindow::KisMainWindow(QUuid uuid)
 
     d->viewManager = new KisViewManager(this, actionCollection());
     KConfigGroup group( KSharedConfig::openConfig(), "theme");
+#ifndef Q_OS_HAIKU
     d->themeManager = new Digikam::ThemeManager(group.readEntry("Theme", "Krita dark"), this);
-
+#endif
     d->windowStateConfig = KSharedConfig::openConfig()->group("MainWindow");
 
     setStandardToolBarMenuEnabled(true);
@@ -579,8 +585,6 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     Q_FOREACH (QWidget* it, guiFactory()->containers("ToolBar")) {
         KisToolBar * toolBar = ::qobject_cast<KisToolBar *>(it);
         if (toolBar) {
-            toolBar->setMovable(KisConfig(true).readEntry<bool>("LockAllDockerPanels", false));
-
             KToggleAction* act = new KToggleAction(i18n("Show %1 Toolbar", toolBar->windowTitle()), this);
             actionCollection()->addAction(toolBar->objectName().toUtf8(), act);
             act->setCheckedState(KGuiItem(i18n("Hide %1 Toolbar", toolBar->windowTitle())));
@@ -706,13 +710,7 @@ void KisMainWindow::addView(KisView *view, QMdiSubWindow *subWindow)
     viewManager()->inputManager()->addTrackedCanvas(view->canvasBase());
 
     showView(view, subWindow);
-    updateCaption();
     emit restoringDone();
-
-    if (d->activeView) {
-        connect(d->activeView, SIGNAL(titleModified(QString,bool)), SLOT(slotDocumentTitleModified()));
-        connect(d->viewManager->statusBar(), SIGNAL(memoryStatusUpdated()), this, SLOT(updateCaption()));
-    }
 
 //    QTabBar *tabBar = d->findTabBarHACK();
 //    Q_FOREACH(QObject *c, tabBar->children()) {
@@ -806,7 +804,8 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         setActiveView(imageView);
 
         updateWindowMenu();
-        updateCaption();
+    } else {
+        unsetActiveView();
     }
 }
 
@@ -882,12 +881,12 @@ void KisMainWindow::updateTheme()
 void KisMainWindow::slotThemeChanged()
 {
     KConfigGroup group(KSharedConfig::openConfig(), "theme");
-
+#ifndef Q_OS_HAIKU
     if (group.readEntry("Theme", "") == d->themeManager->currentThemeName()) return;
 
     // save theme changes instantly
     group.writeEntry("Theme", d->themeManager->currentThemeName());
-
+#endif
     updateTheme();
 
     // Make the other top level windows update as well
@@ -1001,7 +1000,6 @@ void KisMainWindow::setReadWrite(bool readwrite)
 {
     d->saveAction->setEnabled(readwrite);
     d->importFile->setEnabled(readwrite);
-    updateCaption();
 }
 
 void KisMainWindow::clearRecentFiles()
@@ -1014,62 +1012,17 @@ void KisMainWindow::removeRecentFile(QString url)
     KisRecentFilesManager::instance()->remove(QUrl::fromLocalFile(url));
 }
 
-void KisMainWindow::updateCaption()
+void KisMainWindow::slotUpdateSaveActionTitle(const QString &documentPath)
 {
-    if (!d->mdiArea->activeSubWindow()) {
-        setWindowTitle("");
-   }
-    else if (d->activeView && d->activeView->document() && d->activeView->image()){
-        KisDocument *doc = d->activeView->document();
+    const QString fileName = QFileInfo(documentPath).fileName();
 
-        QString caption = doc->caption();
-
-        if (d->mdiArea->activeSubWindow() && d->mdiArea->activeSubWindow()->isMaximized() && d->mdiArea->viewMode() == QMdiArea::SubWindowView) {
-            caption = "";
-        }
-        if (!doc->isReadWrite()) {
-            caption += " " + i18n("Write Protected") + " ";
-        }
-
-        if (doc->isRecovered()) {
-            caption += " " + i18n("Recovered") + " ";
-        }
-
-        // show the file size for the document
-        KisMemoryStatisticsServer::Statistics m_fileSizeStats = KisMemoryStatisticsServer::instance()->fetchMemoryStatistics(d->activeView ? d->activeView->image() : 0);
-
-        if (m_fileSizeStats.imageSize) {
-            caption += QString(" (").append( KFormat().formatByteSize(m_fileSizeStats.imageSize)).append( ") ");
-        }
-
-        if (doc->isModified()) {
-            caption += " *";
-        }
-
-#ifdef Q_OS_ANDROID
-        // there's no way to view mainwindow title on Android, so we need to do with mdiArea title.
-        d->mdiArea->activeSubWindow()->setWindowTitle(caption);
-#else
-        if (doc->isModified()) {
-            d->mdiArea->activeSubWindow()->setWindowTitle(doc->caption() + " *");
-        }
-        else {
-            d->mdiArea->activeSubWindow()->setWindowTitle(doc->caption());
-        }
-#endif
-
-
-        setWindowTitle(caption);
-
-        if (!QFileInfo(doc->path()).fileName().isEmpty()) {
-            d->saveAction->setToolTip(i18n("Save as %1", QFileInfo(doc->path()).fileName()));
-        }
-        else {
-            d->saveAction->setToolTip(i18n("Save"));
-        }
+    if (!fileName.isEmpty()) {
+        d->saveAction->setToolTip(i18n("Save as %1", fileName));
+    }
+    else {
+        d->saveAction->setToolTip(i18n("Save"));
     }
 }
-
 
 KisView *KisMainWindow::activeView() const
 {
@@ -1182,7 +1135,10 @@ QStringList KisMainWindow::showOpenFileDialog(bool isImporting)
     dialog.setMimeTypeFilters(KisImportExportManager::supportedMimeTypes(KisImportExportManager::Import));
     dialog.setCaption(isImporting ? i18n("Import Images") : i18n("Open Images"));
 
-    return dialog.filenames();
+    QStringList filenames = dialog.filenames();
+    filenames.sort();
+
+    return filenames;
 }
 
 // Separate from openDocument to handle async loading (remote URLs)
@@ -1384,7 +1340,12 @@ bool KisMainWindow::saveDocument(KisDocument *document, bool saveas, bool isExpo
             dialog.setDefaultDir(proposedPath + "/" + proposedFileName + "." + proposedExtension, true);
             dialog.setMimeTypeFilters(mimeFilter, proposedMimeType);
         }
-        else {
+        else { 
+            //This section only runs when the user haven't exported yet during the session, behavior set in the File Handling, Default MimeType setting.
+            KisConfig cfg(true);
+            QByteArray default_mime_type = cfg.exportMimeType(false).toUtf8();
+            QString proposedMimeType = QString::fromLatin1(default_mime_type);
+
             // Get the last used location for saving
             KConfigGroup group =  KSharedConfig::openConfig()->group("File Dialogs");
             QString proposedPath = group.readEntry("SaveAs", "");
@@ -1398,12 +1359,21 @@ bool KisMainWindow::saveDocument(KisDocument *document, bool saveas, bool isExpo
             }
             // But only use that if the suggestedUrl, that is, the document's own url is empty, otherwise
             // open the location where the document currently is.
-            dialog.setDefaultDir(suggestedURL.isEmpty() ? proposedPath : suggestedURL.toLocalFile(), true);
 
-            // If exporting, default to all supported file types if user is exporting
-            QByteArray default_mime_type = "";
+            //For if the user picked All Files Supported as the default, where there would not be an extension
+            if(default_mime_type == "all/mime"){
+                dialog.setDefaultDir(suggestedURL.isEmpty() ? proposedPath : QFileInfo(suggestedURL.toLocalFile()).completeBaseName(), true);
+            }
+
+            if (default_mime_type != "all/mime" && !default_mime_type.isEmpty()) {
+                QString proposedExtension = KisMimeDatabase::suffixesForMimeType(proposedMimeType).first().remove("*,");
+                //This line is responsible for setting filename, which also manipulates filters.
+                dialog.setDefaultDir(suggestedURL.isEmpty() ? proposedPath :  QFileInfo(suggestedURL.toLocalFile()).completeBaseName() + "." + proposedExtension, true);
+            }
+
             if (!isExporting) {
-                // otherwise use the document's mimetype, or if that is empty, kra, which is the safest.
+                // If Saving, use the document's mimetype, or if that is empty, kra, which is the safest.
+                dialog.setDefaultDir(suggestedURL.isEmpty() ? proposedPath : suggestedURL.toLocalFile(), true);
                 default_mime_type = document->mimeType().isEmpty() ? nativeFormat : document->mimeType();
             }
             dialog.setMimeTypeFilters(mimeFilter, QString::fromLatin1(default_mime_type));
@@ -1411,35 +1381,35 @@ bool KisMainWindow::saveDocument(KisDocument *document, bool saveas, bool isExpo
 
         QString newFilePath = dialog.filename();
 
-        if (document->documentInfo()->aboutInfo("title") == i18n("Unnamed")) {
-            QString fn = newFilePath;
-            QFileInfo info(fn);
-            document->documentInfo()->setAboutInfo("title", info.completeBaseName());
-        }
-
-        QByteArray outputFormat = nativeFormat;
-
-        QString outputFormatString = KisMimeDatabase::mimeTypeForFile(newFilePath, false);
-        outputFormat = outputFormatString.toLatin1();
-
-
-        if (!isExporting) {
-            justChangingFilterOptions = (newFilePath == document->path()) && (outputFormat == document->mimeType());
-        }
-        else {
-            QString path = QFileInfo(d->lastExportLocation).absolutePath();
-            QString filename = QFileInfo(document->path()).completeBaseName();
-            justChangingFilterOptions = (QFileInfo(newFilePath).absolutePath() == path)
-                    && (QFileInfo(newFilePath).completeBaseName() == filename)
-                    && (outputFormat == d->lastExportedFormat);
-        }
-
         bool bOk = true;
         if (newFilePath.isEmpty()) {
             bOk = false;
         }
 
         if (bOk) {
+            if (document->documentInfo()->aboutInfo("title") == i18n("Unnamed")) {
+                QString fn = newFilePath;
+                QFileInfo info(fn);
+                document->documentInfo()->setAboutInfo("title", info.completeBaseName());
+            }
+
+            QByteArray outputFormat = nativeFormat;
+
+            QString outputFormatString = KisMimeDatabase::mimeTypeForFile(newFilePath, false);
+            outputFormat = outputFormatString.toLatin1();
+
+
+            if (!isExporting) {
+                justChangingFilterOptions = (newFilePath == document->path()) && (outputFormat == document->mimeType());
+            }
+            else {
+                QString path = QFileInfo(d->lastExportLocation).absolutePath();
+                QString filename = QFileInfo(document->path()).completeBaseName();
+                justChangingFilterOptions = (QFileInfo(newFilePath).absolutePath() == path)
+                        && (QFileInfo(newFilePath).completeBaseName() == filename)
+                        && (outputFormat == d->lastExportedFormat);
+            }
+
             bool wantToSave = true;
 
             // don't change this line unless you know what you're doing :)
@@ -1488,8 +1458,6 @@ bool KisMainWindow::saveDocument(KisDocument *document, bool saveas, bool isExpo
             dbgUI << "Failed Save!";
         }
     }
-
-    updateCaption();
 
     return ret;
 }
@@ -1663,7 +1631,7 @@ void KisMainWindow::adjustLayoutForWelcomePage()
     // etc are hidden while the user is here.
     resetAutoSaveSettings();
 
-    toggleDockersVisibility(false);
+    toggleDockersVisibility(false, true);
     if (statusBar()) {
         statusBar()->hide();
     }
@@ -1678,7 +1646,6 @@ void KisMainWindow::adjustLayoutForWelcomePage()
 void KisMainWindow::setActiveView(KisView* view)
 {
     d->activeView = view;
-    updateCaption();
 
     if (d->undoActionsUpdateManager) {
         d->undoActionsUpdateManager->setCurrentDocument(view ? view->document() : 0);
@@ -1686,9 +1653,21 @@ void KisMainWindow::setActiveView(KisView* view)
 
     d->viewManager->setCurrentView(view);
 
+    d->activeViewConnections.clear();
+    d->activeViewConnections.addConnection(view->document(),
+                                           SIGNAL(sigPathChanged(QString)),
+                                           this, SLOT(slotUpdateSaveActionTitle(QString)));
+    slotUpdateSaveActionTitle(view->document()->path());
+
     KisWindowLayoutManager::instance()->activeDocumentChanged(view->document());
 
     emit activeViewChanged();
+}
+
+void KisMainWindow::unsetActiveView()
+{
+    d->activeViewConnections.clear();
+    slotUpdateSaveActionTitle(QString());
 }
 
 void KisMainWindow::dragMove(QDragMoveEvent * event)
@@ -2036,6 +2015,8 @@ bool KisMainWindow::restoreWorkspace(KoResourceSP res)
         activeKisView()->resourceProvider()->notifyLoadingWorkspace(workspace);
     }
 
+    d->viewManager->notifyWorkspaceLoaded();
+
     return success;
 }
 
@@ -2097,7 +2078,6 @@ void KisMainWindow::slotDocumentInfo()
         } else {
             d->activeView->document()->setModified(true);
         }
-        d->activeView->document()->setTitleModified();
     }
 
     delete dlg;
@@ -2112,7 +2092,6 @@ bool KisMainWindow::slotFileCloseAll()
         }
     }
 
-    updateCaption();
     return true;
 }
 
@@ -2349,7 +2328,7 @@ void KisMainWindow::viewFullscreen(bool fullScreen)
 QDockWidget* KisMainWindow::createDockWidget(KoDockFactoryBase* factory)
 {
     QDockWidget* dockWidget = 0;
-    bool lockAllDockers = KisConfig(true).readEntry<bool>("LockAllDockerPanels", false);
+    const bool showTitlebars = KisConfig(false).showDockerTitleBars();
 
     if (!d->dockWidgetsMap.contains(factory->id())) {
         dockWidget = factory->createDockWidget();
@@ -2379,7 +2358,7 @@ QDockWidget* KisMainWindow::createDockWidget(KoDockFactoryBase* factory)
 
         dockWidget->setObjectName(factory->id());
         dockWidget->setParent(this);
-        if (lockAllDockers) {
+        if (!showTitlebars) {
             if (dockWidget->titleBarWidget() && !dockWidget->titleBarWidget()->inherits("KisUtilityTitleBar")) {
                 dockWidget->titleBarWidget()->setVisible(false);
             }
@@ -2421,6 +2400,10 @@ QDockWidget* KisMainWindow::createDockWidget(KoDockFactoryBase* factory)
         bool locked = group.readEntry("Locked", false);
         if (titleBar && locked) {
             titleBar->setLocked(true);
+        }
+        else if ( dockWidget->titleBarWidget()->inherits("KisUtilityTitleBar") && locked){
+            KisUtilityTitleBar *utilityTitleBar = dynamic_cast<KisUtilityTitleBar*>(dockWidget->titleBarWidget());
+            utilityTitleBar->setLocked(true);
         }
 
         d->dockWidgetsMap.insert(factory->id(), dockWidget);
@@ -2493,7 +2476,7 @@ QList<KoCanvasObserverBase*> KisMainWindow::canvasObservers() const
 }
 
 
-void KisMainWindow::toggleDockersVisibility(bool visible)
+void KisMainWindow::toggleDockersVisibility(bool visible, bool onWelcomePage)
 {
     if (!visible) {
         d->dockerStateBeforeHiding = saveState();
@@ -2501,7 +2484,7 @@ void KisMainWindow::toggleDockersVisibility(bool visible)
         Q_FOREACH (QObject* widget, children()) {
             if (widget->inherits("QDockWidget")) {
                 QDockWidget* dw = static_cast<QDockWidget*>(widget);
-                if (dw->isVisible()) {
+                if (dw->isVisible() && !(onWelcomePage && dw->property("ShowOnWelcomePage").toBool())) {
                     dw->hide();
                 }
             }
@@ -2511,12 +2494,6 @@ void KisMainWindow::toggleDockersVisibility(bool visible)
         restoreState(d->dockerStateBeforeHiding);
     }
 }
-
-void KisMainWindow::slotDocumentTitleModified()
-{
-    updateCaption();
-}
-
 
 void KisMainWindow::subWindowActivated()
 {
@@ -2552,7 +2529,6 @@ void KisMainWindow::subWindowActivated()
         }
     }
 
-    updateCaption();
     d->actionManager()->updateGUI();
 }
 
@@ -2734,8 +2710,6 @@ void KisMainWindow::updateWindowMenu()
             }
         }
     }
-
-    updateCaption();
 }
 
 void KisMainWindow::updateSubwindowFlags()
@@ -2756,7 +2730,10 @@ void KisMainWindow::updateSubwindowFlags()
 
 void KisMainWindow::setActiveSubWindow(QWidget *window)
 {
-    if (!window) return;
+    if (!window) {
+        unsetActiveView();
+        return;
+    }
     QMdiSubWindow *subwin = qobject_cast<QMdiSubWindow *>(window);
     //dbgKrita << "setActiveSubWindow();" << subwin << d->activeSubWindow;
 
@@ -2809,7 +2786,9 @@ void KisMainWindow::configChanged()
 #endif
 
     KConfigGroup group( KSharedConfig::openConfig(), "theme");
+#ifndef Q_OS_HAIKU
     d->themeManager->setCurrentTheme(group.readEntry("Theme", "Krita dark"));
+#endif
     d->actionManager()->updateGUI();
 
     QString s = cfg.getMDIBackgroundColor();
@@ -2997,11 +2976,12 @@ void KisMainWindow::createActions()
         intends to show data this entry should not have a trailing ellipses (...).  */
     d->showDocumentInfo  = actionManager->createAction("file_documentinfo");
     connect(d->showDocumentInfo, SIGNAL(triggered(bool)), this, SLOT(slotDocumentInfo()));
-
+#ifndef Q_OS_HAIKU
     d->themeManager->setThemeMenuAction(new KActionMenu(i18nc("@action:inmenu", "&Themes"), this));
     d->themeManager->registerThemeActions(actionCollection());
     connect(d->themeManager, SIGNAL(signalThemeChanged()), this, SLOT(slotThemeChanged()), Qt::QueuedConnection);
     connect(this, SIGNAL(themeChanged()), d->welcomePage, SLOT(slotUpdateThemeColors()), Qt::UniqueConnection);
+#endif
     d->toggleDockers = actionManager->createAction("view_toggledockers");
 
 
@@ -3061,12 +3041,17 @@ void KisMainWindow::createActions()
         d->expandingSpacers[i]->defaultWidget()->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
         actionManager->addAction(QString("expanding_spacer_%1").arg(i), d->expandingSpacers[i]);
     }
+
+    {
+        using namespace KisWidgetConnectionUtils;
+
+        QAction *action = actionManager->createAction("lock_toolbars");
+        connectControl(action, KisToolBar::toolBarStateModel(), "toolBarsLocked");
+    }
 }
 
 void KisMainWindow::applyToolBarLayout()
 {
-    KisToolBar::setToolBarsLocked(KisConfig(true).readEntry<bool>("LockAllDockerPanels", false));
-
     Q_FOREACH (KisToolBar *toolBar, toolBars()) {
         toolBar->layout()->setSpacing(4);
         toolBar->setStyleSheet("QToolBar { border: none }"); // has a border in "Fusion" style that people don't like

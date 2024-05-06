@@ -41,12 +41,15 @@
 #include <kis_cmb_composite.h>
 #include <kis_image_animation_interface.h>
 
-#include <kis_processing_applicator.h>
+#include <kis_stroke_strategy_undo_command_based.h>
+#include <commands_new/kis_processing_command.h>
+#include <commands_new/kis_update_command.h>
 #include <kis_command_utils.h>
 #include <functional>
 #include <kis_group_layer.h>
 #include <kis_layer_utils.h>
 
+#include <KisSpinBoxI18nHelper.h>
 #include <KisPart.h>
 #include <KisDocument.h>
 #include <kis_dummies_facade.h>
@@ -261,10 +264,13 @@ void KisToolEncloseAndFill::beginAlternateDoubleClickAction(KoPointerEvent *even
 
 void KisToolEncloseAndFill::slot_delegateTool_enclosingMaskProduced(KisPixelSelectionSP enclosingMask)
 {
-    KisProcessingApplicator applicator(currentImage(), currentNode(),
-                                       KisProcessingApplicator::SUPPORTS_WRAPAROUND_MODE,
-                                       KisImageSignalVector(),
-                                       kundo2_i18n("Enclose and Fill"));
+    KisStrokeStrategyUndoCommandBased *strategy =
+            new KisStrokeStrategyUndoCommandBased(kundo2_i18n("Enclose and Fill"), false, image().data());
+    strategy->setSupportsWrapAroundMode(true);
+    m_fillStrokeId = image()->startStroke(strategy);
+    KIS_SAFE_ASSERT_RECOVER_RETURN(m_fillStrokeId);
+
+    m_dirtyRect.reset(new QRect);
 
     KisResourcesSnapshotSP resources =
         new KisResourcesSnapshot(image(), currentNode(), this->canvas()->resourceManager());
@@ -281,19 +287,23 @@ void KisToolEncloseAndFill::slot_delegateTool_enclosingMaskProduced(KisPixelSele
         KisPaintDeviceSP newReferencePaintDevice = KisMergeLabeledLayersCommand::createRefPaintDevice(image(), "Enclose and Fill Tool Reference Result Paint Device");
         KisMergeLabeledLayersCommand::ReferenceNodeInfoListSP newReferenceNodeList(new KisMergeLabeledLayersCommand::ReferenceNodeInfoList);
         const int currentTime = image()->animationInterface()->currentTime();
-        applicator.applyCommand(
-            new KisMergeLabeledLayersCommand(
-                image(),
-                m_referenceNodeList,
-                newReferenceNodeList,
-                m_referencePaintDevice,
-                newReferencePaintDevice,
-                m_selectedColorLabels,
-                KisMergeLabeledLayersCommand::GroupSelectionPolicy_SelectIfColorLabeled,
-                m_previousTime != currentTime
-            ),
-            KisStrokeJobData::SEQUENTIAL,
-            KisStrokeJobData::EXCLUSIVE
+        image()->addJob(
+            m_fillStrokeId,
+            new KisStrokeStrategyUndoCommandBased::Data(
+                KUndo2CommandSP(new KisMergeLabeledLayersCommand(
+                    image(),
+                    m_referenceNodeList,
+                    newReferenceNodeList,
+                    m_referencePaintDevice,
+                    newReferencePaintDevice,
+                    m_selectedColorLabels,
+                    KisMergeLabeledLayersCommand::GroupSelectionPolicy_SelectIfColorLabeled,
+                    m_previousTime != currentTime
+                )),
+                false,
+                KisStrokeJobData::SEQUENTIAL,
+                KisStrokeJobData::EXCLUSIVE
+            )
         );
         m_referencePaintDevice = newReferencePaintDevice;
         m_referenceNodeList = newReferenceNodeList;
@@ -324,6 +334,7 @@ void KisToolEncloseAndFill::slot_delegateTool_enclosingMaskProduced(KisPixelSele
                                                false,
                                                m_fillThreshold,
                                                m_fillOpacitySpread,
+                                               m_closeGap,
                                                m_antiAlias,
                                                m_expand,
                                                m_stopGrowingAtDarkestPixel,
@@ -334,13 +345,33 @@ void KisToolEncloseAndFill::slot_delegateTool_enclosingMaskProduced(KisPixelSele
                                                m_fillType == FillWithBackgroundColor,
                                                m_useCustomBlendingOptions,
                                                m_customOpacity * OPACITY_OPAQUE_U8 / 100,
-                                               m_customCompositeOp);
+                                               m_customCompositeOp,
+                                               m_dirtyRect);
 
-    applicator.applyVisitor(visitor,
-                            KisStrokeJobData::SEQUENTIAL,
-                            KisStrokeJobData::EXCLUSIVE);
+    image()->addJob(
+        m_fillStrokeId,
+        new KisStrokeStrategyUndoCommandBased::Data(
+            KUndo2CommandSP(new KisProcessingCommand(visitor, currentNode())),
+            false,
+            KisStrokeJobData::SEQUENTIAL,
+            KisStrokeJobData::EXCLUSIVE
+        )
+    );
 
-    applicator.end();
+    image()->addJob(
+        m_fillStrokeId,
+        new KisStrokeStrategyUndoCommandBased::Data(
+            KUndo2CommandSP(new KisUpdateCommand(currentNode(), m_dirtyRect, image().data())),
+            false,
+            KisStrokeJobData::SEQUENTIAL,
+            KisStrokeJobData::EXCLUSIVE
+        )
+    );
+
+    image()->endStroke(m_fillStrokeId);
+
+    m_fillStrokeId = nullptr;
+    m_dirtyRect = nullptr;
 }
 
 int KisToolEncloseAndFill::flags() const
@@ -441,25 +472,34 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
     m_sliderPatternScale = new KisDoubleSliderSpinBox;
     m_sliderPatternScale->setRange(0, 10000, 2);
     m_sliderPatternScale->setSoftMaximum(500);
-    m_sliderPatternScale->setPrefix(i18nc("The pattern 'scale' spinbox prefix in enclose and fill tool options", "Scale: "));
-    m_sliderPatternScale->setSuffix(i18n("%"));
+    KisSpinBoxI18nHelper::setText(m_sliderPatternScale,
+                                  i18nc("The pattern 'scale' spinbox in enclose and fill tool options; {n} is the "
+                                        "number value, % is the percent sign",
+                                        "Scale: {n}%"));
     m_angleSelectorPatternRotation = new KisAngleSelector;
     m_angleSelectorPatternRotation->setFlipOptionsMode(KisAngleSelector::FlipOptionsMode_ContextMenu);
     m_angleSelectorPatternRotation->setIncreasingDirection(KisAngleGauge::IncreasingDirection_Clockwise);
     m_checkBoxCustomBlendingOptions = new QCheckBox(i18n("Use custom blending options"));
+    m_checkBoxCustomBlendingOptions->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     m_sliderCustomOpacity = new KisSliderSpinBox;
     m_sliderCustomOpacity->setRange(0, 100);
-    m_sliderCustomOpacity->setPrefix(i18n("Opacity: "));
-    m_sliderCustomOpacity->setSuffix(i18n("%"));
+    KisSpinBoxI18nHelper::setText(m_sliderCustomOpacity,
+                                  i18nc("{n} is the number value, % is the percent sign", "Opacity: {n}%"));
     m_comboBoxCustomCompositeOp = new KisCompositeOpComboBox;
 
     m_sliderFillThreshold = new KisSliderSpinBox;
     m_sliderFillThreshold->setPrefix(i18nc("The 'threshold' spinbox prefix in enclose and fill tool options", "Threshold: "));
     m_sliderFillThreshold->setRange(1, 100);
     m_sliderFillOpacitySpread = new KisSliderSpinBox;
-    m_sliderFillOpacitySpread->setPrefix(i18nc("The 'spread' spinbox prefix in enclose and fill tool options", "Spread: "));
-    m_sliderFillOpacitySpread->setSuffix(i18n("%"));
+    KisSpinBoxI18nHelper::setText(
+        m_sliderFillOpacitySpread,
+        i18nc("The 'spread' spinbox in enclose and fill tool options; {n} is the number value, % is the percent sign",
+              "Spread: {n}%"));
     m_sliderFillOpacitySpread->setRange(0, 100);
+    m_sliderCloseGap = new KisSliderSpinBox;
+    m_sliderCloseGap->setPrefix(i18nc("The 'close gap' spinbox prefix in enclose and fill tool options", "Close Gap: "));
+    m_sliderCloseGap->setRange(0, 32);
+    m_sliderCloseGap->setSuffix(i18n(" px"));
     m_checkBoxSelectionAsBoundary =
         new QCheckBox(
             i18nc("The 'use selection as boundary' checkbox in enclose and fill tool to use selection borders as boundary when filling",
@@ -471,7 +511,8 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
     KisOptionCollectionWidget *containerGrow = new KisOptionCollectionWidget;
     m_sliderExpand = new KisSliderSpinBox;
     m_sliderExpand->setPrefix(i18nc("The 'grow/shrink' spinbox prefix in enclose and fill tool options", "Grow: "));
-    m_sliderExpand->setRange(-40, 40);
+    m_sliderExpand->setRange(-400, 400);
+    m_sliderExpand->setSoftRange(-40, 40);
     m_sliderExpand->setSuffix(i18n(" px"));
     m_buttonStopGrowingAtDarkestPixel = new QToolButton;
     m_buttonStopGrowingAtDarkestPixel->setAutoRaise(true);
@@ -482,7 +523,8 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
     containerGrow->setOrientation(Qt::Horizontal);
     m_sliderFeather = new KisSliderSpinBox;
     m_sliderFeather->setPrefix(i18nc("The 'feather' spinbox prefix in enclose and fill tool options", "Feather: "));
-    m_sliderFeather->setRange(0, 40);
+    m_sliderFeather->setRange(0, 400);
+    m_sliderFeather->setSoftRange(0, 40);
     m_sliderFeather->setSuffix(i18n(" px"));
 
     KisOptionButtonStrip *optionButtonStripReference = new KisOptionButtonStrip;
@@ -521,6 +563,7 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
 
     m_sliderFillThreshold->setToolTip(i18n("Set the color similarity tolerance of the fill. Increasing threshold increases the range of similar colors to be filled."));
     m_sliderFillOpacitySpread->setToolTip(i18n("Set the extent of the opaque portion of the fill. Decreasing spread decreases opacity of fill areas depending on color similarity."));
+    m_sliderCloseGap->setToolTip(i18n("Close gaps in lines up to the set amount"));
     m_checkBoxSelectionAsBoundary->setToolTip(i18n("Set if the contour of the active selection should be treated as a boundary when filling the region"));
 
     m_checkBoxAntiAlias->setToolTip(i18n("Smooths the edges of the fill"));
@@ -586,6 +629,7 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
         );
     sectionRegionExtent->appendWidget("sliderThreshold", m_sliderFillThreshold);
     sectionRegionExtent->appendWidget("sliderSpread", m_sliderFillOpacitySpread);
+    sectionRegionExtent->appendWidget("sliderCloseGap", m_sliderCloseGap);
     sectionRegionExtent->appendWidget("checkBoxSelectionAsBoundary", m_checkBoxSelectionAsBoundary);
     m_optionWidget->appendWidget("sectionRegionExtent", sectionRegionExtent);
 
@@ -627,6 +671,7 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
     m_checkBoxRegionSelectionIncludeContourRegions->setChecked(m_regionSelectionIncludeContourRegions);
     sectionWhatToFill->setWidgetVisible(
         "checkBoxRegionSelectionIncludeContourRegions",
+        m_regionSelectionMethod == RegionSelectionMethod::SelectAllRegions ||
         m_regionSelectionMethod == RegionSelectionMethod::SelectRegionsFilledWithSpecificColor ||
         m_regionSelectionMethod == RegionSelectionMethod::SelectRegionsFilledWithTransparent ||
         m_regionSelectionMethod == RegionSelectionMethod::SelectRegionsFilledWithSpecificColorOrTransparent ||
@@ -655,6 +700,7 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
     }
     m_sliderFillThreshold->setValue(m_fillThreshold);
     m_sliderFillOpacitySpread->setValue(m_fillOpacitySpread);
+    m_sliderCloseGap->setValue(m_closeGap);
     m_checkBoxSelectionAsBoundary->setChecked(m_useSelectionAsBoundary);
     m_checkBoxAntiAlias->setChecked(m_antiAlias);
     m_sliderExpand->setValue(m_expand);
@@ -710,6 +756,9 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
     connect(m_sliderFillOpacitySpread,
             SIGNAL(valueChanged(int)),
             SLOT(slot_sliderFillOpacitySpread_valueChanged(int)));
+    connect(m_sliderCloseGap,
+            SIGNAL(valueChanged(int)),
+            SLOT(slot_sliderCloseGap_valueChanged(int)));
     connect(m_checkBoxSelectionAsBoundary,
             SIGNAL(toggled(bool)),
             SLOT(slot_checkBoxSelectionAsBoundary_toggled(bool)));
@@ -771,6 +820,7 @@ void KisToolEncloseAndFill::loadConfiguration()
     }
     m_fillThreshold = m_configGroup.readEntry<int>("fillThreshold", 8);
     m_fillOpacitySpread = m_configGroup.readEntry<int>("fillOpacitySpread", 100);
+    m_closeGap = m_configGroup.readEntry<int>("closeGapAmount", 0);
     m_useSelectionAsBoundary = m_configGroup.readEntry<bool>("useSelectionAsBoundary", true);
     m_antiAlias = m_configGroup.readEntry<bool>("antiAlias", false);
     m_expand = m_configGroup.readEntry<int>("expand", 0);
@@ -1030,6 +1080,7 @@ void KisToolEncloseAndFill::slot_comboBoxRegionSelectionMethod_currentIndexChang
     );
     sectionWhatToFill->setWidgetVisible(
         "checkBoxRegionSelectionIncludeContourRegions",
+        m_regionSelectionMethod == RegionSelectionMethod::SelectAllRegions ||
         m_regionSelectionMethod == RegionSelectionMethod::SelectRegionsFilledWithSpecificColor ||
         m_regionSelectionMethod == RegionSelectionMethod::SelectRegionsFilledWithTransparent ||
         m_regionSelectionMethod == RegionSelectionMethod::SelectRegionsFilledWithSpecificColorOrTransparent ||
@@ -1158,6 +1209,15 @@ void KisToolEncloseAndFill::slot_sliderFillOpacitySpread_valueChanged(int value)
     m_configGroup.writeEntry("fillOpacitySpread", value);
 }
 
+void KisToolEncloseAndFill::slot_sliderCloseGap_valueChanged(int value)
+{
+    if (value == m_closeGap) {
+        return;
+    }
+    m_closeGap = value;
+    m_configGroup.writeEntry("closeGapAmount", value);
+}
+
 void KisToolEncloseAndFill::slot_checkBoxSelectionAsBoundary_toggled(bool checked)
 {
     if (checked == m_useSelectionAsBoundary) {
@@ -1257,6 +1317,7 @@ void KisToolEncloseAndFill::slot_buttonReset_clicked()
     m_comboBoxCustomCompositeOp->selectCompositeOp(KoID(COMPOSITE_OVER));
     m_sliderFillThreshold->setValue(8);
     m_sliderFillOpacitySpread->setValue(100);
+    m_sliderCloseGap->setValue(0);
     m_checkBoxSelectionAsBoundary->setChecked(true);
     m_checkBoxAntiAlias->setChecked(false);
     m_sliderExpand->setValue(0);

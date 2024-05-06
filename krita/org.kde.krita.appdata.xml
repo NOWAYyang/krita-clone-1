@@ -187,6 +187,7 @@
     <p xml:lang="ia">Illo es perfecte pro schizzar e pinger, e presenta un solution ab fin al fin pro crear files de pictura digital ab grattamentos per maestros.</p>
     <p xml:lang="id">Ini adalah sempurna untuk mensketsa dan melukis, dan menghadirkan sebuah solusi untuk menciptakan file-file pelukisan digital dari goresan si pelukis ulung.</p>
     <p xml:lang="it">Perfetto per eseguire schizzi e dipingere, prevede una soluzione completa che consente agli artisti di creare file di dipinti digitali partendo da zero.</p>
+    <p xml:lang="ja">スケッチやペインティングに最適です。熟練者のみなさまに、デジタルペインティングをゼロから制作するための一貫した環境をご提供します。</p>
     <p xml:lang="ko">스케치, 페인팅에 사용할 완벽한 도구이며, 생각으로부터 디지털 페인팅 파일을 만들어 낼 수 있는 종합적인 도구를 제공합니다.</p>
     <p xml:lang="nl">Het is perfect voor schetsen en schilderen en zet een end–to–end oplossing voor het maken van digitale bestanden voor schilderingen vanuit het niets door meesters.</p>
     <p xml:lang="nn">Passar perfekt til både teikning og måling, og dekkjer alle ledd i prosessen med å laga digitale måleri frå grunnen av.</p>
@@ -211,7 +212,7 @@
     <p xml:lang="bg">Krita е чудесен избор за създаване на концептуално изкуство, комикси, текстури за визуализация и матови картини. Krita поддържа много цветови пространства като RGB и CMYK с 8 и 16 бита целочислени канали, както и 16 и 32 бита плаващи канали. точка канали.</p>
     <p xml:lang="bs">Krita je odličan izbor za kreiranje konceptualne umjetnosti, stripove, teksture za obradu i mat slike. Krita podržava mnoge prostore boja kao RGB i CMIK na 8 i 16 bitnim cjelobrojnim kanalimaa, kao i 16 i 32 bita floating point kanalima.</p>
     <p xml:lang="ca">El Krita és una gran elecció per a crear art conceptual, còmics, textures per a renderitzar i pintures «matte». El Krita permet molts espais de color com el RGB i el CMYK amb canals enters de 8 i 16 bits així com canals de coma flotant de 16 i 32 bits.</p>
-    <p xml:lang="ca-valencia">Krita és una gran elecció per a crear art conceptual, còmics, textures per a renderitzar i pintures «matte». Krita permet molts espais de color com el RGB i el CMYK amb canals enters de 8 i 16 bits així com canals de coma flotant de 16 i 32 bits.</p>
+    <p xml:lang="ca-valencia">Krita és una gran elecció per a crear art conceptual, còmics, textures per a renderitzar i pintures «matte». Krita permet molts espais de color com RGB i CMYK amb canals enters de 8 i 16 bits així com canals de coma flotant de 16 i 32 bits.</p>
     <p xml:lang="de">Krita ist eine großartige Wahl zur Erstellung von Concept Art, Comics, Rendertexturen und Vorsatzmalerei. Krita unterstützt viele Farbräume, wie RGB und CMYK mit 8 oder 16 Bit Integerkanälen, sowie 16 und 32 Bit Fließkomma-Kanälen.</p>
     <p xml:lang="el">Το Krita είναι μια εξαιρετική επιλογή για τη δημιουργία αφηρημένης τέχνης, ιστοριών με εικόνες, υφής για ζωγραφική αποτύπωσης και διάχυσης φωτός. Το Krita υποστηρίζει πολλούς χρωματικούς χώρους όπως τα RGB και CMYK σε 8 και 16 bit κανάλια ακεραίων καθώς επίσης και σε 16 και 32 bit κανάλια κινητής υποδιαστολής,</p>
     <p xml:lang="en-GB">Krita is a great choice for creating concept art, comics, textures for rendering and matte paintings. Krita supports many colourspaces like RGB and CMYK at 8 and 16 bits integer channels, as well as 16 and 32 bits floating point channels.</p>
@@ -275,7 +276,7 @@
     <p xml:lang="sk">Užívajte si maľovanie s pokročilými kresliacimi enginmi, úžasnými filtrami a mnohými užitočnými funkciami, ktoré robia Kritu veľmi produktívnu.</p>
     <p xml:lang="sl">Zabavajte se s slikanjem z naprednimi čopiči, neverjetnimi filtri in številnimi priročnimi funkcijami, zaradi katerih je Krita izjemno produktivna.</p>
     <p xml:lang="sv">Ha det så kul vid målning med de avancerade penselfunktionerna, fantastiska filtren och många praktiska funktioner som gör Krita så enormt produktiv.</p>
-    <p xml:lang="tr">Krita'yı inanılmaz derecede üretken kılan gelişmiş fırça işletkeleri, mükemmel süzgeçler ve işinizi kolaylaştıran birçok özellik ile boyama yapmanın keyfine varın.</p>
+    <p xml:lang="tr">Krita’yı inanılmaz derecede üretken kılan gelişmiş fırça işletkeleri, mükemmel süzgeçler ve işinizi kolaylaştıran birçok özellik ile boyama yapmanın keyfine varın.</p>
     <p xml:lang="uk">Отримуйте задоволення від малювання за допомогою пензлів з найширшими можливостями, чудових фільтрів та багатьох зручних можливостей, які роблять Krita надзвичайно продуктивним засобом малювання.</p>
     <p xml:lang="x-test">xxHave fun painting with the advanced brush engines, amazing filters and many handy features that make Krita enormously productive.xx</p>
     <p xml:lang="zh-CN">Krita 具有功能强大的笔刷引擎、种类繁多的滤镜以及便于操作的交互设计。您可以在 Krita 中高效自如地发挥创意。</p>
@@ -307,6 +308,7 @@
       <caption xml:lang="ia">Krita es un studio de pictura digital complete</caption>
       <caption xml:lang="id">Krita adalah sebuah aplikasi studio pelukisan digital yang berfitur lengkap</caption>
       <caption xml:lang="it">Krita è uno studio d'arte digitale completo</caption>
+      <caption xml:lang="ja">Krita はフル装備のデジタルペイントスタジオです。</caption>
       <caption xml:lang="ka">Krita არის სრულფასოვანი ციფრული ფერწერის სტუდია</caption>
       <caption xml:lang="ko">Krita는 다기능 디지털 예술 스튜디오입니다</caption>
       <caption xml:lang="nl">Krita is een digitale schilderstudio vol mogelijkheden</caption>
@@ -344,6 +346,7 @@
       <caption xml:lang="hu">Az indulóképernyőn most már megjelennek a Kritával kapcsolatos legfrissebb hírek</caption>
       <caption xml:lang="id">Jendela pemulaian kini juga memberikan kamu kabar terkini tentang Krita</caption>
       <caption xml:lang="it">La finestra di avvio ora fornisce anche le ultime novità riguardo il programma</caption>
+      <caption xml:lang="ja">起動ウィンドウには現在、Krita の最新情報も表示されます。</caption>
       <caption xml:lang="ko">시작 창에서 Krita의 최신 소식을 볼 수 있습니다</caption>
       <caption xml:lang="nl">Het opstartvenster geeft u nu ook you het laatste nieuws over Krita</caption>
       <caption xml:lang="nn">Oppstartsvindauget viser no siste nytt om Krita</caption>
@@ -418,6 +421,7 @@
       <caption xml:lang="hu">Animációt készítene? A Krita minden eszközt biztosít a hagyományos, kézzel rajzolt animációkhoz</caption>
       <caption xml:lang="id">Soal animasi? Krita menyediakan apa pun yang kamu perlukan untuk animasi gambar-tangan, tradisional</caption>
       <caption xml:lang="it">Per le animazioni? Krita fornisce tutto ciò che ti serve per l'animazione tradizionale disegnata a mano</caption>
+      <caption xml:lang="ja">アニメーションに興味がありますか？Krita は、伝統的な手描きアニメーションに必要なすべてを提供します。</caption>
       <caption xml:lang="ko">애니메이션을 만들 계획이 있으신가요? Krita를 통해서 수작업 애니메이션을 작업할 수 있습니다</caption>
       <caption xml:lang="nl">Naar animatie? Krita biedt alles wat u nodig hebt voor traditionele, met de hand getekende animatie</caption>
       <caption xml:lang="nn">Interessert i animasjon? Krita har alt du treng for tradisjonelle, handteikna animasjonar</caption>
@@ -455,6 +459,7 @@
       <caption xml:lang="hu">Ha még kezdő a digitális festészetben, a bőséges, naprakész kézikönyv segítségére lesz</caption>
       <caption xml:lang="id">Jika kamu baru dalam pelukisan digital, di situ ada buku manual panjang-lebar yang ter-update</caption>
       <caption xml:lang="it">Se non hai esperienza col disegno digitale, è disponibile un manuale completo e aggiornato</caption>
+      <caption xml:lang="ja">デジタルペインティングに初めて取り組む方には、最新の広範なマニュアルがあります。</caption>
       <caption xml:lang="ko">디지털 페인팅을 처음 시작하시거나, Krita의 기능을 더 알아 보려면 사용 설명서를 참조하십시오</caption>
       <caption xml:lang="nl">Als u nieuw bent in digitaal schilderen, dan is er een uitgebreide, bijgewerkte handleiding.</caption>
       <caption xml:lang="nn">Viss du er nybegynnar innan digital teikning, finst det ei omfattande og oppdatert brukarhandbok</caption>
@@ -526,6 +531,7 @@
       <caption xml:lang="hu">A G'Mic integrációjának köszönhetően további több száz szűrő érhető el</caption>
       <caption xml:lang="id">Dan, juga ada integrasi dengan G'Mic, yang menambahkan ratusan saringan lainnya</caption>
       <caption xml:lang="it">Ed è presente anche un'integrazione con G'Mic, che aggiunge centinaia di filtri</caption>
+      <caption xml:lang="ja">さらに、G'Mic との統合もあり、数百のフィルタが追加されています。</caption>
       <caption xml:lang="nl">En er is ook integratie met G'Mic, die honderden filters meer toevoegt</caption>
       <caption xml:lang="nn">Og har integrasjonstøtte for G’Mic, som gjev tilgang til fleire hundre ekstra filter</caption>
       <caption xml:lang="pl">Wplecione jest także G'Mic, co dodaje setki więcej filtrów</caption>
@@ -534,7 +540,7 @@
       <caption xml:lang="ru">Также имеется интеграция с G'Mic, что добавляет ещё сотни фильтров</caption>
       <caption xml:lang="sl">In tu je še integracija z G'Mic, ki prinaša na stotine dodatnih filtrov</caption>
       <caption xml:lang="sv">Och det finns även en integrering med G'Mic, som lägger till ytterligare hundratals filter.</caption>
-      <caption xml:lang="tr">Ek olarak, yüzlerce daha süzgeci sunan G'Mic tümleştirmesi de vardır</caption>
+      <caption xml:lang="tr">Ek olarak, yüzlerce daha süzgeci sunan G’Mic tümleştirmesi de vardır</caption>
       <caption xml:lang="uk">І, крім того, маємо інтеграцію із G'Mic, що додає ще сотні фільтрів</caption>
       <caption xml:lang="x-test">xxAnd, there is integration with G'Mic, too, which adds hundreds of filters morexx</caption>
       <caption xml:lang="zh-CN">它还整合了 G'Mic，可以使用它的数百款滤镜</caption>
@@ -555,7 +561,7 @@
       <caption xml:lang="es">Únase a nuestro canal de Youtube.</caption>
       <caption xml:lang="eu">Batu Youtubeko gure kanalera!</caption>
       <caption xml:lang="fi">Liity YouTube-kanavallemme!</caption>
-      <caption xml:lang="fr">Rejoignez notre canal sur Youtube !</caption>
+      <caption xml:lang="fr">Rejoignez notre canal sur YouTube !</caption>
       <caption xml:lang="hi">हमारे यूट्यूब चैनल से जुड़ें!</caption>
       <caption xml:lang="hu">Iratkozzon fel YouTube-csatornánkra!</caption>
       <caption xml:lang="id">Bergabung dengan saluran YouTube kami!</caption>
@@ -595,6 +601,7 @@
       <caption xml:lang="hu">vagy az aktív <a href="https://krita-artists.org">A Krita Művészek közössége</a> oldalunkhoz</caption>
       <caption xml:lang="id">Atau <a href="https://krita-artists.org">Komunitas Pelukis Krita</a> yang aktif</caption>
       <caption xml:lang="it">O l'attiva <a href="https://krita-artists.org">Comunità degli Artisti di Krita</a></caption>
+      <caption xml:lang="ja">または、活発な <a href="https://krita-artists.org">Krita アーティストコミュニティー</a></caption>
       <caption xml:lang="ka">ან აქტიური <a href="https://krita-artists.org">Krita -ის ხელვნების საზოგადოება</a></caption>
       <caption xml:lang="nl">Of het actieve <a href="https://krita-artists.org">Krita-artiestengemeenschap</a></caption>
       <caption xml:lang="nn">Eller det populære <a href="https://krita-artists.org">forumet for Krita-kunstnarar</a></caption>
@@ -643,10 +650,10 @@
           <location>https://download.kde.org/stable/krita/5.1.5/krita-x86-5.1.5-setup.exe</location>
         </artifact>
         <artifact type="binary" platform="android-arm64_v8a">
-          <location>https://download.kde.org/stable/krita/5.1.5/krita_build_apk-release-arm64_v8a-release.apk</location>
+          <location>https://download.kde.org/stable/krita/5.1.5/krita-arm64-v8a-5.1.5-release-signed.apk</location>
         </artifact>
         <artifact type="binary" platform="android-armeabi_v7a">
-          <location>https://download.kde.org/stable/krita/5.1.5/krita_build_apk-release-armeabi_v7a-release.apk</location>
+          <location>https://download.kde.org/stable/krita/5.1.5/krita-armeabi-v7a-5.1.5-release-signed.apk</location>
         </artifact>
         <artifact type="source">
           <location>https://download.kde.org/stable/krita/5.1.5/krita-5.1.5.tar.xz</location>

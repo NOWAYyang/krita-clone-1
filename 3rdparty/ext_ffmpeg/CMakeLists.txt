@@ -129,6 +129,7 @@ kis_ExternalProject_Add_with_separate_builds_apple(
     MESON
 
     DOWNLOAD_DIR ${EXTERNALS_DOWNLOAD_DIR}
+    DOWNLOAD_NAME openh264-v2.3.1.tar.gz
     URL https://github.com/cisco/openh264/archive/v2.3.1.tar.gz
     URL_HASH SHA256=453afa66dacb560bc5fd0468aabee90c483741571bca820a39a1c07f0362dc32
 
@@ -173,6 +174,7 @@ kis_ExternalProject_Add_with_separate_builds_apple(
         COMMAND ${PATCH_COMMAND} -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0002-lame-Install-pkg-config-file.patch
 
     CONFIGURE_ARGS --prefix=${PREFIX_ext_ffmpeg}
+            -Dtools=disabled
             ${EXTRA_MESON_FLAGS}
 
     DEPENDS ${MESON_DEP} ${PKG_CONFIG_DEP} ext_libmp3lame_meson
@@ -223,14 +225,10 @@ kis_ExternalProject_Add_with_separate_builds_apple(
     MESON
 
     DOWNLOAD_DIR ${EXTERNALS_DOWNLOAD_DIR}
-    GIT_REPOSITORY https://gitlab.freedesktop.org/amyspark/libvpx.git
+    GIT_REPOSITORY https://github.com/dimula73/libvpx.git
     GIT_TAG meson
 
     WORKING_DIRECTORY <BINARY_DIR>
-
-    PATCH_COMMAND ${PATCH_COMMAND} -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0001-libvpx-Fix-build-on-Linux.patch
-          COMMAND ${PATCH_COMMAND} -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0001-libvpx-Disable-_FILE_OFFSET_BITS-on-x86-Android.patch
-          COMMAND ${PATCH_COMMAND} -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0001-libvpx-Force-enable-PIC-for-assembler-code-on-x86_32.patch
 
     CONFIGURE_ARGS --prefix=${PREFIX_ext_ffmpeg}
             -Ddefault_library=shared

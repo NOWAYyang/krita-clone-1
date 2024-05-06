@@ -33,6 +33,7 @@ class KoVectorPatternBackground;
 class KoMarker;
 class KoPathShape;
 class KoSvgTextShape;
+class KoSvgTextLoader;
 
 class KRITAFLAKE_EXPORT SvgParser
 {
@@ -82,8 +83,11 @@ protected:
     /// Parses a group-like element element, saving all its topmost properties
     KoShape* parseGroup(const QDomElement &e, const QDomElement &overrideChildrenFrom = QDomElement(), bool createContext = true);
 
-    // XXX
-    KoShape* parseTextNode(const QDomText &e);
+    /// Get the path for the gives textPath element.
+    KoShape* getTextPath(const QDomElement &e);
+
+    /// parse children of a <text /> element into the root shape.
+    void parseTextChildren(const QDomElement &e, KoSvgTextLoader &textLoader);
     
     /// Parses a container element, returning a list of child shapes
     QList<KoShape*> parseContainer(const QDomElement &, bool parseTextNodes = false);
@@ -195,6 +199,8 @@ protected:
     void applyClipping(KoShape *shape, const QPointF &shapeToOriginalUserCoordinates);
     void applyMaskClipping(KoShape *shape, const QPointF &shapeToOriginalUserCoordinates);
     void applyMarkers(KoPathShape *shape);
+
+    void applyPaintOrder(KoShape *shape);
 
     /// Applies id to specified shape
     void applyId(const QString &id, KoShape *shape);

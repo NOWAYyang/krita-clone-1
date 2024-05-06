@@ -33,6 +33,7 @@ FillProcessingVisitor::FillProcessingVisitor(KisPaintDeviceSP refPaintDevice,
     , m_stopGrowingAtDarkestPixel(false)
     , m_fillThreshold(8)
     , m_opacitySpread(0)
+    , m_closeGap(0)
     , m_regionFillingMode(KisFillPainter::RegionFillingMode_FloodFill)
     , m_continuousFillMode(ContinuousFillMode_DoNotUse)
     , m_continuousFillMask(nullptr)
@@ -82,7 +83,8 @@ void FillProcessingVisitor::fillPaintDevice(KisPaintDeviceSP device, KisUndoAdap
         undoAdapter->addCommand(autoKeyframeCommand);
     }
 
-    if (m_selectionOnly) {
+    if (m_selectionOnly ||
+        (m_refPaintDevice->nonDefaultPixelArea().isEmpty() && m_sizemod == 0 && m_feather == 0 && !m_antiAlias)) {
         if (device->defaultBounds()->wrapAroundMode()) {
             // Always fill if wrap around mode is on
             selectionFill(device, fillRect, undoAdapter);
@@ -112,20 +114,17 @@ void FillProcessingVisitor::fillPaintDevice(KisPaintDeviceSP device, KisUndoAdap
 
 void FillProcessingVisitor::selectionFill(KisPaintDeviceSP device, const QRect &fillRect, KisUndoAdapter *undoAdapter)
 {
+    const QRect fillRect_ = m_selection ? m_selection->selectedRect() : fillRect;
     KisPaintDeviceSP filledDevice = device->createCompositionSourceDevice();
     KisFillPainter fillPainter(filledDevice);
     fillPainter.setProgress(m_progressHelper->updater());
 
     if (m_usePattern) {
-        fillPainter.fillRectNoCompose(fillRect, m_resources->currentPattern(), m_resources->fillTransform());
+        fillPainter.fillRectNoCompose(fillRect_, m_resources->currentPattern(), m_resources->fillTransform());
     } else if (m_useBgColor) {
-        fillPainter.fillRect(fillRect,
-                             m_resources->currentBgColor(),
-                             OPACITY_OPAQUE_U8);
+        fillPainter.fillRect(fillRect_, m_resources->currentBgColor(), OPACITY_OPAQUE_U8);
     } else {
-        fillPainter.fillRect(fillRect,
-                             m_resources->currentFgColor(),
-                             OPACITY_OPAQUE_U8);
+        fillPainter.fillRect(fillRect_, m_resources->currentFgColor(), OPACITY_OPAQUE_U8);
     }
 
     QVector<QRect> dirtyRect = fillPainter.takeDirtyRegion();
@@ -142,6 +141,9 @@ void FillProcessingVisitor::selectionFill(KisPaintDeviceSP device, const QRect &
 
     Q_FOREACH (const QRect &rc, dirtyRect) {
         painter.bitBlt(rc.topLeft(), filledDevice, rc);
+        if (m_outDirtyRect) {
+            *m_outDirtyRect = m_outDirtyRect->united(rc);
+        }
     }
 
     painter.endTransaction(undoAdapter);
@@ -164,6 +166,7 @@ void FillProcessingVisitor::normalFill(KisPaintDeviceSP device, const QRect &fil
     fillPainter.setFeather(m_feather);
     fillPainter.setFillThreshold(m_fillThreshold);
     fillPainter.setOpacitySpread(m_opacitySpread);
+    fillPainter.setCloseGap(m_closeGap);
     fillPainter.setRegionFillingMode(m_regionFillingMode);
     if (m_regionFillingMode == KisFillPainter::RegionFillingMode_BoundaryFill) {
         fillPainter.setRegionFillingBoundaryColor(m_regionFillingBoundaryColor);
@@ -187,6 +190,13 @@ void FillProcessingVisitor::normalFill(KisPaintDeviceSP device, const QRect &fil
     }
 
     fillPainter.endTransaction(undoAdapter);
+
+    if (m_outDirtyRect) {
+        QVector<QRect> dirtyRects = fillPainter.takeDirtyRegion();
+        Q_FOREACH(const QRect &r, dirtyRects) {
+            *m_outDirtyRect = m_outDirtyRect->united(r);
+        }
+    }
 }
 
 void FillProcessingVisitor::continuousFill(KisPaintDeviceSP device, const QRect &fillRect, const QPoint &seedPoint, KisUndoAdapter *undoAdapter)
@@ -248,6 +258,7 @@ void FillProcessingVisitor::continuousFill(KisPaintDeviceSP device, const QRect 
         painter.setFeather(m_feather);
         painter.setFillThreshold(m_fillThreshold);
         painter.setOpacitySpread(m_opacitySpread);
+        painter.setCloseGap(m_closeGap);
         painter.setRegionFillingMode(m_regionFillingMode);
         if (m_regionFillingMode == KisFillPainter::RegionFillingMode_BoundaryFill) {
             painter.setRegionFillingBoundaryColor(m_regionFillingBoundaryColor);
@@ -354,6 +365,11 @@ void FillProcessingVisitor::setOpacitySpread(int opacitySpread)
     m_opacitySpread = opacitySpread;
 }
 
+void FillProcessingVisitor::setCloseGap(int gap)
+{
+    m_closeGap = gap;
+}
+
 void FillProcessingVisitor::setRegionFillingMode(KisFillPainter::RegionFillingMode regionFillingMode)
 {
     m_regionFillingMode = regionFillingMode;
@@ -402,6 +418,11 @@ void FillProcessingVisitor::setCustomOpacity(int customOpacity)
 void FillProcessingVisitor::setCustomCompositeOp(const QString &customCompositeOp)
 {
     m_customCompositeOp = customCompositeOp;
+}
+
+void FillProcessingVisitor::setOutDirtyRect(QSharedPointer<QRect> outDirtyRect)
+{
+    m_outDirtyRect = outDirtyRect;
 }
 
 void FillProcessingVisitor::setProgressHelper(QSharedPointer<ProgressHelper> progressHelper)

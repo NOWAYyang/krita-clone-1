@@ -89,12 +89,14 @@ SvgGraphicsContext *SvgLoadingContext::pushGraphicsContext(const QDomElement &el
         gc = new SvgGraphicsContext();
     }
 
-    gc->textProperties.resetNonInheritableToDefault(); // some of the text properties are not inherited
+    gc->textProperties = KoSvgTextProperties();
+
     gc->filterId.clear(); // filters are not inherited
     gc->clipPathId.clear(); // clip paths are not inherited
     gc->clipMaskId.clear(); // clip masks are not inherited
     gc->display = true; // display is not inherited
     gc->opacity = 1.0; // opacity is not inherited
+    gc->paintOrder = QString(); //paint order is inherited by default
 
     if (!element.isNull()) {
         if (element.hasAttribute("transform")) {
@@ -277,6 +279,19 @@ void SvgLoadingContext::parseProfile(const QDomElement &element)
 QHash<QString, const KoColorProfile *> SvgLoadingContext::profiles()
 {
     return d->profiles;
+}
+
+KoSvgTextProperties SvgLoadingContext::resolvedProperties() const
+{
+    KoSvgTextProperties props = KoSvgTextProperties::defaultProperties();
+    for (auto it = d->gcStack.begin(); it != d->gcStack.end(); it++) {
+        SvgGraphicsContext *gc = *it;
+        KoSvgTextProperties props2 = gc->textProperties;
+        props.resetNonInheritableToDefault();
+        props2.inheritFrom(props, true);
+        props = props2;
+    }
+    return props;
 }
 
 bool SvgLoadingContext::isRootContext() const

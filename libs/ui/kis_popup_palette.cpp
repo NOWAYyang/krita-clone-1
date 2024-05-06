@@ -24,8 +24,8 @@
 #include <KisVisualColorSelector.h>
 #include <kis_config_notifier.h>
 #include "kis_signal_compressor.h"
-#include "brushhud/kis_brush_hud.h"
-#include "brushhud/kis_round_hud_button.h"
+#include "widgets/kis_round_hud_button.h"
+#include "KisDockerHud.h"
 #include "kis_signals_blocker.h"
 #include "kis_canvas_controller.h"
 #include "kis_acyclic_signal_connector.h"
@@ -89,7 +89,7 @@ private:
 };
 
 KisPopupPalette::KisPopupPalette(KisViewManager* viewManager, KisCoordinatesConverter* coordinatesConverter ,KisFavoriteResourceManager* manager,
-                                 const KoColorDisplayRendererInterface *displayRenderer, KisCanvasResourceProvider *provider, QWidget *parent)
+                                 const KoColorDisplayRendererInterface *displayRenderer, QWidget *parent)
     : QWidget(parent, Qt::FramelessWindowHint)
     , m_coordinatesConverter(coordinatesConverter)
     , m_viewManager(viewManager)
@@ -131,16 +131,16 @@ KisPopupPalette::KisPopupPalette(KisViewManager* viewManager, KisCoordinatesConv
     setHoveredColor(-1);
     setSelectedColor(-1);
 
-    m_brushHud = new KisBrushHud(provider, this);
+    m_dockerHud = new KisDockerHud(i18n("Popup Palette"), "popuppalette");
 
     m_tagsButton = new KisRoundHudButton(this);
 
     connect(m_tagsButton, SIGNAL(clicked()), SLOT(slotShowTagsPopup()));
 
-    m_brushHudButton = new KisRoundHudButton(this);
-    m_brushHudButton->setCheckable(true);
+    m_dockerHudButton = new KisRoundHudButton(this);
+    m_dockerHudButton->setCheckable(true);
 
-    connect(m_brushHudButton, SIGNAL(toggled(bool)), SLOT(showHudWidget(bool)));
+    connect(m_dockerHudButton, SIGNAL(toggled(bool)), SLOT(showHudWidget(bool)));
     
     m_bottomBarWidget = new QWidget(this);
     
@@ -164,7 +164,7 @@ KisPopupPalette::KisPopupPalette(KisViewManager* viewManager, KisCoordinatesConv
     m_mainArea = new QSpacerItem(m_popupPaletteSize, m_popupPaletteSize);
     gLayout->addItem(m_mainArea, 0, 0); // this should push the box to the bottom
     gLayout->setColumnMinimumWidth(1, WIDGET_MARGIN);
-    gLayout->addWidget(m_brushHud, 0, 2);
+    gLayout->addWidget(m_dockerHud, 0, 2);
     gLayout->setRowMinimumHeight(1, WIDGET_MARGIN);
     gLayout->addWidget(m_bottomBarWidget, 2, 0);
 
@@ -251,7 +251,7 @@ KisPopupPalette::KisPopupPalette(KisViewManager* viewManager, KisCoordinatesConv
 
     // Load configuration..
     KisConfig cfg(true);
-    m_brushHudButton->setChecked(cfg.showBrushHud());
+    m_dockerHudButton->setChecked(cfg.showBrushHud());
     m_bottomBarButton->setChecked(cfg.showPaletteBottomBar());
 }
 
@@ -343,7 +343,7 @@ void KisPopupPalette::reconfigure()
 
     m_colorSelector->setMask(maskedRegion);
 
-    m_brushHud->setFixedHeight(int(m_popupPaletteSize));
+    m_dockerHud->setFixedHeight(int(m_popupPaletteSize));
     
     // arranges the buttons around the popup palette
     // buttons are spread out from the center of the set arc length
@@ -360,7 +360,7 @@ void KisPopupPalette::reconfigure()
         qreal start = arcLength/2 - (buttonCount/2) * margin;
         if (buttonCount % 2 == 0) start += margin / 2;
         int place = 0;
-        m_brushHudButton->setGeometry(
+        m_dockerHudButton->setGeometry(
             center + qCos(qDegreesToRadians(start + place*margin))*length,
             center + qSin(qDegreesToRadians(start + place*margin))*length,
             auxButtonSize, auxButtonSize
@@ -493,22 +493,18 @@ void KisPopupPalette::slotUpdateIcons()
     }
     zoomToOneHundredPercentButton->setIcon(m_actionCollection->action("zoom_to_100pct")->icon());
     fitToViewButton->setIcon(m_actionCollection->action("zoom_to_fit")->icon());
-    m_brushHud->updateIcons();
+    m_dockerHud->slotUpdateIcons();
     m_tagsButton->setIcon(KisIconUtils::loadIcon("tag"));
     m_clearColorHistoryButton->setIcon(KisIconUtils::loadIcon("reload-preset-16"));
     m_bottomBarButton->setOnOffIcons(KisIconUtils::loadIcon("arrow-up"), KisIconUtils::loadIcon("arrow-down"));
-    m_brushHudButton->setOnOffIcons(KisIconUtils::loadIcon("arrow-left"), KisIconUtils::loadIcon("arrow-right"));
+    m_dockerHudButton->setOnOffIcons(KisIconUtils::loadIcon("arrow-left"), KisIconUtils::loadIcon("arrow-right"));
 }
 
 void KisPopupPalette::showHudWidget(bool visible)
 {
-    const bool reallyVisible = visible && m_brushHudButton->isChecked();
-
-    if (reallyVisible) {
-        m_brushHud->updateProperties();
-    }
-
-    m_brushHud->setVisible(reallyVisible);
+    m_dockerHud->setIsShown(m_dockerHudButton->isChecked());
+    const bool reallyVisible = visible && m_dockerHudButton->isChecked();
+    m_dockerHud->setVisible(reallyVisible);
 
     KisConfig cfg(false);
     cfg.setShowBrushHud(visible);
@@ -1091,7 +1087,7 @@ void KisPopupPalette::showEvent(QShowEvent *event)
         zoomCanvasSlider->setValue(m_coordinatesConverter->zoomInPercent()); // sync the zoom slider
     }
 
-    m_brushHud->setVisible(m_brushHudButton->isChecked());
+    m_dockerHud->setVisible(m_dockerHudButton->isChecked());
     m_bottomBarWidget->setVisible(m_bottomBarButton->isChecked());
 
     QWidget::showEvent(event);

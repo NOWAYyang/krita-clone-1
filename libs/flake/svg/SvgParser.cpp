@@ -58,7 +58,7 @@
 #include <KoMarker.h>
 
 #include <text/KoSvgTextShape.h>
-#include <text/KoSvgTextChunkShape.h>
+#include <text/KoSvgTextLoader.h>
 
 #include "kis_dom_utils.h"
 
@@ -314,22 +314,22 @@ SvgClipPathHelper* SvgParser::findClipPath(const QString &id)
 
 qreal SvgParser::parseUnit(const QString &unit, bool horiz, bool vert, const QRectF &bbox)
 {
-    return SvgUtil::parseUnit(m_context.currentGC(), unit, horiz, vert, bbox);
+    return SvgUtil::parseUnit(m_context.currentGC(), m_context.resolvedProperties(), unit, horiz, vert, bbox);
 }
 
 qreal SvgParser::parseUnitX(const QString &unit)
 {
-    return SvgUtil::parseUnitX(m_context.currentGC(), unit);
+    return SvgUtil::parseUnitX(m_context.currentGC(), m_context.resolvedProperties(), unit);
 }
 
 qreal SvgParser::parseUnitY(const QString &unit)
 {
-    return SvgUtil::parseUnitY(m_context.currentGC(), unit);
+    return SvgUtil::parseUnitY(m_context.currentGC(), m_context.resolvedProperties(), unit);
 }
 
 qreal SvgParser::parseUnitXY(const QString &unit)
 {
-    return SvgUtil::parseUnitXY(m_context.currentGC(), unit);
+    return SvgUtil::parseUnitXY(m_context.currentGC(), m_context.resolvedProperties(), unit);
 }
 
 qreal SvgParser::parseAngular(const QString &unit)
@@ -977,6 +977,8 @@ void SvgParser::applyCurrentBasicStyle(KoShape *shape)
         shape->setVisible(false);
     }
     shape->setTransparency(1.0 - gc->opacity);
+
+    applyPaintOrder(shape);
 }
 
 
@@ -1013,6 +1015,7 @@ void SvgParser::applyStyle(KoShape *obj, const SvgStyles &styles, const QPointF 
         obj->setVisible(false);
     }
     obj->setTransparency(1.0 - gc->opacity);
+    applyPaintOrder(obj);
 }
 
 QGradient* prepareGradientForShape(const SvgGradientHelper *gradient,
@@ -1407,6 +1410,41 @@ void SvgParser::applyMarkers(KoPathShape *shape)
     shape->setAutoFillMarkers(gc->autoFillMarkers);
 }
 
+void SvgParser::applyPaintOrder(KoShape *shape)
+{
+    SvgGraphicsContext *gc = m_context.currentGC();
+    if (!gc)
+        return;
+
+    if (!gc->paintOrder.isEmpty() && gc->paintOrder != "inherit") {
+        QStringList paintOrder = gc->paintOrder.split(" ");
+        QVector<KoShape::PaintOrder> order;
+        Q_FOREACH(const QString p, paintOrder) {
+            if (p == "fill") {
+                order.append(KoShape::Fill);
+            } else if (p == "stroke") {
+                order.append(KoShape::Stroke);
+            } else if (p == "markers") {
+                order.append(KoShape::Markers);
+            }
+        }
+        if (paintOrder.size() == 1 && order.isEmpty()) { // Normal
+            order = KoShape::defaultPaintOrder();
+        }
+        if (order.size() == 1) {
+            if (order.first() == KoShape::Fill) {
+                shape->setPaintOrder(KoShape::Fill, KoShape::Stroke);
+            } else if (order.first() == KoShape::Stroke) {
+                shape->setPaintOrder(KoShape::Stroke, KoShape::Fill);
+            } else if (order.first() == KoShape::Markers) {
+                shape->setPaintOrder(KoShape::Markers, KoShape::Fill);
+            }
+        } else if (order.size() > 1) {
+            shape->setPaintOrder(order.at(0), order.at(1));
+        }
+    }
+}
+
 void SvgParser::applyClipping(KoShape *shape, const QPointF &shapeToOriginalUserCoordinates)
 {
     SvgGraphicsContext *gc = m_context.currentGC();
@@ -1710,26 +1748,69 @@ KoShape* SvgParser::parseGroup(const QDomElement &b, const QDomElement &override
     return group;
 }
 
-KoShape* SvgParser::parseTextNode(const QDomText &e)
-{
-    QScopedPointer<KoSvgTextChunkShape> textChunk(new KoSvgTextChunkShape());
-    textChunk->setZIndex(m_context.nextZIndex());
-
-    if (!textChunk->loadSvgTextNode(e, m_context)) {
-        return 0;
-    }
-
-    textChunk->applyAbsoluteTransformation(m_context.currentGC()->matrix);
-    applyCurrentBasicStyle(textChunk.data()); // apply style to this group after size is set
-
-    return textChunk.take();
-}
-
 QDomText getTheOnlyTextChild(const QDomElement &e)
 {
     QDomNode firstChild = e.firstChild();
     return !firstChild.isNull() && firstChild == e.lastChild() && firstChild.isText() ?
                 firstChild.toText() : QDomText();
+}
+
+KoShape* SvgParser::getTextPath(const QDomElement &e) {
+    if (e.hasAttribute("path")) {
+        QDomElement p = e.ownerDocument().createElement("path");
+        p.setAttribute("d", e.attribute("path"));
+        KoShape *s = createPath(p);
+        return s;
+    } else {
+        QString pathId;
+        if (e.hasAttribute("href")) {
+            pathId = e.attribute("href").remove(0, 1);
+        } else if (e.hasAttribute("xlink:href")) {
+            pathId = e.attribute("xlink:href").remove(0, 1);
+        }
+        if (!pathId.isNull()) {
+            KoShape *s = m_context.shapeById(pathId);
+            if (s) {
+                const QTransform absTf = s->absoluteTransformation();
+                KoShape *cloned = s->cloneShape();
+                cloned->setTransformation(absTf * m_shapeParentTransform.value(s).inverted());
+                return cloned;
+            }
+        }
+    }
+    return nullptr;
+}
+
+void SvgParser::parseTextChildren(const QDomElement &e, KoSvgTextLoader &textLoader) {
+    QDomText t = getTheOnlyTextChild(e);
+    if (!t.isNull()) {
+        textLoader.loadSvgText(t, m_context);
+    } else {
+        textLoader.enterNodeSubtree();
+        for (QDomNode n = e.firstChild(); !n.isNull(); n = n.nextSibling()) {
+            QDomElement b = n.toElement();
+            textLoader.nextNode();
+            if (b.isNull()) {
+                textLoader.loadSvgText(n.toText(), m_context);
+                KoShape *styleDummy = new KoPathShape();
+                applyCurrentBasicStyle(styleDummy);
+                textLoader.setStyleInfo(styleDummy);
+            } else {
+                m_context.pushGraphicsContext(b);
+                uploadStyleToContext(b);
+                textLoader.loadSvg(b, m_context);
+                if (b.hasChildNodes()) {
+                    parseTextChildren(b, textLoader);
+                }
+                textLoader.setTextPathOnCurrentNode(getTextPath(b));
+                m_context.popGraphicsContext();
+            }
+        }
+        textLoader.leaveNodeSubtree();
+    }
+    KoShape *styleDummy = new KoPathShape();
+    applyCurrentBasicStyle(styleDummy);
+    textLoader.setStyleInfo(styleDummy);
 }
 
 KoShape *SvgParser::parseTextElement(const QDomElement &e, KoSvgTextShape *mergeIntoShape)
@@ -1740,16 +1821,13 @@ KoShape *SvgParser::parseTextElement(const QDomElement &e, KoSvgTextShape *merge
 
     KoSvgTextShape *rootTextShape  = 0;
 
-    if (e.tagName() == "text") {
-        // XXX: Shapes need to be created by their factories
-        if (mergeIntoShape) {
-            rootTextShape = mergeIntoShape;
-        } else {
-            rootTextShape = new KoSvgTextShape();
-            const QString useRichText = e.attribute("krita:useRichText", "false");
-            rootTextShape->setRichTextPreferred(useRichText != "false");
-        }
+    if (mergeIntoShape) {
+        rootTextShape = mergeIntoShape;
+    } else {
+        KoShapeFactoryBase *factory = KoShapeRegistry::instance()->value("KoSvgTextShapeID");
+        rootTextShape = dynamic_cast<KoSvgTextShape*>(factory->createDefaultShape(m_documentResourceManager));
     }
+    KoSvgTextLoader textLoader(rootTextShape);
 
     if (rootTextShape) {
         m_isInsideTextSubtree = true;
@@ -1778,10 +1856,8 @@ KoShape *SvgParser::parseTextElement(const QDomElement &e, KoSvgTextShape *merge
         }
     }
 
-    KoSvgTextChunkShape *textChunk = rootTextShape ? rootTextShape : new KoSvgTextChunkShape();
-
     if (!mergeIntoShape) {
-        textChunk->setZIndex(m_context.nextZIndex());
+        rootTextShape->setZIndex(m_context.nextZIndex());
     }
 
 
@@ -1801,67 +1877,45 @@ KoShape *SvgParser::parseTextElement(const QDomElement &e, KoSvgTextShape *merge
         }
     }
 
-    textChunk->loadSvg(e, m_context);
+    textLoader.loadSvg(e, m_context, true);
 
     // 1) apply transformation only in case we are not overriding the shape!
     // 2) the transformation should be applied *before* the shape is added to the group!
     if (!mergeIntoShape) {
         // groups should also have their own coordinate system!
-        textChunk->applyAbsoluteTransformation(m_context.currentGC()->matrix);
-        const QPointF extraOffset = extraShapeOffset(textChunk, m_context.currentGC()->matrix);
+        rootTextShape->applyAbsoluteTransformation(m_context.currentGC()->matrix);
+        const QPointF extraOffset = extraShapeOffset(rootTextShape, m_context.currentGC()->matrix);
 
         // handle id
-        applyId(e.attribute("id"), textChunk);
-        applyCurrentStyle(textChunk, extraOffset); // apply style to this group after size is set
+        applyId(e.attribute("id"), rootTextShape);
+        applyCurrentStyle(rootTextShape, extraOffset); // apply style to this group after size is set
     } else {
         m_context.currentGC()->matrix = mergeIntoShape->absoluteTransformation();
-        applyCurrentBasicStyle(textChunk);
+        applyCurrentBasicStyle(rootTextShape);
     }
 
     QDomText onlyTextChild = getTheOnlyTextChild(e);
     if (!onlyTextChild.isNull()) {
-        textChunk->loadSvgTextNode(onlyTextChild, m_context);
+        textLoader.loadSvgText(onlyTextChild, m_context);
+
     } else {
-        QList<KoShape*> childShapes = parseContainer(e, true);
-        addToGroup(childShapes, textChunk);
+        parseTextChildren(e, textLoader);
+
     }
 
     m_context.popGraphicsContext();
 
-    if (e.hasAttribute("path")) {
-        QDomElement p = e.ownerDocument().createElement("path");
-        p.setAttribute("d", e.attribute("path"));
-        KoShape *s = createPath(p);
-        textChunk->setTextPath(s);
-    } else {
-        QString pathId;
-        if (e.hasAttribute("href")) {
-            pathId = e.attribute("href").remove(0, 1);
-        } else if (e.hasAttribute("xlink:href")) {
-            pathId = e.attribute("xlink:href").remove(0, 1);
-        }
-        if (!pathId.isNull()) {
-            KoShape *s = m_context.shapeById(pathId);
-            if (s) {
-                const QTransform absTf = s->absoluteTransformation();
-                KoShape *cloned = s->cloneShape();
-                cloned->setTransformation(absTf * m_shapeParentTransform.value(s).inverted());
-                textChunk->setTextPath(cloned);
-            }
-        }
+    if (e.hasAttribute("text-rendering")) {
+        rootTextShape->setTextRenderingFromString(e.attribute("text-rendering"));
     }
 
-    if (rootTextShape) {
-        textChunk->simplifyFillStrokeInheritance();
-        if (e.hasAttribute("text-rendering")) {
-            rootTextShape->setTextRenderingFromString(e.attribute("text-rendering"));
-        }
+    m_isInsideTextSubtree = false;
 
-        m_isInsideTextSubtree = false;
-        rootTextShape->relayout();
-    }
+    //rootTextShape->debugParsing();
+    rootTextShape->relayout();
 
-    return textChunk;
+
+    return rootTextShape;
 }
 
 QList<KoShape*> SvgParser::parseContainer(const QDomElement &e, bool parseTextNodes)
@@ -1876,14 +1930,6 @@ QList<KoShape*> SvgParser::parseContainer(const QDomElement &e, bool parseTextNo
     for (QDomNode n = e.firstChild(); !n.isNull(); n = n.nextSibling()) {
         QDomElement b = n.toElement();
         if (b.isNull()) {
-            if (parseTextNodes && n.isText()) {
-                KoShape *shape = parseTextNode(n.toText());
-
-                if (shape) {
-                    shapes += shape;
-                }
-            }
-
             continue;
         }
 
@@ -2207,21 +2253,21 @@ KoShape *SvgParser::createShapeFromCSS(const QDomElement e, const QString value,
     } else if (value.startsWith("circle(")) {
         el = e.ownerDocument().createElement("circle");
         QStringList params = val.split(" ");
-        el.setAttribute("r", SvgUtil::parseUnitXY(context.currentGC(), params.first()));
+        el.setAttribute("r", SvgUtil::parseUnitXY(context.currentGC(), context.resolvedProperties(), params.first()));
         if (params.contains("at")) {
             // 1 == "at"
-            el.setAttribute("cx", SvgUtil::parseUnitX(context.currentGC(), params.at(2)));
-            el.setAttribute("cy", SvgUtil::parseUnitY(context.currentGC(), params.at(3)));
+            el.setAttribute("cx", SvgUtil::parseUnitX(context.currentGC(), context.resolvedProperties(), params.at(2)));
+            el.setAttribute("cy", SvgUtil::parseUnitY(context.currentGC(), context.resolvedProperties(), params.at(3)));
         }
     } else if (value.startsWith("ellipse(")) {
         el = e.ownerDocument().createElement("ellipse");
         QStringList params = val.split(" ");
-        el.setAttribute("rx", SvgUtil::parseUnitX(context.currentGC(), params.at(0)));
-        el.setAttribute("ry", SvgUtil::parseUnitY(context.currentGC(), params.at(1)));
+        el.setAttribute("rx", SvgUtil::parseUnitX(context.currentGC(), context.resolvedProperties(), params.at(0)));
+        el.setAttribute("ry", SvgUtil::parseUnitY(context.currentGC(), context.resolvedProperties(), params.at(1)));
         if (params.contains("at")) {
             // 2 == "at"
-            el.setAttribute("cx", SvgUtil::parseUnitX(context.currentGC(), params.at(3)));
-            el.setAttribute("cy", SvgUtil::parseUnitY(context.currentGC(), params.at(4)));
+            el.setAttribute("cx", SvgUtil::parseUnitX(context.currentGC(), context.resolvedProperties(), params.at(3)));
+            el.setAttribute("cy", SvgUtil::parseUnitY(context.currentGC(), context.resolvedProperties(), params.at(4)));
         }
     } else if (value.startsWith("polygon(")) {
         el = e.ownerDocument().createElement("polygon");
@@ -2229,9 +2275,9 @@ KoShape *SvgParser::createShapeFromCSS(const QDomElement e, const QString value,
         Q_FOREACH(QString point,  SvgUtil::simplifyList(val)) {
             bool xVal = points.size() % 2;
             if (xVal) {
-                points.append(QString::number(SvgUtil::parseUnitX(context.currentGC(), point)));
+                points.append(QString::number(SvgUtil::parseUnitX(context.currentGC(), context.resolvedProperties(), point)));
             } else {
-                points.append(QString::number(SvgUtil::parseUnitY(context.currentGC(), point)));
+                points.append(QString::number(SvgUtil::parseUnitY(context.currentGC(), context.resolvedProperties(), point)));
             }
         }
         el.setAttribute("points", points.join(" "));

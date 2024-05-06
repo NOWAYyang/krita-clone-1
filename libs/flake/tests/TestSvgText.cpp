@@ -72,6 +72,24 @@ void addProp(SvgLoadingContext &context,
     }
 }
 
+void addProp(SvgLoadingContext &context,
+             KoSvgTextProperties &props,
+             const QString &attribute,
+             const QString &value,
+             KoSvgTextProperties::PropertyId id,
+             KoSvgText::AutoLengthPercentage newValue)
+{
+    props.parseSvgTextAttribute(context, attribute, value);
+    if (props.property(id).value<KoSvgText::AutoLengthPercentage>() != newValue) {
+        qDebug() << "Failed to load the property:";
+        qDebug() << ppVar(attribute) << ppVar(value);
+        qDebug() << ppVar(newValue);
+        qDebug() << ppVar(props.property(id));
+        QFAIL("Fail :(");
+    }
+    QCOMPARE(props.property(id), QVariant::fromValue(newValue));
+}
+
 void TestSvgText::initTestCase()
 {
     /// The test initialization function sets Qt::AA_Use96Dpi
@@ -147,22 +165,23 @@ void TestSvgText::testTextProperties()
     addProp(context, props, "baseline-shift", "super", KoSvgTextProperties::BaselineShiftModeId, KoSvgText::ShiftSuper);
     addProp(context, props, "baseline-shift", "baseline", KoSvgTextProperties::BaselineShiftModeId, KoSvgText::ShiftNone);
 
-    addProp(context, props, "baseline-shift", "10%", KoSvgTextProperties::BaselineShiftModeId, KoSvgText::ShiftPercentage);
-    QCOMPARE(props.property(KoSvgTextProperties::BaselineShiftValueId).toDouble(), 0.1);
+    addProp(context, props, "baseline-shift", "10%", KoSvgTextProperties::BaselineShiftModeId, KoSvgText::ShiftLengthPercentage);
+    QCOMPARE(props.property(KoSvgTextProperties::BaselineShiftValueId).value<KoSvgText::CssLengthPercentage>().value, 0.1);
+    QCOMPARE(props.property(KoSvgTextProperties::BaselineShiftValueId).value<KoSvgText::CssLengthPercentage>().unit, KoSvgText::CssLengthPercentage::Percentage);
 
-    context.currentGC()->textProperties.setProperty(KoSvgTextProperties::FontSizeId, 180.0);
+    context.currentGC()->textProperties.setFontSize(KoSvgText::CssLengthPercentage(180.0));
 
-    addProp(context, props, "baseline-shift", "36", KoSvgTextProperties::BaselineShiftModeId, KoSvgText::ShiftPercentage);
-    QCOMPARE(props.property(KoSvgTextProperties::BaselineShiftValueId).toDouble(), 3.6);
+    addProp(context, props, "baseline-shift", "36", KoSvgTextProperties::BaselineShiftModeId, KoSvgText::ShiftLengthPercentage);
+    QCOMPARE(props.property(KoSvgTextProperties::BaselineShiftValueId).value<KoSvgText::CssLengthPercentage>().value, 36);
 
     addProp(context, props, "kerning", "auto", KoSvgTextProperties::KerningId, KoSvgText::AutoValue());
     addProp(context, props, "kerning", "20", KoSvgTextProperties::KerningId, KoSvgText::AutoValue(20.0));
 
-    addProp(context, props, "letter-spacing", "normal", KoSvgTextProperties::LetterSpacingId, KoSvgText::AutoValue());
-    addProp(context, props, "letter-spacing", "20", KoSvgTextProperties::LetterSpacingId, KoSvgText::AutoValue(20.0));
+    addProp(context, props, "letter-spacing", "normal", KoSvgTextProperties::LetterSpacingId, KoSvgText::AutoLengthPercentage());
+    addProp(context, props, "letter-spacing", "20", KoSvgTextProperties::LetterSpacingId, KoSvgText::AutoLengthPercentage(20.0));
 
-    addProp(context, props, "word-spacing", "normal", KoSvgTextProperties::WordSpacingId, KoSvgText::AutoValue());
-    addProp(context, props, "word-spacing", "20", KoSvgTextProperties::WordSpacingId, KoSvgText::AutoValue(20.0));
+    addProp(context, props, "word-spacing", "normal", KoSvgTextProperties::WordSpacingId, KoSvgText::AutoLengthPercentage());
+    addProp(context, props, "word-spacing", "20", KoSvgTextProperties::WordSpacingId, KoSvgText::AutoLengthPercentage(20.0));
 }
 
 void TestSvgText::testDefaultTextProperties()
@@ -193,19 +212,19 @@ void TestSvgText::testTextPropertiesDifference()
     props.setProperty(KoSvgTextProperties::TextAnchorId, AnchorEnd);
     props.setProperty(KoSvgTextProperties::DominantBaselineId, BaselineNoChange);
     props.setProperty(KoSvgTextProperties::AlignmentBaselineId, BaselineIdeographic);
-    props.setProperty(KoSvgTextProperties::BaselineShiftModeId, ShiftPercentage);
+    props.setProperty(KoSvgTextProperties::BaselineShiftModeId, ShiftLengthPercentage);
     props.setProperty(KoSvgTextProperties::BaselineShiftValueId, 0.5);
     props.setProperty(KoSvgTextProperties::KerningId, fromAutoValue(AutoValue(10)));
     props.setProperty(KoSvgTextProperties::TextOrientationId, OrientationSideWays);
-    props.setProperty(KoSvgTextProperties::LetterSpacingId, fromAutoValue(AutoValue(20)));
-    props.setProperty(KoSvgTextProperties::WordSpacingId, fromAutoValue(AutoValue(30)));
+    props.setProperty(KoSvgTextProperties::LetterSpacingId, QVariant::fromValue(AutoLengthPercentage(20)));
+    props.setProperty(KoSvgTextProperties::WordSpacingId, QVariant::fromValue(AutoLengthPercentage(30)));
     props.setProperty(KoSvgTextProperties::FontSizeId,
                       KoSvgTextProperties::defaultProperties().property(KoSvgTextProperties::FontSizeId));
 
     KoSvgTextProperties newProps = props;
 
     newProps.setProperty(KoSvgTextProperties::KerningId, fromAutoValue(AutoValue(11)));
-    newProps.setProperty(KoSvgTextProperties::LetterSpacingId, fromAutoValue(AutoValue(21)));
+    newProps.setProperty(KoSvgTextProperties::LetterSpacingId, QVariant::fromValue(AutoLengthPercentage(21)));
 
     KoSvgTextProperties diff = newProps.ownProperties(props);
 
@@ -245,7 +264,7 @@ void TestSvgText::testParseFontStyles()
     context.styleParser().parseFont(styles);
 
     auto getFont = [&context]() {
-        return context.currentGC()->textProperties;
+        return context.resolvedProperties();
     };
 
     {
@@ -253,7 +272,7 @@ void TestSvgText::testParseFontStyles()
         QCOMPARE(getFont().property(KoSvgTextProperties::FontFamiliesId).toStringList(), expectedFonts);
     }
 
-    QCOMPARE(getFont().property(KoSvgTextProperties::FontSizeId).toReal(), 15.0);
+    QCOMPARE(getFont().fontSize().value, 15.0);
     QCOMPARE(QFont::Style(getFont().property(KoSvgTextProperties::FontStyleId).toInt()), QFont::StyleOblique);
     QCOMPARE(getFont().property(KoSvgTextProperties::FontVariantCapsId).toInt(), KoSvgText::SmallCaps);
     QCOMPARE(getFont().property(KoSvgTextProperties::FontWeightId).toInt(), 600);
@@ -261,31 +280,39 @@ void TestSvgText::testParseFontStyles()
     {
         SvgStyles fontModifier;
         fontModifier["font-weight"] = "bolder";
+        context.pushGraphicsContext();
         context.styleParser().parseFont(fontModifier);
         QCOMPARE(getFont().property(KoSvgTextProperties::FontWeightId).toInt(), 700);
+        context.popGraphicsContext();
     }
 
     {
         SvgStyles fontModifier;
+        context.pushGraphicsContext();
         fontModifier["font-weight"] = "lighter";
         context.styleParser().parseFont(fontModifier);
-        QCOMPARE(getFont().property(KoSvgTextProperties::FontWeightId).toInt(), 600);
+        QCOMPARE(getFont().property(KoSvgTextProperties::FontWeightId).toInt(), 500);
+        context.popGraphicsContext();
     }
 
     QCOMPARE(getFont().property(KoSvgTextProperties::FontStretchId).toInt(), int(QFont::ExtraCondensed));
 
     {
         SvgStyles fontModifier;
+        context.pushGraphicsContext();
         fontModifier["font-stretch"] = "narrower";
         context.styleParser().parseFont(fontModifier);
         QCOMPARE(getFont().property(KoSvgTextProperties::FontStretchId).toInt(), int(QFont::UltraCondensed));
+        context.popGraphicsContext();
     }
 
     {
         SvgStyles fontModifier;
+        context.pushGraphicsContext();
         fontModifier["font-stretch"] = "wider";
         context.styleParser().parseFont(fontModifier);
-        QCOMPARE(getFont().property(KoSvgTextProperties::FontStretchId).toInt(), int(QFont::ExtraCondensed));
+        QCOMPARE(getFont().property(KoSvgTextProperties::FontStretchId).toInt(), int(QFont::Condensed));
+        context.popGraphicsContext();
     }
 
     {
@@ -321,6 +348,7 @@ void TestSvgText::testParseFontStyles()
         QCOMPARE(deco.testFlag(KoSvgText::DecorationLineThrough), true);
         QCOMPARE((deco.testFlag(KoSvgText::DecorationOverline)), true);
     }
+    context.popGraphicsContext();
 
 }
 
@@ -346,20 +374,23 @@ void TestSvgText::testParseTextStyles()
     context.styleParser().parseFont(styles);
 
     auto getFont = [&context] () {
-        return context.currentGC()->textProperties.generateFont();
+        KoSvgTextProperties props = context.resolvedProperties();
+        return props.generateFont();
     };
 
     QCOMPARE(getFont().family(), QString("Verdana"));
 
-    KoSvgTextProperties &props = context.currentGC()->textProperties;
+    KoSvgTextProperties props = context.resolvedProperties();
 
     QCOMPARE(props.property(KoSvgTextProperties::WritingModeId).toInt(), int(KoSvgText::VerticalRL));
     QCOMPARE(props.property(KoSvgTextProperties::TextOrientationId).toInt(), int(KoSvgText::OrientationSideWays));
+
+    context.popGraphicsContext();
 }
 
 #include <text/KoSvgTextShape.h>
-#include <text/KoSvgTextChunkShape.h>
-#include <text/KoSvgTextChunkShapeLayoutInterface.h>
+#include <text/KoSvgTextShape_p.h>
+#include <text/KoSvgTextContentElement.h>
 
 void TestSvgText::testSimpleText()
 {
@@ -375,21 +406,20 @@ void TestSvgText::testSimpleText()
     t.test_standard("text_simple", QSize(140, 40), 72.0);
 
     KoShape *shape = t.findShape("testRect");
-    KoSvgTextChunkShape *chunkShape = dynamic_cast<KoSvgTextChunkShape*>(shape);
+    KoSvgTextShape *chunkShape = dynamic_cast<KoSvgTextShape*>(shape);
     QVERIFY(chunkShape);
 
     // root shape is not just a chunk!
     QVERIFY(dynamic_cast<KoSvgTextShape*>(shape));
 
-    QCOMPARE(chunkShape->shapeCount(), 0);
-    QCOMPARE(chunkShape->layoutInterface()->isTextNode(), true);
+    QCOMPARE(KoSvgTextShape::Private::childCount(chunkShape->d->textData.childBegin()), 0);
 
-    QString text = chunkShape->layoutInterface()->nodeText();
+    QString text = chunkShape->d->textData.childBegin()->text;
     QVector<bool> collapse = KoCssTextUtils::collapseSpaces(&text, KoSvgText::Collapse);
     QCOMPARE(collapse.count(false), 17);
     QCOMPARE(text, QString("         Hello, out there!         "));
 
-    QVector<KoSvgText::CharTransformation> transform = chunkShape->layoutInterface()->localCharTransformations();
+    QVector<KoSvgText::CharTransformation> transform = chunkShape->d->textData.childBegin()->localTransformations;
     QCOMPARE(transform.size(), 1);
     QVERIFY(bool(transform[0].xPos));
     QVERIFY(bool(transform[0].yPos));
@@ -401,7 +431,7 @@ void TestSvgText::testSimpleText()
     QCOMPARE(*transform[0].yPos, 27.0);
 
     bool dummy = false;
-    QVector<KoSvgTextChunkShapeLayoutInterface::SubChunk> subChunks = chunkShape->layoutInterface()->collectSubChunks(false, dummy);
+    QVector<SubChunk> subChunks = KoSvgTextShape::Private::collectSubChunks(chunkShape->d->textData.childBegin(), KoSvgTextProperties::defaultProperties(), false, dummy);
 
     QCOMPARE(subChunks.size(), 1);
     QCOMPARE(subChunks[0].text.size(), 35);
@@ -409,12 +439,6 @@ void TestSvgText::testSimpleText()
     //qDebug() << ppVar(subChunks[0].transformation);
     //qDebug() << ppVar(subChunks[0].format);
 
-}
-
-inline KoSvgTextChunkShape* toChunkShape(KoShape *shape) {
-    KoSvgTextChunkShape *chunkShape = dynamic_cast<KoSvgTextChunkShape*>(shape);
-    KIS_ASSERT(chunkShape);
-    return chunkShape;
 }
 
 void TestSvgText::testComplexText()
@@ -430,17 +454,14 @@ void TestSvgText::testComplexText()
     t.setCheckQImagePremultiplied(true);
     t.test_standard("text_complex", QSize(370, 56), 72.0);
 
-    KoSvgTextChunkShape *baseShape = toChunkShape(t.findShape("testRect"));
+    KoSvgTextShape *baseShape = dynamic_cast<KoSvgTextShape*>(t.findShape("testRect"));
     QVERIFY(baseShape);
+    KisForest<KoSvgTextContentElement>::child_iterator root = baseShape->d->textData.childBegin();
 
-    // root shape is not just a chunk!
-    QVERIFY(dynamic_cast<KoSvgTextShape*>(baseShape));
+    QCOMPARE(KoSvgTextShape::Private::childCount(root), 5);
+    QCOMPARE(KoSvgTextShape::Private::numChars(root, false), 64);
 
-    QCOMPARE(baseShape->shapeCount(), 4);
-    QCOMPARE(baseShape->layoutInterface()->isTextNode(), false);
-    QCOMPARE(baseShape->layoutInterface()->numChars(), 55);
-
-    QVector<KoSvgText::CharTransformation> baseTransform = baseShape->layoutInterface()->localCharTransformations();
+    QVector<KoSvgText::CharTransformation> baseTransform = root->localTransformations;
     QCOMPARE(baseTransform.size(), 9);
     QVERIFY(bool(baseTransform[0].xPos));
     QVERIFY(!bool(baseTransform[1].xPos));
@@ -455,81 +476,78 @@ void TestSvgText::testComplexText()
         }
     }
 
+    KisForest<KoSvgTextContentElement>::child_iterator child = KisForestDetail::childBegin(root);
     {   // chunk 0: "Hello, "
-        KoSvgTextChunkShape *chunk = toChunkShape(baseShape->shapes()[0]);
+        QCOMPARE(KoSvgTextShape::Private::childCount(child), 0);
 
-        QCOMPARE(chunk->shapeCount(), 0);
-        QCOMPARE(chunk->layoutInterface()->isTextNode(), true);
-
-        QString text = chunk->layoutInterface()->nodeText();
+        QString text = child->text;
         QVector<bool> collapse = KoCssTextUtils::collapseSpaces(&text, KoSvgText::Collapse);
 
         QCOMPARE(collapse.count(false), 6);
         QCOMPARE(text, QString("             Hello, "));
 
-        QVector<KoSvgText::CharTransformation> transform = chunk->layoutInterface()->localCharTransformations();
+        QVector<KoSvgText::CharTransformation> transform = child->localTransformations;
         QCOMPARE(transform.size(), 0);
 
         bool dummy = false;
-        QVector<KoSvgTextChunkShapeLayoutInterface::SubChunk> subChunks = chunk->layoutInterface()->collectSubChunks(false, dummy);
+        QVector<SubChunk> subChunks = KoSvgTextShape::Private::collectSubChunks(child, KoSvgTextProperties::defaultProperties(), false, dummy);
 
         QCOMPARE(subChunks.size(), 1); // used to be 7, but we got rid of aggresive subchunking.
         QCOMPARE(subChunks[0].text.size(), 20);
     }
+    child ++;
 
     {   // chunk 1: "out"
-        KoSvgTextChunkShape *chunk = toChunkShape(baseShape->shapes()[1]);
 
-        QCOMPARE(chunk->shapeCount(), 0);
-        QCOMPARE(chunk->layoutInterface()->isTextNode(), true);
+        QCOMPARE(KoSvgTextShape::Private::childCount(child), 0);
 
-        QCOMPARE(chunk->layoutInterface()->numChars(), 4);
-        QCOMPARE(chunk->layoutInterface()->nodeText(), QString("ou\nt"));
+        QCOMPARE(KoSvgTextShape::Private::numChars(child), 4);
+        QCOMPARE(child->text, QString("ou\nt"));
 
-        QVector<KoSvgText::CharTransformation> transform = chunk->layoutInterface()->localCharTransformations();
+        QVector<KoSvgText::CharTransformation> transform = child->localTransformations;
         QCOMPARE(transform.size(), 1);
         QVERIFY(bool(transform[0].xPos));
 
         bool dummy = false;
-        QVector<KoSvgTextChunkShapeLayoutInterface::SubChunk> subChunks = chunk->layoutInterface()->collectSubChunks(false, dummy);
+        QVector<SubChunk> subChunks = KoSvgTextShape::Private::collectSubChunks(child, KoSvgTextProperties::defaultProperties(), false, dummy);
 
         QCOMPARE(subChunks.size(), 1);
         QCOMPARE(subChunks[0].text.size(), 4);
     }
 
+    child++;
+
     {   // chunk 2: " there "
-        KoSvgTextChunkShape *chunk = toChunkShape(baseShape->shapes()[2]);
 
-        QCOMPARE(chunk->shapeCount(), 0);
-        QCOMPARE(chunk->layoutInterface()->isTextNode(), true);
+        QCOMPARE(KoSvgTextShape::Private::childCount(child), 0);
 
-        QCOMPARE(chunk->layoutInterface()->numChars(), 7);
-        QCOMPARE(chunk->layoutInterface()->nodeText(), QString(" there "));
+        QCOMPARE(child->numChars(), 7);
+        QCOMPARE(child->text, QString(" there "));
 
-        QVector<KoSvgText::CharTransformation> transform = chunk->layoutInterface()->localCharTransformations();
+        QVector<KoSvgText::CharTransformation> transform = child->localTransformations;
         QCOMPARE(transform.size(), 0);
 
         bool dummy = false;
-        QVector<KoSvgTextChunkShapeLayoutInterface::SubChunk> subChunks = chunk->layoutInterface()->collectSubChunks(false, dummy);
+        QVector<SubChunk> subChunks = KoSvgTextShape::Private::collectSubChunks(child, KoSvgTextProperties::defaultProperties(), false, dummy);
 
         QCOMPARE(subChunks.size(), 1);
         QCOMPARE(subChunks[0].text.size(), 7);
     }
 
+    child++;
+
     {   // chunk 3: "cool cdata --> nice work"
-        KoSvgTextChunkShape *chunk = toChunkShape(baseShape->shapes()[3]);
 
-        QCOMPARE(chunk->shapeCount(), 0);
-        QCOMPARE(chunk->layoutInterface()->isTextNode(), true);
+        QCOMPARE(KoSvgTextShape::Private::childCount(child), 0);
 
-        QCOMPARE(chunk->layoutInterface()->numChars(), 24);
-        QCOMPARE(chunk->layoutInterface()->nodeText(), QString("cool cdata --> nice work"));
+        QCOMPARE(child->numChars(), 24);
+        QCOMPARE(child->text, QString("cool cdata --> nice work"));
 
-        QVector<KoSvgText::CharTransformation> transform = chunk->layoutInterface()->localCharTransformations();
+        QVector<KoSvgText::CharTransformation> transform = child->localTransformations;
         QCOMPARE(transform.size(), 0);
 
         bool dummy = false;
-        QVector<KoSvgTextChunkShapeLayoutInterface::SubChunk> subChunks = chunk->layoutInterface()->collectSubChunks(false, dummy);
+        QVector<SubChunk> subChunks = KoSvgTextShape::Private::collectSubChunks(child, KoSvgTextProperties::defaultProperties(), false, dummy);
 
         QCOMPARE(subChunks.size(), 1);
         QCOMPARE(subChunks[0].text.size(), 24);
@@ -580,11 +598,8 @@ void TestSvgText::testTextBaselineShift()
     t.setCheckQImagePremultiplied(true);
     t.test_standard("text_baseline_shift", QSize(180, 40), 72);
 
-    KoSvgTextChunkShape *baseShape = toChunkShape(t.findShape("testRect"));
+    KoSvgTextShape *baseShape = dynamic_cast<KoSvgTextShape*>(t.findShape("testRect"));
     QVERIFY(baseShape);
-
-    // root shape is not just a chunk!
-    QVERIFY(dynamic_cast<KoSvgTextShape*>(baseShape));
 
 }
 /**
@@ -611,11 +626,8 @@ void TestSvgText::testTextSpacing()
 
     t.test_standard("text_letter_word_spacing", QSize(340, 250), 72.0);
 
-    KoSvgTextChunkShape *baseShape = toChunkShape(t.findShape("testRect"));
+    KoSvgTextShape *baseShape =  dynamic_cast<KoSvgTextShape*>(t.findShape("testRect"));
     QVERIFY(baseShape);
-
-    // root shape is not just a chunk!
-    QVERIFY(dynamic_cast<KoSvgTextShape*>(baseShape));
 
 }
 /**
@@ -637,11 +649,8 @@ void TestSvgText::testTextTabSpacing()
     t.setCheckQImagePremultiplied(true);
     t.test_standard("text_tab_spacing", QSize(400, 170), 72.0);
 
-    KoSvgTextChunkShape *baseShape = toChunkShape(t.findShape("testRect"));
+    KoSvgTextShape *baseShape = dynamic_cast<KoSvgTextShape*>(t.findShape("testRect"));
     QVERIFY(baseShape);
-
-    // root shape is not just a chunk!
-    QVERIFY(dynamic_cast<KoSvgTextShape*>(baseShape));
 }
 
 /**
@@ -663,11 +672,8 @@ void TestSvgText::testTextDecorations()
     t.setCheckQImagePremultiplied(true);
     t.test_standard("text_decorations", QSize(290, 135), 72.0);
 
-    KoSvgTextChunkShape *baseShape = toChunkShape(t.findShape("testRect"));
+    KoSvgTextShape *baseShape = dynamic_cast<KoSvgTextShape*>(t.findShape("testRect"));
     QVERIFY(baseShape);
-
-    // root shape is not just a chunk!
-    QVERIFY(dynamic_cast<KoSvgTextShape*>(baseShape));
 
 }
 
@@ -684,11 +690,8 @@ void TestSvgText::testRightToLeft()
     t.setCheckQImagePremultiplied(true);
     t.test_standard("text_right_to_left", QSize(500, 600), 72.0);
 
-    KoSvgTextChunkShape *baseShape = toChunkShape(t.findShape("testRect"));
+    KoSvgTextShape *baseShape = dynamic_cast<KoSvgTextShape*>(t.findShape("testRect"));
     QVERIFY(baseShape);
-
-    // root shape is not just a chunk!
-    QVERIFY(dynamic_cast<KoSvgTextShape *>(baseShape));
 }
 
 /**
@@ -908,7 +911,7 @@ void TestSvgText::testConvertToStrippedSvg()
             "</svg>";
 
     SvgRenderTester t (data);
-    t.parser.setResolution(QRectF(QPointF(), QSizeF(30,30)) /* px */, 72.0/* ppi */);
+    t.parser().setResolution(QRectF(QPointF(), QSizeF(30,30)) /* px */, 72.0/* ppi */);
     t.run();
 
     KoSvgTextShape *baseShape = dynamic_cast<KoSvgTextShape*>(t.findShape("testRect"));
@@ -948,11 +951,11 @@ void TestSvgText::testConvertToStrippedSvg()
         KoSvgTextProperties props = baseShape->textProperties();
         QVERIFY(props.hasProperty(KoSvgTextProperties::FontSizeId));
 
-        const qreal fontSize = props.property(KoSvgTextProperties::FontSizeId).toReal();
+        const qreal fontSize = props.fontSize().value;
         QCOMPARE(fontSize, 19.0);
     }
 
-    QCOMPARE(baseShape->shapeCount(), 3);
+    QCOMPARE(KoSvgTextShape::Private::childCount(baseShape->d->textData.childBegin()), 3);
 }
 
 void TestSvgText::testConvertToStrippedSvgNullOrigin()
@@ -976,7 +979,7 @@ void TestSvgText::testConvertToStrippedSvgNullOrigin()
             "</svg>";
 
     SvgRenderTester t (data);
-    t.parser.setResolution(QRectF(QPointF(), QSizeF(30,30)) /* px */, 72.0/* ppi */);
+    t.parser().setResolution(QRectF(QPointF(), QSizeF(30,30)) /* px */, 72.0/* ppi */);
     t.run();
 
     KoSvgTextShape *baseShape = dynamic_cast<KoSvgTextShape*>(t.findShape("testRect"));
@@ -1047,7 +1050,7 @@ void TestSvgText::testEmptyTextChunk()
     SvgRenderTester t (data);
 
     // it just shouldn't assert or fail when seeing an empty text block
-    t.parser.setResolution(QRectF(QPointF(), QSizeF(30,30)) /* px */, 72.0/* ppi */);
+    t.parser().setResolution(QRectF(QPointF(), QSizeF(30,30)) /* px */, 72.0/* ppi */);
     t.run();
 }
 
@@ -1289,8 +1292,6 @@ void TestSvgText::testTextOutline()
     t.test_standard("text_outline", renderRect.size(), 72.0);
 
     KoShape *shape = t.findShape("testRect");
-    KoSvgTextChunkShape *chunkShape = dynamic_cast<KoSvgTextChunkShape*>(shape);
-    QVERIFY(chunkShape);
 
     KoSvgTextShape *textShape = dynamic_cast<KoSvgTextShape*>(shape);
 
@@ -1419,10 +1420,10 @@ void TestSvgText::testAddingTestFont()
 
     QVector<int> lengths;
     QMap<QString, qreal> axisSettings;
-    const std::vector<FT_FaceUP> faces = KoFontRegistry::instance()->facesForCSSValues({fontName}, lengths, axisSettings);
+    const std::vector<FT_FaceSP> faces = KoFontRegistry::instance()->facesForCSSValues({fontName}, lengths, axisSettings);
 
     bool res = false;
-    for (const FT_FaceUP &face : faces) {
+    for (const FT_FaceSP &face : faces) {
         // qDebug() << face->family_name;
         if (face->family_name == fontName) {
             res = true;
@@ -1560,7 +1561,7 @@ void TestSvgText::testFontSelectionForText()
     // First we verify that we can find the test fonts.
 
     QVector<int> lengths;
-    const std::vector<FT_FaceUP> faces = KoFontRegistry::instance()->facesForCSSValues({"CSSTest Verify"}, lengths, axisSettings, test);
+    const std::vector<FT_FaceSP> faces = KoFontRegistry::instance()->facesForCSSValues({"CSSTest Verify"}, lengths, axisSettings, test);
 
     QVERIFY2(lengths.size() == 1, QString("KoFontRegistry selected the wrong amount of fonts for the following text: %1").arg(test).toLatin1());
 
@@ -1576,10 +1577,10 @@ void TestSvgText::testFontSelectionForText()
                   << "CSSTest Verify";
     QVector<int> expectedLengths;
     expectedLengths << 4 << 3;
-
-    const std::vector<FT_FaceUP> faces2 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
+    
+    const std::vector<FT_FaceSP> faces2 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
     QVERIFY2(lengths == expectedLengths, QString("KoFontRegistry returns the wrong lengths for string %1").arg(test).toLatin1());
-    for (const FT_FaceUP &face : faces2) {
+    for (const FT_FaceSP &face : faces2) {
         // qDebug() << face->family_name;
         foundFonts.append(face->family_name);
     }
@@ -1594,8 +1595,8 @@ void TestSvgText::testFontSelectionForText()
     // Test emoji
 
     test = "Hand:\u270d\U0001F3FF etc.";
-
-    const std::vector<FT_FaceUP> faces3 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
+    
+    const std::vector<FT_FaceSP> faces3 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
     expectedLengths.clear();
     expectedLengths << 5 << 3 << 5;
     // we can only test the lengths here because dejavu sans doesn't
@@ -1619,9 +1620,9 @@ void TestSvgText::testFontSelectionForText()
                   << "Krita_Test_Unicode_Variation_A"
                   << "CSSTest Verify"
                   << "Krita_Test_Unicode_Variation_A";
-    const std::vector<FT_FaceUP> faces4 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
+    const std::vector<FT_FaceSP> faces4 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
     QVERIFY2(lengths == expectedLengths, QString("KoFontRegistry returns the wrong lengths for string %1").arg(test).toLatin1());
-    for (const FT_FaceUP &face : faces4) {
+    for (const FT_FaceSP &face : faces4) {
         foundFonts.append(face->family_name);
     }
     QVERIFY2(foundFonts == expectedFonts,
@@ -1645,10 +1646,10 @@ void TestSvgText::testFontSelectionForText()
     fontFamilies << "CSSTest Verify"
                  << "Krita_Test_Unicode_Variation_B"
                  << "Krita_Test_Unicode_Variation_A";
-
-    const std::vector<FT_FaceUP> faces5 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
+    
+    const std::vector<FT_FaceSP> faces5 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
     QVERIFY2(lengths == expectedLengths, QString("KoFontRegistry returns the wrong lengths for string %1").arg(test).toLatin1());
-    for (const FT_FaceUP &face : faces5) {
+    for (const FT_FaceSP &face : faces5) {
         // qDebug() << face->family_name;
         foundFonts.append(face->family_name);
     }
@@ -1680,9 +1681,9 @@ void TestSvgText::testFontSelectionForText()
                   << "CSSTest Verify"
                   << "Krita_Test_Unicode_Variation_B"
                   << "CSSTest Verify";
-    const std::vector<FT_FaceUP> faces6 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
+    const std::vector<FT_FaceSP> faces6 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
     QVERIFY2(lengths == expectedLengths, QString("KoFontRegistry returns the wrong lengths for string %1").arg(test).toLatin1());
-    for (const FT_FaceUP &face : faces6) {
+    for (const FT_FaceSP &face : faces6) {
         // qDebug() << face->family_name;
         foundFonts.append(face->family_name);
     }
@@ -1698,7 +1699,7 @@ void TestSvgText::testFontSelectionForText()
 
     // Jack of diamonds is U+1f0cb and is part of DejaVu Sans
     test = "Jack:🃋";
-    const std::vector<FT_FaceUP> faces7 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
+    const std::vector<FT_FaceSP> faces7 = KoFontRegistry::instance()->facesForCSSValues(fontFamilies, lengths, axisSettings, test);
     foundFonts.clear();
     expectedLengths.clear();
     expectedLengths << 5 << 2;
@@ -1706,7 +1707,7 @@ void TestSvgText::testFontSelectionForText()
     expectedFonts << "CSSTest Verify"
                   << "DejaVu Sans";
     QVERIFY2(lengths == expectedLengths, QString("KoFontRegistry returns the wrong lengths for string %1").arg(test).toLatin1());
-    for (const FT_FaceUP &face : faces7) {
+    for (const FT_FaceSP &face : faces7) {
         // qDebug() << face->family_name;
         foundFonts.append(face->family_name);
     }
@@ -1734,10 +1735,10 @@ void TestSvgText::testFontStyleSelection()
 
     {
         QVector<int> lengths;
-        const std::vector<FT_FaceUP> faces = KoFontRegistry::instance()->facesForCSSValues({verifyCSSTest}, lengths, axisSettings, test);
+        const std::vector<FT_FaceSP> faces = KoFontRegistry::instance()->facesForCSSValues({verifyCSSTest}, lengths, axisSettings, test);
 
         bool res = false;
-        for (const FT_FaceUP &face : faces) {
+        for (const FT_FaceSP &face : faces) {
             // qDebug() << face->family_name;
             if (face->family_name == verifyCSSTest) {
                 res = true;
@@ -1770,11 +1771,11 @@ void TestSvgText::testFontStyleSelection()
     {
         QString testItalic = "CSS Test Basic";
         QVector<int> lengths;
-        const std::vector<FT_FaceUP> faces =
+        const std::vector<FT_FaceSP> faces =
             KoFontRegistry::instance()->facesForCSSValues({testItalic}, lengths, axisSettings, test, 72, 72, 1, 1.0, 400, 100, true);
 
         bool res = false;
-        for (const FT_FaceUP &face : faces) {
+        for (const FT_FaceSP &face : faces) {
             // qDebug() << face->family_name;
             if (face->style_flags == FT_STYLE_FLAG_ITALIC) {
                 res = true;
@@ -1798,7 +1799,7 @@ void TestSvgText::testFontSizeConfiguration()
     {
         QVector<int> lengths;
         qreal sizePt = 15.0;
-        const std::vector<FT_FaceUP> faces = KoFontRegistry::instance()->facesForCSSValues({fontName}, lengths, axisSettings, QString(), 72, 72, sizePt);
+        const std::vector<FT_FaceSP> faces = KoFontRegistry::instance()->facesForCSSValues({fontName}, lengths, axisSettings, QString(), 72, 72, sizePt);
 
         int size = faces.front()->size->metrics.height;
         QVERIFY2(size == (sizePt * freetypefontfactor),
@@ -1819,7 +1820,7 @@ void TestSvgText::testFontSizeConfiguration()
 
         for (qreal sizePt : testSizes) {
             QVector<int> lengths;
-            const std::vector<FT_FaceUP> faces = KoFontRegistry::instance()->facesForCSSValues({fontName}, lengths, axisSettings, QString(), 72, 72, sizePt);
+            const std::vector<FT_FaceSP> faces = KoFontRegistry::instance()->facesForCSSValues({fontName}, lengths, axisSettings, QString(), 72, 72, sizePt);
 
             // With 10.0, we mostly want to test that it returns a valid value.
             if (sizePt == 10.0) {
@@ -1843,7 +1844,7 @@ void TestSvgText::testFontSizeConfiguration()
         QVector<int> lengths;
         qreal sizePt = 15.0;
         qreal fontSizeAdjust = 0.8;
-        const std::vector<FT_FaceUP> faces =
+        const std::vector<FT_FaceSP> faces =
             KoFontRegistry::instance()->facesForCSSValues({fontName}, lengths, axisSettings, QString(), 72, 72, sizePt, fontSizeAdjust);
 
         int size = faces.front()->size->metrics.height;
@@ -2109,18 +2110,19 @@ void TestSvgText::testCssTextTransform()
     QString capitalize = "Aaa Bbb Ccc Ddd Eee Fff Ggg Hhh Iii Jjj Kkk Lll Mmm Nnn Ooo Ppp Qqq Rrr Sss Ttt Uuu Vvv Www Xxx Yyy Zzz";
     QString uppercase = "AAA BBB CCC DDD EEE FFF GGG HHH III JJJ KKK LLL MMM NNN OOO PPP QQQ RRR SSS TTT UUU VVV WWW XXX YYY ZZZ";
 
-    QVERIFY2(KoCssTextUtils::transformTextToLowerCase(capitalize, "") == lower, QString("Transform to lower case does not match lowercase string").toLatin1());
-    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(capitalize, "") == uppercase,
+    QVector<QPair<int, int>> positions;
+    QVERIFY2(KoCssTextUtils::transformTextToLowerCase(capitalize, "", positions) == lower, QString("Transform to lower case does not match lowercase string").toLatin1());
+    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(capitalize, "", positions) == uppercase,
              QString("Transform to upper case does not match uppercase string").toLatin1());
-    QVERIFY2(KoCssTextUtils::transformTextCapitalize(lower, "") == capitalize,
+    QVERIFY2(KoCssTextUtils::transformTextCapitalize(lower, "", positions) == capitalize,
              QString("Capitalization transform does not match capitalized string").toLatin1());
-    QVERIFY2(KoCssTextUtils::transformTextCapitalize(uppercase, "") == uppercase,
+    QVERIFY2(KoCssTextUtils::transformTextCapitalize(uppercase, "", positions) == uppercase,
              QString("Capitalization transform on uppercase string does not match uppercase string").toLatin1());
 
     // Turkish differentiates between İ and I, little details like these are why we use QLocale, and in effect, this tests whether the QLocale support is
     // lacking on whichever system we're building for.
     QString uppercaseTurkish = "AAA BBB CCC DDD EEE FFF GGG HHH Iİİ JJJ KKK LLL MMM NNN OOO PPP QQQ RRR SSS TTT UUU VVV WWW XXX YYY ZZZ";
-    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(capitalize, "tr") == uppercaseTurkish,
+    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(capitalize, "tr", positions) == uppercaseTurkish,
              QString("Transform to upper case in Turkish locale does not match reference string, QLocale might not be able to provide good text transforms")
                  .toLatin1());
 
@@ -2151,25 +2153,25 @@ void TestSvgText::testCssTextTransform()
     QString ijDigraphTest = "ijsland";
     QString ijDigraphRef = "IJsland";
 
-    QVERIFY2(KoCssTextUtils::transformTextCapitalize(ijDigraphTest, "nl") == ijDigraphRef, QString("IJ disgraph tailor test is failing").toLatin1());
+    QVERIFY2(KoCssTextUtils::transformTextCapitalize(ijDigraphTest, "nl", positions) == ijDigraphRef, QString("IJ disgraph tailor test is failing").toLatin1());
 
     // Adapted from web platform test text-transform-tailoring-002.html
     QString greekTonosTest = "καλημέρα αύριο";
     QString greekTonosRef = "ΚΑΛΗΜΕΡΑ ΑΥΡΙΟ";
-    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(greekTonosTest, "el") == greekTonosRef, QString("Greek tonos tailor test is failing").toLatin1());
+    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(greekTonosTest, "el", positions) == greekTonosRef, QString("Greek tonos tailor test is failing").toLatin1());
 
     // Adapted from web platform test text-transform-tailoring-002a.html
     greekTonosTest = "θεϊκό";
     greekTonosRef = "ΘΕΪΚΟ";
 
-    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(greekTonosTest, "el") == greekTonosRef,
+    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(greekTonosTest, "el", positions) == greekTonosRef,
              QString("Greek tonos tailor test for dialytika is failing").toLatin1());
 
     // Adapted from web platform test text-transform-tailoring-003.html
     greekTonosTest = "ευφυΐα Νεράιδα";
     greekTonosRef = "ΕΥΦΥΪΑ ΝΕΡΑΪΔΑ";
 
-    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(greekTonosTest, "el") == greekTonosRef,
+    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(greekTonosTest, "el", positions) == greekTonosRef,
              QString("Greek tonos tailor test number 3 is failing.").toLatin1());
 
     // Adapted from web platform test text-transform-tailoring-004.html
@@ -2187,8 +2189,18 @@ void TestSvgText::testCssTextTransform()
 
     greekTonosTest = "ήσουν ή εγώ ή εσύ";
     greekTonosRef = "ΗΣΟΥΝ Ή ΕΓΩ Ή ΕΣΥ";
-    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(greekTonosTest, "el") == greekTonosRef,
+    positions.clear();
+    QVERIFY2(KoCssTextUtils::transformTextToUpperCase(greekTonosTest, "el", positions) == greekTonosRef,
              QString("Greek tonos tailor test number 5 is failing").toLatin1());
+    // This particular transformation also has a difference in characters between the before and after,
+    // so let's test the positions too.
+    QVector<QPair<int, int>> refPositions;
+    refPositions << QPair(0,0) << QPair(1,1) << QPair(2,2) << QPair(3,3) << QPair(4,4) << QPair(5,5)
+                 << QPair(6,6) << QPair(-1,7) << QPair(7,8) << QPair(8,9) << QPair(9,10)
+                 << QPair(10,11) << QPair(11,12) << QPair(12,13) << QPair(-1,14) << QPair(13,15)
+                 << QPair(14,16) << QPair(15,17) <<  QPair(16,18);
+    QVERIFY2(positions == refPositions,
+             QString("positions returned by Greek Tonos test number 5 are incorrect.").toLatin1());
 }
 
 /*
@@ -2302,7 +2314,7 @@ void TestSvgText::testCssShapeParsing()
     data.setData(file.readAll());
 
     SvgTester t(data.data());
-    t.parser.setResolution(QRectF(0, 0, 380, 380) /* px */, 72 /* ppi */);
+    t.parser().setResolution(QRectF(0, 0, 380, 380) /* px */, 72 /* ppi */);
     t.run();
 
     QStringList tests = {"circle" , "ellipse", "polygon", "path", "uri"};
@@ -2356,6 +2368,299 @@ void TestSvgText::testShapeInsideRender()
         t.setFuzzyThreshold(5);
         t.test_standard(testFile, testFiles.value(testFile).size(), 72.0);
     }
+}
+/**
+ * Test text insertion.
+ * This tests basic text insertion and inserting text at end.
+ */
+void TestSvgText::testTextInsertion()
+{
+    // Insert some text.
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    QString ref ("The quick brown fox");
+    textShape->insertText(0, ref);
+    QVERIFY2(ref == textShape->plainText(), QString("Text shape plain text does not match inserted text.").toLatin1());
+
+    // Append at end.
+    QString ref2(" jumps over the lazy dog.");
+    textShape->insertText(19, ref2);
+    ref.insert(19, ref2);
+    QVERIFY2(ref == textShape->plainText(), QString("Text shape plain text does not match reference text.").toLatin1());
+}
+
+void TestSvgText::testTextDeletion_data()
+{
+    QTest::addColumn<QString>("text");
+    QTest::addColumn<int>("start");
+    QTest::addColumn<int>("length");
+    QTest::addColumn<int>("start2");
+    QTest::addColumn<int>("length2");
+    QTest::addColumn<QString>("finalText");
+
+    QTest::addRow("basic") << QString("The quick brown fox jumps over the lazy dog.")
+                           << 15 << 10 << 15 << 10
+                           << QString("The quick brown over the lazy dog.");
+    QTest::addRow("backspace-hindi") << QString("क्रिता")
+                           << 5 << 1 << 5 << 1
+                           << QString("क्रित");
+    QTest::addRow("backspace-zwj") << QString("\U0001F469\U0001F3FF\u200D\U0001F692")
+                           << 6 << 1 << 4 << 3
+                           << QString("\U0001F469\U0001F3FF");
+    QTest::addRow("backspace-emoji-vs") << QString("\U0001F469\U0001F3FF\u200D\U0001F692\U0001F469\U0001F3FF")
+                           << 10 << 1 << 7 << 4
+                           << QString("\U0001F469\U0001F3FF\u200D\U0001F692");
+    QTest::addRow("backspace-regular-vs") << QString("Ashi:\u82A6\uFE03")
+                           << 6 << 1 << 5 << 2
+                           << QString("Ashi:");
+    QTest::addRow("backspace-regional") << QString("US:\U0001F1FA\U0001F1F8")
+                           << 6 << 1 << 3 << 4
+                           << QString("US:");
+    QTest::addRow("delete-zwj") << QString("\U0001F469\U0001F3FF\u200D\U0001F692")
+                           << 0 << 1 << 0 << 5
+                           << QString("\U0001F692");
+    QTest::addRow("delete-regular-vs") << QString("\u82A6\uFE03:Ashi")
+                           << 0 << 1 << 0 << 2
+                           << QString(":Ashi");
+    QTest::addRow("delete-regional") << QString("\U0001F1FA\U0001F1F8\U0001F1FA\U0001F1F8:US")
+                           << 0 << 1 << 0 << 4
+                           << QString("\U0001F1FA\U0001F1F8:US");
+}
+/**
+ * This tests basic text deletion.
+ */
+void TestSvgText::testTextDeletion()
+{
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    QFETCH(QString, text);
+    textShape->insertText(0, text);
+
+    QFETCH(int, start);
+    QFETCH(int, length);
+
+    QFETCH(QString, finalText);
+    QFETCH(int, start2);
+    QFETCH(int, length2);
+
+    textShape->removeText(start, length);
+
+    QCOMPARE(start2, start);
+    QCOMPARE(length2, length);
+    QVERIFY2(finalText == textShape->plainText(),
+             QString("Mismatch between textShape plain text and reference for text-removal. \n Res: %1 \n Exp: %2")
+             .arg(textShape->plainText()).arg(finalText).toLatin1());
+}
+/**
+ * Test the cursor navigation. In particular we're
+ * testing the logic for the up/down/left/right pos
+ */
+void TestSvgText::testNavigation()
+{
+    // Test basic left-to-right horizontal.
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    QString ref ("<text style=\"inline-size:50.0; font-size:10.0;font-family:Deja Vu Sans\">The quick brown fox jumps over the lazy dog.</text>");
+    KoSvgTextShapeMarkupConverter converter(textShape);
+    converter.convertFromSvg(ref, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    int cursorPos = 0;
+    for (int i=0; i<4; i++) {
+        cursorPos = textShape->posRight(cursorPos);
+    }
+    QCOMPARE(cursorPos, 4);
+    for (int i=0; i<5; i++) {
+        cursorPos = textShape->posLeft(cursorPos);
+    }
+    QCOMPARE(cursorPos, 0);
+    for (int i=0; i<8; i++) {
+        cursorPos = textShape->posRight(cursorPos);
+    }
+    cursorPos = textShape->posDown(cursorPos);
+    QCOMPARE(cursorPos, 19);
+    QCOMPARE(textShape->lineStart(cursorPos), 11);
+    QCOMPARE(textShape->lineEnd(cursorPos), 21);
+
+    // Test right-to-left horizontal.
+    QString rtlRef ("<text style=\"inline-size:50.0; font-size:10.0; direction:rtl; font-family:Deja Vu Sans\">داستان SVG 1.1 SE طولا ني است.</text>");
+    converter.convertFromSvg(rtlRef, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    cursorPos = 0;
+    for (int i=0; i<10; i++) {
+        cursorPos = textShape->posLeft(cursorPos, false);
+    }
+    QCOMPARE(cursorPos,  10);
+    for (int i=0; i<11; i++) {
+        cursorPos = textShape->posRight(cursorPos, false);
+    }
+    QCOMPARE(cursorPos, 0);
+
+
+    // Test right-to-left bidi with visual.
+    for (int i=0; i<10; i++) {
+        cursorPos = textShape->posLeft(cursorPos, true);
+    }
+    QCOMPARE(cursorPos, 14);
+    for (int i=0; i<10; i++) {
+        cursorPos = textShape->posLeft(cursorPos, true);
+    }
+    QCOMPARE(cursorPos, 20);
+
+    // Test top-to-bottom.
+    QString ttbRef ("<text style=\"inline-size:50.0; font-size:10.0; writing-mode:vertical-rl; font-family:Deja Vu Sans\">A B C D E F G H I J K L M N O P</text>");
+    converter.convertFromSvg(ttbRef, QString(), QRectF(0, 0, 300, 300), 72.0);
+    cursorPos = 0;
+    for (int i=0; i<5; i++) {
+        cursorPos = textShape->posDown(cursorPos);
+    }
+    QCOMPARE(cursorPos, 5);
+    for (int i=0; i<10; i++) {
+        cursorPos = textShape->posUp(cursorPos);
+    }
+    QCOMPARE(cursorPos, 0);
+    for (int i=0; i<5; i++) {
+        cursorPos = textShape->posDown(cursorPos);
+    }
+    cursorPos = textShape->posLeft(cursorPos);
+    QCOMPARE(cursorPos, 12);
+    QCOMPARE(textShape->lineStart(cursorPos), 7);
+    QCOMPARE(textShape->lineEnd(cursorPos), 13);
+
+    cursorPos = textShape->posRight(cursorPos);
+    cursorPos = textShape->posRight(cursorPos);
+    QCOMPARE(cursorPos, 0);
+
+    // Test vertical left-to-right.
+    QString ttbRef2 ("<text style=\"inline-size:50.0; font-size:10.0; writing-mode:vertical-lr; font-family:Deja Vu Sans\">A B C D E F G H I J K L M N O P</text>");
+    converter.convertFromSvg(ttbRef2, QString(), QRectF(0, 0, 300, 300), 72.0);
+    cursorPos = 0;
+    for (int i=0; i<5; i++) {
+        cursorPos = textShape->posDown(cursorPos);
+    }
+    QCOMPARE(cursorPos, 5);
+    for (int i=0; i<10; i++) {
+        cursorPos = textShape->posUp(cursorPos);
+    }
+    QCOMPARE(cursorPos, 0);
+    for (int i=0; i<5; i++) {
+        cursorPos = textShape->posDown(cursorPos);
+    }
+    cursorPos = textShape->posRight(cursorPos);
+    QCOMPARE(cursorPos, 12);
+    QCOMPARE(textShape->lineStart(cursorPos), 7);
+    QCOMPARE(textShape->lineEnd(cursorPos), 13);
+
+    cursorPos = textShape->posLeft(cursorPos);
+    cursorPos = textShape->posLeft(cursorPos);
+    QCOMPARE(cursorPos, 0);
+}
+
+void TestSvgText::testTextRichCopy()
+{
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    QString ref ("<text style=\"inline-size:50.0; font-size:10.0;font-family:Deja Vu Sans\">The quick <tspan fill=\"brown\">brown</tspan> fox jumps over the lazy dog.</text>");
+    KoSvgTextShapeMarkupConverter converter(textShape);
+    converter.convertFromSvg(ref, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    std::unique_ptr<KoSvgTextShape> copy = textShape->copyRange(10, 10);
+    QCOMPARE(copy->plainText(), "brown fox ");
+    QCOMPARE(size(copy->d->textData), 3);
+}
+
+void TestSvgText::testTextRichInsert()
+{
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    QString ref ("<text style=\"inline-size:50.0; font-size:10.0;font-family:Deja Vu Sans\">Sphinx of black quartz, judge my vow!</text>");
+    KoSvgTextShapeMarkupConverter converter(textShape);
+    converter.convertFromSvg(ref, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    KoSvgTextShape *insert = new KoSvgTextShape();
+    QString ref2 ("<text style=\"inline-size:50.0; font-size:10.0;font-family:Deja Vu Sans\">The quick <tspan fill=\"brown\">brown</tspan> fox</text>");
+    KoSvgTextShapeMarkupConverter converter2(insert);
+    converter2.convertFromSvg(ref2, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    textShape->insertRichText(10, insert);
+    QCOMPARE(textShape->plainText(), "Sphinx of The quick brown foxblack quartz, judge my vow!");
+    QCOMPARE(size(textShape->d->textData), 7);
+}
+
+void TestSvgText::testTextSplit()
+{
+    // Test split root.
+    KisForest<KoSvgTextContentElement> forest;
+    KoSvgTextContentElement el;
+    el.text = "The quick brown fox jumps over the lazy dog.";
+    forest.insert(forest.childEnd(), el);
+    KoSvgTextShape::Private::splitContentElement(forest, 10);
+
+    QCOMPARE(size(forest), 3);
+    QCOMPARE(depth(forest), 2);
+
+    // test split text path
+    forest.erase(forest.childBegin(), forest.childEnd());
+    KoSvgTextContentElement textPath = el;
+    textPath.textPath.reset(new KoPathShape());
+    auto root = forest.insert(forest.childEnd(), KoSvgTextContentElement());
+    forest.insert(childEnd(root), textPath);
+    KoSvgTextShape::Private::splitContentElement(forest, 10);
+
+    QCOMPARE(size(forest), 4);
+    QCOMPARE(depth(forest), 3);
+
+    // test split text length
+    forest.erase(forest.childBegin(), forest.childEnd());
+    root = forest.insert(forest.childEnd(), KoSvgTextContentElement());
+    KoSvgTextContentElement textLength = el;
+    textLength.textLength.isAuto = false;
+    textLength.textLength.customValue = 100;
+    forest.insert(childEnd(root), textLength);
+    KoSvgTextShape::Private::splitContentElement(forest, 10);
+
+    QCOMPARE(size(forest), 4);
+    QCOMPARE(depth(forest), 3);
+
+    // test split transforms.
+    forest.erase(forest.childBegin(), forest.childEnd());
+    root = forest.insert(forest.childEnd(), KoSvgTextContentElement());
+    KoSvgTextContentElement textTF = el;
+    KoSvgText::CharTransformation tf;
+    tf.dxPos = 10;
+    textTF.localTransformations.append(tf);
+    forest.insert(childEnd(root), textTF);
+    KoSvgTextShape::Private::splitContentElement(forest, 10);
+    QCOMPARE(size(forest), 4);
+    QCOMPARE(depth(forest), 3);
+
+}
+
+void TestSvgText::testTextCleanUp()
+{
+    // test clearing empty entries.
+    KisForest<KoSvgTextContentElement> forest;
+    auto root = forest.insert(forest.childEnd(), KoSvgTextContentElement());
+    KoSvgTextContentElement el1;
+    el1.text = "The quick brown fox";
+    KoSvgTextContentElement el2;
+    el2.text = " jumps over the";
+    el2.properties.setProperty(KoSvgTextProperties::FontStyleId, QFont::StyleItalic);
+    KoSvgTextContentElement el3;
+    el3.text =  " lazy dog.";
+    auto child1 = forest.insert(childEnd(root), el1);
+    forest.insert(childEnd(root), KoSvgTextContentElement());
+    forest.insert(childEnd(root), el2);
+    auto child2 = forest.insert(childEnd(root), el3);
+    KoSvgTextShape::Private::cleanUp(forest);
+    QCOMPARE(size(forest), 4);
+    QCOMPARE(depth(forest), 2);
+
+    // test merging siblings with the same properties.
+    child1->properties.setProperty(KoSvgTextProperties::FontStyleId, QFont::StyleItalic);
+    KoSvgTextShape::Private::cleanUp(forest);
+    QCOMPARE(size(forest), 3);
+    QCOMPARE(depth(forest), 2);
+
+    // test merging children with parents.
+    child2->properties.setProperty(KoSvgTextProperties::FontStyleId, QFont::StyleItalic);
+    KoSvgTextShape::Private::cleanUp(forest);
+    QCOMPARE(size(forest), 1);
+    QCOMPARE(depth(forest), 1);
 }
 
 #include "kistest.h"

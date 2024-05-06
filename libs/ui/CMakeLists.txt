@@ -89,12 +89,6 @@ set(kritaui_LIB_SRCS
     flake/kis_shape_selection_canvas.cpp
     flake/kis_shape_selection_model.cpp
     flake/kis_take_all_shapes_command.cpp
-    brushhud/kis_uniform_paintop_property_widget.cpp
-    brushhud/kis_brush_hud.cpp
-    brushhud/kis_round_hud_button.cpp
-    brushhud/kis_dlg_brush_hud_config.cpp
-    brushhud/kis_brush_hud_properties_list.cpp
-    brushhud/kis_brush_hud_properties_config.cpp
 
     kis_aspect_ratio_locker.cpp
     kis_bookmarked_configurations_editor.cc
@@ -249,6 +243,7 @@ set(kritaui_LIB_SRCS
     widgets/kis_tone_curve_widget.cpp
     widgets/kis_transport_controls.cpp
     widgets/kis_utility_title_bar.cpp
+    widgets/kis_utility_title_bar_p.h
     widgets/kis_curve_widget.cpp
     widgets/KisCurveWidgetConnectionHelper.cpp
     widgets/KisCurveWidgetControlsManager.cpp
@@ -302,6 +297,9 @@ set(kritaui_LIB_SRCS
     widgets/KisHistogramPainter.cpp
     widgets/KisHistogramView.cpp
     widgets/kis_zoom_scrollbar.cpp
+    widgets/KisDlgListPicker.cpp
+    widgets/kis_round_hud_button.cpp
+    widgets/KisDockerHud.cpp
 
     # Gradient related widgets
     widgets/gradient/KisStopGradientEditor.cpp
@@ -479,6 +477,7 @@ endif()
 if (Mlt7_FOUND)
     set(kritaui_LIB_SRCS ${kritaui_LIB_SRCS}
         KisPlaybackEngineMLT.cpp
+        KisMLTProducerKrita.cpp
     )
 endif()
 
@@ -622,7 +621,7 @@ ki18n_wrap_ui(kritaui_LIB_SRCS
     forms/wdgconvertcolorspace.ui
 
 
-    brushhud/kis_dlg_brush_hud_config.ui
+    widgets/KisDlgListPicker.ui
     dialogs/kis_delayed_save_dialog.ui
     dialogs/kis_dlg_hlg_import.ui
     dialogs/KisRecoverNamedAutosaveDialog.ui
@@ -711,9 +710,13 @@ if (ANDROID)
     target_link_libraries(kritaui PRIVATE Qt5::AndroidExtras)
 endif()
 
-if (NOT WIN32 AND NOT APPLE AND NOT ANDROID)
+if (NOT WIN32 AND NOT APPLE AND NOT ANDROID AND NOT HAIKU)
   target_link_libraries(kritaui PRIVATE ${X11_X11_LIB}
                                 ${X11_Xinput_LIB})
+endif()
+
+if (HAIKU)
+  target_link_libraries(kritaui PRIVATE network expat iconv intl)
 endif()
 
 if(APPLE)
@@ -732,7 +735,7 @@ if(OpenEXR_FOUND)
 endif()
 
 # Add VSync disable workaround
-if(NOT WIN32 AND NOT APPLE AND NOT ANDROID)
+if(NOT WIN32 AND NOT APPLE AND NOT ANDROID AND NOT HAIKU)
     target_link_libraries(kritaui PRIVATE ${CMAKE_DL_LIBS} Qt5::X11Extras)
 endif()
 

@@ -57,16 +57,11 @@
 #include "kis_transform_worker.h"
 #include "kis_filter_strategy.h"
 #include "krita_utils.h"
+#include <KisStaticInitializer.h>
 
-
-struct KisPaintDeviceSPStaticRegistrar {
-    KisPaintDeviceSPStaticRegistrar() {
-        qRegisterMetaType<KisPaintDeviceSP>("KisPaintDeviceSP");
-    }
-};
-static KisPaintDeviceSPStaticRegistrar __registrar;
-
-
+KIS_DECLARE_STATIC_INITIALIZER {
+    qRegisterMetaType<KisPaintDeviceSP>("KisPaintDeviceSP");
+}
 
 struct KisPaintDevice::Private
 {
@@ -1793,7 +1788,7 @@ KisPaintDeviceSP KisPaintDevice::createThumbnailDeviceOversampled(qint32 w, qint
 
     if (oversample != 1. && oversampleAdjusted != 1.) {
         KoDummyUpdaterHolder updaterHolder;
-        KisTransformWorker worker(thumbnail, 1 / oversampleAdjusted, 1 / oversampleAdjusted, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        KisTransformWorker worker(thumbnail, 1 / oversampleAdjusted, 1 / oversampleAdjusted, 0.0, 0.0, 0.0, 0.0, 0.0,
                                   updaterHolder.updater(), KisFilterStrategyRegistry::instance()->value("Bilinear"));
         worker.run();
     }

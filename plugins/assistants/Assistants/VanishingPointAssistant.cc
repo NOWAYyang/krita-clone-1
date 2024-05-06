@@ -41,17 +41,9 @@ KisPaintingAssistantSP VanishingPointAssistant::clone(QMap<KisPaintingAssistantH
     return KisPaintingAssistantSP(new VanishingPointAssistant(*this, handleMap));
 }
 
-QPointF VanishingPointAssistant::project(const QPointF& pt, const QPointF& strokeBegin, qreal moveThresholdPt)
+QPointF VanishingPointAssistant::project(const QPointF& pt, const QPointF& strokeBegin, qreal /*moveThresholdPt*/)
 {
     //Q_ASSERT(handles().size() == 1 || handles().size() == 5);
-    //code nicked from the perspective ruler.
-    qreal dx = pt.x() - strokeBegin.x();
-    qreal dy = pt.y() - strokeBegin.y();
-
-    if (KisAlgebra2D::norm(QPointF(dx, dy)) < moveThresholdPt) {
-        // allow some movement before snapping
-        return strokeBegin;
-    }
 
     if (isLocal() && isAssistantComplete()) {
         if (getLocalRect().contains(pt)) {
@@ -65,8 +57,8 @@ QPointF VanishingPointAssistant::project(const QPointF& pt, const QPointF& strok
     QLineF snapLine = QLineF(*handles()[0], strokeBegin);
 
 
-    dx = snapLine.dx();
-    dy = snapLine.dy();
+    qreal dx = snapLine.dx();
+    qreal dy = snapLine.dy();
 
     const qreal dx2 = dx * dx;
     const qreal dy2 = dy * dy;
@@ -103,18 +95,6 @@ void VanishingPointAssistant::drawAssistant(QPainter& gc, const QRectF& updateRe
 
     gc.save();
     gc.resetTransform();
-    QPointF mousePos(0,0);
-
-    if (canvas) {
-        //simplest, cheapest way to get the mouse-position//
-        mousePos= canvas->canvasWidget()->mapFromGlobal(QCursor::pos());
-        m_canvas = canvas;
-    }
-    else {
-        //...of course, you need to have access to a canvas-widget for that.//
-        mousePos = QCursor::pos();//this'll give an offset//
-        dbgFile<<"canvas does not exist in ruler, you may have passed arguments incorrectly:"<<canvas;
-    }
 
     QRect viewport= gc.viewport();
 
@@ -129,10 +109,7 @@ void VanishingPointAssistant::drawAssistant(QPainter& gc, const QRectF& updateRe
 
             QTransform initialTransform = converter->documentToWidgetTransform();
             QPointF startPoint = initialTransform.map(*handles()[0]);
-
-            if (m_followBrushPosition && m_adjustedPositionValid) {
-                mousePos = initialTransform.map(m_adjustedBrushPosition);
-            }
+            QPointF mousePos = effectiveBrushPosition(converter, canvas);
 
             QLineF snapLine= QLineF(startPoint, mousePos);
 

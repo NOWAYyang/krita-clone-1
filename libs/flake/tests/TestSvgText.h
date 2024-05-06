@@ -88,6 +88,18 @@ private Q_SLOTS:
 
     void testCssShapeParsing();
     void testShapeInsideRender();
+
+    void testTextInsertion();
+
+    void testTextDeletion_data();
+    void testTextDeletion();
+    void testNavigation();
+
+    void testTextRichCopy();
+    void testTextRichInsert();
+
+    void testTextSplit();
+    void testTextCleanUp();
 };
 
 #endif // TESTSVGTEXT_H

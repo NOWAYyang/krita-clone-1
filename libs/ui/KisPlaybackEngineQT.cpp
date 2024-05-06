@@ -61,6 +61,7 @@ PlaybackDriver::PlaybackDriver(QObject *parent)
     , m_fps(24)
     , m_dropFrames(true)
 {
+    m_playbackLoop.setTimerType(Qt::PreciseTimer);
     connect( &m_playbackLoop, SIGNAL(timeout()), this, SIGNAL(throttledShowFrame()) );
 }
 
@@ -151,7 +152,7 @@ struct FrameMeasure {
 
 struct KisPlaybackEngineQT::Private {
 public:
-    Private(KisPlaybackEngineQT* p_self)
+    Private()
         : driver(new PlaybackDriver())
     {
     }
@@ -161,14 +162,11 @@ public:
 
     QScopedPointer<PlaybackDriver> driver;
     FrameMeasure measure;
-
-private:
-    KisPlaybackEngineQT* self;
 };
 
 KisPlaybackEngineQT::KisPlaybackEngineQT(QObject *parent)
     : KisPlaybackEngine(parent)
-    , m_d(new Private(this))
+    , m_d(new Private())
 {
 }
 
@@ -187,7 +185,7 @@ void KisPlaybackEngineQT::seek(int frameIndex, SeekOptionFlags flags)
 
     KIS_SAFE_ASSERT_RECOVER_RETURN(frameIndex >= 0);
 
-    if (displayProxy->activeFrame() != frameIndex) {
+    if (displayProxy->activeFrame() != frameIndex || flags & SEEK_FINALIZE) {
         displayProxy->displayFrame(frameIndex, flags & SEEK_FINALIZE);
     }
 }

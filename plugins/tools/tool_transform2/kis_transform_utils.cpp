@@ -27,29 +27,8 @@
 #include "kis_transform_mask_adapter.h"
 #include "krita_container_utils.h"
 #include "kis_selection.h"
-
-
-struct TransformTransactionPropertiesRegistrar {
-    TransformTransactionPropertiesRegistrar() {
-        qRegisterMetaType<TransformTransactionProperties>("TransformTransactionProperties");
-    }
-};
-static TransformTransactionPropertiesRegistrar __registrar1;
-
-struct ToolTransformArgsRegistrar {
-    ToolTransformArgsRegistrar() {
-        qRegisterMetaType<ToolTransformArgs>("ToolTransformArgs");
-    }
-};
-static ToolTransformArgsRegistrar __registrar2;
-
-struct QPainterPathRegistrar {
-    QPainterPathRegistrar() {
-        qRegisterMetaType<QPainterPath>("QPainterPath");
-    }
-};
-static QPainterPathRegistrar __registrar3;
-
+#include "kis_image.h"
+#include "kis_image_animation_interface.h"
 
 const int KisTransformUtils::rotationHandleVisualRadius = 12;
 const int KisTransformUtils::rotationHandleRadius = 8;
@@ -236,36 +215,35 @@ bool KisTransformUtils::checkImageTooBig(const QRectF &bounds, const MatricesPac
 
 KisTransformWorker KisTransformUtils::createTransformWorker(const ToolTransformArgs &config,
                                                             KisPaintDeviceSP device,
-                                                            KoUpdaterPtr updater,
-                                                            QVector3D *transformedCenter /* OUT */)
+                                                            KoUpdaterPtr updater)
 {
+    QPointF transformedCenter;
     {
         KisTransformWorker t(0,
                              config.scaleX(), config.scaleY(),
                              config.shearX(), config.shearY(),
-                             config.originalCenter().x(),
-                             config.originalCenter().y(),
                              config.aZ(),
                              0, // set X and Y translation
                              0, // to null for calculation
                              0,
                              config.filter());
 
-        *transformedCenter = QVector3D(t.transform().map(config.originalCenter()));
+        transformedCenter = t.transform().map(config.originalCenter());
     }
 
-    QPointF translation = config.transformedCenter() - (*transformedCenter).toPointF();
+    QPointF translation = config.transformedCenter() - transformedCenter;
 
     KisTransformWorker transformWorker(device,
                                        config.scaleX(), config.scaleY(),
                                        config.shearX(), config.shearY(),
-                                       config.originalCenter().x(),
-                                       config.originalCenter().y(),
                                        normalizeAngle(config.aZ()),
                                        translation.x(),
                                        translation.y(),
                                        updater,
                                        config.filter());
+
+    // MatricesPack m(config);
+    // ENTER_FUNCTION() << ppVar(m.finalTransform() - transformWorker.transform());
 
     return transformWorker;
 }
@@ -285,7 +263,8 @@ void transformDeviceImpl(const ToolTransformArgs &config,
                          KisPaintDeviceSP srcDevice,
                          KisPaintDeviceSP dstDevice,
                          KisProcessingVisitor::ProgressHelper *helper,
-                         bool cropDst)
+                         bool cropDst,
+                         bool forceSubPixelTranslation)
 {
     if (config.mode() == ToolTransformArgs::WARP) {
         KoUpdaterPtr updater = helper->updater();
@@ -324,15 +303,15 @@ void transformDeviceImpl(const ToolTransformArgs &config,
         config.meshTransform()->transformMesh(srcDevice, dstDevice);
 
     } else {
-        QVector3D transformedCenter;
         KoUpdaterPtr updater1 = helper->updater();
         KoUpdaterPtr updater2 = helper->updater();
 
         dstDevice->makeCloneFromRough(srcDevice, srcDevice->extent());
 
         KisTransformWorker transformWorker =
-            KisTransformUtils::createTransformWorker(config, dstDevice, updater1, &transformedCenter);
+            KisTransformUtils::createTransformWorker(config, dstDevice, updater1);
 
+        transformWorker.setForceSubPixelTranslation(forceSubPixelTranslation);
         transformWorker.run();
 
         KisPerspectiveTransformWorker::SampleType sampleType =
@@ -348,6 +327,7 @@ void transformDeviceImpl(const ToolTransformArgs &config,
                                                             config.cameraPos().z(),
                                                             cropDst,
                                                             updater2);
+            perspectiveWorker.setForceSubPixelTranslation(forceSubPixelTranslation);
             perspectiveWorker.run(sampleType);
         } else if (config.mode() == ToolTransformArgs::PERSPECTIVE_4POINT) {
             QTransform T =
@@ -358,6 +338,7 @@ void transformDeviceImpl(const ToolTransformArgs &config,
                                                             T.inverted() * config.flattenedPerspectiveTransform() * T,
                                                             cropDst,
                                                             updater2);
+            perspectiveWorker.setForceSubPixelTranslation(forceSubPixelTranslation);
             perspectiveWorker.run(sampleType);
         }
     }
@@ -370,12 +351,12 @@ void KisTransformUtils::transformDevice(const ToolTransformArgs &config,
                                         KisPaintDeviceSP dstDevice,
                                         KisProcessingVisitor::ProgressHelper *helper)
 {
-    transformDeviceImpl(config, srcDevice, dstDevice, helper, false);
+    transformDeviceImpl(config, srcDevice, dstDevice, helper, false, false);
 }
 
-void KisTransformUtils::transformDeviceWithCroppedDst(const ToolTransformArgs &config, KisPaintDeviceSP srcDevice, KisPaintDeviceSP dstDevice, KisProcessingVisitor::ProgressHelper *helper)
+void KisTransformUtils::transformDeviceWithCroppedDst(const ToolTransformArgs &config, KisPaintDeviceSP srcDevice, KisPaintDeviceSP dstDevice, KisProcessingVisitor::ProgressHelper *helper, bool forceSubPixelTranslation)
 {
-    transformDeviceImpl(config, srcDevice, dstDevice, helper, true);
+    transformDeviceImpl(config, srcDevice, dstDevice, helper, true, forceSubPixelTranslation);
 }
 
 QRect KisTransformUtils::needRect(const ToolTransformArgs &config,
@@ -655,8 +636,12 @@ KisNodeSP KisTransformUtils::tryOverrideRootToTransformMask(KisNodeSP root)
 int KisTransformUtils::fetchCurrentImageTime(KisNodeList rootNodes)
 {
     Q_FOREACH(KisNodeSP node, rootNodes) {
-        if (node && node->projection()) {
-            return node->projection()->defaultBounds()->currentTime();
+        /**
+         * We cannot just use projection's default bounds, because masks don't have
+         * any projection
+         */
+        if (node && node->image()) {
+            return node->image()->animationInterface()->currentTime();
         }
     }
     return -1;
@@ -717,7 +702,7 @@ bool KisTransformUtils::tryInitArgsFromNode(KisNodeList rootNodes, ToolTransform
             KisTransformMaskAdapter *adapter =
                 dynamic_cast<KisTransformMaskAdapter*>(savedParams.data());
 
-            if (adapter) {
+            if (adapter && adapter->isInitialized()) {
                 *args = *adapter->transformArgs();
                 result = true;
             }

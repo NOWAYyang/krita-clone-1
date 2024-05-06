@@ -41,16 +41,11 @@ KisPaintingAssistantSP FisheyePointAssistant::clone(QMap<KisPaintingAssistantHan
     return KisPaintingAssistantSP(new FisheyePointAssistant(*this, handleMap));
 }
 
-QPointF FisheyePointAssistant::project(const QPointF& pt, const QPointF& strokeBegin, qreal moveThresholdPt)
+QPointF FisheyePointAssistant::project(const QPointF& pt, const QPointF& strokeBegin)
 {
     const static QPointF nullPoint(std::numeric_limits<qreal>::quiet_NaN(), std::numeric_limits<qreal>::quiet_NaN());
     Q_ASSERT(isAssistantComplete());
     e.set(*handles()[0], *handles()[1], *handles()[2]);
-
-    if (KisAlgebra2D::norm(pt - strokeBegin) < moveThresholdPt) {
-        // allow some movement before snapping
-        return strokeBegin;
-    }
 
     //set the extrapolation ellipse.
     if (e.set(*handles()[0], *handles()[1], *handles()[2])){
@@ -71,9 +66,9 @@ QPointF FisheyePointAssistant::project(const QPointF& pt, const QPointF& strokeB
 
 }
 
-QPointF FisheyePointAssistant::adjustPosition(const QPointF& pt, const QPointF& strokeBegin, const bool /*snapToAny*/, qreal moveThresholdPt)
+QPointF FisheyePointAssistant::adjustPosition(const QPointF& pt, const QPointF& strokeBegin, const bool /*snapToAny*/, qreal /*moveThresholdPt*/)
 {
-    return project(pt, strokeBegin, moveThresholdPt);
+    return project(pt, strokeBegin);
 }
 
 void FisheyePointAssistant::adjustLine(QPointF &point, QPointF &strokeBegin)
@@ -87,30 +82,14 @@ void FisheyePointAssistant::drawAssistant(QPainter& gc, const QRectF& updateRect
     gc.save();
     gc.resetTransform();
 
-    QPointF mousePos(0,0);
-
-    if (canvas){
-        //simplest, cheapest way to get the mouse-position//
-        mousePos= canvas->canvasWidget()->mapFromGlobal(QCursor::pos());
-    }
-    else {
-        //...of course, you need to have access to a canvas-widget for that.//
-        mousePos = QCursor::pos();//this'll give an offset//
-        dbgFile<<"canvas does not exist in ruler, you may have passed arguments incorrectly:"<<canvas;
-    }
-
-
     if (isSnappingActive() && previewVisible == true ) {
 
         if (isAssistantComplete()){
 
             QTransform initialTransform = converter->documentToWidgetTransform();
 
-            if (m_followBrushPosition && m_adjustedPositionValid) {
-                mousePos = initialTransform.map(m_adjustedBrushPosition);
-            }
-
             if (e.set(*handles()[0], *handles()[1], *handles()[2])) {
+                QPointF mousePos = effectiveBrushPosition(converter, canvas);
                 if (extraE.set(*handles()[0], *handles()[1], initialTransform.inverted().map(mousePos))){
                     gc.setTransform(initialTransform);
                     gc.setTransform(e.getInverse(), true);

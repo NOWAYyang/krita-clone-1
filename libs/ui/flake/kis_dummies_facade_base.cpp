@@ -50,27 +50,30 @@ KisDummiesFacadeBase::~KisDummiesFacadeBase()
 
 void KisDummiesFacadeBase::setImage(KisImageWSP image)
 {
+    setImage(image, nullptr);
+}
+
+void KisDummiesFacadeBase::setImage(KisImageWSP image, KisNodeSP activeNode)
+{
     if (m_d->image) {
         emit sigActivateNode(0);
         m_d->image->disconnect(this);
         m_d->image->disconnect(&m_d->nodeChangedConnection);
         m_d->image->disconnect(&m_d->activateNodeConnection);
 
-        if (rootDummy()) {
-            KisNodeList nodesToRemove;
+        KisNodeList nodesToRemove;
 
-            {
-                QMutexLocker l(&m_d->pendingNodeSetLock);
-                std::swap(nodesToRemove, m_d->pendingNodeSet);
-                m_d->pendingNodeSet.clear();
-            }
+        {
+            QMutexLocker l(&m_d->pendingNodeSetLock);
+            std::swap(nodesToRemove, m_d->pendingNodeSet);
+            m_d->pendingNodeSet.clear();
+        }
 
-            for (auto it = std::make_reverse_iterator(nodesToRemove.end());
-                 it != std::make_reverse_iterator(nodesToRemove.begin());
-                 ++it) {
+        for (auto it = std::make_reverse_iterator(nodesToRemove.end());
+             it != std::make_reverse_iterator(nodesToRemove.begin());
+             ++it) {
 
-                m_d->removeNodeConnection.start(*it);
-            }
+            m_d->removeNodeConnection.start(*it);
         }
     }
 
@@ -89,7 +92,11 @@ void KisDummiesFacadeBase::setImage(KisImageWSP image)
         m_d->nodeChangedConnection.connectInputSignal(image, &KisImage::sigNodeChanged);
         m_d->activateNodeConnection.connectInputSignal(image, &KisImage::sigNodeAddedAsync);
 
-        m_d->activateNodeConnection.start(findFirstLayer(image->root()));
+        if (!activeNode) {
+            activeNode = findFirstLayer(image->root());
+        }
+
+        m_d->activateNodeConnection.start(activeNode);
     }
 }
 

@@ -23,6 +23,7 @@
 #include "kis_algebra_2d.h"
 
 
+namespace {
 enum StrokeFunction {
     ROTATE = 0,
     MOVE,
@@ -41,6 +42,7 @@ enum StrokeFunction {
     MOVECENTER,
     PERSPECTIVE
 };
+}
 
 struct KisFreeTransformStrategy::Private
 {
@@ -363,8 +365,10 @@ void KisFreeTransformStrategy::paint(QPainter &gc)
     QPainterPath mappedHandles = m_d->handlesTransform.map(handles);
 
     QPen pen[2];
-    pen[0].setWidth(1);
-    pen[1].setWidth(2);
+    pen[0].setWidth(decorationThickness());
+    pen[0].setCosmetic(true);
+    pen[1].setWidth(decorationThickness() * 2);
+    pen[1].setCosmetic(true);
     pen[1].setColor(Qt::lightGray);
 
     for (int i = 1; i >= 0; --i) {
@@ -437,7 +441,11 @@ void KisFreeTransformStrategy::continuePrimaryAction(const QPointF &mousePos,
         const qreal a1 = atan2(clickMouseImagePos.y(), clickMouseImagePos.x());
         const qreal a2 = atan2(mouseImagePosClickSpace.y(), mouseImagePosClickSpace.x());
 
-        const qreal theta = KisAlgebra2D::signZZ(clickT.determinant()) * (a2 - a1);
+        /**
+         * We use determinant of `clickM.SC` instead of `clickT` to be able to catch
+         * the case when the image is flipped by 0x or 0y perspective rotations.
+         */
+        const qreal theta = KisAlgebra2D::signZZ(clickM.SC.determinant()) * (a2 - a1);
 
         // Snap with shift key
         if (shiftModifierActive) {

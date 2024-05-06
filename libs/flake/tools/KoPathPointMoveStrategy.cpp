@@ -15,6 +15,7 @@
 #include "KoSnapGuide.h"
 #include "KoCanvasBase.h"
 #include "kis_global.h"
+#include "kis_command_utils.h"
 
 KoPathPointMoveStrategy::KoPathPointMoveStrategy(KoPathTool *tool, const QPointF &mousePosition, const QPointF &pointPosition)
     : KoInteractionStrategy(*(new KoInteractionStrategyPrivate(tool))),
@@ -43,8 +44,14 @@ void KoPathPointMoveStrategy::handleMouseMove(const QPointF &mouseLocation, Qt::
     if (! selection)
         return;
 
-    KoPathPointMoveCommand cmd(selection->selectedPointsData(), move - m_move);
-    cmd.redo();
+    KoPathPointMoveCommand *cmd = new KoPathPointMoveCommand(selection->selectedPointsData(), move - m_move);
+
+    cmd->redo();
+    if (m_intermediateCommand) {
+        m_intermediateCommand->mergeWith(cmd);
+    } else {
+        m_intermediateCommand.reset(cmd);
+    }
     m_move = move;
 }
 
@@ -55,16 +62,8 @@ void KoPathPointMoveStrategy::finishInteraction(Qt::KeyboardModifiers modifiers)
 
 KUndo2Command* KoPathPointMoveStrategy::createCommand()
 {
-    KoPathToolSelection * selection = dynamic_cast<KoPathToolSelection*>(m_tool->selection());
-    if (! selection)
-        return 0;
-
-    KUndo2Command *cmd = 0;
-    if (!m_move.isNull()) {
-        // as the point is already at the new position we need to undo the change
-        KoPathPointMoveCommand revert(selection->selectedPointsData(), -m_move);
-        revert.redo();
-        cmd = new KoPathPointMoveCommand(selection->selectedPointsData(), m_move);
+    if (m_intermediateCommand) {
+        return new KisCommandUtils::SkipFirstRedoWrapper(m_intermediateCommand.take());
     }
-    return cmd;
+    return nullptr;
 }

@@ -49,6 +49,10 @@ KoSvgTextProperties &KoSvgTextProperties::operator=(const KoSvgTextProperties &r
     return *this;
 }
 
+bool KoSvgTextProperties::operator==(const KoSvgTextProperties &rhs) {
+    return m_d->properties == rhs.m_d->properties;
+}
+
 void KoSvgTextProperties::setProperty(KoSvgTextProperties::PropertyId id, const QVariant &value)
 {
     m_d->properties.insert(id, value);
@@ -104,7 +108,7 @@ void KoSvgTextProperties::resetNonInheritableToDefault()
     }
 }
 
-void KoSvgTextProperties::inheritFrom(const KoSvgTextProperties &parentProperties)
+void KoSvgTextProperties::inheritFrom(const KoSvgTextProperties &parentProperties, bool resolve)
 {
     auto it = parentProperties.m_d->properties.constBegin();
     for (; it != parentProperties.m_d->properties.constEnd(); ++it) {
@@ -112,11 +116,79 @@ void KoSvgTextProperties::inheritFrom(const KoSvgTextProperties &parentPropertie
             setProperty(it.key(), it.value());
         }
     }
+
+    if (resolve) {
+        resolveRelativeValues(parentProperties.fontSize().value, parentProperties.xHeight());
+    }
+}
+
+void KoSvgTextProperties::resolveRelativeValues(const qreal fontSize, const qreal xHeight)
+{
+    // First resolve 'font-*' properties.
+    // See https://www.w3.org/TR/css-values-4/#font-relative-lengths
+    // Note: if we ever support lh (lineheight unit) that needs to be resolved here first too.
+    KoSvgText::CssLengthPercentage size = this->fontSize();
+    size.convertToAbsolute(fontSize, xHeight);
+    this->setFontSize(size);
+    qreal usedSize = size.value;
+    qreal usedXHeight = this->xHeight();
+
+    for (auto it = this->m_d->properties.begin(); it != this->m_d->properties.end(); it++) {
+        if (it.value().canConvert<KoSvgText::CssLengthPercentage>() && it.key() != KoSvgTextProperties::FontSizeId) {
+            KoSvgText::CssLengthPercentage length = it.value().value<KoSvgText::CssLengthPercentage>();
+            length.convertToAbsolute(usedSize, usedXHeight);
+            it.value() = QVariant::fromValue(length);
+        } else if (it.value().canConvert<KoSvgText::AutoLengthPercentage>()) {
+            KoSvgText::AutoLengthPercentage val = it.value().value<KoSvgText::AutoLengthPercentage>();
+            if (!val.isAuto) {
+                val.length.convertToAbsolute(usedSize, usedXHeight);
+                it.value() = QVariant::fromValue(val);
+            }
+        } else if (it.key() == KoSvgTextProperties::LineHeightId) {
+            KoSvgText::LineHeightInfo lineHeight = it.value().value<KoSvgText::LineHeightInfo>();
+            if (!lineHeight.isNormal && !lineHeight.isNumber) {
+                lineHeight.length.convertToAbsolute(usedSize, usedXHeight);
+                it.value() = QVariant::fromValue(lineHeight);
+            }
+        } else if (it.key() == KoSvgTextProperties::TabSizeId) {
+            KoSvgText::TabSizeInfo tabSize = it.value().value<KoSvgText::TabSizeInfo>();
+            if (!tabSize.isNumber) {
+                tabSize.length.convertToAbsolute(usedSize, usedXHeight);
+                it.value() = QVariant::fromValue(tabSize);
+            }
+        } else if (it.key() == KoSvgTextProperties::TextIndentId) {
+            KoSvgText::TextIndentInfo indent = it.value().value<KoSvgText::TextIndentInfo>();
+            if (indent.length.unit != KoSvgText::CssLengthPercentage::Percentage) {
+                indent.length.convertToAbsolute(usedSize, usedXHeight);
+            }
+            it.value() = QVariant::fromValue(indent);
+        }
+    }
 }
 
 bool KoSvgTextProperties::inheritsProperty(KoSvgTextProperties::PropertyId id, const KoSvgTextProperties &parentProperties) const
 {
     return !hasProperty(id) || parentProperties.property(id) == property(id);
+}
+
+bool KoSvgTextProperties::hasNonInheritableProperties() const
+{
+    for (auto it = m_d->properties.constBegin(); it != m_d->properties.constEnd(); ++it) {
+        if (!m_d->isInheritable(it.key())) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void KoSvgTextProperties::setAllButNonInheritableProperties(const KoSvgTextProperties &properties)
+{
+    auto it = properties.m_d->properties.constBegin();
+    for (; it != properties.m_d->properties.constEnd(); ++it) {
+        if (m_d->isInheritable(it.key())) {
+            setProperty(it.key(), it.value());
+        }
+    }
 }
 
 KoSvgTextProperties KoSvgTextProperties::ownProperties(const KoSvgTextProperties &parentProperties, bool keepFontSize) const
@@ -176,17 +248,9 @@ void KoSvgTextProperties::parseSvgTextAttribute(const SvgLoadingContext &context
     } else if (command == "baseline-shift") {
         KoSvgText::BaselineShiftMode mode = KoSvgText::parseBaselineShiftMode(value);
         setProperty(BaselineShiftModeId, mode);
-        if (mode == KoSvgText::ShiftPercentage) {
-            if (value.endsWith("%")) {
-                setProperty(BaselineShiftValueId, SvgUtil::fromPercentage(value));
-            } else {
-                const qreal parsedValue = SvgUtil::parseUnitXY(context.currentGC(), value);
-                const qreal lineHeight = propertyOrDefault(FontSizeId).toReal();
-
-                if (lineHeight != 0.0) {
-                    setProperty(BaselineShiftValueId, parsedValue / lineHeight);
-                }
-            }
+        if (mode == KoSvgText::ShiftLengthPercentage) {
+            KoSvgText::CssLengthPercentage shift = SvgUtil::parseTextUnitStruct(context.currentGC(), value);
+            setProperty(BaselineShiftValueId, QVariant::fromValue(shift));
         }
     } else if (command == "vertical-align") {
         QRegExp digits = QRegExp("\\d");
@@ -214,9 +278,9 @@ void KoSvgTextProperties::parseSvgTextAttribute(const SvgLoadingContext &context
         }
         setProperty(KerningId, KoSvgText::fromAutoValue(kerning));
     } else if (command == "letter-spacing") {
-        setProperty(LetterSpacingId, KoSvgText::fromAutoValue(KoSvgText::parseAutoValueXY(value, context, "normal")));
+        setProperty(LetterSpacingId, QVariant::fromValue(KoSvgText::parseAutoLengthPercentageXY(value, context, "normal", context.currentGC()->currentBoundingBox, true)));
     } else if (command == "word-spacing") {
-        setProperty(WordSpacingId, KoSvgText::fromAutoValue(KoSvgText::parseAutoValueXY(value, context, "normal")));
+        setProperty(WordSpacingId, QVariant::fromValue(KoSvgText::parseAutoLengthPercentageXY(value, context, "normal", context.currentGC()->currentBoundingBox, true)));
     } else if (command == "font-family") {
         QStringList familiesList;
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 14, 0))
@@ -338,19 +402,19 @@ void KoSvgTextProperties::parseSvgTextAttribute(const SvgLoadingContext &context
     } else if (command == "font-stretch") {
         int newStretch = 100;
 
-        newStretch = KoSvgText::parseCSSFontStretch(value, propertyOrDefault(FontStretchId).toInt());
+        newStretch = KoSvgText::parseCSSFontStretch(value, context.resolvedProperties().propertyOrDefault(FontStretchId).toInt());
 
         setProperty(FontStretchId, newStretch);
 
     } else if (command == "font-weight") {
-        int weight = KoSvgText::parseCSSFontWeight(value, propertyOrDefault(FontWeightId).toInt());
+        int weight = KoSvgText::parseCSSFontWeight(value, context.resolvedProperties().propertyOrDefault(FontWeightId).toInt());
 
         setProperty(FontWeightId, weight);
 
     } else if (command == "font-size") {
-        const qreal pointSize = SvgUtil::parseUnitY(context.currentGC(), value);
-        if (pointSize > 0.0) {
-            setProperty(FontSizeId, pointSize);
+        const KoSvgText::CssLengthPercentage pointSize = SvgUtil::parseTextUnitStruct(context.currentGC(), value);
+        if (pointSize.value > 0.0) {
+            setProperty(FontSizeId, QVariant::fromValue(pointSize));
         }
     } else if (command == "font-size-adjust") {
         setProperty(FontSizeAdjustId, KoSvgText::fromAutoValue(KoSvgText::parseAutoValueY(value, context, "none")));
@@ -375,6 +439,7 @@ void KoSvgTextProperties::parseSvgTextAttribute(const SvgLoadingContext &context
         TextDecorationUnderlinePosition underlinePosV = TextDecorationUnderlinePosition(propertyOrDefault(TextDecorationPositionVerticalId).toInt());
         ;
         QColor textDecorationColor = propertyOrDefault(TextDecorationStyleId).value<QColor>();
+        bool setPosition = false;
 
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 14, 0))
         Q_FOREACH (const QString &param, value.split(' ', Qt::SkipEmptyParts)) {
@@ -399,12 +464,16 @@ void KoSvgTextProperties::parseSvgTextAttribute(const SvgLoadingContext &context
                 style = Wavy;
             } else if (param == "auto") {
                 underlinePosH = UnderlineAuto;
+                setPosition = true;
             } else if (param == "under") {
                 underlinePosH = UnderlineUnder;
+                setPosition = true;
             } else if (param == "left") {
                 underlinePosV = UnderlineLeft;
-            } else if (param == "auto") {
+                setPosition = true;
+            } else if (param == "right") {
                 underlinePosV = UnderlineRight;
+                setPosition = true;
             } else if (QColor::isValidColor(param)) {
                 // TODO: Convert to KoColor::fromSvg11.
                 textDecorationColor = QColor(param);
@@ -420,7 +489,7 @@ void KoSvgTextProperties::parseSvgTextAttribute(const SvgLoadingContext &context
         if (command == "text-decoration" || command == "text-decoration-color") {
             setProperty(TextDecorationColorId, QVariant::fromValue(textDecorationColor));
         }
-        if (command == "text-decoration" || command == "text-decoration-position") {
+        if ((command == "text-decoration" || command == "text-decoration-position") && setPosition) {
             setProperty(TextDecorationPositionHorizontalId, underlinePosH);
             setProperty(TextDecorationPositionVerticalId, underlinePosV);
         }
@@ -500,9 +569,9 @@ void KoSvgTextProperties::parseSvgTextAttribute(const SvgLoadingContext &context
     } else if (command == "tab-size") {
         setProperty(TabSizeId, QVariant::fromValue(KoSvgText::parseTabSize(value, context)));
     } else if (command == "shape-padding") {
-        setProperty(ShapePaddingId, SvgUtil::parseUnitXY(context.currentGC(), value));
+        setProperty(ShapePaddingId, SvgUtil::parseUnitXY(context.currentGC(), context.resolvedProperties(), value));
     } else if (command == "shape-margin") {
-        setProperty(ShapeMarginId, SvgUtil::parseUnitXY(context.currentGC(), value));
+        setProperty(ShapeMarginId, SvgUtil::parseUnitXY(context.currentGC(), context.resolvedProperties(), value));
     } else {
         qFatal("FATAL: Unknown SVG property: %s = %s", command.toUtf8().data(), value.toUtf8().data());
     }
@@ -557,8 +626,9 @@ QMap<QString, QString> KoSvgTextProperties::convertToSvgTextAttributes() const
         }
 
         if (hasProperty(BaselineShiftModeId)) {
+            KoSvgText::CssLengthPercentage shift = property(BaselineShiftValueId).value<KoSvgText::CssLengthPercentage>();
             result.insert("baseline-shift",
-                          writeBaselineShiftMode(BaselineShiftMode(property(BaselineShiftModeId).toInt()), property(BaselineShiftValueId).toReal()));
+                          writeBaselineShiftMode(BaselineShiftMode(property(BaselineShiftModeId).toInt()), shift));
         }
     } else {
         QStringList verticalAlign;
@@ -567,7 +637,8 @@ QMap<QString, QString> KoSvgTextProperties::convertToSvgTextAttributes() const
         }
 
         if (hasProperty(BaselineShiftModeId)) {
-            verticalAlign.append(writeBaselineShiftMode(BaselineShiftMode(property(BaselineShiftModeId).toInt()), property(BaselineShiftValueId).toReal()));
+            KoSvgText::CssLengthPercentage shift = property(BaselineShiftValueId).value<KoSvgText::CssLengthPercentage>();
+            verticalAlign.append(writeBaselineShiftMode(BaselineShiftMode(property(BaselineShiftModeId).toInt()), shift));
         }
         if (!verticalAlign.isEmpty()) {
             result.insert("vertical-align", verticalAlign.join(" "));
@@ -589,12 +660,13 @@ QMap<QString, QString> KoSvgTextProperties::convertToSvgTextAttributes() const
         }
     }
 
+    // Word-spacing and letter-spacing don't support % until css-text-4, and in svg 1.1, % were viewport, so save % as em for now.
     if (hasProperty(LetterSpacingId)) {
-        result.insert("letter-spacing", writeAutoValue(property(LetterSpacingId).value<AutoValue>(), "normal"));
+        result.insert("letter-spacing", writeAutoLengthPercentage(property(LetterSpacingId).value<AutoLengthPercentage>(), "normal", true));
     }
 
     if (hasProperty(WordSpacingId)) {
-        result.insert("word-spacing", writeAutoValue(property(WordSpacingId).value<AutoValue>(), "normal"));
+        result.insert("word-spacing", writeAutoLengthPercentage(property(WordSpacingId).value<AutoLengthPercentage>(), "normal", true));
     }
 
     if (hasProperty(FontFamiliesId)) {
@@ -670,8 +742,7 @@ QMap<QString, QString> KoSvgTextProperties::convertToSvgTextAttributes() const
     }
 
     if (hasProperty(FontSizeId)) {
-        const qreal size = property(FontSizeId).toReal();
-        result.insert("font-size", KisDomUtils::toString(size));
+        result.insert("font-size", writeLengthPercentage(fontSize()));
     }
 
     if (hasProperty(FontSizeAdjustId)) {
@@ -867,9 +938,11 @@ QFont KoSvgTextProperties::generateFont() const
     const QFont::Style style =
         QFont::Style(propertyOrDefault(KoSvgTextProperties::FontStyleId).toInt());
 
+    KoSvgText::CssLengthPercentage fontSize = this->fontSize();
+
     // for rounding see a comment below!
     QFont font(fontFamily
-               , qRound(propertyOrDefault(KoSvgTextProperties::FontSizeId).toReal())
+               , qMax(qRound(fontSize.value), 1)
                , propertyOrDefault(KoSvgTextProperties::FontWeightId).toInt()
                , style != QFont::StyleNormal);
     font.setStyle(style);
@@ -878,7 +951,7 @@ QFont KoSvgTextProperties::generateFont() const
      * The constructor of QFont cannot accept fractional font size, so we pass
      * a rounded one to it and set the correct one later on
      */
-    font.setPointSizeF(propertyOrDefault(KoSvgTextProperties::FontSizeId).toReal());
+    font.setPointSizeF(fontSize.value);
 
     font.setStretch(propertyOrDefault(KoSvgTextProperties::FontStretchId).toInt());
 
@@ -911,6 +984,12 @@ QFont KoSvgTextProperties::generateFont() const
     // we can delete it right after creation of the font
     FakePaintDevice fake72DpiPaintDevice;
     return QFont(font, &fake72DpiPaintDevice);
+}
+
+qreal KoSvgTextProperties::xHeight() const
+{
+    QFontMetrics metrics(this->generateFont());
+    return metrics.xHeight();
 }
 
 QStringList KoSvgTextProperties::fontFeaturesForText(int start, int length) const
@@ -1001,7 +1080,7 @@ QMap<QString, qreal> KoSvgTextProperties::fontAxisSettings() const
     settings.insert("wght", propertyOrDefault(KoSvgTextProperties::FontWeightId).toInt());
     settings.insert("wdth", propertyOrDefault(KoSvgTextProperties::FontStretchId).toInt());
     if (propertyOrDefault(KoSvgTextProperties::FontOpticalSizingId).toBool()) {
-        settings.insert("opsz", propertyOrDefault(KoSvgTextProperties::FontSizeId).toReal());
+        settings.insert("opsz", fontSize().value);
     }
     const QFont::Style style = QFont::Style(propertyOrDefault(KoSvgTextProperties::FontStyleId).toInt());
     if (style == QFont::StyleItalic) {
@@ -1031,6 +1110,26 @@ QMap<QString, qreal> KoSvgTextProperties::fontAxisSettings() const
     }
 
     return settings;
+}
+
+QSharedPointer<KoShapeBackground> KoSvgTextProperties::background() const
+{
+    return property(KoSvgTextProperties::FillId).value<KoSvgText::BackgroundProperty>().property;
+}
+
+KoShapeStrokeModelSP KoSvgTextProperties::stroke() const
+{
+    return property(KoSvgTextProperties::StrokeId).value<KoSvgText::StrokeProperty>().property;
+}
+
+KoSvgText::CssLengthPercentage KoSvgTextProperties::fontSize() const
+{
+    return propertyOrDefault(KoSvgTextProperties::FontSizeId).value<KoSvgText::CssLengthPercentage>();
+}
+
+void KoSvgTextProperties::setFontSize(const KoSvgText::CssLengthPercentage length)
+{
+    setProperty(KoSvgTextProperties::FontSizeId, QVariant::fromValue(length));
 }
 
 QStringList KoSvgTextProperties::supportedXmlAttributes()
@@ -1069,17 +1168,17 @@ const KoSvgTextProperties &KoSvgTextProperties::defaultProperties()
         s_defaultProperties->setProperty(DominantBaselineId, BaselineAuto);
         s_defaultProperties->setProperty(AlignmentBaselineId, BaselineAuto);
         s_defaultProperties->setProperty(BaselineShiftModeId, ShiftNone);
-        s_defaultProperties->setProperty(BaselineShiftValueId, 0.0);
+        s_defaultProperties->setProperty(BaselineShiftValueId, QVariant::fromValue(KoSvgText::CssLengthPercentage()));
         s_defaultProperties->setProperty(KerningId, fromAutoValue(AutoValue()));
         s_defaultProperties->setProperty(TextOrientationId, OrientationMixed);
-        s_defaultProperties->setProperty(LetterSpacingId, fromAutoValue(AutoValue()));
-        s_defaultProperties->setProperty(WordSpacingId, fromAutoValue(AutoValue()));
+        s_defaultProperties->setProperty(LetterSpacingId, QVariant::fromValue(AutoLengthPercentage()));
+        s_defaultProperties->setProperty(WordSpacingId, QVariant::fromValue(AutoLengthPercentage()));
 
         s_defaultProperties->setProperty(FontFamiliesId, QStringLiteral("sans-serif"));
         s_defaultProperties->setProperty(FontStyleId, QFont::StyleNormal);
         s_defaultProperties->setProperty(FontStretchId, 100);
         s_defaultProperties->setProperty(FontWeightId, 400);
-        s_defaultProperties->setProperty(FontSizeId, 12.0);
+        s_defaultProperties->setProperty(FontSizeId, QVariant::fromValue(KoSvgText::CssLengthPercentage(12.0)));
         s_defaultProperties->setProperty(FontSizeAdjustId, fromAutoValue(AutoValue()));
 
         s_defaultProperties->setProperty(FontOpticalSizingId, true);
@@ -1102,8 +1201,8 @@ const KoSvgTextProperties &KoSvgTextProperties::defaultProperties()
             s_defaultProperties->setProperty(TextAlignAllId, AlignStart);
             s_defaultProperties->setProperty(TextAlignLastId, AlignLastAuto);
             s_defaultProperties->setProperty(TextTransformId, TextTransformNone);
-            s_defaultProperties->setProperty(LineHeightId, fromAutoValue(AutoValue()));
-            s_defaultProperties->setProperty(TabSizeId, 8);
+            s_defaultProperties->setProperty(LineHeightId, QVariant::fromValue(KoSvgText::LineHeightInfo()));
+            s_defaultProperties->setProperty(TabSizeId, QVariant::fromValue(KoSvgText::TabSizeInfo()));
             HangingPunctuations hang = HangNone;
             s_defaultProperties->setProperty(HangingPunctuationId, QVariant::fromValue(hang));
         }

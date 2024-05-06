@@ -53,9 +53,14 @@
 #include "kis_command_ids.h"
 #include "kis_image_config.h"
 #include "KisFutureUtils.h"
+#include "KisBatchUpdateLayerModificationCommand.h"
 
 
 namespace KisLayerUtils {
+
+namespace Private {
+    void refreshHiddenAreaAsync(KisImageSP image, KisNodeSP rootNode, const QRect &preparedArea, const QRect &extraUpdateRect);
+}
 
     void fetchSelectionMasks(KisNodeList mergedNodes, QVector<KisSelectionMaskSP> &selectionMasks)
     {
@@ -138,9 +143,18 @@ namespace KisLayerUtils {
               prevLayer(_prevLayer),
               currLayer(_currLayer)
         {
-            frames =
-                fetchLayerFramesRecursive(prevLayer) |
+            frames = fetchLayerFramesRecursive(prevLayer) |
                 fetchLayerFramesRecursive(currLayer);
+
+            /**
+             * If source layer is not animated, then just merge that into the current frame
+             * only. See the other part of this feature in mergeDown() itself
+             *
+             * See https://bugs.kde.org/show_bug.cgi?id=475550
+             */
+            if (!frames.isEmpty() && !currLayer->isAnimated()) {
+                frames.insert(image->animationInterface()->currentTime());
+            }
 
             pinnedToTimeline = prevLayer->isPinnedToTimeline() || currLayer->isPinnedToTimeline();
 
@@ -327,6 +341,7 @@ namespace KisLayerUtils {
             }
         }
 
+        QScopedPointer<KisSurrogateUndoStore> ephemeralCommandsStore;
         KisNodeList mergedNodes;
         bool nodesCompositingVaries = false;
 
@@ -473,26 +488,30 @@ namespace KisLayerUtils {
         bool m_skipIfDstIsGroup;
     };
 
-    struct RefreshHiddenAreas : public KUndo2Command {
+    struct RefreshHiddenAreas : public KisCommandUtils::AggregateCommand {
+        struct refresh_entire_image_t {};
+        static constexpr refresh_entire_image_t refresh_entire_image{};
+
         RefreshHiddenAreas(MergeDownInfoBaseSP info) : m_image(info->image), m_nodes(info->allSrcNodes()) {}
-        RefreshHiddenAreas(KisImageSP image, KisNodeList nodes) : m_image(image), m_nodes(nodes) {}
+        RefreshHiddenAreas(MergeDownInfoBaseSP info, refresh_entire_image_t) : m_image(info->image), m_nodes(info->allSrcNodes()), m_extraUpdateRect(info->image->bounds()) {}
         RefreshHiddenAreas(KisImageSP image, KisNodeSP node) : m_image(image), m_nodes() {
             m_nodes << node;
         }
 
-        void redo() override {
+        void populateChildCommands() override {
             KisImageAnimationInterface *interface = m_image->animationInterface();
             const QRect preparedRect = !interface->externalFrameActive() ?
                 m_image->bounds() : QRect();
 
             foreach (KisNodeSP node, m_nodes) {
-                refreshHiddenAreaAsync(m_image, node, preparedRect);
+                Private::refreshHiddenAreaAsync(m_image, node, preparedRect, m_extraUpdateRect);
             }
         }
 
     private:
         KisImageWSP m_image;
         KisNodeList m_nodes;
+        QRect m_extraUpdateRect;
     };
 
     struct RefreshDelayedUpdateLayers : public KUndo2Command {
@@ -668,15 +687,17 @@ namespace KisLayerUtils {
     };
 
     struct MergeLayers : public KisCommandUtils::AggregateCommand {
-        MergeLayers(MergeDownInfoSP info) : m_info(info) {}
+        MergeLayers(MergeDownInfoSP info, bool skipMergingSourceLayer)
+            : m_info(info), m_skipMergingSourceLayer(skipMergingSourceLayer) {}
 
         void populateChildCommands() override {
             // actual merging done by KisLayer::createMergedLayer (or specialized descendant)
-            m_info->currLayer->fillMergedLayerTemplate(m_info->dstLayer(), m_info->prevLayer);
+            m_info->currLayer->fillMergedLayerTemplate(m_info->dstLayer(), m_info->prevLayer, m_skipMergingSourceLayer);
         }
 
     private:
         MergeDownInfoSP m_info;
+        bool m_skipMergingSourceLayer {false};
     };
 
     struct MergeLayersMultiple : public KisCommandUtils::AggregateCommand {
@@ -872,7 +893,13 @@ namespace KisLayerUtils {
      * the clone --- first, the source --- last.
      */
     void RemoveNodeHelper::safeRemoveMultipleNodes(KisNodeList nodes, KisImageSP image) {
-        const bool lastLayer = scanForLastLayer(image, nodes);
+        safeReplaceMultipleNodes(nodes, image, std::nullopt);
+    }
+
+    void RemoveNodeHelper::safeReplaceMultipleNodes(KisNodeList removedNodes, KisImageSP image,
+                                                    std::optional<ReplacementNode> replacementNode) {
+
+        const bool lastLayer = !replacementNode && scanForLastLayer(image, removedNodes);
 
         auto isNodeWeird = [] (KisNodeSP node) {
             const bool normalCompositeMode = node->compositeOpId() == COMPOSITE_OVER;
@@ -882,21 +909,54 @@ namespace KisLayerUtils {
             return !normalCompositeMode && !hasInheritAlpha;
         };
 
-        while (!nodes.isEmpty()) {
-            KisNodeList::iterator it = nodes.begin();
 
-            while (it != nodes.end()) {
-                if (!checkIsSourceForClone(*it, nodes)) {
+        using Recipe = KisBatchUpdateLayerModificationCommand::Recipe;
+        using RecipeSP = KisBatchUpdateLayerModificationCommand::RecipeSP;
+        RecipeSP updateRecipe(new Recipe());
+
+        if (replacementNode) {
+            updateRecipe->nodesToAdd.push_back({replacementNode->node,
+                                                replacementNode->doRedoUpdates,
+                                                replacementNode->doUndoUpdates});
+        }
+
+        Q_FOREACH (KisNodeSP node, removedNodes) {
+            updateRecipe->nodesToRemove.push_back({node, !isNodeWeird(node), true});
+        }
+
+        addCommandImpl(new KisBatchUpdateLayerModificationCommand(image, updateRecipe, KisBatchUpdateLayerModificationCommand::INITIALIZING));
+
+        if (replacementNode) {
+            addCommandImpl(new KisImageLayerAddCommand(image,
+                                                       replacementNode->node,
+                                                       replacementNode->parent,
+                                                       replacementNode->putAfter,
+                                                       false, false));
+
+            Q_FOREACH (KisSelectionMaskSP mask, replacementNode->selectionMasks) {
+                addCommandImpl(new KisImageLayerMoveCommand(image, mask, replacementNode->node, replacementNode->node->lastChild(), false));
+                addCommandImpl(new KisActivateSelectionMaskCommand(mask, false));
+            }
+        }
+
+        while (!removedNodes.isEmpty()) {
+            KisNodeList::iterator it = removedNodes.begin();
+
+            while (it != removedNodes.end()) {
+                if (!checkIsSourceForClone(*it, removedNodes)) {
                     KisNodeSP node = *it;
 
-                    addCommandImpl(new KisImageLayerRemoveCommand(image, node, !isNodeWeird(node), true));
-                    it = nodes.erase(it);
+                    addCommandImpl(new KisImageLayerRemoveCommand(image, node, false, false));
+                    it = removedNodes.erase(it);
                 } else {
                     ++it;
                 }
             }
         }
 
+        addCommandImpl(new KisBatchUpdateLayerModificationCommand(image, updateRecipe, KisBatchUpdateLayerModificationCommand::FINALIZING));
+
+        // Hint: we shouldn't include that into the batch update since this layer doesn't trigger any updates
         if (lastLayer) {
             KisLayerSP newLayer = new KisPaintLayer(image.data(), image->nextLayerName(), OPACITY_OPAQUE_U8, image->colorSpace());
             addCommandImpl(new KisImageLayerAddCommand(image, newLayer,
@@ -1157,22 +1217,6 @@ namespace KisLayerUtils {
 
             }
             else {
-                addCommand(new KisImageLayerAddCommand(m_info->image,
-                                                       m_info->dstNode,
-                                                       parent,
-                                                       m_putAfter,
-                                                       true, false));
-
-
-                /**
-                 * We can merge selection masks, in this case dstLayer is not defined!
-                 */
-                if (m_info->dstLayer()) {
-                    reparentSelectionMasks(m_info->image,
-                                           m_info->dstLayer(),
-                                           m_info->selectionMasks);
-                }
-
                 KisNodeList safeNodesToDelete = m_info->allSrcNodes();
                 KisNodeList safeNodesToHide;
 
@@ -1182,7 +1226,13 @@ namespace KisLayerUtils {
                     addCommand(new KisImageChangeVisibilityCommand(false, node));
                 }
 
-                safeRemoveMultipleNodes(safeNodesToDelete, m_info->image);
+                safeReplaceMultipleNodes(safeNodesToDelete, m_info->image,
+                                         std::make_optional<ReplacementNode>(
+                                             {m_info->dstNode,
+                                             parent,
+                                             m_putAfter,
+                                             true, false,
+                                             m_info->selectionMasks}));
             }
 
 
@@ -1193,17 +1243,6 @@ namespace KisLayerUtils {
             addCommand(cmd);
         }
 
-        void reparentSelectionMasks(KisImageSP image,
-                                    KisLayerSP newLayer,
-                                    const QVector<KisSelectionMaskSP> &selectionMasks) {
-
-            KIS_SAFE_ASSERT_RECOVER_RETURN(newLayer);
-
-            foreach (KisSelectionMaskSP mask, selectionMasks) {
-                addCommand(new KisImageLayerMoveCommand(image, mask, newLayer, newLayer->lastChild()));
-                addCommand(new KisActivateSelectionMaskCommand(mask, false));
-            }
-        }
     private:
         MergeDownInfoBaseSP m_info;
         KisNodeSP m_putAfter;
@@ -1250,7 +1289,7 @@ namespace KisLayerUtils {
         AddNewFrame(MergeDownInfoBaseSP info, int frame) : m_frame(frame), m_sampledNodes(info->allSrcNodes()), m_mergeInfo(info) {}
 
         void populateChildCommands() override {
-            KUndo2Command *cmd = new KisCommandUtils::SkipFirstRedoWrapper();
+            KUndo2Command *cmd = new KUndo2Command;
             KisNodeSP node = m_node ? m_node : m_mergeInfo->dstNode;
             KisKeyframeChannel *channel = node->getKeyframeChannel(KisKeyframeChannel::Raster.id(), true);
             channel->addKeyframe(m_frame, cmd);
@@ -1401,20 +1440,44 @@ namespace KisLayerUtils {
             applicator.applyCommand(new KUndo2Command(), KisStrokeJobData::BARRIER);
 
             if (info->frames.size() > 0) {
+                /**
+                 * Save the original time before we start switching is with
+                 * asynchronous SwitchFrameCommand.
+                 */
+                const int currentTimeOnStart = info->image->animationInterface()->currentTime();
+
                 foreach (int frame, info->frames) {
                     applicator.applyCommand(new SwitchFrameCommand(info->image, frame, false, info->storage));
 
                     applicator.applyCommand(new AddNewFrame(info, frame));
-                    applicator.applyCommand(new RefreshHiddenAreas(info));
+                    /**
+                     * When switching frames we need to update the entire image, not
+                     * only the **new** extent of the layer, hence we pass `refresh_entire_image`
+                     * to the command to make sure that the entire image bounds rect is added
+                     * to the update rect
+                     */
+                    applicator.applyCommand(new RefreshHiddenAreas(info, RefreshHiddenAreas::refresh_entire_image));
                     applicator.applyCommand(new RefreshDelayedUpdateLayers(info), KisStrokeJobData::BARRIER);
-                    applicator.applyCommand(new MergeLayers(info), KisStrokeJobData::BARRIER);
+
+                    /**
+                     * If source layer is **not** animated, then just merge that into the
+                     * current frame to avoid unintentional destruction of the animation
+                     * on the layer below. To merge the source into all the frames, just
+                     * make the source animated.
+                     *
+                     * See https://bugs.kde.org/show_bug.cgi?id=475550
+                     */
+                    const bool skipMergingSourceLayer = !layer->isAnimated() &&
+                            frame != currentTimeOnStart;
+
+                    applicator.applyCommand(new MergeLayers(info, skipMergingSourceLayer), KisStrokeJobData::BARRIER);
 
                     applicator.applyCommand(new SwitchFrameCommand(info->image, frame, true, info->storage), KisStrokeJobData::BARRIER);
                 }
             } else {
                 applicator.applyCommand(new RefreshHiddenAreas(info));
                 applicator.applyCommand(new RefreshDelayedUpdateLayers(info), KisStrokeJobData::BARRIER);
-                applicator.applyCommand(new MergeLayers(info), KisStrokeJobData::BARRIER);
+                applicator.applyCommand(new MergeLayers(info, false), KisStrokeJobData::BARRIER);
             }
 
             applicator.applyCommand(new MergeMetaData(info, strategy), KisStrokeJobData::BARRIER);
@@ -1679,6 +1742,54 @@ namespace KisLayerUtils {
         applicator.end();
     }
 
+    struct EphemeralCommandsWrapper : KisCommandUtils::AggregateCommand
+    {
+        EphemeralCommandsWrapper(MergeMultipleInfoSP info, QVector<KUndo2Command*> commands, bool cleanupNodes)
+            : m_info(info)
+            , m_commands(commands)
+            , m_cleanupNodes(cleanupNodes)
+        {
+        }
+
+        void populateChildCommands() {
+            if (!m_cleanupNodes && !m_info->ephemeralCommandsStore) {
+                m_info->ephemeralCommandsStore.reset(new KisSurrogateUndoStore());
+            }
+
+            Q_FOREACH (KUndo2Command *cmd, m_commands) {
+                if (m_cleanupNodes) {
+                    addCommand(cmd);
+                } else {
+                    m_info->ephemeralCommandsStore->addCommand(cmd);
+                }
+            }
+            m_commands.clear();
+            m_info.reset();
+        }
+
+    private:
+        MergeMultipleInfoSP m_info;
+        QVector<KUndo2Command*> m_commands;
+        bool m_cleanupNodes {true};
+    };
+
+    struct UndoEphemeralCommands : KisCommandUtils::AggregateCommand
+    {
+        UndoEphemeralCommands(MergeMultipleInfoSP info)
+            : m_info(info)
+        {
+        }
+
+        void populateChildCommands() {
+            KIS_SAFE_ASSERT_RECOVER_RETURN(m_info->ephemeralCommandsStore);
+            m_info->ephemeralCommandsStore->undoAll();
+
+        }
+
+    private:
+        MergeMultipleInfoSP m_info;
+    };
+
     /**
      * There might be two approaches for merging multiple layers:
      *
@@ -1784,15 +1895,24 @@ namespace KisLayerUtils {
 
             // disable key strokes on all colorize masks, all onion skins on
             // paint layers and wait until update is finished with a barrier
-            applicator.applyCommand(new DisableColorizeKeyStrokes(info));
-            applicator.applyCommand(new DisableOnionSkins(info));
-            applicator.applyCommand(new DisablePassThroughForHeadsOnly(info));
+            //
+            // when doing "new layer from visible" we should undo these changes
+            // before the action stops, because the source layers are **not**
+            // removed as a result of this action
+            applicator.applyCommand(
+                new EphemeralCommandsWrapper(info,
+                                             {
+                                              new DisableColorizeKeyStrokes(info),
+                                              new DisableOnionSkins(info),
+                                              new DisablePassThroughForHeadsOnly(info)
+                                             },
+                                             cleanupNodes));
             applicator.applyCommand(new KUndo2Command(), KisStrokeJobData::BARRIER);
 
             applicator.applyCommand(new KeepMergedNodesSelected(info, putAfter, false));
             applicator.applyCommand(new FillSelectionMasks(info));
             applicator.applyCommand(new CreateMergedLayerMultiple(info, layerName), KisStrokeJobData::BARRIER);
-            applicator.applyCommand(new DisableExtraCompositing(info));
+            applicator.applyCommand(new EphemeralCommandsWrapper(info, { new DisableExtraCompositing(info) } , cleanupNodes));
             applicator.applyCommand(new KUndo2Command(), KisStrokeJobData::BARRIER);
 
             if (!info->frames.isEmpty()) {
@@ -1800,7 +1920,13 @@ namespace KisLayerUtils {
                     applicator.applyCommand(new SwitchFrameCommand(info->image, frame, false, info->storage));
 
                     applicator.applyCommand(new AddNewFrame(info, frame));
-                    applicator.applyCommand(new RefreshHiddenAreas(info));
+                    /**
+                     * When switching frames we need to update the entire image, not
+                     * only the **new** extent of the layer, hence we pass `refresh_entire_image`
+                     * to the command to make sure that the entire image bounds rect is added
+                     * to the update rect
+                     */
+                    applicator.applyCommand(new RefreshHiddenAreas(info, RefreshHiddenAreas::refresh_entire_image));
                     applicator.applyCommand(new RefreshDelayedUpdateLayers(info), KisStrokeJobData::BARRIER);
                     applicator.applyCommand(new MergeLayersMultiple(info), KisStrokeJobData::BARRIER);
 
@@ -1818,6 +1944,7 @@ namespace KisLayerUtils {
                                             KisStrokeJobData::SEQUENTIAL,
                                         KisStrokeJobData::EXCLUSIVE);
             } else {
+                applicator.applyCommand(new UndoEphemeralCommands(info));
                 applicator.applyCommand(new InsertNode(info, putAfter),
                                             KisStrokeJobData::SEQUENTIAL,
                                         KisStrokeJobData::EXCLUSIVE);
@@ -2098,8 +2225,9 @@ namespace KisLayerUtils {
     }
     }
 
-    void refreshHiddenAreaAsync(KisImageSP image, KisNodeSP rootNode, const QRect &preparedArea) {
-        QRect realNodeRect = Private::realNodeChangeRect(rootNode);
+namespace Private {
+    void refreshHiddenAreaAsync(KisImageSP image, KisNodeSP rootNode, const QRect &preparedArea, const QRect &extraUpdateRect) {
+        QRect realNodeRect = Private::realNodeChangeRect(rootNode) | extraUpdateRect;
         if (!preparedArea.contains(realNodeRect)) {
 
             QRegion dirtyRegion = realNodeRect;
@@ -2111,6 +2239,11 @@ namespace KisLayerUtils {
                 rc++;
             }
         }
+    }
+} // namespace Private
+
+    void refreshHiddenAreaAsync(KisImageSP image, KisNodeSP rootNode, const QRect &preparedArea) {
+        Private::refreshHiddenAreaAsync(image, rootNode, preparedArea, QRect());
     }
 
     QRect recursiveTightNodeVisibleBounds(KisNodeSP rootNode)

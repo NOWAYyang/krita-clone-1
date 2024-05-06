@@ -14,6 +14,7 @@
 #include <KoCanvasBase.h>
 #include <KoResourceServerProvider.h>
 #include <kis_canvas_resource_provider.h>
+#include <KisSpinBoxI18nHelper.h>
 #include <KisTagFilterResourceProxyModel.h>
 #include <KisResourceTypes.h>
 #include <KisViewManager.h>
@@ -128,7 +129,10 @@ void KisToolColorSampler::deactivate()
 void KisToolColorSampler::beginPrimaryAction(KoPointerEvent *event)
 {
     m_helper.setUpdateGlobalColor(m_config->updateColor);
-    m_helper.activate(!m_config->sampleMerged, m_config->toForegroundColor);
+
+    bool useOtherColor = canvas()->resourceManager()->boolResource(KoCanvasResource::UsingOtherColor);
+    // if useOtherColor is true, apply to the other color than that configured in the tool options
+    m_helper.activate(!m_config->sampleMerged, m_config->toForegroundColor != useOtherColor);
     m_helper.startAction(event->point, m_config->radius, m_config->blend);
     requestUpdateOutline(event->point, event);
 
@@ -162,7 +166,9 @@ void KisToolColorSampler::activatePrimaryAction()
      * We explicitly avoid calling KisTool::activatePrimaryAction()
      * here, because it resets the cursor, causing cursor blinking
      */
-    m_helper.updateCursor(!m_config->sampleMerged, m_config->toForegroundColor);
+    bool useOtherColor = canvas()->resourceManager()->boolResource(KoCanvasResource::UsingOtherColor);
+    // if useOtherColor is true, apply to the other color than that configured in the tool options
+    m_helper.updateCursor(!m_config->sampleMerged, m_config->toForegroundColor != useOtherColor);
 }
 
 void KisToolColorSampler::deactivatePrimaryAction()
@@ -278,7 +284,8 @@ QWidget* KisToolColorSampler::createOptionWidget()
 
     // Initialize blend KisSliderSpinBox
     m_optionsWidget->blend->setRange(0,100);
-    m_optionsWidget->blend->setSuffix(i18n("%"));
+    KisSpinBoxI18nHelper::setText(m_optionsWidget->blend,
+                                  i18nc("{n} is the number value, % is the percent sign", "{n}%"));
 
     updateOptionWidget();
 
