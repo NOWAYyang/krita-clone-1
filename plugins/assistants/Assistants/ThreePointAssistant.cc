@@ -59,7 +59,7 @@ ThreePointAssistant::ThreePointAssistant(const ThreePointAssistant &rhs, QMap<Ki
     : NPointPerspective(rhs, handleMap)
     , m_canvas(rhs.m_canvas)
     , m_snapLine(rhs.m_snapLine)
-    , m_gridDensity(rhs.m_gridDensity)
+    , m_gridHeight(rhs.m_gridHeight)
     , m_useVertical(rhs.m_useVertical)
     , m_lastUsedPoint(rhs.m_lastUsedPoint)
 {
@@ -83,7 +83,7 @@ void ThreePointAssistant::endStroke()
     KisPaintingAssistant::endStroke();
 }
 
-QPointF ThreePointAssistant::adjustPosition(const QPointF& pt, const QPointF& strokeBegin, const bool snapToAny)
+QPointF ThreePointAssistant::adjustPosition(const QPointF& pt, const QPointF& strokeBegin, const bool snapToAny, qreal moveThresholdPt)
 {
     return project(pt, strokeBegin, snapToAny);
 }
@@ -106,19 +106,8 @@ void ThreePointAssistant::drawAssistant(QPainter& gc, const QRectF& updateRect, 
     bool isEditing = false;
     bool showLocal = isLocal() && handles().size() == 5;
 
-    if (canvas){
-        //simplest, cheapest way to get the mouse-position//
-        mousePos = canvas->canvasWidget()->mapFromGlobal(QCursor::pos());
+    if (canvas) {
         isEditing = canvas->paintingAssistantsDecoration()->isEditingAssistants();
-        m_canvas = canvas;
-    }
-    else {
-        mousePos = QCursor::pos();//this'll give an offset//
-        dbgFile<<"canvas does not exist in ruler, you may have passed arguments incorrectly:"<<canvas;
-    }
-
-    if (m_followBrushPosition && m_adjustedPositionValid) {
-        mousePos = initialTransform.map(m_adjustedBrushPosition);
     }
 
     if (isEditing) {
@@ -133,6 +122,7 @@ void ThreePointAssistant::drawAssistant(QPainter& gc, const QRectF& updateRect, 
     }
 
     if (handles().size() >= 2) {
+        QPointF mousePos = effectiveBrushPosition(converter, canvas);
         const QPointF p1 = *handles()[0];
         const QPointF p2 = *handles()[1];
         const QRect viewport= gc.viewport();
@@ -183,7 +173,7 @@ void ThreePointAssistant::drawAssistant(QPainter& gc, const QRectF& updateRect, 
         // draw temp vanishing point lines
         if (!isValid()) {
             QPainterPath tempPath;
-            int tempDensity = m_gridDensity * 20; // the vanishing point density seems visibly more dense, hence let's make it less dense
+            int tempDensity = m_gridHeight * 20; // the vanishing point density seems visibly more dense, hence let's make it less dense
             for (int i = 0; i < handles().size() && i < 3; i++) { // only draw on first 3 handles
                 const QPointF p = initialTransform.map(*handles()[i]);
                 for (int currentAngle=0; currentAngle <= 180; currentAngle = currentAngle + tempDensity) {
@@ -274,53 +264,70 @@ void ThreePointAssistant::drawAssistant(QPainter& gc, const QRectF& updateRect, 
 
                 // draw perspective grid as 3d cube room centered around viewer
                 const qreal unit_size = dst; // size of grid square
-                const int plane_dst = 5; // distance from center of room to walls in unit size
-                const QVector3D offset = pitch.rotatedVector(QVector3D(0,0,unit_size)); // offset from center of rotation
-                const int wall_size = plane_dst; // wall size as units from center (so double this for actual size)
+                const QVector3D offset = pitch.rotatedVector(QVector3D(0,0,unit_size*0.1)); // offset from center of rotation
 
-                for (int i = -wall_size; i <= wall_size; i++) {
-
-                    for (int corner : {1,-1}) { // repeat for near and far corner of cube
-                        // 6 edges = 1 half-cube corner
-                        const std::array<QVector3D,2> edges[] = {
-                            {QVector3D( corner*plane_dst , wall_size        , i                ),
-                             QVector3D( corner*plane_dst ,-wall_size        , i                )},
-                            {QVector3D( corner*plane_dst , i                , wall_size        ),
-                             QVector3D( corner*plane_dst , i                ,-wall_size        )},
-                            {QVector3D( wall_size        , i                , corner*plane_dst ),
-                             QVector3D(-wall_size        , i                , corner*plane_dst )},
-                            {QVector3D( i                , wall_size        , corner*plane_dst ),
-                             QVector3D( i                ,-wall_size        , corner*plane_dst )},
-                            {QVector3D( wall_size        , corner*plane_dst , i                ),
-                             QVector3D(-wall_size        , corner*plane_dst , i                )},
-                            {QVector3D( i                , corner*plane_dst , wall_size        ),
-                             QVector3D( i                , corner*plane_dst ,-wall_size        )}
-                        };
-
-                        for (std::array<QVector3D,2> edge : edges) {
-                            const QVector3D pt_far  = orientation.rotatedVector(edge[0] * unit_size) + offset;
-                            const QVector3D pt_near = orientation.rotatedVector(edge[1] * unit_size) + offset;
-                            if (pt_far.z() > 0 || pt_near.z() > 0) { // don't draw line if it's behind image plane
-                                const QPointF projection_far  = QPointF(pt_far.x()/pt_far.z()*dst, pt_far.y()/pt_far.z()*dst);
-                                const QPointF projection_near = QPointF(pt_near.x()/pt_near.z()*dst, pt_near.y()/pt_near.z()*dst);
-                                const QPointF projection_far_mapped  = inv.map(t_ortho.inverted().map(projection_far));
-                                const QPointF projection_near_mapped = inv.map(t_ortho.inverted().map(projection_near));
-                                QLineF grid_line = QLineF(projection_near_mapped, projection_far_mapped);
-                                KisAlgebra2D::cropLineToConvexPolygon(grid_line, viewportAndLocalPoly,
-                                                                      // extend line in opposite direction if pt is behind image plane
-                                                                      pt_far.z() < 0, pt_near.z() < 0);
-                                if (!grid_line.isNull()) {
-                                    // draw in opposite direction if one of the points is behind the image plane
-                                    if (pt_far.z() < 0 || pt_near.z() < 0) {
-                                        if (pt_near.z() < 0) {grid_line.setP1(projection_far_mapped);}
-                                        if (pt_far.z() < 0) {grid_line.setP2(projection_near_mapped);}
-                                        KisAlgebra2D::cropLineToConvexPolygon(grid_line, viewportAndLocalPoly, false, false);
-                                    }
-
-                                    path.moveTo(grid_line.p1());
-                                    path.lineTo(grid_line.p2());
+                auto make_line = [&, orientation, unit_size, offset, t_ortho, inv, dst, viewportAndLocalPoly](std::array<QVector3D,2> edge) {
+                    const QVector3D pt_far = orientation.rotatedVector(edge[0] * unit_size) + offset;
+                    const QVector3D pt_near = orientation.rotatedVector(edge[1] * unit_size) + offset;
+                    if (pt_far.z() > 0 || pt_near.z() > 0) { // don't draw line if it's behind image plane
+                        const QPointF projection_far = QPointF(pt_far.x() / pt_far.z() * dst, pt_far.y() / pt_far.z() * dst);
+                        const QPointF projection_near = QPointF(pt_near.x() / pt_near.z() * dst, pt_near.y() / pt_near.z() * dst);
+                        const QPointF projection_far_mapped = inv.map(t_ortho.inverted().map(projection_far));
+                        const QPointF projection_near_mapped = inv.map(t_ortho.inverted().map(projection_near));
+                        QLineF grid_line = QLineF(projection_near_mapped, projection_far_mapped);
+                        KisAlgebra2D::cropLineToConvexPolygon(
+                            grid_line,
+                            viewportAndLocalPoly,
+                            // extend line in opposite direction if pt is behind image plane
+                            pt_far.z() < 0,
+                            pt_near.z() < 0);
+                        if (!grid_line.isNull()) {
+                            // draw in opposite direction if one of the points is behind the image plane
+                            if (pt_far.z() < 0 || pt_near.z() < 0) {
+                                if (pt_near.z() < 0) {
+                                    grid_line.setP1(projection_far_mapped);
                                 }
+                                if (pt_far.z() < 0) {
+                                    grid_line.setP2(projection_near_mapped);
+                                }
+                                KisAlgebra2D::cropLineToConvexPolygon(grid_line, viewportAndLocalPoly, false, false);
                             }
+                        }
+                        return grid_line;
+                    } else {
+                        return QLineF();
+                    }
+                };
+
+                for (int face : {1, -1}) { // repeat for opposing face of cube
+                    for (int y = -m_gridHeight; y <= m_gridHeight; y++) {
+                        const std::array<QVector3D, 2> edges[] = {
+                            {QVector3D(       m_gridSize, y, face * m_gridSize),
+                             QVector3D(      -m_gridSize, y, face * m_gridSize)},
+                            {QVector3D(face * m_gridSize, y,        m_gridSize),
+                             QVector3D(face * m_gridSize, y,       -m_gridSize)},
+                        };
+                        for (std::array<QVector3D, 2> edge : edges) {
+                            QLineF l = make_line(edge);
+                            path.moveTo(l.p1());
+                            path.lineTo(l.p2());
+                        }
+                    }
+                    for (int x = -m_gridSize; x <= m_gridSize; x++) {
+                        const std::array<QVector3D, 2> edges[] = {
+                            {QVector3D(       m_gridSize, face * m_gridHeight,        x         ),
+                             QVector3D(      -m_gridSize, face * m_gridHeight,        x         )},
+                            {QVector3D(       x         , face * m_gridHeight,        m_gridSize),
+                             QVector3D(       x         , face * m_gridHeight,       -m_gridSize)},
+                            {QVector3D(face * m_gridSize,        m_gridHeight, face * x         ),
+                             QVector3D(face * m_gridSize,       -m_gridHeight, face * x         )},
+                            {QVector3D(face * x         ,        m_gridHeight, face * m_gridSize),
+                             QVector3D(face * x         ,       -m_gridHeight, face * m_gridSize)},
+                        };
+                        for (std::array<QVector3D, 2> edge : edges) {
+                            QLineF l = make_line(edge);
+                            path.moveTo(l.p1());
+                            path.lineTo(l.p2());
                         }
                     }
                 }
@@ -406,9 +413,8 @@ KisPaintingAssistantHandleSP ThreePointAssistant::secondLocalHandle() const
 
 QPointF ThreePointAssistant::getDefaultEditorPosition() const
 {
-    if (!handles().empty()) {
-        KIS_SAFE_ASSERT_RECOVER_RETURN_VALUE(false, *handles().at(0));
-        return *handles().at(0);
+    if (handles().size() > 2) {
+        return *handles().at(2);
     } else {
         KIS_SAFE_ASSERT_RECOVER_RETURN_VALUE(false, QPointF(0, 0));
         return QPointF(0, 0);
@@ -519,6 +525,24 @@ void ThreePointAssistant::realignVanishingPoint(KisPaintingAssistantHandleSP dra
     }
 }
 
+void ThreePointAssistant::setGridHeight(int height)
+{
+    m_gridHeight = height;
+}
+
+int ThreePointAssistant::gridHeight()
+{
+    return m_gridHeight;
+}
+void ThreePointAssistant::setGridSize(int size)
+{
+    m_gridSize = size;
+}
+
+int ThreePointAssistant::gridSize()
+{
+    return m_gridSize;
+}
 
 void ThreePointAssistant::initSideHandles()
 {

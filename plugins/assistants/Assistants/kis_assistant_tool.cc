@@ -43,6 +43,7 @@
 #include "PerspectiveAssistant.h"
 #include "RulerAssistant.h"
 #include "TwoPointAssistant.h"
+#include "ThreePointAssistant.h"
 #include "VanishingPointAssistant.h"
 
 #include <math.h>
@@ -800,11 +801,15 @@ void KisAssistantTool::updateToolOptionsUI()
     if (m_selectedAssistant) {
          bool isVanishingPointAssistant = m_selectedAssistant->id() == "vanishing point";
          bool isTwoPointAssistant = m_selectedAssistant->id() == "two point";
+         bool isThreePointAssistant = m_selectedAssistant->id() == "three point";
+
          bool isRulerAssistant = m_selectedAssistant->id() == "ruler"
                               || m_selectedAssistant->id() == "infinite ruler";
          bool isPerspectiveAssistant = m_selectedAssistant->id() == "perspective";
 
          m_options.vanishingPointAngleSpinbox->setVisible(isVanishingPointAssistant);
+         m_options.threePointYSpinbox->setVisible(isThreePointAssistant);
+         m_options.threePointSizeSpinbox->setVisible(isThreePointAssistant);
          m_options.twoPointDensitySpinbox->setVisible(isTwoPointAssistant);
          m_options.twoPointUseVerticalCheckbox->setVisible(isTwoPointAssistant);
          m_options.subdivisionsSpinbox->setVisible(isRulerAssistant || isPerspectiveAssistant);
@@ -828,6 +833,11 @@ void KisAssistantTool::updateToolOptionsUI()
              QSharedPointer <TwoPointAssistant> assis = qSharedPointerCast<TwoPointAssistant>(m_selectedAssistant);
              m_options.twoPointDensitySpinbox->setValue(assis->gridDensity());
              m_options.twoPointUseVerticalCheckbox->setChecked(assis->useVertical());
+         }
+         if (isThreePointAssistant) {
+             QSharedPointer <ThreePointAssistant> assis = qSharedPointerCast<ThreePointAssistant>(m_selectedAssistant);
+             m_options.threePointYSpinbox->setValue(assis->gridHeight());
+             m_options.threePointSizeSpinbox->setValue(assis->gridSize());
          }
 
          if (isRulerAssistant) {
@@ -871,6 +881,8 @@ void KisAssistantTool::updateToolOptionsUI()
      } else {
          m_options.vanishingPointAngleSpinbox->setVisible(false);
          m_options.twoPointDensitySpinbox->setVisible(false);
+         m_options.threePointYSpinbox->setVisible(false);
+         m_options.threePointSizeSpinbox->setVisible(false);
          m_options.twoPointUseVerticalCheckbox->setVisible(false);
          m_options.subdivisionsSpinbox->setVisible(false);
          m_options.minorSubdivisionsSpinbox->setVisible(false);
@@ -914,6 +926,36 @@ void KisAssistantTool::slotChangeVanishingPointAngle(double value)
         if (isVanishingPointAssistant) {
             QSharedPointer <VanishingPointAssistant> assis = qSharedPointerCast<VanishingPointAssistant>(m_selectedAssistant);
             assis->setReferenceLineDensity((float)value);
+        }
+    }
+
+    m_canvas->updateCanvasDecorations();
+}
+
+void KisAssistantTool::slotChangeThreePointY(int value)
+{
+    KisPaintingAssistantSP m_selectedAssistant =  m_canvas->paintingAssistantsDecoration()->selectedAssistant();
+    if (m_selectedAssistant) {
+        bool isThreePointAssistant = m_selectedAssistant->id() == "three point";
+
+        if (isThreePointAssistant) {
+            QSharedPointer <ThreePointAssistant> assis = qSharedPointerCast<ThreePointAssistant>(m_selectedAssistant);
+            assis->setGridHeight((float)value);
+        }
+    }
+
+    m_canvas->updateCanvasDecorations();
+}
+
+void KisAssistantTool::slotChangeThreePointSize(int value)
+{
+    KisPaintingAssistantSP m_selectedAssistant =  m_canvas->paintingAssistantsDecoration()->selectedAssistant();
+    if (m_selectedAssistant) {
+        bool isThreePointAssistant = m_selectedAssistant->id() == "three point";
+
+        if (isThreePointAssistant) {
+            QSharedPointer <ThreePointAssistant> assis = qSharedPointerCast<ThreePointAssistant>(m_selectedAssistant);
+            assis->setGridSize((float)value);
         }
     }
 
@@ -1536,6 +1578,8 @@ QWidget *KisAssistantTool::createOptionWidget()
         connect(m_options.assistantsGlobalOpacitySlider, SIGNAL(valueChanged(int)), SLOT(slotGlobalAssistantOpacityChanged()));
 
         connect(m_options.vanishingPointAngleSpinbox, SIGNAL(valueChanged(double)), this, SLOT(slotChangeVanishingPointAngle(double)));
+        connect(m_options.threePointYSpinbox, SIGNAL(valueChanged(int)), this, SLOT(slotChangeThreePointY(int)));
+        connect(m_options.threePointSizeSpinbox, SIGNAL(valueChanged(int)), this, SLOT(slotChangeThreePointSize(int)));
         connect(m_options.twoPointDensitySpinbox, SIGNAL(valueChanged(double)), this, SLOT(slotChangeTwoPointDensity(double)));
         connect(m_options.twoPointUseVerticalCheckbox, SIGNAL(stateChanged(int)), this, SLOT(slotChangeTwoPointUseVertical(int)));
         
@@ -1579,6 +1623,14 @@ QWidget *KisAssistantTool::createOptionWidget()
         connect(m_options.useCustomAssistantColor, SIGNAL(clicked(bool)), this, SLOT(slotUpdateCustomColor()));
         connect(m_options.customAssistantColorButton, SIGNAL(changed(QColor)), this, SLOT(slotUpdateCustomColor()));
         connect(m_options.customColorOpacitySlider, SIGNAL(valueChanged(int)), SLOT(slotCustomOpacityChanged()));
+
+        m_options.threePointYSpinbox->setPrefix(i18n("Vertical Distance: "));
+        m_options.threePointYSpinbox->setRange(1, 50);
+        m_options.threePointYSpinbox->setSingleStep(1);
+
+        m_options.threePointSizeSpinbox->setPrefix(i18n("Wall Distance: "));
+        m_options.threePointSizeSpinbox->setRange(1, 50);
+        m_options.threePointSizeSpinbox->setSingleStep(1);
 
         m_options.twoPointDensitySpinbox->setPrefix(i18n("Density: "));
         m_options.twoPointDensitySpinbox->setRange(0.1, 4.0, 2);

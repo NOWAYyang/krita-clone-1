@@ -29,7 +29,7 @@ public:
 
 
     ThreePointAssistant();
-    QPointF adjustPosition(const QPointF& point, const QPointF& strokeBegin, bool snapToAny) override;
+    QPointF adjustPosition(const QPointF& point, const QPointF& strokeBegin, bool snapToAny, qreal moveThresholdPt) override;
     void adjustLine(QPointF &point, QPointF& strokeBegin) override;
 
     void endStroke() override;
@@ -37,6 +37,12 @@ public:
 
     QPointF getDefaultEditorPosition() const override;
     int numHandles() const override { return isLocal() ? 5 : 3; }
+
+    int gridHeight();
+    void setGridHeight(int height);
+
+    int gridSize();
+    void setGridSize(int size);
 
     bool isAssistantComplete() const override;
     bool canBeLocal() const override;
@@ -64,7 +70,8 @@ private:
     bool isValid();
 
     QLineF m_snapLine;
-    double m_gridDensity {1.0};
+    int m_gridHeight {5};
+    int m_gridSize {5};
     bool m_useVertical {true};
 
     int m_lastUsedPoint {-1}; // last used vanishing point
