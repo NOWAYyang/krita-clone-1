@@ -72,7 +72,21 @@ QPoint GridConfig::offset() const
 
 void GridConfig::setOffset(QPoint offset)
 {
-    d->gridConfig->setOffset(offset);
+    QPoint rangeOffset = QPoint(offset);
+    if (rangeOffset.x() < 0) {
+        rangeOffset.setX(0);
+    }
+    else if (rangeOffset.x() > 500) {
+        rangeOffset.setX(500);
+    }
+
+    if (rangeOffset.y() < 0) {
+        rangeOffset.setY(0);
+    }
+    else if (rangeOffset.y() > 500) {
+        rangeOffset.setY(500);
+    }
+    d->gridConfig->setOffset(rangeOffset);
 }
 
 QPoint GridConfig::spacing() const
@@ -82,7 +96,34 @@ QPoint GridConfig::spacing() const
 
 void GridConfig::setSpacing(QPoint spacing)
 {
-    d->gridConfig->setSpacing(spacing);
+    QPoint rangeSpacing = QPoint(spacing);
+    if (rangeSpacing.x() < 1) {
+        rangeSpacing.setX(1);
+    }
+    if (rangeSpacing.y() < 1) {
+        rangeSpacing.setY(1);
+    }
+    d->gridConfig->setSpacing(rangeSpacing);
+}
+
+bool GridConfig::spacingActiveHorizontal() const
+{
+    return d->gridConfig->xSpacingActive();
+}
+
+void GridConfig::setSpacingActiveHorizontal(bool active)
+{
+    d->gridConfig->setXSpacingActive(active);
+}
+
+bool GridConfig::spacingActiveVertical() const
+{
+    return d->gridConfig->ySpacingActive();
+}
+
+void GridConfig::setSpacingActiveVertical(bool active)
+{
+    d->gridConfig->setYSpacingActive(active);
 }
 
 int GridConfig::subdivision() const
@@ -92,6 +133,12 @@ int GridConfig::subdivision() const
 
 void GridConfig::setSubdivision(int subdivision)
 {
+    if (subdivision < 1) {
+        subdivision = 1;
+    }
+    else if (subdivision > 10) {
+        subdivision = 10;
+    }
     d->gridConfig->setSubdivision(subdivision);
 }
 
@@ -102,6 +149,12 @@ qreal GridConfig::angleLeft() const
 
 void GridConfig::setAngleLeft(qreal angleLeft)
 {
+    if (angleLeft < 0) {
+        angleLeft = 0;
+    }
+    else if (angleLeft > 89) {
+        angleLeft = 89;
+    }
     d->gridConfig->setAngleLeft(angleLeft);
 }
 
@@ -112,7 +165,33 @@ qreal GridConfig::angleRight() const
 
 void GridConfig::setAngleRight(qreal angleRight)
 {
+    if (angleRight < 0) {
+        angleRight = 0;
+    }
+    else if (angleRight > 89) {
+        angleRight = 89;
+    }
     d->gridConfig->setAngleRight(angleRight);
+}
+
+bool GridConfig::angleLeftActive() const
+{
+    return d->gridConfig->angleLeftActive();
+}
+
+void GridConfig::setAngleLeftActive(bool active)
+{
+    d->gridConfig->setAngleLeftActive(active);
+}
+
+bool GridConfig::angleRightActive() const
+{
+    return d->gridConfig->angleRightActive();
+}
+
+void GridConfig::setAngleRightActive(bool active)
+{
+    d->gridConfig->setAngleRightActive(active);
 }
 
 int GridConfig::cellSpacing() const
@@ -122,7 +201,29 @@ int GridConfig::cellSpacing() const
 
 void GridConfig::setCellSpacing(int cellSpacing)
 {
+    if (cellSpacing < 10) {
+        cellSpacing = 10;
+    }
+    else if (cellSpacing > 1000) {
+        cellSpacing = 1000;
+    }
     d->gridConfig->setCellSpacing(cellSpacing);
+}
+
+int GridConfig::cellSize() const
+{
+    return d->gridConfig->cellSize();
+}
+
+void GridConfig::setCellSize(int cellSize)
+{
+    if (cellSize < 10) {
+        cellSize = 10;
+    }
+    else if (cellSize > 1000) {
+        cellSize = 1000;
+    }
+    d->gridConfig->setCellSize(cellSize);
 }
 
 QString GridConfig::type() const
@@ -131,6 +232,9 @@ QString GridConfig::type() const
     if(type == KisGridConfig::GridType::GRID_ISOMETRIC) {
         return "isometric";
     }
+    else if(type == KisGridConfig::GridType::GRID_ISOMETRIC_LEGACY) {
+        return "isometric_legacy";
+    }
     return "rectangular";
 }
 
@@ -138,6 +242,9 @@ void GridConfig::setType(const QString &gridType)
 {
     if(gridType == "isometric") {
         d->gridConfig->setGridType(KisGridConfig::GridType::GRID_ISOMETRIC);
+    }
+    else if(gridType == "isometric_legacy") {
+        d->gridConfig->setGridType(KisGridConfig::GridType::GRID_ISOMETRIC_LEGACY);
     }
     else {
         d->gridConfig->setGridType(KisGridConfig::GridType::GRID_RECTANGULAR);
@@ -162,6 +269,16 @@ bool GridConfig::spacingAspectLocked() const
 void GridConfig::setSpacingAspectLocked(bool spacingAspectLocked)
 {
     d->gridConfig->setSpacingAspectLocked(spacingAspectLocked);
+}
+
+bool GridConfig::angleAspectLocked() const
+{
+    return d->gridConfig->angleAspectLocked();
+}
+
+void GridConfig::setAngleAspectLocked(bool angleAspectLocked)
+{
+    d->gridConfig->setAngleAspectLocked(angleAspectLocked);
 }
 
 QString GridConfig::lineTypeMain() const
@@ -214,6 +331,38 @@ void GridConfig::setLineTypeSubdivision(const QString &lineType)
     }
 }
 
+QString GridConfig::lineTypeVertical() const
+{
+    KisGridConfig::LineTypeInternal type = d->gridConfig->lineTypeVertical();
+    if(type == KisGridConfig::LineTypeInternal::LINE_DASHED) {
+        return "dashed";
+    }
+    else if(type == KisGridConfig::LineTypeInternal::LINE_DOTTED) {
+        return "dotted";
+    }
+    else if(type == KisGridConfig::LineTypeInternal::LINE_NONE) {
+        return "none";
+    }
+    return "solid";
+}
+
+void GridConfig::setLineTypeVertical(const QString &lineType)
+{
+    if(lineType == "dashed") {
+        d->gridConfig->setLineTypeVertical(KisGridConfig::LineTypeInternal::LINE_DASHED);
+    }
+    else if(lineType == "dotted") {
+        d->gridConfig->setLineTypeVertical(KisGridConfig::LineTypeInternal::LINE_DOTTED);
+    }
+    else if(lineType == "none") {
+        d->gridConfig->setLineTypeVertical(KisGridConfig::LineTypeInternal::LINE_NONE);
+    }
+    else {
+        d->gridConfig->setLineTypeVertical(KisGridConfig::LineTypeInternal::LINE_SOLID);
+    }
+}
+
+
 QColor GridConfig::colorMain() const
 {
     return d->gridConfig->colorMain();
@@ -232,6 +381,16 @@ QColor GridConfig::colorSubdivision() const
 void GridConfig::setColorSubdivision(QColor colorSubdivision)
 {
     d->gridConfig->setColorSubdivision(colorSubdivision);
+}
+
+QColor GridConfig::colorVertical() const
+{
+    return d->gridConfig->colorVertical();
+}
+
+void GridConfig::setColorVertical(QColor colorVertical)
+{
+    d->gridConfig->setColorVertical(colorVertical);
 }
 
 bool GridConfig::fromXml(const QString &xmlContent) const

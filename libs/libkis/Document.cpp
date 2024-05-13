@@ -1266,6 +1266,19 @@ void Document::setGridConfig(GridConfig *gridConfig)
     d->document->setGridConfig(tmpConfig);
 }
 
+MirrorAxisConfig *Document::mirrorAxisConfig()
+{
+    KisMirrorAxisConfig *tmpConfig = new KisMirrorAxisConfig(d->document->mirrorAxisConfig());
+    MirrorAxisConfig *mirrorAxisConfig = new MirrorAxisConfig(tmpConfig);
+    return mirrorAxisConfig;
+}
+
+void Document::setMirrorAxisConfig(MirrorAxisConfig *mirrorAxisConfig)
+{
+    if (!d->document) return;
+    KisMirrorAxisConfig tmpConfig = mirrorAxisConfig->mirrorAxisConfig();
+    d->document->setMirrorAxisConfig(tmpConfig);
+}
 
 qreal Document::audioLevel() const
 {

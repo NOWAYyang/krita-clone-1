@@ -45,6 +45,7 @@ set(kritalibkis_LIB_SRCS
 
     GuidesConfig.cpp
     GridConfig.cpp
+    MirrorAxisConfig.cpp
 )
 
 kis_add_library(kritalibkis SHARED ${kritalibkis_LIB_SRCS})

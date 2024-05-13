@@ -3,6 +3,18 @@ class View : QObject
 %TypeHeaderCode
 #include "View.h"
 %End
+
+%ConvertToSubClassCode
+  // Need to add sub class conversion, otherwise a View passed to a Signal is provided as a QObject instead of
+  // a View object
+  // (not sure why, but explicit conversion here fix the problem)
+  View* mc = qobject_cast<View*>(sipCpp);
+  sipType = 0;
+  if (mc) {
+      sipType = sipType_View;
+  }
+%End
+
     View(const View & __0);
 public:
     bool operator==(const View &other) const;

@@ -66,7 +66,7 @@ public Q_SLOTS:
 
     /**
      * @brief Define grid offset (in pixels, from origin) for document.
-     * @param offset A QPoint that define X and Y offset.
+     * @param offset A QPoint that define X and Y offset (X and Y in range [0 - 500])
      */
     void setOffset(QPoint offset);
 
@@ -80,9 +80,41 @@ public Q_SLOTS:
     /**
      * @brief Set grid spacing (in pixels) for document.
      * Spacing value is used for grid type "rectangular".
-     * @param spacing A QPoint that define X and Y spacing.
+     * @param spacing A QPoint that define X and Y spacing  (minimum value for X and Y is 1)
      */
     void setSpacing(QPoint spacing);
+
+    /**
+     * @brief Returns if horizontal grid spacing is active.
+     * Spacing value is used for grid type "rectangular".
+     *
+     * @returns a boolean which indicate if horizontal grid is active or not
+     */
+    bool spacingActiveHorizontal() const;
+
+    /**
+     * @brief Set horizontal grid spacing active.
+     * Spacing value is used for grid type "rectangular".
+     *
+     * @param active True to activate horizontal spacing, False to deactivate it.
+     */
+    void setSpacingActiveHorizontal(bool active);
+
+    /**
+     * @brief Returns if vertical grid spacing is active.
+     * Spacing value is used for grid type "rectangular".
+     *
+     * @returns a boolean which indicate if vertical grid is active or not
+     */
+    bool spacingActiveVertical() const;
+
+    /**
+     * @brief Set vertical grid spacing active.
+     * Spacing value is used for grid type "rectangular".
+     *
+     * @param active True to activate vertical spacing, False to deactivate it.
+     */
+    void setSpacingActiveVertical(bool active);
 
     /**
      * @brief Returns number of grid subdivision for document.
@@ -94,7 +126,7 @@ public Q_SLOTS:
     /**
      * @brief Set number of grid subdivision for document.
      * Subdivision value is used for grid type "rectangular".
-     * @param subdivision A positive integer value, starting from 1
+     * @param subdivision A positive integer value, in range [1 - 10]
      */
     void setSubdivision(int subdivision);
 
@@ -127,24 +159,71 @@ public Q_SLOTS:
     void setAngleRight(qreal angleRight);
 
     /**
+     * @brief Returns if left angle grid is active.
+     * Spacing value is used for grid type "isometric".
+     *
+     * @returns a boolean which indicate if left angle grid is active or not
+     */
+    bool angleLeftActive() const;
+
+    /**
+     * @brief Set left angle grid active.
+     * Spacing value is used for grid type "isometric".
+     *
+     * @param active True to activate left angle grid, False to deactivate it.
+     */
+    void setAngleLeftActive(bool active);
+
+    /**
+     * @brief Returns if right angle grid is active.
+     * Spacing value is used for grid type "isometric".
+     *
+     * @returns a boolean which indicate if right angle grid is active or not
+     */
+    bool angleRightActive() const;
+
+    /**
+     * @brief Set right angle grid active.
+     * Spacing value is used for grid type "isometric".
+     *
+     * @param active True to activate right angle grid, False to deactivate it.
+     */
+    void setAngleRightActive(bool active);
+
+    /**
      * @brief Returns grid cell spacing (in pixels) for document.
-     * Cell spacing value is used for grid type "isometric".
+     * Cell spacing value is used for grid type "isometric_legacy".
      * @return A positive integer value, minimum value is 10
      */
     int cellSpacing() const;
 
     /**
-     * @brief Set grid cell spacing (in pixels) for document.
-     * Cell spacing value is used for grid type "isometric".
-     * @param cellSpacing A QPoint that define X and Y spacing.
+     * @brief Set grid cell spacing for document.
+     * Cell spacing value is used for grid type "isometric_legacy".
+     * @param cellSpacing A integer that define spacing, in range [10 - 1000]
      */
     void setCellSpacing(int cellSpacing);
+
+    /**
+     * @brief Returns grid cell border size (in pixels) for document.
+     * Cell spacing value is used for grid type "isometric".
+     * @return A positive integer value, in range [10 - 1000]
+     */
+    int cellSize() const;
+
+    /**
+     * @brief Set grid cell size (in pixels) for document.
+     * Cell spacing value is used for grid type "isometric".
+     * @param cellSize An integer that define cell border size.
+     */
+    void setCellSize(int cellSize);
 
     /**
      * @brief Returns current grid type applied for document.
      * @return The grid type can be:
      * - "rectangular"
      * - "isometric"
+     * - "isometric_legacy"
      */
     QString type() const;
 
@@ -153,6 +232,7 @@ public Q_SLOTS:
      * @param gridType The grid type can be:
      * - "rectangular"
      * - "isometric"
+     * - "isometric_legacy"
      */
     void setType(const QString &gridType);
 
@@ -185,6 +265,22 @@ public Q_SLOTS:
      * @param spacingAspectLocked Set to True lock aspect.
      */
     void setSpacingAspectLocked(bool spacingAspectLocked);
+
+    /**
+     * @brief Returns status of "Aspect locked" property for angles values
+     * (mean, left and right angles values are linked to keep ratio)
+     * AngleAspectLocked value is used for grid type "isometric" and "isometric_legacy".
+     * @return If locked, return True.
+     */
+    bool angleAspectLocked() const;
+
+    /**
+     * @brief Set status of "Aspect locked" property for angles values
+     * (left and right angles values are linked to keep ratio)
+     * AngleAspectLocked value is used for grid type "isometric" and "isometric_legacy".
+     * @param angleAspectLocked Set to True lock aspect.
+     */
+    void setAngleAspectLocked(bool angleAspectLocked);
 
     /**
      * @brief Returns grid main line type
@@ -231,6 +327,32 @@ public Q_SLOTS:
     void setLineTypeSubdivision(const QString &lineType);
 
     /**
+     * @brief Returns grid vertical line type
+     * @return The vertical line type for grid in current document
+     * Can be:
+     * - "solid"
+     * - "dashed"
+     * - "dotted"
+     * - "none"
+     *
+     * LineTypeVertical value is used for grid type "isometric".
+     */
+    QString lineTypeVertical() const;
+
+    /**
+     * @brief Set grid vertical line type
+     * @param lineType The vertical line type to apply for grid
+     * Can be:
+     * - "solid"
+     * - "dashed"
+     * - "dotted"
+     * - "none"
+     *
+     * LineTypeVertical value is used for grid type "isometric".
+     */
+    void setLineTypeVertical(const QString &lineType);
+
+    /**
      * @brief Returns grid main line color
      * @return The color for grid main line
      */
@@ -255,6 +377,20 @@ public Q_SLOTS:
      * @param color The color to apply for grid subdivision line
      */
     void setColorSubdivision(QColor colorSubdivision);
+
+    /**
+     * @brief Returns grid vertical line color
+     * ColorSubdivision value is used for grid type "isometric".
+     * @return The color for grid vertical line
+     */
+    QColor colorVertical() const;
+
+    /**
+     * @brief Set grid vertical line color
+     * ColorSubdivision value is used for grid type "isometric".
+     * @param color The color to apply for grid vertical line
+     */
+    void setColorVertical(QColor colorVertical);
 
     /**
      * @brief Load grid definition from an XML document

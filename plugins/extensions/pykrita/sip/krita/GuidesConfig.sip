@@ -3,6 +3,18 @@ class GuidesConfig : QObject
 %TypeHeaderCode
 #include "GuidesConfig.h"
 %End
+
+%ConvertToSubClassCode
+  // Need to add sub class conversion, otherwise a GuidesConfig passed to a Signal is provided as a QObject instead of
+  // a GuidesConfig object
+  // (not sure why, but explicit conversion here fix the problem)
+  GuidesConfig* mc = qobject_cast<GuidesConfig*>(sipCpp);
+  sipType = 0;
+  if (mc) {
+      sipType = sipType_GuidesConfig;
+  }
+%End
+
     GuidesConfig(const GuidesConfig & __0);
 public:
     bool operator==(const GuidesConfig &other) const;

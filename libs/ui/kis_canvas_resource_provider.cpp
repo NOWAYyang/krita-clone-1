@@ -185,8 +185,6 @@ void KisCanvasResourceProvider::setPaintOpPreset(const KisPaintOpPresetSP preset
     QVariant v;
     v.setValue(preset);
     m_resourceManager->setResource(KoCanvasResource::CurrentPaintOpPreset, v);
-
-    emit sigPaintOpPresetChanged(preset);
 }
 
 KisPaintOpPresetSP KisCanvasResourceProvider::previousPreset() const
@@ -212,17 +210,14 @@ void KisCanvasResourceProvider::slotPatternActivated(KoResourceSP res)
     QVariant v;
     v.setValue<KoPatternSP>(pattern);
     m_resourceManager->setResource(KoCanvasResource::CurrentPattern, v);
-    emit sigPatternChanged(pattern);
 }
 
 void KisCanvasResourceProvider::slotGradientActivated(KoResourceSP res)
 {
-
     KoAbstractGradientSP gradient = res.dynamicCast<KoAbstractGradient>();
     QVariant v;
     v.setValue<KoAbstractGradientSP>(gradient);
     m_resourceManager->setResource(KoCanvasResource::CurrentGradient, v);
-    emit sigGradientChanged(gradient);
 }
 
 
@@ -231,7 +226,6 @@ void KisCanvasResourceProvider::setBGColor(const KoColor& c)
     QVariant v;
     v.setValue(c);
     m_resourceManager->setResource(KoCanvasResource::BackgroundColor, v);
-    emit sigBGColorChanged(c);
 }
 
 void KisCanvasResourceProvider::setFGColor(const KoColor& c)
@@ -241,7 +235,6 @@ void KisCanvasResourceProvider::setFGColor(const KoColor& c)
     QVariant v;
     v.setValue(c);
     m_resourceManager->setResource(KoCanvasResource::ForegroundColor, v);
-    emit sigFGColorChanged(c);
 }
 
 void KisCanvasResourceProvider::slotSetFGColor(const KoColor& c)
@@ -259,9 +252,7 @@ void KisCanvasResourceProvider::slotNodeActivated(const KisNodeSP node)
     QVariant v;
     v.setValue(KisNodeWSP(node));
     m_resourceManager->setResource(KoCanvasResource::CurrentKritaNode, v);
-    emit sigNodeChanged(currentNode());
 }
-
 
 void KisCanvasResourceProvider::slotImageSizeChanged()
 {
@@ -293,32 +284,90 @@ void KisCanvasResourceProvider::slotOnScreenResolutionChanged()
 void KisCanvasResourceProvider::slotCanvasResourceChanged(int key, const QVariant & res)
 {
     switch (key) {
-    case(KoCanvasResource::ForegroundColor):
-        m_fGChanged = true;
-        emit sigFGColorChanged(res.value<KoColor>());
-        break;
-    case(KoCanvasResource::BackgroundColor):
-        emit sigBGColorChanged(res.value<KoColor>());
-        break;
-    case(KoCanvasResource::CurrentPattern):
-        emit sigPatternChanged(res.value<KoPatternSP>());
-        break;
-    case(KoCanvasResource::CurrentGradient):
-        emit sigGradientChanged(res.value<KoAbstractGradientSP>());
-        break;
-    case(KoCanvasResource::CurrentKritaNode) :
-        emit sigNodeChanged(currentNode());
-        break;
-    case(KoCanvasResource::CurrentEffectiveCompositeOp) :
-        emit sigEffectiveCompositeOpChanged();
-        break;
-    case (KoCanvasResource::Opacity):
-    {
-        emit sigOpacityChanged(res.toDouble());
-    }
-    default:
-        ;
-        // Do nothing
+        case (KoCanvasResource::ForegroundColor):
+            m_fGChanged = true;
+            emit sigFGColorChanged(res.value<KoColor>());
+            break;
+        case (KoCanvasResource::BackgroundColor):
+            emit sigBGColorChanged(res.value<KoColor>());
+            break;
+        case (KoCanvasResource::CurrentPattern):
+            emit sigPatternChanged(res.value<KoPatternSP>());
+            break;
+        case (KoCanvasResource::CurrentGradient):
+            emit sigGradientChanged(res.value<KoAbstractGradientSP>());
+            break;
+        case (KoCanvasResource::CurrentKritaNode) :
+            emit sigNodeChanged(currentNode());
+            break;
+        case (KoCanvasResource::CurrentEffectiveCompositeOp) :
+            emit sigEffectiveCompositeOpChanged();
+            break;
+        case (KoCanvasResource::Opacity):
+            emit sigOpacityChanged(res.toDouble());
+            break;
+        case (KoCanvasResource::CurrentPaintOpPreset):
+            emit sigPaintOpPresetChanged(res.value<KisPaintOpPresetSP>());
+            break;
+        case (KoCanvasResource::EraserMode):
+            emit sigEraserModeChanged(res.toBool());
+            break;
+        case (KoCanvasResource::HdrExposure):
+            emit sigHDRExposureChanged(res.toDouble());
+            break;
+        case (KoCanvasResource::HdrGamma):
+            emit sigHDRGammaChanged(res.toDouble());
+            break;
+        case (KoCanvasResource::Flow):
+            emit sigFlowChanged(res.toDouble());
+            break;
+        case (KoCanvasResource::Size):
+            emit sigSizeChanged(res.toDouble());
+            break;
+        case (KoCanvasResource::BrushRotation):
+            emit sigBrushRotationChanged(res.toDouble());
+            break;
+        case (KoCanvasResource::PatternSize):
+            emit sigPatternSizeChanged(res.toDouble());
+            break;
+        case (KoCanvasResource::GlobalAlphaLock):
+            emit sigGlobalAlphaLockChanged(res.toBool());
+            break;
+        case (KoCanvasResource::DisablePressure):
+            emit sigDisabledPressureChanged(res.toBool());
+            break;
+        case (KoCanvasResource::MirrorHorizontal):
+            emit mirrorModeChanged();
+            emit sigMirrorHorizontalChanged(res.toBool());
+            break;
+        case (KoCanvasResource::MirrorVertical):
+            emit mirrorModeChanged();
+            emit sigMirrorVerticalChanged(res.toBool());
+            break;
+        case (KoCanvasResource::MirrorHorizontalLock):
+            emit mirrorModeChanged();
+            emit sigMirrorHorizontalLockChanged(res.toBool());
+            break;
+        case (KoCanvasResource::MirrorVerticalLock):
+            emit mirrorModeChanged();
+            emit sigMirrorVerticalLockChanged(res.toBool());
+            break;
+        case (KoCanvasResource::MirrorHorizontalHideDecorations):
+            emit mirrorModeChanged();
+            emit sigMirrorHorizontalDecorationChanged(res.toBool());
+            break;
+        case (KoCanvasResource::MirrorVerticalHideDecorations):
+            emit mirrorModeChanged();
+            emit sigMirrorVerticalDecorationChanged(res.toBool());
+            break;
+        case (KoCanvasResource::MirrorPosition):
+            emit mirrorModeChanged();
+            emit sigMirrorPositionChanged(res.toPointF());
+            break;
+        default:
+            //qDebug() << "KisCanvasResourceProvider::slotCanvasResourceChanged " << key;
+            ;
+            // Do nothing
     };
 }
 
@@ -384,7 +433,6 @@ void KisCanvasResourceProvider::slotGamutMaskDeactivate()
 void KisCanvasResourceProvider::setMirrorHorizontal(bool mirrorHorizontal)
 {
     m_resourceManager->setResource(KoCanvasResource::MirrorHorizontal, mirrorHorizontal);
-    emit mirrorModeChanged();
 }
 
 bool KisCanvasResourceProvider::mirrorHorizontal() const
@@ -395,7 +443,6 @@ bool KisCanvasResourceProvider::mirrorHorizontal() const
 void KisCanvasResourceProvider::setMirrorVertical(bool mirrorVertical)
 {
     m_resourceManager->setResource(KoCanvasResource::MirrorVertical, mirrorVertical);
-    emit mirrorModeChanged();
 }
 
 bool KisCanvasResourceProvider::mirrorVertical() const
@@ -406,7 +453,6 @@ bool KisCanvasResourceProvider::mirrorVertical() const
 void KisCanvasResourceProvider::setMirrorHorizontalLock(bool isLocked)
 {
     m_resourceManager->setResource(KoCanvasResource::MirrorHorizontalLock, isLocked);
-    emit mirrorModeChanged();
 }
 
 bool KisCanvasResourceProvider::mirrorHorizontalLock() {
@@ -416,7 +462,6 @@ bool KisCanvasResourceProvider::mirrorHorizontalLock() {
 void KisCanvasResourceProvider::setMirrorVerticalLock(bool isLocked)
 {
     m_resourceManager->setResource(KoCanvasResource::MirrorVerticalLock, isLocked);
-    emit mirrorModeChanged();
 }
 
 
@@ -428,7 +473,6 @@ bool KisCanvasResourceProvider::mirrorVerticalHideDecorations() {
 void KisCanvasResourceProvider::setMirrorVerticalHideDecorations(bool hide)
 {
     m_resourceManager->setResource(KoCanvasResource::MirrorVerticalHideDecorations, hide);
-    emit mirrorModeChanged();
 }
 
 
@@ -439,9 +483,17 @@ bool KisCanvasResourceProvider::mirrorHorizontalHideDecorations() {
 void KisCanvasResourceProvider::setMirrorHorizontalHideDecorations(bool hide)
 {
     m_resourceManager->setResource(KoCanvasResource::MirrorHorizontalHideDecorations, hide);
-    emit mirrorModeChanged();
 }
 
+QPointF KisCanvasResourceProvider::mirrorPosition() const
+{
+    return m_resourceManager->resource(KoCanvasResource::MirrorPosition).toPointF();
+}
+
+void KisCanvasResourceProvider::setMirrorPosition(const QPointF &position)
+{
+    m_resourceManager->setResource(KoCanvasResource::MirrorPosition, position);
+}
 
 bool KisCanvasResourceProvider::mirrorVerticalLock() {
      return m_resourceManager->resource(KoCanvasResource::MirrorVerticalLock).toBool();

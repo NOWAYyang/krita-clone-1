@@ -61,3 +61,4 @@
 
 %Include GuidesConfig.sip
 %Include GridConfig.sip
+%Include MirrorAxisConfig.sip

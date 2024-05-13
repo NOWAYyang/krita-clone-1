@@ -28,6 +28,27 @@ Q_SIGNALS:
 
     void viewCreated(View *view);
     void viewClosed(View *view);
+    void viewChanged(View *view);
+
+    void viewBrushForegroundColorChanged(ManagedColor *managedColor, View *view);
+    void viewBrushForegroundColorUsed(ManagedColor *managedColor, View *view);
+    void viewBrushBackgroundColorChanged(ManagedColor *managedColor, View *view);
+    void viewBrushOpacityChanged(qreal opacity, View *view);
+    void viewResourceGradientChanged(Resource *resource, View *view);
+    void viewResourcePatternChanged(Resource *resource, View *view);
+    void viewBrushPresetChanged(Resource *resource, View *view);
+    void viewBrushBlendingModeChanged(const QString &blendingMode, View *view);
+    void viewBrushEraserModeChanged(const bool eraserModeActive, View *view);
+    void viewBrushFlowChanged(qreal flow, View *view);
+    void viewBrushSizeChanged(qreal size, View *view);
+    void viewBrushRotationChanged(qreal rotation, View *view);
+    void viewBrushPatternSizeChanged(qreal size, View *view);
+    void viewBrushGlobalAlphaLockChanged(bool isLocked, View *view);
+    void viewBrushDisabledPressureChanged(bool isDisabled, View *view);
+    void viewHDRExposureChanged(float hdrExposure, View *view);
+    void viewHDRGammaChanged(float hdrGamma, View *view);
+    void viewNodeChanged(Node *node, View *view);
+    void viewMirrorChanged(MirrorAxisConfig *mirrorAxisConfig, View *view);
 
     void windowIsBeingCreated(Window *window);
     void windowCreated();

@@ -52,7 +52,7 @@ public Q_SLOTS:
      * Can be:
      * - "solid"
      * - "dashed"
-     * - "dot"
+     * - "dotted"
      */
     QString lineType() const;
 
@@ -62,7 +62,7 @@ public Q_SLOTS:
      * Can be:
      * - "solid"
      * - "dashed"
-     * - "dot"
+     * - "dotted"
      */
     void setLineType(const QString &lineType);
 

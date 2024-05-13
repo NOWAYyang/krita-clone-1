@@ -26,6 +26,7 @@
 
 #include "GuidesConfig.h"
 #include "GridConfig.h"
+#include "MirrorAxisConfig.h"
 
 class KisDocument;
 
@@ -1007,6 +1008,35 @@ newDoc.setGridConfig(newDocGrid)
 @endcode
      */
     void setGridConfig(GridConfig *gridConfig);
+
+    /**
+     * @brief Returns a MirrorAxisConfig configuration for current document
+     * @return a MirrorAxisConfig object with mirror axis configuration
+     */
+    MirrorAxisConfig *mirrorAxisConfig();
+
+    /**
+     * @brief Set mirror axis configuration for current document
+     * @param mirrorAxisConfig a MirrorAxisConfig object to apply for mirror axis configuration
+     *
+     * To modify/set mirror axis property a document
+@code
+# get document (create one or get active one for example)
+newDoc = Krita.instance().createDocument(500, 500, "Test", "RGBA", "U8", "", 300)
+
+# retrieve document mirror axis configuration
+newDocMirrorAxisConfig = newDoc.mirrorAxisConfig()
+
+# update properties
+newDocMirrorAxisConfig.setHorizontalPosition(125)
+newDocMirrorAxisConfig.setHorizontal(True)
+newDocMirrorAxisConfig.setHorizontalLock(True)
+
+# set grid configuration to document
+newDoc.setMirrorAxisConfig(newDocMirrorAxisConfig)
+@endcode
+     */
+    void setMirrorAxisConfig(MirrorAxisConfig *mirrorAxisConfig);
 
     /**
      * @brief Return current audio level for document
