@@ -745,6 +745,9 @@ bool KisDocument::exportDocumentImpl(const KritaUtils::ExportFileJob &job, KisPr
 {
     QFileInfo filePathInfo(job.filePath);
 
+    emit sigSavingStart(job.filePath);
+
+
     if (filePathInfo.exists() && !filePathInfo.isWritable()) {
         slotCompleteSavingDocument(job, ImportExportCodes::NoAccessToWrite,
                                    i18n("%1 cannot be written to. Please save under a different name.", job.filePath),
@@ -881,8 +884,6 @@ bool KisDocument::exportDocument(const QString &path, const QByteArray &mimeType
 bool KisDocument::saveAs(const QString &_path, const QByteArray &mimeType, bool showWarnings, KisPropertiesConfigurationSP exportConfiguration)
 {
     using namespace KritaUtils;
-
-    emit sigSavingStart(_path);
 
     KisUsageLogger::log(QString("Saving Document %9 as %1 (mime: %2). %3 * %4 pixels, %5 layers.  %6 frames, "
                                 "%7 framerate. Export configuration: %8")
