@@ -73,19 +73,8 @@ QPoint GridConfig::offset() const
 void GridConfig::setOffset(QPoint offset)
 {
     QPoint rangeOffset = QPoint(offset);
-    if (rangeOffset.x() < 0) {
-        rangeOffset.setX(0);
-    }
-    else if (rangeOffset.x() > 500) {
-        rangeOffset.setX(500);
-    }
-
-    if (rangeOffset.y() < 0) {
-        rangeOffset.setY(0);
-    }
-    else if (rangeOffset.y() > 500) {
-        rangeOffset.setY(500);
-    }
+    rangeOffset.x() = qBound(0, rangeOffset.x(), 500)
+    rangeOffset.y() = qBound(0, rangeOffset.y(), 500)
     d->gridConfig->setOffset(rangeOffset);
 }
 
