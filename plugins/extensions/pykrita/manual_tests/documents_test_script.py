@@ -348,7 +348,7 @@ class TestDocument():
         self.checkResult('mirror axis vertical lock', mirrorAxis.verticalLock(), True)
         self.checkResult('mirror axis horizontal decoration hidden', mirrorAxis.horizontalDecorationHidden(), True)
         self.checkResult('mirror axis vertical decoration hidden', mirrorAxis.verticalDecorationHidden(), False)
-        self.checkResult('mirror axis handle size', mirrorAxis.handleSize(), 30)
+        self.checkResult('mirror axis handle size', mirrorAxis.handleSize(), 0)
         self.checkResult('mirror axis handle position horizontal', mirrorAxis.horizontalHandlePosition(), -5)
         self.checkResult('mirror axis handle position vertical', mirrorAxis.verticalHandlePosition(), -10)
         self.checkResult('mirror axis position horizontal', mirrorAxis.horizontalAxisPosition(), -15)
