@@ -348,14 +348,25 @@ class TestDocument():
         self.checkResult('mirror axis vertical lock', mirrorAxis.verticalLock(), True)
         self.checkResult('mirror axis horizontal decoration hidden', mirrorAxis.horizontalDecorationHidden(), True)
         self.checkResult('mirror axis vertical decoration hidden', mirrorAxis.verticalDecorationHidden(), False)
-        self.checkResult('mirror axis handle size', mirrorAxis.handleSize(), 0)
+        self.checkResult('mirror axis handle size', mirrorAxis.handleSize(), 0.0)
         self.checkResult('mirror axis handle position horizontal', mirrorAxis.horizontalHandlePosition(), -5)
         self.checkResult('mirror axis handle position vertical', mirrorAxis.verticalHandlePosition(), -10)
         self.checkResult('mirror axis position horizontal', mirrorAxis.horizontalAxisPosition(), -15)
         self.checkResult('mirror axis position vertical', mirrorAxis.verticalAxisPosition(), -20)
 
     def checkResult(self, name, value, ref):
-        if value == ref:
+        returned = None
+
+        if isinstance(value, float) and isinstance(ref, float):
+            returned = qFuzzyCompare(value, ref)
+        elif isinstance(value, list) and isinstance(ref, list) and len(value) == len(ref):
+            returned = True
+            for index in range(len(value)):
+                if not qFuzzyCompare(value[index], ref[index]):
+                    returned = False
+                    break
+
+        if returned or value == ref:
             returned = True
             isOk = "OK"
             qDebug(f"Check {name}: '{value}' == '{ref}'  -->  {isOk}")
