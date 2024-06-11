@@ -97,6 +97,8 @@ public Q_SLOTS:
 
     void slotChangeVanishingPointAngle(double value);
     void slotChangeTwoPointDensity(double value);
+    void slotChangeThreePointY(int value);
+    void slotChangeThreePointSize(int value);
     void slotChangeTwoPointUseVertical(int value);
     void slotChangeSubdivisions(int value);
     void slotChangeMinorSubdivisions(int value);

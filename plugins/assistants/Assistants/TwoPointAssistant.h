@@ -9,13 +9,16 @@
 #ifndef _TWO_POINT_ASSISTANT_H_
 #define _TWO_POINT_ASSISTANT_H_
 
+#include "KoPointerEvent.h"
 #include "kis_painting_assistant.h"
 #include <QObject>
 #include <QPolygonF>
 #include <QLineF>
 #include <QTransform>
+#include "NPointPerspective.h"
+#include "kis_types.h"
 
-class TwoPointAssistant : public KisPaintingAssistant
+class TwoPointAssistant : public NPointPerspective
 {
 public:
 
@@ -48,6 +51,10 @@ public:
      * */
     bool useVertical();
     void setUseVertical(bool value);
+
+    void realignSideHandles(KisPaintingAssistantHandleSP dragged_handle) override;
+    void realignVanishingPoint(KisPaintingAssistantHandleSP dragged_handle, KoPointerEvent* event, QPointF* drag_start, QPointF* adjustment) override;
+    void initSideHandles() override;
 
     bool isAssistantComplete() const override;
     bool canBeLocal() const override;
