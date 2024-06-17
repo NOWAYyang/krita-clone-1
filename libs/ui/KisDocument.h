@@ -271,6 +271,11 @@ public:
     bool loadNativeFormat(const QString & file);
 
     /**
+     * indictae if autosave is activated or deactivated (by setInfiniteAutoSaveInterval())
+     */
+    bool isAutoSaveActivated();
+
+    /**
      * Set standard autosave interval that is set by a config file
      */
     void setNormalAutoSaveInterval();
@@ -461,9 +466,16 @@ Q_SIGNALS:
     void clearStatusBarMessage();
 
     /**
-    * Emitted when the document is modified
+    * Emitted when the document 'modified' state change
     */
     void modified(bool);
+
+    /**
+    * Emitted when the document is modified
+    * The signal is emitted behind a signal compressor
+    * This signal is more designed for PyKrita API usage than for internal Krita usage
+    */
+    void sigUpdated();
 
     void sigReadWriteChanged(bool value);
     void sigRecoveredChanged(bool value);
@@ -471,6 +483,7 @@ Q_SIGNALS:
 
     void sigLoadingFinished();
 
+    void sigSavingStart(const QString &filePath);
     void sigSavingFinished(const QString &filePath);
 
     void sigGuidesConfigChanged(const KisGuidesConfig &config);
@@ -514,6 +527,8 @@ private Q_SLOTS:
     void slotDocumentCloningCancelled();
 
     void slotPerformIdleRoutines();
+
+    void slotDelayedDocumentUpdated();
 
 private:
 

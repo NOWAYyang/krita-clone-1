@@ -78,9 +78,34 @@
 #include "KisPlaybackEngine.h"
 #include "KisPlaybackEngineQT.h"
 
+#include "kis_guides_config.h"
+#include "kis_grid_config.h"
+#include "KisMirrorAxisConfig.h"
+
+#include <kis_canvas_resource_provider.h>
+#include <KoCanvasResourceProvider.h>
+#include <resources/KoAbstractGradient.h>
+#include <resources/KoStopGradient.h>
+#include <resources/KoPattern.h>
+#include <brushengine/kis_paintop_preset.h>
+
+
+
+#include "kis_thread_safe_signal_compressor.h"
+
 #ifdef HAVE_MLT
 #include "KisPlaybackEngineMLT.h"
 #endif
+
+// Define delay for signal compressor signals that will be used by PyKrita API Notifier class
+// For color, need a compressor to avoid to emit hundred of signals (when user is modifying color from color wheel for example)
+// A delay of 75ms is enough to get a 'real time' update
+#define SC_UPDATE_DELAY_COLOR 75 /* ms */
+
+// For resources, the compressor is mostly here because most of signals are emitted more than once time (not sure if normal)
+// and for PyKrita API we want to be notified once time only
+// A delay of 15ms is enough to avoid all occurence of signals being emitted, and small enough to not have a 'lag' perception
+#define SC_UPDATE_DELAY_RESOURCE 15 /* ms */
 
 Q_GLOBAL_STATIC(KisPart, s_instance)
 
@@ -93,6 +118,9 @@ public:
         , idleWatcher(2500)
         , animationCachePopulator(_part)
         , playbackEngine(nullptr)
+        , viewBrushForegroundColorChangedSignalCompressor(SC_UPDATE_DELAY_COLOR, KisSignalCompressor::FIRST_ACTIVE)
+        , viewBrushBackgroundColorChangedSignalCompressor(SC_UPDATE_DELAY_COLOR, KisSignalCompressor::FIRST_ACTIVE)
+        , viewNodeChangedSignalCompressor(SC_UPDATE_DELAY_RESOURCE, KisSignalCompressor::POSTPONE)
     {
     }
 
@@ -109,9 +137,15 @@ public:
     KisAnimationCachePopulator animationCachePopulator;
     QScopedPointer<KisPlaybackEngine> playbackEngine;
 
+    // Used to emit signal when FG/BG color are modified
+    KisThreadSafeSignalCompressor viewBrushForegroundColorChangedSignalCompressor;
+    KisThreadSafeSignalCompressor viewBrushBackgroundColorChangedSignalCompressor;
+    KisThreadSafeSignalCompressor viewNodeChangedSignalCompressor;
+
     KisSessionResourceSP currentSession;
     bool closingSession{false};
     QScopedPointer<KisSessionManagerDialog> sessionManager;
+    KoAbstractGradientSP lastSelectedGradient{0};
 
     QMap<QUrl, QUrl> pendingAddRecentUrlMap;
 
@@ -133,14 +167,14 @@ KisPart* KisPart::instance()
 }
 
 namespace {
-void busyWaitWithFeedback(KisImageSP image)
-{
-    const int busyWaitDelay = 1000;
-    if (KisPart::instance()->currentMainwindow()) {
-        KisDelayedSaveDialog dialog(image, KisDelayedSaveDialog::ForcedDialog, busyWaitDelay, KisPart::instance()->currentMainwindow());
-        dialog.blockIfImageIsBusy();
+    void busyWaitWithFeedback(KisImageSP image)
+    {
+        const int busyWaitDelay = 1000;
+        if (KisPart::instance()->currentMainwindow()) {
+            KisDelayedSaveDialog dialog(image, KisDelayedSaveDialog::ForcedDialog, busyWaitDelay, KisPart::instance()->currentMainwindow());
+            dialog.blockIfImageIsBusy();
+        }
     }
-}
 }
 
 KisPart::KisPart()
@@ -164,6 +198,10 @@ KisPart::KisPart()
     connect(&d->idleWatcher, SIGNAL(startedIdleMode()),
             KisMemoryStatisticsServer::instance(), SLOT(tryForceUpdateMemoryStatisticsWhileIdle()));
 
+    connect(&d->viewBrushForegroundColorChangedSignalCompressor, SIGNAL(timeout()), SLOT(slotDelayedViewBrushForegroundColorChanged()));
+    connect(&d->viewBrushBackgroundColorChangedSignalCompressor, SIGNAL(timeout()), SLOT(slotDelayedViewBrushBackgroundColorChanged()));
+    connect(&d->viewNodeChangedSignalCompressor, SIGNAL(timeout()), SLOT(slotDelayedViewNodeChanged()));
+
     // We start by loading the simple QTimer-based anim playback engine first.
     // To save RAM, the MLT-based engine will be loaded later, once the KisImage in question becomes animated.
     setPlaybackEngine(new KisPlaybackEngineQT(this));
@@ -185,6 +223,10 @@ KisPart::~KisPart()
     while (!d->mainWindows.isEmpty()) {
         delete d->mainWindows.takeFirst();
     }
+
+    d->viewBrushForegroundColorChangedSignalCompressor.disconnect(this);
+    d->viewBrushBackgroundColorChangedSignalCompressor.disconnect(this);
+    d->viewNodeChangedSignalCompressor.disconnect(this);
 
     delete d;
 }
@@ -213,11 +255,18 @@ void KisPart::addDocument(KisDocument *document, bool notify)
     Q_ASSERT(document);
     if (!d->documents.contains(document)) {
         d->documents.append(document);
-        if (notify){
+        if (notify) {
             emit documentOpened('/'+ objectName());
             emit sigDocumentAdded(document);
         }
-        connect(document, SIGNAL(sigSavingFinished(QString)), SLOT(slotDocumentSaved(QString)));
+        connect(document, SIGNAL(sigSavingFinished(const QString&)), SLOT(slotDocumentSaved(QString)));
+        connect(document, SIGNAL(sigSavingStart(const QString&)), SLOT(slotDocumentIsBeingSaved(QString)));
+        connect(document, SIGNAL(modified(bool)), SLOT(slotDocumentModified(bool)));
+        connect(document, SIGNAL(sigUpdated()), SLOT(slotDocumentUpdated()));
+        connect(document, SIGNAL(sigGuidesConfigChanged(KisGuidesConfig)), SLOT(slotDocumentGuidesConfigUpdated(KisGuidesConfig)));
+        connect(document, SIGNAL(sigGridConfigChanged(KisGridConfig)), SLOT(slotDocumentGridConfigUpdated(KisGridConfig)));
+        connect(document, SIGNAL(sigAudioLevelChanged(qreal)), SLOT(slotDocumentAudioLevelUpdated(qreal)));
+        connect(document, SIGNAL(sigAudioTracksChanged()), SLOT(slotDocumentAudioTracksUpdated()));
     }
 }
 
@@ -261,6 +310,8 @@ KisMainWindow *KisPart::createMainWindow(QUuid id)
     KisMainWindow *mw = new KisMainWindow(id);
     dbgUI <<"mainWindow" << (void*)mw << "added to view" << this;
     d->mainWindows.append(mw);
+
+    connect(mw, SIGNAL(activeViewChanged()), SLOT(slotViewChanged()));
 
     // Add all actions with a menu property to the main window
     Q_FOREACH(QAction *action, mw->actionCollection()->actions()) {
@@ -338,6 +389,44 @@ void KisPart::addView(KisView *view)
     }
 
     emit sigViewAdded(view);
+
+    // MirrorAxis is managed per view (through resource provider) rather than from the document (even if finally, 
+    // the mirror state is saved in document)
+    // Connect all mirror signal from View resource provider to a unique slot 
+    // The signal 'mirrorModeChanged' can't be used here (document is updated from it and we need want here to be sure 
+    // document is up to date when slot is called, so use secondary)
+    connect(view->resourceProvider(), SIGNAL(sigMirrorHorizontalChanged(bool)), SLOT(slotViewMirrorChanged()));
+    connect(view->resourceProvider(), SIGNAL(sigMirrorVerticalChanged(bool)), SLOT(slotViewMirrorChanged()));
+    connect(view->resourceProvider(), SIGNAL(sigMirrorHorizontalLockChanged(bool)), SLOT(slotViewMirrorChanged()));
+    connect(view->resourceProvider(), SIGNAL(sigMirrorVerticalLockChanged(bool)), SLOT(slotViewMirrorChanged()));
+    connect(view->resourceProvider(), SIGNAL(sigMirrorHorizontalDecorationChanged(bool)), SLOT(slotViewMirrorChanged()));
+    connect(view->resourceProvider(), SIGNAL(sigMirrorVerticalDecorationChanged(bool)), SLOT(slotViewMirrorChanged()));
+    connect(view->resourceProvider(), SIGNAL(sigMirrorPositionChanged(QPointF)), SLOT(slotViewMirrorChanged()));
+
+    connect(view->resourceProvider(), SIGNAL(sigFGColorChanged(KoColor)), SLOT(slotViewBrushForegroundColorChanged(KoColor)));
+    connect(view->resourceProvider(), SIGNAL(sigFGColorUsed(KoColor)), SLOT(slotViewBrushForegroundColorUsed(KoColor)));
+    connect(view->resourceProvider(), SIGNAL(sigBGColorChanged(KoColor)), SLOT(slotViewBrushBackgroundColorChanged(KoColor)));
+    connect(view->resourceProvider(), SIGNAL(sigOpacityChanged(qreal)), SLOT(slotViewBrushOpacityChanged(qreal)));
+    connect(view->resourceProvider(), SIGNAL(sigGradientChanged(KoAbstractGradientSP)), SLOT(slotViewResourceGradientChanged(KoAbstractGradientSP)));
+    connect(view->resourceProvider(), SIGNAL(sigPatternChanged(KoPatternSP)), SLOT(slotViewResourcePatternChanged(KoPatternSP)));
+    connect(view->resourceProvider(), SIGNAL(sigPaintOpPresetChanged(const KisPaintOpPresetSP)), SLOT(slotViewBrushPresetChanged(const KisPaintOpPresetSP)));
+    connect(view->resourceProvider(), SIGNAL(sigEffectiveCompositeOpChanged()), SLOT(slotViewBrushBlendingModeChanged()));
+    connect(view->resourceProvider(), SIGNAL(sigEraserModeChanged(bool)), SLOT(slotViewBrushEraserModeChanged(bool)));
+
+    connect(view->resourceProvider(), SIGNAL(sigFlowChanged(qreal)), SLOT(slotViewBrushFlowChanged(qreal)));
+    connect(view->resourceProvider(), SIGNAL(sigSizeChanged(qreal)), SLOT(slotViewBrushSizeChanged(qreal)));
+    connect(view->resourceProvider(), SIGNAL(sigBrushRotationChanged(qreal)), SLOT(slotViewBrushRotationChanged(qreal)));
+    connect(view->resourceProvider(), SIGNAL(sigPatternSizeChanged(qreal)), SLOT(slotViewBrushPatternSizeChanged(qreal)));
+    connect(view->resourceProvider(), SIGNAL(sigGlobalAlphaLockChanged(bool)), SLOT(slotViewBrushGlobalAlphaLockChanged(bool)));
+    connect(view->resourceProvider(), SIGNAL(sigDisabledPressureChanged(bool)), SLOT(slotViewBrushDisabledPressureChanged(bool)));
+
+    connect(view->resourceProvider(), SIGNAL(sigHDRExposureChanged(float)), SLOT(slotViewHDRExposureChanged(float)));
+    connect(view->resourceProvider(), SIGNAL(sigHDRGammaChanged(float)), SLOT(slotViewHDRGammaChanged(float)));
+    connect(view->resourceProvider(), SIGNAL(sigNodeChanged(const KisNodeSP)), SLOT(slotViewNodeChanged(const KisNodeSP)));
+
+    // from view
+    //sigProfileChanged(const KoColorProfile *  profile);
+    //sigColorSpaceChanged(const KoColorSpace*  cs);
 }
 
 void KisPart::removeView(KisView *view)
@@ -448,8 +537,8 @@ void KisPart::slotDocumentSaved(const QString &filePath)
     // We used to use doc->path(), but it does not contain the correct output
     // file path when doing an export, therefore we now pass it directly from
     // the sigSavingFinished signal.
-    // KisDocument *doc = qobject_cast<KisDocument*>(sender());
-    emit sigDocumentSaved(filePath);
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentSaved(filePath, document);
 
     QUrl url = QUrl::fromLocalFile(filePath);
     KisRecentFileIconCache::instance()->reloadFileIcon(url);
@@ -459,6 +548,229 @@ void KisPart::slotDocumentSaved(const QString &filePath)
     QUrl oldUrl = d->pendingAddRecentUrlMap.take(url);
     addRecentURLToAllMainWindows(url, oldUrl);
 }
+
+void KisPart::slotDocumentIsBeingSaved(const QString &filePath)
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentIsBeingSaved(filePath, document);
+}
+
+void KisPart::slotDocumentModified(bool modified)
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentModified(modified, document);
+}
+
+void KisPart::slotDocumentUpdated()
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentUpdated(document);
+}
+
+void KisPart::slotDocumentGuidesConfigUpdated(const KisGuidesConfig &config)
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentGuidesConfigUpdated(document);
+}
+
+void KisPart::slotDocumentGridConfigUpdated(const KisGridConfig &config)
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentGridConfigUpdated(document);
+}
+
+void KisPart::slotDocumentAudioLevelUpdated(const qreal level)
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentAudioLevelUpdated(document);
+}
+
+void KisPart::slotDocumentAudioTracksUpdated()
+{
+    KisDocument *document = qobject_cast<KisDocument*>(sender());
+    emit sigDocumentAudioTracksUpdated(document);
+}
+
+void KisPart::slotViewChanged()
+{
+    KisMainWindow *mainWindow = qobject_cast<KisMainWindow*>(sender());
+    KisView *view = mainWindow->activeView();
+    emit sigViewChanged(view);
+}
+
+void KisPart::slotViewMirrorChanged()
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewMirrorChanged(KisPart::instance()->currentMainwindow()->activeView());
+    }
+}
+
+void KisPart::slotViewBrushForegroundColorChanged(const KoColor &color)
+{
+    d->viewBrushForegroundColorChangedSignalCompressor.start();
+}
+
+void KisPart::slotViewBrushForegroundColorUsed(const KoColor &color)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushForegroundColorUsed(KisPart::instance()->currentMainwindow()->activeView(), color);
+    }
+}
+
+void KisPart::slotViewBrushBackgroundColorChanged(const KoColor &color)
+{
+    d->viewBrushBackgroundColorChangedSignalCompressor.start();
+}
+
+void KisPart::slotViewBrushOpacityChanged(qreal opacity)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushOpacityChanged(KisPart::instance()->currentMainwindow()->activeView(),
+                                        KisPart::instance()->currentMainwindow()->activeView()->resourceProvider()->opacity()
+                                        );
+    }
+}
+
+void KisPart::slotViewResourceGradientChanged(const KoAbstractGradientSP &gradient)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        // when the gradient depend on foreground/background color, the sigGradientChanged() signal is emitted when foreground/background color is modified
+        // for PyKrita API we want to emit gradient change only when a gradient resource is really changed, not when gradient colors are modified
+        // then when signal is emitted and processed here, need to compare if gradient is the same or not than last one
+        KoAbstractGradientSP currentSelectedGradient=KisPart::instance()->currentMainwindow()->activeView()->resourceProvider()->currentGradient();
+        if (d->lastSelectedGradient != currentSelectedGradient) {
+            emit sigViewResourceGradientChanged(KisPart::instance()->currentMainwindow()->activeView(),
+                                                currentSelectedGradient
+                                                );
+            d->lastSelectedGradient = currentSelectedGradient;
+        }
+    }
+}
+
+void KisPart::slotViewResourcePatternChanged(const KoPatternSP &pattern)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewResourcePatternChanged(KisPart::instance()->currentMainwindow()->activeView(),
+                                        KisPart::instance()->currentMainwindow()->activeView()->resourceProvider()->currentPattern()
+                                        );
+    }
+}
+
+void KisPart::slotViewBrushPresetChanged(const KisPaintOpPresetSP &preset)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushPresetChanged(KisPart::instance()->currentMainwindow()->activeView(),
+                                       KisPart::instance()->currentMainwindow()->activeView()->resourceProvider()->currentPreset()
+                                       );
+    }
+}
+
+void KisPart::slotViewBrushBlendingModeChanged()
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushBlendingModeChanged(KisPart::instance()->currentMainwindow()->activeView(),
+                                             KisPart::instance()->currentMainwindow()->activeView()->resourceProvider()->currentCompositeOp()
+                                             );
+    }
+}
+
+void KisPart::slotViewBrushEraserModeChanged(bool eraserModeActive)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushEraserModeChanged(KisPart::instance()->currentMainwindow()->activeView(), eraserModeActive);
+    }
+}
+
+void KisPart::slotViewBrushFlowChanged(qreal flow)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushFlowChanged(KisPart::instance()->currentMainwindow()->activeView(), flow);
+    }
+}
+
+void KisPart::slotViewBrushSizeChanged(qreal size)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushSizeChanged(KisPart::instance()->currentMainwindow()->activeView(), size);
+    }
+}
+
+void KisPart::slotViewBrushRotationChanged(qreal rotation)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushRotationChanged(KisPart::instance()->currentMainwindow()->activeView(), rotation);
+    }
+}
+
+void KisPart::slotViewBrushPatternSizeChanged(qreal size)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushPatternSizeChanged(KisPart::instance()->currentMainwindow()->activeView(), size);
+    }
+}
+
+void KisPart::slotViewBrushGlobalAlphaLockChanged(bool isLocked)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushGlobalAlphaLockChanged(KisPart::instance()->currentMainwindow()->activeView(), isLocked);
+    }
+}
+
+void KisPart::slotViewBrushDisabledPressureChanged(bool isDisabled)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushDisabledPressureChanged(KisPart::instance()->currentMainwindow()->activeView(), isDisabled);
+    }
+}
+
+void KisPart::slotViewHDRExposureChanged(float hdrExposure)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewHDRExposureChanged(KisPart::instance()->currentMainwindow()->activeView(), hdrExposure);
+    }
+}
+
+void KisPart::slotViewHDRGammaChanged(float hdrGamma)
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewHDRGammaChanged(KisPart::instance()->currentMainwindow()->activeView(), hdrGamma);
+    }
+}
+
+void KisPart::slotViewNodeChanged(const KisNodeSP &node)
+{
+    d->viewNodeChangedSignalCompressor.start();
+}
+
+void KisPart::slotDelayedViewBrushForegroundColorChanged()
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushForegroundColorChanged(KisPart::instance()->currentMainwindow()->activeView(),
+                                                KisPart::instance()->currentMainwindow()->activeView()->resourceProvider()->fgColor()
+                                                );
+    }
+}
+
+void KisPart::slotDelayedViewBrushBackgroundColorChanged()
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewBrushBackgroundColorChanged(KisPart::instance()->currentMainwindow()->activeView(),
+                                                KisPart::instance()->currentMainwindow()->activeView()->resourceProvider()->bgColor()
+                                                );
+    }
+}
+
+void KisPart::slotDelayedViewNodeChanged()
+{
+    if (KisPart::instance()->currentMainwindow()) {
+        emit sigViewNodeChanged(KisPart::instance()->currentMainwindow()->activeView(),
+                                KisPart::instance()->currentMainwindow()->activeView()->resourceProvider()->currentImage(),
+                                KisPart::instance()->currentMainwindow()->activeView()->resourceProvider()->currentNode()
+                                );
+    }
+}
+
+
 
 void KisPart::removeMainWindow(KisMainWindow *mainWindow)
 {

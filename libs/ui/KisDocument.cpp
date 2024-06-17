@@ -126,6 +126,8 @@
 #include "kis_simple_stroke_strategy.h"
 #include <KisCursorOverrideLock.h>
 
+#include "kis_thread_safe_signal_compressor.h"
+
 // Define the protocol used here for embedded documents' URL
 // This used to "store" but QUrl didn't like it,
 // so let's simply make it "tar" !
@@ -140,6 +142,10 @@
 #ifdef Q_OS_MACOS
 #include "KisMacosSecurityBookmarkManager.h"
 #endif
+
+// Define delay for signal compressor used to emit sigUpdated signal
+// This signal is defined to be used from KisPart, then exposed for PyKrita API (Notifier.sigDocumentUpdated())
+#define DOCUMENT_UPDATE_DELAY 250 /* ms */
 
 using namespace std;
 
@@ -309,6 +315,7 @@ public:
         , imageIdleWatcher(2000 /*ms*/)
         , globalAssistantsColor(KisConfig(true).defaultAssistantsColor())
         , batchMode(false)
+        , updateSignalCompressor(DOCUMENT_UPDATE_DELAY, KisSignalCompressor::POSTPONE)
     {
         if (QLocale().measurementSystem() == QLocale::ImperialSystem) {
             unit = KoUnit::Inch;
@@ -327,6 +334,7 @@ public:
         , nserver(new KisNameServer(*rhs.nserver))
         , preActivatedNode(0) // the node is from another hierarchy!
         , imageIdleWatcher(2000 /*ms*/)
+        , updateSignalCompressor(DOCUMENT_UPDATE_DELAY, KisSignalCompressor::POSTPONE)
     {
         copyFromImpl(rhs, _q, CONSTRUCT);
         connect(&imageIdleWatcher, SIGNAL(startedIdleMode()), q, SLOT(slotPerformIdleRoutines()));
@@ -409,7 +417,7 @@ public:
     bool batchMode { false };
     bool decorationsSyncingDisabled = false;
     bool wasStorageAdded = false;
-
+    bool documentIsClosing = false;
 
     // Resources saved in the .kra document
     QString linkedResourcesStorageID;
@@ -434,6 +442,9 @@ public:
     KisDocument* lockAndCloneImpl(bool fetchResourcesFromLayers);
 
     void updateDocumentMetadataOnSaving(const QString &filePath, const QByteArray &mimeType);
+
+    // Used to emit signal when document is modified
+    KisThreadSafeSignalCompressor updateSignalCompressor;
 
     /// clones the palette list oldList
     /// the ownership of the returned KoColorSet * belongs to the caller
@@ -599,6 +610,7 @@ KisDocument::KisDocument(bool addStorage)
     connect(KisConfigNotifier::instance(), SIGNAL(configChanged()), SLOT(slotConfigChanged()));
     connect(d->undoStack, SIGNAL(cleanChanged(bool)), this, SLOT(slotUndoStackCleanChanged(bool)));
     connect(d->autoSaveTimer, SIGNAL(timeout()), this, SLOT(slotAutoSave()));
+    connect(&d->updateSignalCompressor, SIGNAL(timeout()), SLOT(slotDelayedDocumentUpdated()));
     setObjectName(newObjectName());
 
 #ifdef Q_OS_MACOS
@@ -646,6 +658,8 @@ KisDocument::KisDocument(const KisDocument &rhs, bool addStorage)
 
 KisDocument::~KisDocument()
 {
+    d->documentIsClosing = true;
+
     // wait until all the pending operations are in progress
     waitForSavingToComplete();
     d->imageIdleWatcher.setTrackedImage(0);
@@ -658,6 +672,8 @@ KisDocument::~KisDocument()
 
     d->autoSaveTimer->disconnect(this);
     d->autoSaveTimer->stop();
+
+    d->updateSignalCompressor.disconnect(this);
 
     delete d->importExportManager;
 
@@ -697,6 +713,7 @@ KisDocument::~KisDocument()
         // check if the image has actually been deleted
         KIS_SAFE_ASSERT_RECOVER_NOOP(!sanityCheckPointer.isValid());
     }
+
     if (d->wasStorageAdded) {
         if (KisResourceLocator::instance()->hasStorage(d->linkedResourcesStorageID)) {
             KisResourceLocator::instance()->removeStorage(d->linkedResourcesStorageID);
@@ -727,6 +744,9 @@ KisDocument *KisDocument::clone(bool addStorage)
 bool KisDocument::exportDocumentImpl(const KritaUtils::ExportFileJob &job, KisPropertiesConfigurationSP exportConfiguration, bool isAdvancedExporting)
 {
     QFileInfo filePathInfo(job.filePath);
+
+    emit sigSavingStart(job.filePath);
+
 
     if (filePathInfo.exists() && !filePathInfo.isWritable()) {
         slotCompleteSavingDocument(job, ImportExportCodes::NoAccessToWrite,
@@ -1183,6 +1203,7 @@ void KisDocument::copyFromDocumentImpl(const KisDocument &rhs, CopyPolicy policy
         connect(KisConfigNotifier::instance(), SIGNAL(configChanged()), SLOT(slotConfigChanged()));
         connect(d->undoStack, SIGNAL(cleanChanged(bool)), this, SLOT(slotUndoStackCleanChanged(bool)));
         connect(d->autoSaveTimer, SIGNAL(timeout()), this, SLOT(slotAutoSave()));
+        connect(&d->updateSignalCompressor, SIGNAL(timeout()), SLOT(slotDelayedDocumentUpdated()));
 
         d->shapeController = new KisShapeController(d->nserver, d->undoStack, this);
         d->koShapeController = new KoShapeController(0, d->shapeController);
@@ -1572,6 +1593,11 @@ void KisDocument::slotPerformIdleRoutines()
     // d->image->purgeUnusedData(true);
 }
 
+void KisDocument::slotDelayedDocumentUpdated()
+{
+    emit sigUpdated();
+}
+
 void KisDocument::slotCompleteAutoSaving(const KritaUtils::ExportFileJob &job, KisImportExportErrorCode status, const QString &errorMessage, const QString &warningMessage)
 {
     Q_UNUSED(job);
@@ -1713,6 +1739,11 @@ void KisDocument::setEmergencyAutoSaveInterval()
 void KisDocument::setInfiniteAutoSaveInterval()
 {
     setAutoSaveDelay(-1);
+}
+
+bool KisDocument::isAutoSaveActivated()
+{
+    return d->autoSaveTimer->isActive();
 }
 
 KoDocumentInfo *KisDocument::documentInfo() const
@@ -2028,7 +2059,7 @@ void KisDocument::setModified(bool mod)
         updateEditingTime(false);
     }
 
-    if (d->isAutosaving)   // ignore setModified calls due to autosaving
+    if (d->isAutosaving || d->documentIsClosing)   // ignore setModified calls due to autosaving
         return;
 
     //dbgUI<<" url:" << url.path();
@@ -2044,6 +2075,8 @@ void KisDocument::setModified(bool mod)
     if (!mod) {
         d->imageModifiedWithoutUndo = mod;
     }
+
+    d->updateSignalCompressor.start();
 
     if (mod == isModified())
         return;

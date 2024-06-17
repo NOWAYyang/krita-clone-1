@@ -10,6 +10,7 @@
 # - Check modified document
 
 import tempfile
+import os.path
 
 from krita import *
 

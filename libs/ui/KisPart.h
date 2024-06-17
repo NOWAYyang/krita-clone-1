@@ -22,6 +22,10 @@
 #include <KConfigCore/kconfiggroup.h>
 #include <KoConfig.h>
 #include <kis_types.h>
+#include <KoColor.h>
+
+#include <KoPattern.h>
+#include <KoAbstractGradient.h>
 
 namespace KIO {
 }
@@ -34,8 +38,11 @@ class KisIdleWatcher;
 class KisAnimationCachePopulator;
 class KisMainWindow;
 class KisInputManager;
+class KisView;
 class KisViewManager;
-
+class KisGuidesConfig;
+class KisGridConfig;
+class KisMirrorAxisConfig;
 
 /**
  * KisPart a singleton class which provides the main entry point to the application.
@@ -219,14 +226,44 @@ Q_SIGNALS:
      * GUI objects that want to control playback should watch this signal 
      * and connect to the new playbackEgine as needed.
     */
-   void playbackEngineChanged(KisPlaybackEngine *newPlaybackEngine);
+    void playbackEngineChanged(KisPlaybackEngine *newPlaybackEngine);
 
     // These signals are for libkis or sketch
     void sigViewAdded(KisView *view);
     void sigViewRemoved(KisView *view);
+    void sigViewChanged(KisView *view);
+
+    void sigViewResourceGradientChanged(KisView *view, KoAbstractGradientSP);
+    void sigViewResourcePatternChanged(KisView *view, KoPatternSP);
+    void sigViewBrushForegroundColorChanged(KisView *view, const KoColor &color);
+    void sigViewBrushForegroundColorUsed(KisView *view, const KoColor &color);
+    void sigViewBrushBackgroundColorChanged(KisView *view, const KoColor &color);
+    void sigViewBrushOpacityChanged(KisView *view, qreal);
+    void sigViewBrushPresetChanged(KisView *view, const KisPaintOpPresetSP);
+    void sigViewBrushBlendingModeChanged(KisView *view, const QString &composite);
+    void sigViewBrushEraserModeChanged(KisView *view, bool eraserModeActive);
+    void sigViewBrushFlowChanged(KisView *view, qreal flow);
+    void sigViewBrushSizeChanged(KisView *view, qreal size);
+    void sigViewBrushRotationChanged(KisView *view, qreal rotation);
+    void sigViewBrushPatternSizeChanged(KisView *view, qreal size);
+    void sigViewBrushGlobalAlphaLockChanged(KisView *view, bool isLocked);
+    void sigViewBrushDisabledPressureChanged(KisView *view, bool isDisabled);
+    void sigViewHDRExposureChanged(KisView *view, float hdrExposure);
+    void sigViewHDRGammaChanged(KisView *view, float hdrGamma);
+    void sigViewNodeChanged(KisView *view, const KisImageSP image, const KisNodeSP node);
+    void sigViewMirrorChanged(KisView *view);
+
     void sigDocumentAdded(KisDocument *document);
-    void sigDocumentSaved(const QString &url);
+    void sigDocumentIsBeingSaved(const QString &filename, KisDocument *document);
+    void sigDocumentSaved(const QString &url, KisDocument *document);
     void sigDocumentRemoved(const QString &filename);
+    void sigDocumentModified(bool modified, KisDocument *document);
+    void sigDocumentUpdated(KisDocument *document);
+    void sigDocumentGuidesConfigUpdated(KisDocument *document);
+    void sigDocumentGridConfigUpdated(KisDocument *document);
+    void sigDocumentAudioLevelUpdated(KisDocument *document);
+    void sigDocumentAudioTracksUpdated(KisDocument *document);
+
     void sigMainWindowIsBeingCreated(KisMainWindow *window);
     void sigMainWindowCreated();
 
@@ -318,15 +355,45 @@ private:
 
 private Q_SLOTS:
 
+    void slotDocumentUpdated();
+    void slotDocumentModified(bool modified);
     void slotDocumentSaved(const QString &filePath);
+    void slotDocumentIsBeingSaved(const QString &filePath);
+    void slotDocumentGuidesConfigUpdated(const KisGuidesConfig &config);
+    void slotDocumentGridConfigUpdated(const KisGridConfig &config);
+    void slotDocumentAudioLevelUpdated(const qreal level);
+    void slotDocumentAudioTracksUpdated();
 
+    void slotViewChanged();
+    void slotViewMirrorChanged();
+    void slotViewBrushForegroundColorChanged(const KoColor &color);
+    void slotViewBrushForegroundColorUsed(const KoColor &color);
+    void slotViewBrushBackgroundColorChanged(const KoColor &color);
+    void slotViewBrushOpacityChanged(qreal opacity);
+    void slotViewResourceGradientChanged(const KoAbstractGradientSP &gradient);
+    void slotViewResourcePatternChanged(const KoPatternSP &pattern);
+    void slotViewBrushPresetChanged(const KisPaintOpPresetSP &preset);
+    void slotViewBrushBlendingModeChanged();
+    void slotViewBrushEraserModeChanged(bool eraserModeActive);
+    void slotViewBrushFlowChanged(qreal flow);
+    void slotViewBrushSizeChanged(qreal size);
+    void slotViewBrushRotationChanged(qreal rotation);
+    void slotViewBrushPatternSizeChanged(qreal size);
+    void slotViewBrushGlobalAlphaLockChanged(bool isLocked);
+    void slotViewBrushDisabledPressureChanged(bool isDisabled);
+    void slotViewHDRExposureChanged(float hdrExposure);
+    void slotViewHDRGammaChanged(float hdrGamma);
+    void slotViewNodeChanged(const KisNodeSP &node);
+
+    void slotDelayedViewBrushForegroundColorChanged();
+    void slotDelayedViewBrushBackgroundColorChanged();
+    void slotDelayedViewNodeChanged();
 private:
 
     Q_DISABLE_COPY(KisPart)
 
     class Private;
     Private *const d;
-
 };
 
 #endif

@@ -58,3 +58,7 @@
 %Include IntParseSpinBox.sip
 %Include DoubleParseSpinBox.sip
 %Include SliderSpinBox.sip
+
+%Include GuidesConfig.sip
+%Include GridConfig.sip
+%Include MirrorAxisConfig.sip

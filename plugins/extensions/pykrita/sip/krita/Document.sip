@@ -3,16 +3,28 @@ class Document : QObject /NoDefaultCtors/
 %TypeHeaderCode
 #include "Document.h"
 %End
+
+%ConvertToSubClassCode
+  // Need to add sub class conversion, otherwise a Document passed to a Signal is provided as a QObject instead of
+  // a Document object
+  // (not sure why, but explicit conversion here fix the problem)
+  Document* mc = qobject_cast<Document*>(sipCpp);
+  sipType = 0;
+  if (mc) {
+      sipType = sipType_Document;
+  }
+%End
+
     Document(const Document & __0);
 public:
     bool operator==(const Document &other) const;
     bool operator!=(const Document &other) const;
 
+public Q_SLOTS:
     QList<qreal> horizontalGuides() const;
     QList<qreal> verticalGuides() const;
     bool guidesVisible() const;
     bool guidesLocked() const;
-public Q_SLOTS:
 
     Document *clone() const /Factory/;
     Node * activeNode() const  /Factory/;
@@ -108,6 +120,24 @@ public Q_SLOTS:
     QByteArray annotation(const QString &type);
     void setAnnotation(const QString &type, const QString &description, const QByteArray &annotation);
     void removeAnnotation(const QString &type);
+    void setAutosave(bool active);
+    bool autosave();
+
+    GuidesConfig *guidesConfig();
+    void setGuidesConfig(GuidesConfig *guidesConfig);
+
+    GridConfig *gridConfig();
+    void setGridConfig(GridConfig *gridConfig);
+
+    MirrorAxisConfig *mirrorAxisConfig();
+    void setMirrorAxisConfig(MirrorAxisConfig *mirrorAxisConfig);
+
+    qreal audioLevel() const;
+    void setAudioLevel(const qreal level);
+
+    QList<QString> audioTracks() const;
+    bool setAudioTracks(const QList<QString> files) const;
+
 private:
 
 };

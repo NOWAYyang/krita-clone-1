@@ -118,7 +118,12 @@ void KisGuidesManager::slotUploadConfigToDocument()
 
     KisDocument *doc = m_d->view ? m_d->view->document() : 0;
     if (doc) {
-        KisSignalsBlocker b(doc);
+        // not sure why signals were blocked here...?
+        // removing it allows to emit signal for Krita API being informed the guides are
+        // updated for document
+        // has been implemented with commit 152d51ab360, but a lot of changes occures since this commit
+        // is it still needed?
+        //KisSignalsBlocker b(doc);
 
         // we've made KisChangeGuidesCommand post-exec, so in all situations
         // we will replace the whole config

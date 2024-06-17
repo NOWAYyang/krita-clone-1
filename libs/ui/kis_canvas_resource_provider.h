@@ -106,6 +106,9 @@ public:
     void mirrorVerticalMoveCanvasToCenter();
     void mirrorHorizontalMoveCanvasToCenter();
 
+    void setMirrorPosition(const QPointF& position);
+    QPointF mirrorPosition() const;
+
     void setOpacity(qreal opacity);
     qreal opacity() const;
 
@@ -174,8 +177,24 @@ Q_SIGNALS:
     void sigOpacityChanged(qreal);
     void sigSavingWorkspace(KisWorkspaceResourceSP workspace);
     void sigLoadingWorkspace(KisWorkspaceResourceSP workspace);
+    void sigEraserModeChanged(bool);
+    void sigHDRExposureChanged(float);
+    void sigHDRGammaChanged(float);
+    void sigFlowChanged(qreal);
+    void sigSizeChanged(qreal);
+    void sigBrushRotationChanged(qreal);
+    void sigPatternSizeChanged(qreal);
+    void sigGlobalAlphaLockChanged(bool);
+    void sigDisabledPressureChanged(bool);
 
     void mirrorModeChanged();
+    void sigMirrorHorizontalChanged(bool);
+    void sigMirrorVerticalChanged(bool);
+    void sigMirrorHorizontalLockChanged(bool);
+    void sigMirrorVerticalLockChanged(bool);
+    void sigMirrorHorizontalDecorationChanged(bool);
+    void sigMirrorVerticalDecorationChanged(bool);
+    void sigMirrorPositionChanged(QPointF);
     void moveMirrorVerticalCenter();
     void moveMirrorHorizontalCenter();
 

@@ -7,6 +7,7 @@
 #define LIBKIS_DOCUMENT_H
 
 #include <QObject>
+#include <QFileInfo>
 
 #include "kritalibkis_export.h"
 #include "libkis.h"
@@ -22,6 +23,10 @@
 #include "TransparencyMask.h"
 #include "TransformMask.h"
 #include "ColorizeMask.h"
+
+#include "GuidesConfig.h"
+#include "GridConfig.h"
+#include "MirrorAxisConfig.h"
 
 class KisDocument;
 
@@ -42,33 +47,32 @@ public:
     bool operator==(const Document &other) const;
     bool operator!=(const Document &other) const;
 
+public Q_SLOTS:
     /**
-     * @brief horizontalGuides
+     * @brief DEPRECATED - use guidesConfig() instead
      * The horizontal guides.
      * @return a list of the horizontal positions of guides.
      */
-    QList<qreal> horizontalGuides() const;
+    Q_DECL_DEPRECATED QList<qreal> horizontalGuides() const;
     /**
-     * @brief verticalGuides
+     * @brief DEPRECATED - use guidesConfig() instead
      * The vertical guide lines.
      * @return a list of vertical guides.
      */
-    QList<qreal> verticalGuides() const;
+    Q_DECL_DEPRECATED QList<qreal> verticalGuides() const;
 
     /**
-     * @brief guidesVisible
+     * @brief DEPRECATED - use guidesConfig() instead
      * Returns guide visibility.
      * @return whether the guides are visible.
      */
-    bool guidesVisible() const;
+    Q_DECL_DEPRECATED bool guidesVisible() const;
     /**
-     * @brief guidesLocked
+     * @brief DEPRECATED - use guidesConfig() instead
      * Returns guide lockedness.
      * @return whether the guides are locked.
      */
-    bool guidesLocked() const;
-
-public Q_SLOTS:
+    Q_DECL_DEPRECATED bool guidesLocked() const;
 
     /**
      * @brief clone create a shallow clone of this document.
@@ -111,7 +115,6 @@ public Q_SLOTS:
      * @return the first node with the given name or 0 if no node is found
      */
     Node *nodeByName(const QString &name) const;
-
 
     /**
      * @brief nodeByUniqueID searches the node tree for a node with the given name and returns it.
@@ -767,31 +770,31 @@ print(root.childNodes())
     void refreshProjection();
 
     /**
-     * @brief setHorizontalGuides
+     * @brief DEPRECATED - use guidesConfig() instead
      * replace all existing horizontal guides with the entries in the list.
      * @param lines a list of floats containing the new guides.
      */
-    void setHorizontalGuides(const QList<qreal> &lines);
+    Q_DECL_DEPRECATED void setHorizontalGuides(const QList<qreal> &lines);
     /**
-     * @brief setVerticalGuides
+     * @brief DEPRECATED - use guidesConfig() instead
      * replace all existing horizontal guides with the entries in the list.
      * @param lines a list of floats containing the new guides.
      */
-    void setVerticalGuides(const QList<qreal> &lines);
+    Q_DECL_DEPRECATED void setVerticalGuides(const QList<qreal> &lines);
 
     /**
-     * @brief setGuidesVisible
+     * @brief DEPRECATED - use guidesConfig() instead
      * set guides visible on this document.
      * @param visible whether or not the guides are visible.
      */
-    void setGuidesVisible(bool visible);
+    Q_DECL_DEPRECATED void setGuidesVisible(bool visible);
 
     /**
-     * @brief setGuidesLocked
+     * @brief DEPRECATED - use guidesConfig() instead
      * set guides locked on this document
      * @param locked whether or not to lock the guides on this document.
      */
-    void setGuidesLocked(bool locked);
+    Q_DECL_DEPRECATED void setGuidesLocked(bool locked);
 
     /**
      * @brief modified returns true if the document has unsaved modifications.
@@ -844,7 +847,6 @@ print(root.childNodes())
      * @return full clip range start time
      */
     int fullClipRangeStartTime();
-
 
     /**
      * @brief set full clip range end time
@@ -925,6 +927,149 @@ print(root.childNodes())
      * @param type the type defining the annotation
      */
     void removeAnnotation(const QString &type);
+
+    /**
+     * @brief Allow to activate/deactivate autosave for document
+     * When activated, will use default autosave settings
+     *
+     * Being able to deactivate autosave on a document can make sense when a plugin use internal document
+     * (document is not exposed in a view, only created for intenal process purposes)
+     *
+     * @param active True to activate autosave
+     */
+    void setAutosave(bool active);
+
+    /**
+     * @brief Return autosave status for document
+     * @return True if autosave is active, otherwise False
+     */
+    bool autosave();
+
+    /**
+     * @brief Returns a GuidesConfig guides configuration for current document
+     * @return a GuidesConfig object with guides configuration
+     */
+    GuidesConfig *guidesConfig();
+
+    /**
+     * @brief Set guides configuration for current document
+     * @param guidesConfig a GuidesConfig object to apply for guides configuration
+     *
+     * To modify/set guides property on a document
+@code
+# get document (create one or get active one for example)
+newDoc = Krita.instance().createDocument(500, 500, "Test", "RGBA", "U8", "", 300)
+
+# retrieve document guides configuration
+newDocGuides = newDoc.guidesConfig()
+
+# update properties
+newDocGuides.setColor(QColor('#ff00ff'))
+newDocGuides.setLineType('dotted')
+newDocGuides.setVisible(True)
+newDocGuides.setLocked(True)
+newDocGuides.setSnap(True)
+newDocGuides.setHorizontalGuides([100,200])
+
+# set guides configuration to document
+newDoc.setGuidesConfig(newDocGuides)
+@endcode
+     */
+    void setGuidesConfig(GuidesConfig *guidesConfig);
+
+    /**
+     * @brief Returns a GridConfig grid configuration for current document
+     * @return a GridConfig object with grid configuration
+     */
+    GridConfig *gridConfig();
+
+    /**
+     * @brief Set grid configuration for current document
+     * @param gridConfig a GridConfig object to apply for grid configuration
+     *
+     * To modify/set grid property on a document
+@code
+# get document (create one or get active one for example)
+newDoc = Krita.instance().createDocument(500, 500, "Test", "RGBA", "U8", "", 300)
+
+# retrieve document grid configuration
+newDocGrid = newDoc.gridConfig()
+
+# update properties
+newDocGrid.setColorMain(QColor('#ff00ff'))
+newDocGrid.setLineTypeMain('dashed')
+newDocGrid.setVisible(True)
+newDocGrid.setAngleLeft(30)
+newDocGrid.setAngleRight(15)
+newDocGrid.setType('isometric')
+
+# set grid configuration to document
+newDoc.setGridConfig(newDocGrid)
+@endcode
+     */
+    void setGridConfig(GridConfig *gridConfig);
+
+    /**
+     * @brief Returns a MirrorAxisConfig configuration for current document
+     * @return a MirrorAxisConfig object with mirror axis configuration
+     */
+    MirrorAxisConfig *mirrorAxisConfig();
+
+    /**
+     * @brief Set mirror axis configuration for current document
+     * @param mirrorAxisConfig a MirrorAxisConfig object to apply for mirror axis configuration
+     *
+     * To modify/set mirror axis property a document
+@code
+# get document (create one or get active one for example)
+newDoc = Krita.instance().createDocument(500, 500, "Test", "RGBA", "U8", "", 300)
+
+# retrieve document mirror axis configuration
+newDocMirrorAxisConfig = newDoc.mirrorAxisConfig()
+
+# update properties
+newDocMirrorAxisConfig.setHorizontalPosition(125)
+newDocMirrorAxisConfig.setHorizontal(True)
+newDocMirrorAxisConfig.setHorizontalLock(True)
+
+# set grid configuration to document
+newDoc.setMirrorAxisConfig(newDocMirrorAxisConfig)
+@endcode
+     */
+    void setMirrorAxisConfig(MirrorAxisConfig *mirrorAxisConfig);
+
+    /**
+     * @brief Return current audio level for document
+     * @return A value between 0.0 and 1.0 (1.0 = 100%)
+     */
+    qreal audioLevel() const;
+
+    /**
+     * @brief Set current audio level for document
+     * @param level Audio volumne between 0.0 and 1.0 (1.0 = 100%)
+     */
+    void setAudioLevel(const qreal level);
+
+    /**
+     * @brief Return a list of current audio tracks for document
+     * @return List of absolute path/file name of audio files
+     */
+    QList<QString> audioTracks() const;
+
+    /**
+     * @brief Set a list of audio tracks for document
+     * Note: the function allows to add more than one file while from Krita's UI, importing a file
+     * will replace the complete list
+     *
+     * The reason why this method let the ability to provide more than one file is related to
+     * the internal's Krita method from KisDocument class:
+     * void KisDocument::setAudioTracks(QVector<QFileInfo> f)
+     *
+     * @param files List of absolute path/file name of audio files
+     * @return True if all files from list have been added, otherwise False (a file was not found)
+     */
+    bool setAudioTracks(const QList<QString> files) const;
+
 private:
 
     friend class Krita;
