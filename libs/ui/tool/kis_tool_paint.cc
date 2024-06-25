@@ -49,6 +49,8 @@
 #include "kis_display_color_converter.h"
 #include <KisDocument.h>
 #include <KisReferenceImagesLayer.h>
+#include <KisMainWindow.h>
+#include <KisPart.h>
 
 #include "kis_config.h"
 #include "kis_config_notifier.h"
@@ -311,24 +313,40 @@ void KisToolPaint::setMode(ToolMode mode)
 
 void KisToolPaint::activateAlternateAction(AlternateAction action)
 {
-    if (!isSamplingAction(action)) {
-        KisTool::activateAlternateAction(action);
-        return;
+    if (action == Secondary){
+        KisKActionCollection *actionCollection = KisPart::instance()->currentMainwindow()->actionCollection();
+        QAction *action = actionCollection->action("erase_action");
+        if (action) {
+            action->trigger();
+            activatePrimaryAction();
+        }
     }
 
-    const bool sampleCurrentLayer = action == SampleFgNode || action == SampleBgNode;
-    const bool sampleFgColor = action == SampleFgNode || action == SampleFgImage;
-    m_colorSamplerHelper.activate(sampleCurrentLayer, sampleFgColor);
+    if (isSamplingAction(action)) {
+        const bool sampleCurrentLayer = action == SampleFgNode || action == SampleBgNode;
+        const bool sampleFgColor = action == SampleFgNode || action == SampleFgImage;
+        m_colorSamplerHelper.activate(sampleCurrentLayer, sampleFgColor);
+    }
+    
+    KisTool::activateAlternateAction(action);
 }
 
 void KisToolPaint::deactivateAlternateAction(AlternateAction action)
 {
-    if (!isSamplingAction(action)) {
-        KisTool::deactivateAlternateAction(action);
-        return;
+    if (action == Secondary){
+        KisKActionCollection *actionCollection = KisPart::instance()->currentMainwindow()->actionCollection();
+        QAction *action = actionCollection->action("erase_action");
+        if (action) {
+            action->trigger();
+            deactivatePrimaryAction();
+        }
     }
 
-    m_colorSamplerHelper.deactivate();
+    if (isSamplingAction(action)) {
+        m_colorSamplerHelper.deactivate();
+    }
+
+    KisTool::deactivateAlternateAction(action);
 }
 
 bool KisToolPaint::isSamplingAction(AlternateAction action) {
@@ -340,7 +358,9 @@ bool KisToolPaint::isSamplingAction(AlternateAction action) {
 
 void KisToolPaint::beginAlternateAction(KoPointerEvent *event, AlternateAction action)
 {
-    if (isSamplingAction(action)) {
+    if (action == Secondary){
+        beginPrimaryAction(event);
+    } else if (isSamplingAction(action)) {
         setMode(SECONDARY_PAINT_MODE);
 
         KisToolUtils::ColorSamplerConfig config;
@@ -355,7 +375,9 @@ void KisToolPaint::beginAlternateAction(KoPointerEvent *event, AlternateAction a
 
 void KisToolPaint::continueAlternateAction(KoPointerEvent *event, AlternateAction action)
 {
-    if (isSamplingAction(action)) {
+    if (action == Secondary){
+        continuePrimaryAction(event);
+    } else if (isSamplingAction(action)) {
         m_colorSamplerHelper.continueAction(event->point);
         requestUpdateOutline(event->point, event);
     } else {
@@ -365,7 +387,9 @@ void KisToolPaint::continueAlternateAction(KoPointerEvent *event, AlternateActio
 
 void KisToolPaint::endAlternateAction(KoPointerEvent *event, AlternateAction action)
 {
-    if (isSamplingAction(action)) {
+    if (action == Secondary){
+        endPrimaryAction(event);
+    } else if (isSamplingAction(action)) {
         m_colorSamplerHelper.endAction();
         requestUpdateOutline(event->point, event);
         setMode(HOVER_MODE);
