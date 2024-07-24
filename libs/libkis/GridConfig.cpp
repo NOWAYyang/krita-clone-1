@@ -45,6 +45,20 @@ bool GridConfig::operator!=(const GridConfig &other) const
     return !(operator==(other));
 }
 
+bool GridConfig::isValidUnit(const QString unit) const
+{
+    return (unit == "px" ||
+            unit == "pt" ||
+            unit == "in" ||
+            unit == "mm" ||
+            unit == "cm" ||
+            unit == "dm" ||
+            unit == "pi" ||
+            unit == "cc" ||
+            unit == "vw" ||
+            unit == "vh"
+            );
+}
 
 bool GridConfig::visible() const
 {
@@ -66,34 +80,96 @@ void GridConfig::setSnap(bool snap)
     d->gridConfig->setSnapToGrid(snap);
 }
 
-QPoint GridConfig::offset() const
+QPointF GridConfig::offset() const
 {
     return d->gridConfig->offset();
 }
 
-void GridConfig::setOffset(QPoint offset)
+void GridConfig::setOffset(QPointF offset, const QString unit)
 {
-    QPoint rangeOffset = QPoint(offset);
-    rangeOffset.setX(qBound(0, rangeOffset.x(), 500));
-    rangeOffset.setY(qBound(0, rangeOffset.y(), 500));
+    // get default unit for offset
+    QString fromUnit = offsetUnit();
+    if (isValidUnit(unit)) {
+        // if provided unit is valid, use it
+        fromUnit = unit;
+    }
+
+    QPointF rangeOffset = QPointF(d->gridConfig->convertFromUnitToUnit(offset.x(), fromUnit, offsetUnit()),
+                                  d->gridConfig->convertFromUnitToUnit(offset.y(), fromUnit, offsetUnit()));
+    //rangeOffset.setX(qBound(0.0, rangeOffset.x(), 500.0));
+    //rangeOffset.setY(qBound(0.0, rangeOffset.y(), 500.0));
     d->gridConfig->setOffset(rangeOffset);
 }
 
-QPoint GridConfig::spacing() const
+QPoint GridConfig::offsetPx() const
+{
+    return d->gridConfig->offsetPx();
+}
+
+void GridConfig::setOffsetPx(QPoint offset)
+{
+    setOffset(QPointF(offset), "px");
+}
+
+QString GridConfig::offsetUnit()
+{
+    return d->gridConfig->offsetUnit();
+}
+
+void GridConfig::setOffsetUnit(const QString unit)
+{
+    if (isValidUnit(unit)) {
+        d->gridConfig->setOffsetUnit(unit);
+    }
+}
+
+QPointF GridConfig::spacing() const
 {
     return d->gridConfig->spacing();
 }
 
-void GridConfig::setSpacing(QPoint spacing)
+void GridConfig::setSpacing(QPointF spacing, const QString unit)
 {
-    QPoint rangeSpacing = QPoint(spacing);
+    // get default unit for offset
+    QString fromUnit = offsetUnit();
+    if (isValidUnit(unit)) {
+        // if provided unit is valid, use it
+        fromUnit = unit;
+    }
+
+    QPointF rangeSpacing = QPointF(d->gridConfig->convertFromUnitToUnit(spacing.x(), fromUnit, spacingUnit()),
+                                   d->gridConfig->convertFromUnitToUnit(spacing.y(), fromUnit, spacingUnit()));
+    /*
     if (rangeSpacing.x() < 1) {
         rangeSpacing.setX(1);
     }
     if (rangeSpacing.y() < 1) {
         rangeSpacing.setY(1);
     }
+    */
     d->gridConfig->setSpacing(rangeSpacing);
+}
+
+QPoint GridConfig::spacingPx() const
+{
+    return d->gridConfig->spacingPx();
+}
+
+void GridConfig::setSpacingPx(QPoint spacing)
+{
+    setSpacing(QPointF(spacing), "px");
+}
+
+QString GridConfig::spacingUnit()
+{
+    return d->gridConfig->spacingUnit();
+}
+
+void GridConfig::setSpacingUnit(const QString unit)
+{
+    if (isValidUnit(unit)) {
+        d->gridConfig->setSpacingUnit(unit);
+    }
 }
 
 bool GridConfig::spacingActiveHorizontal() const
@@ -166,24 +242,82 @@ void GridConfig::setAngleRightActive(bool active)
     d->gridConfig->setAngleRightActive(active);
 }
 
-int GridConfig::cellSpacing() const
+qreal GridConfig::cellSpacing() const
 {
     return d->gridConfig->cellSpacing();
 }
 
-void GridConfig::setCellSpacing(int cellSpacing)
+void GridConfig::setCellSpacing(qreal cellSpacing, const QString unit)
 {
-    d->gridConfig->setCellSpacing(qBound(10, cellSpacing, 1000));
+    // get default unit for offset
+    QString fromUnit = offsetUnit();
+    if (isValidUnit(unit)) {
+        // if provided unit is valid, use it
+        fromUnit = unit;
+    }
+
+    d->gridConfig->setCellSpacing(d->gridConfig->convertFromUnitToUnit(cellSpacing, fromUnit, spacingUnit()));
 }
 
-int GridConfig::cellSize() const
+int GridConfig::cellSpacingPx() const
+{
+    return d->gridConfig->cellSpacingPx();
+}
+
+void GridConfig::setCellSpacingPx(int cellSpacing)
+{
+    setCellSpacing(cellSpacing, "px");
+}
+
+QString GridConfig::cellSpacingUnit()
+{
+    return d->gridConfig->cellSpacingUnit();
+}
+
+void GridConfig::setCellSpacingUnit(const QString unit)
+{
+    if (isValidUnit(unit)) {
+        d->gridConfig->setCellSpacingUnit(unit);
+    }
+}
+
+qreal GridConfig::cellSize() const
 {
     return d->gridConfig->cellSize();
 }
 
-void GridConfig::setCellSize(int cellSize)
+void GridConfig::setCellSize(qreal cellSize, const QString unit)
 {
-    d->gridConfig->setCellSize(qBound(10, cellSize, 1000));
+    // get default unit for offset
+    QString fromUnit = offsetUnit();
+    if (isValidUnit(unit)) {
+        // if provided unit is valid, use it
+        fromUnit = unit;
+    }
+
+    d->gridConfig->setCellSize(d->gridConfig->convertFromUnitToUnit(cellSize, fromUnit, offsetUnit()));
+}
+
+int GridConfig::cellSizePx() const
+{
+    return d->gridConfig->cellSizePx();
+}
+
+void GridConfig::setCellSizePx(int cellSize)
+{
+    setCellSize(cellSize, "px");
+}
+
+QString GridConfig::cellSizeUnit()
+{
+    return d->gridConfig->cellSizeUnit();
+}
+
+void GridConfig::setCellSizeUnit(const QString unit)
+{
+    if (isValidUnit(unit)) {
+        d->gridConfig->setCellSizeUnit(unit);
+    }
 }
 
 QString GridConfig::type() const

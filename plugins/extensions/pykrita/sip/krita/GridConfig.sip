@@ -30,11 +30,23 @@ public Q_SLOTS:
     bool snap() const;
     void setSnap(bool snap);
 
-    QPoint offset() const;
-    void setOffset(QPoint offset);
+    QPointF offset() const;
+    void setOffset(QPointF offset, const QString unit = "");
 
-    QPoint spacing() const;
-    void setSpacing(QPoint spacing);
+    QPoint offsetPx() const;
+    void setOffsetPx(QPoint offset);
+
+    QString offsetUnit();
+    void setOffsetUnit(const QString unit);
+
+    QPointF spacing() const;
+    void setSpacing(QPointF spacing, const QString unit = "");
+
+    QPoint spacingPx() const;
+    void setSpacingPx(QPoint spacing);
+
+    QString spacingUnit();
+    void setSpacingUnit(const QString unit);
 
     bool spacingActiveHorizontal() const;
     void setSpacingActiveHorizontal(bool active);
@@ -57,11 +69,23 @@ public Q_SLOTS:
     bool angleRightActive() const;
     void setAngleRightActive(bool active);
 
-    int cellSpacing() const;
-    void setCellSpacing(int cellSpacing);
+    qreal cellSpacing() const;
+    void setCellSpacing(qreal cellSpacing, const QString unit = "");
 
-    int cellSize() const;
-    void setCellSize(int cellSize);
+    int cellSpacingPx() const;
+    void setCellSpacingPx(int cellSpacing);
+
+    QString cellSpacingUnit();
+    void setCellSpacingUnit(const QString unit);
+
+    qreal cellSize() const;
+    void setCellSize(qreal cellSize, const QString unit = "");
+
+    int cellSizePx() const;
+    void setCellSizePx(int cellSize);
+
+    QString cellSizeUnit();
+    void setCellSizeUnit(const QString unit);
 
     QString type() const;
     void setType(const QString &gridType);

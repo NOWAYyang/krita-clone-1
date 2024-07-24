@@ -49,9 +49,10 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
     QTransform transform = converter->imageToWidgetTransform();
 
+    const QPoint spacing = m_d->config.trigoCache().spacingPx;
     const qreal scale = KoUnit::approxTransformScale(transform);
     const int minWidgetSize = 3;
-    const int effectiveSize = qMin(m_d->config.spacing().x(), m_d->config.spacing().y());
+    const int effectiveSize = qMin(spacing.x(), spacing.y());
 
     int scaleCoeff = 1;
     quint32 subdivision = m_d->config.subdivision();
@@ -66,6 +67,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
         if (scaleCoeff > 32768) {
             qWarning() << "WARNING: Grid Scale Coeff is too high! That is surely a bug!";
+            qWarning() << "Spacing: " << spacing << " / Scale: " << scale << " / scaleCoeff: " << scaleCoeff;
             return;
         }
     }
@@ -85,6 +87,8 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
     // also add options to hide specific lines (vertical, horizontal, angle 1, etc
     KisGridConfig::GridType gridType = m_d->config.gridType();
 
+    const KisGridConfig::TrigoCache trigoCache = m_d->config.trigoCache();
+
     if (gridType == KisGridConfig::GRID_RECTANGULAR) {
         gc.setRenderHints(QPainter::Antialiasing, false);
         qreal x1, y1, x2, y2;
@@ -99,9 +103,9 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             // vertical lines
             int offset = 0;
             if (m_d->config.offsetActive()) {
-                offset = m_d->config.offset().x();
+                offset = trigoCache.offsetPx.x();
             }
-            const int step = scaleCoeff * m_d->config.spacing().x();
+            const int step = scaleCoeff * trigoCache.spacingPx.x();
             const int lineIndexFirst = qCeil((x1 - offset) / step);
             const int lineIndexLast = qFloor((x2 - offset) / step);
 
@@ -125,9 +129,9 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             // horizontal lines
             int offset = 0;
             if (m_d->config.offsetActive()) {
-                offset = m_d->config.offset().y();
+                offset = trigoCache.offsetPx.y();
             }
-            const int step = scaleCoeff * m_d->config.spacing().y();
+            const int step = scaleCoeff * trigoCache.spacingPx.y();
             const int lineIndexFirst = qCeil((y1 - offset) / step);
             const int lineIndexLast = qFloor((y2 - offset) / step);
 
@@ -161,10 +165,10 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
         int offset = 0;
         int offsetY = 0;
         if (m_d->config.offsetActive()) {
-            offset = m_d->config.offset().x();
-            offsetY = m_d->config.offset().y();
+            offset = trigoCache.offsetPx.x();
+            offsetY = trigoCache.offsetPx.y();
         }
-        const int cellSpacing = m_d->config.cellSpacing();
+        const int cellSpacing = m_d->config.cellSpacingPx();
 
         gc.setClipping(true);
         gc.setClipRect(updateRectInImagePixels, Qt::IntersectClip);
@@ -264,13 +268,11 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
         xRight++;
         yBottom++;
 
-        const KisGridConfig::TrigoCache trigoCache = m_d->config.trigoCache();
-
         int offsetX = 0;
         int offsetY = 0;
         if (m_d->config.offsetActive()) {
             offsetX = trigoCache.correctedAngleRightOffsetX;
-            offsetY = m_d->config.offset().y();
+            offsetY = trigoCache.offsetPx.y();
         }
 
         gc.setClipping(true);
@@ -361,7 +363,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
             int offset = 0;
             if (m_d->config.offsetActive()) {
-                offset = m_d->config.offset().x();
+                offset = trigoCache.offsetPx.x();
             }
 
             qreal pX = (xRight - x1)/(2*trigoCache.verticalSpace);

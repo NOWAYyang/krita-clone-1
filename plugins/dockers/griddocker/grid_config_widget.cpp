@@ -12,6 +12,8 @@
 #include "kis_debug.h"
 #include "kis_aspect_ratio_locker.h"
 #include "kis_int_parse_spin_box.h"
+#include "kis_double_parse_unit_spin_box.h"
+#include "kis_document_aware_spin_box_unit_manager.h"
 
 #include <kis_icon_utils.h>
 #include <kis_config.h>
@@ -27,6 +29,14 @@ struct GridConfigWidget::Private
     KisGridConfig gridConfig;
     KisGuidesConfig guidesConfig;
     bool guiSignalsBlocked {false};
+    int unitSpacingChanged {0}; // 0: reset, 1: H unit, 2: V unit
+    int unitOffsetChanged {0}; // 0: reset, 1: X unit, 2: Y unit
+    KisDocumentAwareSpinBoxUnitManager* unitManagerCellSize;
+    KisDocumentAwareSpinBoxUnitManager* unitManagerCellSpacing;
+    KisDocumentAwareSpinBoxUnitManager* unitManagerOffsetX;
+    KisDocumentAwareSpinBoxUnitManager* unitManagerOffsetY;
+    KisDocumentAwareSpinBoxUnitManager* unitManagerSpacingH;
+    KisDocumentAwareSpinBoxUnitManager* unitManagerSpacingV;
 };
 
 GridConfigWidget::GridConfigWidget(QWidget *parent) :
@@ -34,6 +44,30 @@ GridConfigWidget::GridConfigWidget(QWidget *parent) :
     ui(new Ui::GridConfigWidget),
     m_d(new Private)
 {
+    m_d->unitManagerCellSize = new KisDocumentAwareSpinBoxUnitManager(this);
+    m_d->unitManagerCellSize->setUnitDimension(KisSpinBoxUnitManager::LENGTH);
+
+    m_d->unitManagerCellSpacing = new KisDocumentAwareSpinBoxUnitManager(this);
+    m_d->unitManagerCellSpacing->setUnitDimension(KisSpinBoxUnitManager::LENGTH);
+
+    m_d->unitManagerOffsetX = new KisDocumentAwareSpinBoxUnitManager(this);
+    m_d->unitManagerOffsetX->setUnitDimension(KisSpinBoxUnitManager::LENGTH);
+
+    m_d->unitManagerOffsetY = new KisDocumentAwareSpinBoxUnitManager(this, KisDocumentAwareSpinBoxUnitManager::PIX_DIR_Y);
+    m_d->unitManagerOffsetY->setUnitDimension(KisSpinBoxUnitManager::LENGTH);
+
+    //sync the two managers, so that the units will be the same
+    m_d->unitManagerOffsetX->syncWithOtherUnitManager(m_d->unitManagerOffsetY);
+
+    m_d->unitManagerSpacingH = new KisDocumentAwareSpinBoxUnitManager(this);
+    m_d->unitManagerSpacingH->setUnitDimension(KisSpinBoxUnitManager::LENGTH);
+
+    m_d->unitManagerSpacingV = new KisDocumentAwareSpinBoxUnitManager(this, KisDocumentAwareSpinBoxUnitManager::PIX_DIR_Y);
+    m_d->unitManagerSpacingV->setUnitDimension(KisSpinBoxUnitManager::LENGTH);
+
+    //sync the two managers, so that the units will be the same
+    m_d->unitManagerSpacingH->syncWithOtherUnitManager(m_d->unitManagerSpacingV);
+
     ui->setupUi(this);
 
     ui->colorMain->setAlphaChannelEnabled(true);
@@ -41,17 +75,34 @@ GridConfigWidget::GridConfigWidget(QWidget *parent) :
     ui->colorVertical->setAlphaChannelEnabled(true);
     ui->colorGuides->setAlphaChannelEnabled(true);
 
-
     ui->angleLeftAngleSelector->setRange(0, 89);
     ui->angleRightAngleSelector->setRange(0, 89);
     ui->angleLeftAngleSelector->setDecimals(4);
     ui->angleRightAngleSelector->setDecimals(4);
     ui->angleLeftAngleSelector->setFlipOptionsMode(KisAngleSelector::FlipOptionsMode_NoFlipOptions);
     ui->angleRightAngleSelector->setFlipOptionsMode(KisAngleSelector::FlipOptionsMode_NoFlipOptions);
-    ui->cellSpacingSpinbox->setSuffix(i18n(" px"));
-    ui->cellSizeSpinbox->setSuffix(i18n(" px"));
     ui->deleteAllGuidesButton->setIcon(KisIconUtils::loadIcon("edit-delete"));
     ui->deleteAllGuidesButton->setIconSize(QSize(16, 16));
+
+    ui->cellSpacing->setUnitManager(m_d->unitManagerCellSpacing);
+    ui->cellSpacing->setDisplayUnit(false);
+    ui->cellSpacing->setReturnUnit("px");
+
+    ui->sizeUnitCellSpacing->setModel(m_d->unitManagerCellSpacing);
+    ui->sizeUnitCellSpacing->setCurrentIndex(m_d->unitManagerCellSpacing->getApparentUnitId());
+
+    connect(ui->sizeUnitCellSpacing, SIGNAL(currentIndexChanged(int)), m_d->unitManagerCellSpacing, SLOT(selectApparentUnitFromIndex(int)));
+    connect(m_d->unitManagerCellSpacing, SIGNAL(unitChanged(int)), this, SLOT(slotGridCellSpacingUnitChanged(int)));
+
+    ui->cellSize->setUnitManager(m_d->unitManagerCellSize);
+    ui->cellSize->setDisplayUnit(false);
+    ui->cellSize->setReturnUnit("px");
+
+    ui->sizeUnitCellSize->setModel(m_d->unitManagerCellSize);
+    ui->sizeUnitCellSize->setCurrentIndex(m_d->unitManagerCellSize->getApparentUnitId());
+
+    connect(ui->sizeUnitCellSize, SIGNAL(currentIndexChanged(int)), m_d->unitManagerCellSize, SLOT(selectApparentUnitFromIndex(int)));
+    connect(m_d->unitManagerCellSize, SIGNAL(unitChanged(int)), this, SLOT(slotGridCellSizeUnitChanged(int)));
 
     ui->chkLeftAngleActive->setChecked(true);
     ui->chkRightAngleActive->setChecked(true);
@@ -76,16 +127,61 @@ GridConfigWidget::GridConfigWidget(QWidget *parent) :
     // hide offset UI elements if offset is disabled
     connect(ui->chkOffset, SIGNAL(toggled(bool)), ui->lblXOffset, SLOT(setVisible(bool)));
     connect(ui->chkOffset, SIGNAL(toggled(bool)), ui->lblYOffset, SLOT(setVisible(bool)));
-    connect(ui->chkOffset, SIGNAL(toggled(bool)), ui->intXOffset, SLOT(setVisible(bool)));
-    connect(ui->chkOffset, SIGNAL(toggled(bool)), ui->intYOffset, SLOT(setVisible(bool)));
+    connect(ui->chkOffset, SIGNAL(toggled(bool)), ui->xOffset, SLOT(setVisible(bool)));
+    connect(ui->chkOffset, SIGNAL(toggled(bool)), ui->yOffset, SLOT(setVisible(bool)));
     connect(ui->chkOffset, SIGNAL(toggled(bool)), ui->offsetAspectButton, SLOT(setVisible(bool)));
-
+    connect(ui->chkOffset, SIGNAL(toggled(bool)), ui->sizeUnitOffset, SLOT(setVisible(bool)));
 
     ui->lblXOffset->setVisible(false);
     ui->lblYOffset->setVisible(false);
-    ui->intXOffset->setVisible(false);
-    ui->intYOffset->setVisible(false);
+    ui->xOffset->setVisible(false);
+    ui->yOffset->setVisible(false);
     ui->offsetAspectButton->setVisible(false);
+    ui->sizeUnitOffset->setVisible(false);
+
+    ui->xOffset->setUnitManager(m_d->unitManagerOffsetX);
+    ui->xOffset->setDisplayUnit(false);
+    ui->xOffset->setReturnUnit("px");
+
+    ui->yOffset->setUnitManager(m_d->unitManagerOffsetY);
+    ui->yOffset->setDisplayUnit(false);
+    ui->yOffset->setReturnUnit("px");
+
+    ui->sizeUnitOffset->setModel(m_d->unitManagerOffsetX);
+    ui->sizeUnitOffset->setCurrentIndex(m_d->unitManagerOffsetX->getApparentUnitId());
+
+    connect(ui->sizeUnitOffset, SIGNAL(currentIndexChanged(int)), m_d->unitManagerOffsetX, SLOT(selectApparentUnitFromIndex(int)));
+    // unit synchronization between manager + ratio value synchronization from ratio locker can generate weird results
+    // here we ensure that when a unit is modified, final calculations and grids updates are made only when synchronized
+    // widegt is updated
+    // So from X offset unit modification ==> grid is updated when Y offset is updated
+    //    from Y offset unit modification ==> grid is updated when X offset is updated
+    connect(m_d->unitManagerOffsetX, SIGNAL(unitAboutToChange()), this, SLOT(slotGridOffsetUnitAboutToChangeX()));
+    connect(m_d->unitManagerOffsetY, SIGNAL(unitAboutToChange()), this, SLOT(slotGridOffsetUnitAboutToChangeY()));
+    connect(m_d->unitManagerOffsetX, SIGNAL(unitChanged(int)), this, SLOT(slotGridOffsetUnitChangedX(int)));
+    connect(m_d->unitManagerOffsetY, SIGNAL(unitChanged(int)), this, SLOT(slotGridOffsetUnitChangedY(int)));
+
+    ui->hSpacing->setUnitManager(m_d->unitManagerSpacingH);
+    ui->hSpacing->setDisplayUnit(false);
+    ui->hSpacing->setReturnUnit("px");
+
+    ui->vSpacing->setUnitManager(m_d->unitManagerSpacingV);
+    ui->vSpacing->setDisplayUnit(false);
+    ui->vSpacing->setReturnUnit("px");
+
+    ui->sizeUnitSpacing->setModel(m_d->unitManagerSpacingH);
+    ui->sizeUnitSpacing->setCurrentIndex(m_d->unitManagerSpacingH->getApparentUnitId());
+
+    connect(ui->sizeUnitSpacing, SIGNAL(currentIndexChanged(int)), m_d->unitManagerSpacingH, SLOT(selectApparentUnitFromIndex(int)));
+    // unit synchronization between manager + ratio value synchronization from ratio locker can generate weird results
+    // here we ensure that when a unit is modified, final calculations and grids updates are made only when synchronized
+    // widget is updated
+    // So from V spacing unit modification ==> grid is updated when H spacing is updated
+    //    from H spacing unit modification ==> grid is updated when V spacing is updated
+    connect(m_d->unitManagerSpacingV, SIGNAL(unitAboutToChange()), this, SLOT(slotGridSpacingUnitAboutToChangeV()));
+    connect(m_d->unitManagerSpacingH, SIGNAL(unitAboutToChange()), this, SLOT(slotGridSpacingUnitAboutToChangeH()));
+    connect(m_d->unitManagerSpacingV, SIGNAL(unitChanged(int)), this, SLOT(slotGridSpacingUnitChangedV(int)));
+    connect(m_d->unitManagerSpacingH, SIGNAL(unitChanged(int)), this, SLOT(slotGridSpacingUnitChangedH(int)));
 
     connect(ui->chkShowGrid, SIGNAL(stateChanged(int)), SLOT(slotGridGuiChanged()));
     connect(ui->chkSnapToGrid, SIGNAL(stateChanged(int)), SLOT(slotGridGuiChanged()));
@@ -101,8 +197,8 @@ GridConfigWidget::GridConfigWidget(QWidget *parent) :
 
     connect(ui->intSubdivision, SIGNAL(valueChanged(int)), SLOT(slotGridGuiChanged()));
 
-    connect(ui->cellSpacingSpinbox, SIGNAL(valueChanged(int)), SLOT(slotGridGuiChanged()));
-    connect(ui->cellSizeSpinbox, SIGNAL(valueChanged(int)), SLOT(slotGridGuiChanged()));
+    connect(ui->cellSpacing, SIGNAL(valueChangedPt(double)), SLOT(slotGridGuiChanged()));
+    connect(ui->cellSize, SIGNAL(valueChangedPt(double)), SLOT(slotGridGuiChanged()));
 
     connect(ui->selectMainStyle, SIGNAL(currentIndexChanged(int)), SLOT(slotGridGuiChanged()));
     connect(ui->colorMain, SIGNAL(changed(QColor)), SLOT(slotGridGuiChanged()));
@@ -118,10 +214,10 @@ GridConfigWidget::GridConfigWidget(QWidget *parent) :
     connect(ui->chkOffset, SIGNAL(stateChanged(int)), SLOT(slotGridGuiChanged()));
 
     KisAspectRatioLocker *offsetLocker = new KisAspectRatioLocker(this);
-    offsetLocker->connectSpinBoxes(ui->intXOffset, ui->intYOffset, ui->offsetAspectButton);
+    offsetLocker->connectSpinBoxes(ui->xOffset, ui->yOffset, ui->offsetAspectButton);
 
     KisAspectRatioLocker *spacingLocker = new KisAspectRatioLocker(this);
-    spacingLocker->connectSpinBoxes(ui->intHSpacing, ui->intVSpacing, ui->spacingAspectButton);
+    spacingLocker->connectSpinBoxes(ui->hSpacing, ui->vSpacing, ui->spacingAspectButton);
 
     KisAspectRatioLocker *angleLocker = new KisAspectRatioLocker(this);
     angleLocker->connectAngleBoxes(ui->angleLeftAngleSelector, ui->angleRightAngleSelector, ui->angleAspectButton);
@@ -138,11 +234,158 @@ GridConfigWidget::GridConfigWidget(QWidget *parent) :
     connect(ui->chkShowRulers,SIGNAL(toggled(bool)),SIGNAL(showRulersChanged(bool)));
 
     connect(KisConfigNotifier::instance(), SIGNAL(configChanged()), SLOT(slotPreferencesUpdated()));
+
+    m_d->unitManagerCellSize->setApparentUnitFromSymbol("px");
+    m_d->unitManagerCellSpacing->setApparentUnitFromSymbol("px");
+    m_d->unitManagerOffsetX->setApparentUnitFromSymbol("px");
+    m_d->unitManagerOffsetY->setApparentUnitFromSymbol("px");
+    m_d->unitManagerSpacingH->setApparentUnitFromSymbol("px");
+    m_d->unitManagerSpacingV->setApparentUnitFromSymbol("px");
 }
 
 GridConfigWidget::~GridConfigWidget()
 {
     delete ui;
+}
+
+
+void GridConfigWidget::slotGridCellSizeUnitChanged(const int index)
+{
+    ui->cellSize->setReturnUnit(m_d->unitManagerCellSize->getApparentUnitSymbol());
+    ui->sizeUnitCellSize->setCurrentIndex(index);
+
+    // 1.05 pixels and not 1px due to round values with some units, converted back to pixels returns 0 pixels..
+    qreal onePixel = qMax(0.01, m_d->gridConfig.convertFromUnitToUnit(1.05, "px", m_d->unitManagerCellSize->getApparentUnitSymbol()));
+    ui->cellSize->setMinMaxStep(onePixel, onePixel * 1000, onePixel);
+}
+
+void GridConfigWidget::slotGridCellSpacingUnitChanged(const int index)
+{
+    ui->cellSpacing->setReturnUnit(m_d->unitManagerCellSpacing->getApparentUnitSymbol());
+    ui->sizeUnitCellSpacing->setCurrentIndex(index);
+
+    // 1.05 pixels and not 1px due to round values with some units, converted back to pixels returns 0 pixels..
+    qreal onePixel = qMax(0.01, m_d->gridConfig.convertFromUnitToUnit(1.05, "px", m_d->unitManagerCellSpacing->getApparentUnitSymbol()));
+    ui->cellSpacing->setMinMaxStep(onePixel, onePixel * 1000, onePixel);
+}
+
+void GridConfigWidget::slotGridOffsetUnitChangedX(const int index)
+{
+    if (m_d->unitOffsetChanged != 1) {
+        // unit change already in a process
+        // final grid calculations & update will be applied when then other unit manager
+        // will be synchronized
+        return;
+    }
+
+    gridOffsetUnitChanged(index);
+}
+
+void GridConfigWidget::slotGridOffsetUnitChangedY(const int index)
+{
+    if (m_d->unitOffsetChanged != 2) {
+        return;
+    }
+
+    gridOffsetUnitChanged(index);
+}
+
+void GridConfigWidget::slotGridOffsetUnitAboutToChangeX()
+{
+    if (m_d->unitOffsetChanged != 0) {
+        // unit change already in a process
+        // final grid calculations & update will be applied when then other unit manager
+        // will be synchronized
+        return;
+    }
+    m_d->unitOffsetChanged = 2;
+}
+
+void GridConfigWidget::slotGridOffsetUnitAboutToChangeY()
+{
+    if (m_d->unitOffsetChanged != 0) {
+        // unit change already in a process
+        // final grid calculations & update will be applied when then other unit manager
+        // will be synchronized
+        return;
+    }
+    m_d->unitOffsetChanged = 1;
+}
+
+void GridConfigWidget::gridOffsetUnitChanged(const int index)
+{
+    ui->xOffset->setReturnUnit(m_d->unitManagerOffsetX->getApparentUnitSymbol());
+    ui->yOffset->setReturnUnit(m_d->unitManagerOffsetY->getApparentUnitSymbol());
+    ui->sizeUnitOffset->setCurrentIndex(index);
+
+    // 1.05 pixels and not 1px due to round values with some units, converted back to pixels returns 0 pixels..
+    qreal onePixel = qMax(0.01, m_d->gridConfig.convertFromUnitToUnit(1.05, "px", m_d->unitManagerOffsetX->getApparentUnitSymbol()));
+    ui->xOffset->setMinMaxStep(-onePixel * 250, onePixel * 250, onePixel);
+
+    // 1.05 pixels and not 1px due to round values with some units, converted back to pixels returns 0 pixels..
+    onePixel = qMax(0.01, m_d->gridConfig.convertFromUnitToUnit(1.05, "px", m_d->unitManagerOffsetY->getApparentUnitSymbol()));
+    ui->yOffset->setMinMaxStep(-onePixel * 250, onePixel * 250, onePixel);
+
+    // reset flag status
+    m_d->unitOffsetChanged = 0;
+}
+
+void GridConfigWidget::slotGridSpacingUnitChangedH(const int index)
+{
+    if (m_d->unitSpacingChanged != 1) {
+        // unit change already in a process
+        // final grid calculations & update will be applied when then other unit manager
+        // will be synchronized
+        return;
+    }
+
+    gridSpacingUnitChanged(index);
+}
+
+void GridConfigWidget::slotGridSpacingUnitChangedV(const int index)
+{
+    if (m_d->unitSpacingChanged != 2) {
+        return;
+    }
+
+    gridSpacingUnitChanged(index);
+}
+
+void GridConfigWidget::slotGridSpacingUnitAboutToChangeH()
+{
+    if (m_d->unitSpacingChanged != 0) {
+        // unit change already in a process
+        // final grid calculations & update will be applied when then other unit manager
+        // will be synchronized
+        return;
+    }
+    m_d->unitSpacingChanged = 2;
+}
+
+void GridConfigWidget::slotGridSpacingUnitAboutToChangeV()
+{
+    if (m_d->unitSpacingChanged != 0) {
+        // unit change already in a process
+        // final grid calculations & update will be applied when then other unit manager
+        // will be synchronized
+        return;
+    }
+    m_d->unitSpacingChanged = 1;
+}
+
+void GridConfigWidget::gridSpacingUnitChanged(const int index)
+{
+    ui->hSpacing->setReturnUnit(m_d->unitManagerSpacingH->getApparentUnitSymbol());
+    ui->vSpacing->setReturnUnit(m_d->unitManagerSpacingV->getApparentUnitSymbol());
+    ui->sizeUnitSpacing->setCurrentIndex(index);
+
+    // 1.05 pixels and not 1px due to round values with some units, converted back to pixels returns 0 pixels..
+    qreal onePixel = qMax(0.01, m_d->gridConfig.convertFromUnitToUnit(1.05, "px", m_d->unitManagerSpacingH->getApparentUnitSymbol()));
+    ui->hSpacing->setMinMaxStep(onePixel, onePixel * 1000, onePixel);
+    ui->vSpacing->setMinMaxStep(onePixel, onePixel * 1000, onePixel);
+
+    // reset flag status
+    m_d->unitSpacingChanged = 0;
 }
 
 void GridConfigWidget::setGridConfig(const KisGridConfig &value)
@@ -169,12 +412,11 @@ void GridConfigWidget::setGridConfigImpl(const KisGridConfig &value)
     ui->chkShowGrid->setChecked(m_d->gridConfig.showGrid());
 
     ui->spacingAspectButton->setKeepAspectRatio(false);
-    ui->intHSpacing->setMaximum(std::numeric_limits<int>::max());
-    ui->intVSpacing->setMaximum(std::numeric_limits<int>::max());
-    ui->intHSpacing->setValue(m_d->gridConfig.spacing().x());
-    ui->intVSpacing->setValue(m_d->gridConfig.spacing().y());
-    ui->intHSpacing->setEnabled(m_d->gridConfig.xSpacingActive());
-    ui->intVSpacing->setEnabled(m_d->gridConfig.ySpacingActive());
+    m_d->unitManagerSpacingH->setApparentUnitFromSymbol(m_d->gridConfig.spacingUnit());
+    ui->hSpacing->setValue(m_d->gridConfig.spacing().x());
+    ui->vSpacing->setValue(m_d->gridConfig.spacing().y());
+    ui->hSpacing->setEnabled(m_d->gridConfig.xSpacingActive());
+    ui->vSpacing->setEnabled(m_d->gridConfig.ySpacingActive());
 
     ui->chkXSpacingActive->setChecked(m_d->gridConfig.xSpacingActive());
     ui->chkYSpacingActive->setChecked(m_d->gridConfig.ySpacingActive());
@@ -187,8 +429,10 @@ void GridConfigWidget::setGridConfigImpl(const KisGridConfig &value)
 
     ui->chkOffset->setChecked(m_d->gridConfig.offsetActive());
     ui->offsetAspectButton->setKeepAspectRatio(false);
-    ui->intXOffset->setValue(m_d->gridConfig.offset().x());
-    ui->intYOffset->setValue(m_d->gridConfig.offset().y());
+
+    m_d->unitManagerOffsetX->setApparentUnitFromSymbol(m_d->gridConfig.offsetUnit());
+    ui->xOffset->changeValue(m_d->gridConfig.offset().x());
+    ui->yOffset->changeValue(m_d->gridConfig.offset().y());
     ui->offsetAspectButton->setKeepAspectRatio(m_d->gridConfig.offsetAspectLocked());
 
     ui->chkLeftAngleActive->setChecked(m_d->gridConfig.angleLeftActive());
@@ -200,14 +444,19 @@ void GridConfigWidget::setGridConfigImpl(const KisGridConfig &value)
 
     ui->intSubdivision->setValue(m_d->gridConfig.subdivision());
     ui->chkSnapToGrid->setChecked(m_d->gridConfig.snapToGrid());
+
     ui->angleAspectButton->setKeepAspectRatio(false);
     ui->angleLeftAngleSelector->setAngle(m_d->gridConfig.angleLeft());
     ui->angleRightAngleSelector->setAngle(m_d->gridConfig.angleRight());
     ui->angleLeftAngleSelector->setEnabled(m_d->gridConfig.angleLeftActive());
     ui->angleRightAngleSelector->setEnabled(m_d->gridConfig.angleRightActive());
     ui->angleAspectButton->setKeepAspectRatio(m_d->gridConfig.angleAspectLocked());
-    ui->cellSpacingSpinbox->setValue(m_d->gridConfig.cellSpacing());
-    ui->cellSizeSpinbox->setValue(m_d->gridConfig.cellSize());
+
+    m_d->unitManagerCellSpacing->setApparentUnitFromSymbol(m_d->gridConfig.cellSpacingUnit());
+    ui->cellSpacing->changeValue(m_d->gridConfig.cellSpacing());
+
+    m_d->unitManagerCellSize->setApparentUnitFromSymbol(m_d->gridConfig.cellSizeUnit());
+    ui->cellSize->changeValue(m_d->gridConfig.cellSize());
 
     ui->selectMainStyle->setCurrentIndex(int(m_d->gridConfig.lineTypeMain()));
     ui->selectSubdivisionStyle->setCurrentIndex(int(m_d->gridConfig.lineTypeSubdivision()));
@@ -250,7 +499,6 @@ KisGuidesConfig GridConfigWidget::guidesConfig() const
     return m_d->guidesConfig;
 }
 
-
 void GridConfigWidget::removeAllGuides() {
     m_d->guidesConfig.removeAllGuides();
     Q_EMIT guidesValueChanged();
@@ -260,21 +508,19 @@ KisGridConfig GridConfigWidget::fetchGuiGridConfig() const
 {
     KisGridConfig config;
 
+    config.setMassUpdate(true);
+
     config.setShowGrid(ui->chkShowGrid->isChecked());
     config.setSnapToGrid(ui->chkSnapToGrid->isChecked());
 
-    QPoint pt;
-
-    pt.rx() = ui->intHSpacing->value();
-    pt.ry() = ui->intVSpacing->value();
-    config.setSpacing(pt);
+    config.setSpacingUnit(m_d->unitManagerSpacingH->getApparentUnitSymbol());
+    config.setSpacing(QPointF(ui->hSpacing->value(), ui->vSpacing->value()));
 
     config.setXSpacingActive(ui->chkXSpacingActive->isChecked());
     config.setYSpacingActive(ui->chkYSpacingActive->isChecked());
 
-    pt.rx() = ui->intXOffset->value();
-    pt.ry() = ui->intYOffset->value();
-    config.setOffset(pt);
+    config.setOffsetUnit(m_d->unitManagerOffsetX->getApparentUnitSymbol());
+    config.setOffset(QPointF(ui->xOffset->value(), ui->yOffset->value()));
 
     config.setOffsetActive(ui->chkOffset->isChecked());
 
@@ -283,8 +529,13 @@ KisGridConfig GridConfigWidget::fetchGuiGridConfig() const
     config.setAngleRight(ui->angleRightAngleSelector->angle());
     config.setAngleLeftActive(ui->chkLeftAngleActive->isChecked());
     config.setAngleRightActive(ui->chkRightAngleActive->isChecked());
-    config.setCellSpacing(ui->cellSpacingSpinbox->value());
-    config.setCellSize(ui->cellSizeSpinbox->value());
+
+    config.setCellSpacingUnit(m_d->unitManagerCellSpacing->getApparentUnitSymbol());
+    config.setCellSpacing(ui->cellSpacing->value());
+
+    config.setCellSizeUnit(m_d->unitManagerCellSize->getApparentUnitSymbol());
+    config.setCellSize(ui->cellSize->value());
+
     config.setGridType(KisGridConfig::GridType(ui->gridTypeCombobox->currentIndex()));
 
     config.setOffsetAspectLocked(ui->offsetAspectButton->keepAspectRatio());
@@ -298,6 +549,8 @@ KisGridConfig GridConfigWidget::fetchGuiGridConfig() const
     config.setColorMain(ui->colorMain->color());
     config.setColorSubdivision(ui->colorSubdivision->color());
     config.setColorVertical(ui->colorVertical->color());
+
+    config.setMassUpdate(false);
 
     return config;
 }
@@ -323,7 +576,8 @@ void GridConfigWidget::slotGridGuiChanged()
     KisGridConfig currentConfig = fetchGuiGridConfig();
     if (currentConfig == m_d->gridConfig) return;
 
-    setGridConfigImpl(currentConfig);
+    m_d->gridConfig = currentConfig;
+    emit gridValueChanged();
 }
 
 void GridConfigWidget::slotPreferencesUpdated()
@@ -352,9 +606,10 @@ void GridConfigWidget::slotGridTypeChanged() {
     ui->lblYSpacing->setVisible(showRectangleControls);
     ui->chkXSpacingActive->setVisible(showRectangleControls);
     ui->chkYSpacingActive->setVisible(showRectangleControls);
-    ui->intHSpacing->setVisible(showRectangleControls);
-    ui->intVSpacing->setVisible(showRectangleControls);
+    ui->hSpacing->setVisible(showRectangleControls);
+    ui->vSpacing->setVisible(showRectangleControls);
     ui->spacingAspectButton->setVisible(showRectangleControls);
+    ui->sizeUnitSpacing->setVisible(showRectangleControls);
 
     ui->lblSubdivision->setVisible(showRectangleControls || showIsometricControls);
     ui->intSubdivision->setVisible(showRectangleControls || showIsometricControls);
@@ -371,9 +626,11 @@ void GridConfigWidget::slotGridTypeChanged() {
     ui->angleLeftAngleSelector->setVisible(showIsometricLegacyControls || showIsometricControls);
     ui->angleRightAngleSelector->setVisible(showIsometricLegacyControls || showIsometricControls);
     ui->cellSpacingLabel->setVisible(showIsometricLegacyControls);
-    ui->cellSpacingSpinbox->setVisible(showIsometricLegacyControls);
+    ui->cellSpacing->setVisible(showIsometricLegacyControls);
+    ui->sizeUnitCellSpacing->setVisible(showIsometricLegacyControls);
     ui->cellSizeLabel->setVisible(showIsometricControls);
-    ui->cellSizeSpinbox->setVisible(showIsometricControls);
+    ui->cellSize->setVisible(showIsometricControls);
+    ui->sizeUnitCellSize->setVisible(showIsometricControls);
 
     ui->lblVerticalStyle->setVisible(showIsometricControls);
     ui->selectVerticalStyle->setVisible(showIsometricControls);

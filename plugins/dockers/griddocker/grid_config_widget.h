@@ -45,6 +45,19 @@ private Q_SLOTS:
     void slotGridTypeChanged();
     void slotPreferencesUpdated();
 
+    void slotGridCellSizeUnitChanged(const int index);
+    void slotGridCellSpacingUnitChanged(const int index);
+
+    void slotGridOffsetUnitChangedX(const int index);
+    void slotGridOffsetUnitChangedY(const int index);
+    void slotGridOffsetUnitAboutToChangeX();
+    void slotGridOffsetUnitAboutToChangeY();
+
+    void slotGridSpacingUnitChangedH(const int index);
+    void slotGridSpacingUnitChangedV(const int index);
+    void slotGridSpacingUnitAboutToChangeH();
+    void slotGridSpacingUnitAboutToChangeV();
+
 Q_SIGNALS:
     void gridValueChanged();
     void guidesValueChanged();
@@ -57,6 +70,8 @@ private:
     KisGuidesConfig fetchGuiGuidesConfig() const;
     void setGuidesConfigImpl(const KisGuidesConfig &value);
 
+    void gridOffsetUnitChanged(const int index);
+    void gridSpacingUnitChanged(const int index);
 
 private:
     Ui::GridConfigWidget *ui;

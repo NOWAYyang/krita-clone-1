@@ -2297,7 +2297,7 @@ void KisDocument::setGridConfig(const KisGridConfig &config)
 
         // Store last assigned value as future default...
         KisConfig cfg(false);
-        cfg.setDefaultGridSpacing(config.spacing());
+        cfg.setDefaultGridSpacing(config.spacingPx());
     }
 }
 

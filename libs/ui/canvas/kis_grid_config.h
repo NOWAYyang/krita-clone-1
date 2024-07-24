@@ -13,6 +13,7 @@
 
 #include <boost/operators.hpp>
 #include "kritaui_export.h"
+#include "KoUnit.h"
 
 class QDomElement;
 class QDomDocument;
@@ -44,13 +45,18 @@ public:
         qreal tanAngleLeft;
 
         qreal verticalSpace;
+
+        // values in pixels
+        QPoint offsetPx;
+        QPoint spacingPx;
     };
 
 public:
     KisGridConfig()
         : m_showGrid(false),
           m_snapToGrid(false),
-          m_spacing(16,16),
+          m_spacing(QPointF(16,16)),
+          m_spacingUnit("px"),
           m_xSpacingActive(true),
           m_ySpacingActive(true),
           m_offsetActive(false),
@@ -62,9 +68,13 @@ public:
           m_angleLeftActive(true),
           m_angleRightActive(true),
           m_cellSpacing(30),
+          m_cellSpacingUnit("px"),
           m_cellSize(30),
+          m_cellSizeUnit("px"),
           m_gridType(GRID_RECTANGULAR),
           m_subdivision(2),
+          m_offset(QPointF(0, 0)),
+          m_offsetUnit("px"),
           m_lineTypeMain(LINE_SOLID),
           m_lineTypeSubdivision(LINE_DOTTED),
           m_lineTypeIsoVertical(LINE_DASHED),
@@ -73,7 +83,9 @@ public:
           m_colorIsoVertical(200, 200, 200, 100),
           m_penMain(QPen()),
           m_penSubdivision(QPen()),
-          m_penVertical(QPen())
+          m_penVertical(QPen()),
+          m_unitPx(KoUnit::fromSymbol("px")),
+          m_massUpdate(false)
     {
         loadStaticData();
         m_penMain.setWidth(0);
@@ -86,10 +98,12 @@ public:
             m_showGrid == rhs.m_showGrid &&
             m_snapToGrid == rhs.m_snapToGrid &&
             m_spacing == rhs.m_spacing &&
+            m_spacingUnit == rhs.m_spacingUnit &&
             m_xSpacingActive == rhs.m_xSpacingActive &&
             m_ySpacingActive == rhs.m_ySpacingActive &&
             m_offsetActive == rhs.m_offsetActive &&
             m_offset == rhs.m_offset &&
+            m_offsetUnit == rhs.m_offsetUnit &&
             m_offsetAspectLocked == rhs.m_offsetAspectLocked &&
             m_spacingAspectLocked == rhs.m_spacingAspectLocked &&
             m_angleRight == rhs.m_angleRight &&
@@ -99,7 +113,9 @@ public:
             m_angleRightActive == rhs.m_angleRightActive &&
             m_gridType == rhs.m_gridType &&
             m_cellSpacing == rhs.m_cellSpacing &&
+            m_cellSpacingUnit == rhs.m_cellSpacingUnit &&
             m_cellSize == rhs.m_cellSize &&
+            m_cellSizeUnit == rhs.m_cellSizeUnit &&
             m_subdivision == rhs.m_subdivision &&
             m_lineTypeMain == rhs.m_lineTypeMain &&
             m_lineTypeSubdivision == rhs.m_lineTypeSubdivision &&
@@ -130,19 +146,42 @@ public:
         m_offsetActive = value;
     }
 
-    QPoint offset() const {
+    QPoint offsetPx() const {
+        return m_trigoCache.offsetPx;
+    }
+    QPointF offset() const {
         return m_offset;
     }
-    void setOffset(const QPoint &value) {
+    void setOffset(const QPointF &value) {
         m_offset = value;
         updateTrigoCache();
     }
 
-    QPoint spacing() const {
+    QString offsetUnit() const {
+        return m_offsetUnit;
+    }
+    void setOffsetUnit(const QString unit) {
+        m_offsetUnit = unit;
+        updateTrigoCache();
+    }
+
+    QPoint spacingPx() const {
+        return m_trigoCache.spacingPx;
+    }
+    QPointF spacing() const {
         return m_spacing;
     }
-    void setSpacing(const QPoint &value) {
+    void setSpacing(const QPointF &value) {
         m_spacing = value;
+        updateTrigoCache();
+    }
+
+    QString spacingUnit() const {
+        return m_spacingUnit;
+    }
+    void setSpacingUnit(const QString unit) {
+        m_spacingUnit = unit;
+        updateTrigoCache();
     }
 
     bool xSpacingActive() const {
@@ -199,18 +238,41 @@ public:
         m_angleRightActive = value;
     }
 
-    int cellSpacing() const {
+    int cellSpacingPx() const {
+        return convertFromUnitToPx(m_cellSpacing, m_cellSpacingUnit);
+    }
+    qreal cellSpacing() const {
         return m_cellSpacing;
     }
-    void setCellSpacing(int spacing) {
+    void setCellSpacing(qreal spacing) {
         m_cellSpacing = spacing;
+        updateTrigoCache();
     }
 
-    int cellSize() const {
+    QString cellSpacingUnit() const {
+        return m_cellSpacingUnit;
+    }
+    void setCellSpacingUnit(QString unit) {
+        m_cellSpacingUnit = unit;
+        updateTrigoCache();
+    }
+
+    qreal cellSizePx() const {
+        return convertFromUnitToPx(m_cellSize, m_cellSizeUnit);
+    }
+    qreal cellSize() const {
         return m_cellSize;
     }
-    void setCellSize(int spacing) {
+    void setCellSize(qreal spacing) {
         m_cellSize = spacing;
+        updateTrigoCache();
+    }
+
+    QString cellSizeUnit() const {
+        return m_cellSizeUnit;
+    }
+    void setCellSizeUnit(QString unit) {
+        m_cellSizeUnit = unit;
         updateTrigoCache();
     }
 
@@ -326,6 +388,19 @@ public:
     /// Used with image-wide transformations.
     void transform(const QTransform &transform);
 
+    int convertFromUnitToPx(qreal value, const QString fromUnit) const;
+    qreal convertFromUnitToUnit(qreal value, const QString fromUnit, const QString toUnit) const;
+
+    void setMassUpdate(const bool mode) {
+        if (m_massUpdate == mode) {
+            return;
+        }
+        m_massUpdate = mode;
+        if (!m_massUpdate) {
+            updateTrigoCache();
+        }
+    }
+
 private:
     void updatePenStyle(QPen *pen, QColor color, LineTypeInternal type);
     void updateTrigoCache();
@@ -335,7 +410,8 @@ private:
 
     bool m_showGrid;
     bool m_snapToGrid;
-    QPoint m_spacing;
+    QPointF m_spacing;
+    QString m_spacingUnit;
     bool m_xSpacingActive;
     bool m_ySpacingActive;
     bool m_offsetActive;
@@ -346,13 +422,16 @@ private:
     bool m_angleAspectLocked;
     bool m_angleLeftActive;
     bool m_angleRightActive;
-    int m_cellSpacing;
-    int m_cellSize;
+    qreal m_cellSpacing;
+    QString m_cellSpacingUnit;
+    qreal m_cellSize;
+    QString m_cellSizeUnit;
 
     GridType m_gridType;
     int m_subdivision;
 
-    QPoint m_offset;
+    QPointF m_offset;
+    QString m_offsetUnit;
 
     // Static data. Stored in the Krita config.
 
@@ -369,6 +448,10 @@ private:
     QPen m_penVertical;
 
     TrigoCache m_trigoCache;
+
+    KoUnit m_unitPx;
+
+    bool m_massUpdate;
 };
 
 Q_DECLARE_METATYPE(KisGridConfig)
