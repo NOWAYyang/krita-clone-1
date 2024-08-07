@@ -231,7 +231,7 @@ void KisGridConfig::updatePenStyle(QPen *pen, QColor color, LineTypeInternal typ
     }
 }
 
-int KisGridConfig::convertFromUnitToPx(qreal value, const QString fromUnit) const
+qreal KisGridConfig::convertFromUnitToPx(qreal value, const QString fromUnit) const
 {
     if (fromUnit == "px") {
         return value;
@@ -340,13 +340,14 @@ void KisGridConfig::updateCache()
     const qreal cosAngleRight = qCos(qDegreesToRadians(m_angleRight));
     const qreal cosAngleLeft = qCos(qDegreesToRadians(m_angleLeft));
 
-    const qreal cellSizePx = convertFromUnitToPx(m_cellSize, m_cellSizeUnit);
+    m_trigoCache.cellSizePx = convertFromUnitToPx(m_cellSize, m_cellSizeUnit);
+    m_trigoCache.cellSpacingPx = convertFromUnitToPx(m_cellSpacing, m_cellSpacingUnit);
 
-    m_trigoCache.spacingPx = QPoint(convertFromUnitToPx(m_spacing.x(), m_spacingUnit), convertFromUnitToPx(m_spacing.y(), m_spacingUnit));
-    m_trigoCache.offsetPx = QPoint(convertFromUnitToPx(m_offset.x(), m_offsetUnit), convertFromUnitToPx(m_offset.y(), m_offsetUnit));
+    m_trigoCache.spacingPx = QPointF(convertFromUnitToPx(m_spacing.x(), m_spacingUnit), convertFromUnitToPx(m_spacing.y(), m_spacingUnit));
+    m_trigoCache.offsetPx = QPointF(convertFromUnitToPx(m_offset.x(), m_offsetUnit), convertFromUnitToPx(m_offset.y(), m_offsetUnit));
 
     m_trigoCache.tanAngleRight = qTan(qDegreesToRadians(m_angleRight));
-    m_trigoCache.correctedAngleRightCellSize = cellSizePx * (qSin(qDegreesToRadians(m_angleLeft)) + cosAngleLeft * m_trigoCache.tanAngleRight);
+    m_trigoCache.correctedAngleRightCellSize = m_trigoCache.cellSizePx * (qSin(qDegreesToRadians(m_angleLeft)) + cosAngleLeft * m_trigoCache.tanAngleRight);
     if (m_angleRight > 0.0) {
         m_trigoCache.correctedAngleRightOffsetX = m_trigoCache.offsetPx.x() * m_trigoCache.tanAngleRight;
     } else {
@@ -354,7 +355,7 @@ void KisGridConfig::updateCache()
     }
 
     m_trigoCache.tanAngleLeft = qTan(qDegreesToRadians(m_angleLeft));
-    m_trigoCache.correctedAngleLeftCellSize = cellSizePx * (qSin(qDegreesToRadians(m_angleRight)) + cosAngleRight * m_trigoCache.tanAngleLeft);
+    m_trigoCache.correctedAngleLeftCellSize = m_trigoCache.cellSizePx * (qSin(qDegreesToRadians(m_angleRight)) + cosAngleRight * m_trigoCache.tanAngleLeft);
     if (m_angleLeft > 0.0) {
         m_trigoCache.correctedAngleLeftOffsetX = m_trigoCache.offsetPx.x() * m_trigoCache.tanAngleLeft;
     } else {
@@ -362,7 +363,7 @@ void KisGridConfig::updateCache()
     }
 
     if (m_angleRight == m_angleLeft && m_lineTypeIsoVertical != LINE_NONE) {
-        m_trigoCache.verticalSpace = m_subdivision * cellSizePx * (cosAngleLeft + cosAngleRight) / 2;
+        m_trigoCache.verticalSpace = m_subdivision * m_trigoCache.cellSizePx * (cosAngleLeft + cosAngleRight) / 2;
     } else {
         // allow vertical grid line only if angle left and right are the same
         m_trigoCache.verticalSpace = 0;

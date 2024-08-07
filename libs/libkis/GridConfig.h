@@ -87,15 +87,15 @@ public Q_SLOTS:
 
     /**
      * @brief Returns grid offset (in pixels, from origin) for document.
-     * @return A QPoint that define X and Y offset, in current pixels.
+     * @return A QPointF that define X and Y offset, in current pixels.
      */
-    QPoint offsetPx() const;
+    QPointF offsetPx() const;
 
     /**
      * @brief Define grid offset (in pixels, from origin) for document.
-     * @param offset A QPoint that define X and Y offset (X and Y in range [0 - 500])
+     * @param offset A QPointF that define X and Y offset (X and Y in range [0 - 500])
      */
-    void setOffsetPx(QPoint offset);
+    void setOffsetPx(QPointF offset);
 
     /**
      * @brief Returns grid offset unit for document.
@@ -168,16 +168,16 @@ public Q_SLOTS:
     /**
      * @brief Returns grid spacing (in pixels) for document.
      * Spacing value is used for grid type "rectangular".
-     * @return A QPoint that define X and Y spacing.
+     * @return A QPointF that define X and Y spacing.
      */
-    QPoint spacingPx() const;
+    QPointF spacingPx() const;
 
     /**
      * @brief Set grid spacing (in pixels) for document.
      * Spacing value is used for grid type "rectangular".
-     * @param spacing A QPoint that define X and Y spacing  (minimum value for X and Y is 1)
+     * @param spacing A QPointF that define X and Y spacing  (minimum value for X and Y is 1)
      */
-    void setSpacingPx(QPoint spacing);
+    void setSpacingPx(QPointF spacing);
 
     /**
      * @brief Returns grid spacing unit for document.
@@ -356,16 +356,16 @@ public Q_SLOTS:
     /**
      * @brief Returns grid cell spacing (in pixels) for document.
      * Cell spacing value is used for grid type "isometric_legacy".
-     * @return A positive integer value, minimum value is 10
+     * @return A positive float value, minimum value is 10
      */
-    int cellSpacingPx() const;
+    qreal cellSpacingPx() const;
 
     /**
      * @brief Set grid cell spacing (in pixels) for document.
      * Cell spacing value is used for grid type "isometric_legacy".
-     * @param cellSpacing A integer that define spacing, in range [10 - 1000]
+     * @param cellSpacing A positive float that define spacing, in range [10 - 1000]
      */
-    void setCellSpacingPx(int cellSpacing);
+    void setCellSpacingPx(qreal cellSpacing);
 
     /**
      * @brief Returns grid cell spacing unit for document.
@@ -438,16 +438,16 @@ public Q_SLOTS:
     /**
      * @brief Returns grid cell border size (in pixels) for document.
      * Cell spacing value is used for grid type "isometric".
-     * @return A positive integer value, in range [10 - 1000]
+     * @return A positive float value, in range [10 - 1000]
      */
-    int cellSizePx() const;
+    qreal cellSizePx() const;
 
     /**
      * @brief Set grid cell size (in pixels) for document.
      * Cell spacing value is used for grid type "isometric".
-     * @param cellSize An integer that define cell border size.
+     * @param cellSize A float value that define cell border size.
      */
-    void setCellSizePx(int cellSize);
+    void setCellSizePx(qreal cellSize);
 
     /**
      * @brief Returns grid cell size unit for document.

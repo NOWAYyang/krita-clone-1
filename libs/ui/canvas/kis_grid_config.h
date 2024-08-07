@@ -48,9 +48,24 @@ public:
 
         qreal verticalSpace;
 
-        // values in pixels
-        QPoint offsetPx;
-        QPoint spacingPx;
+        // values in pixels are stored to avoid to recalculate them
+        // everytime
+        //
+        // we store them as QPointF and not QPoint as we need to internally
+        // manage decimals to avoid rounding errors when cumulating cell sizes
+        //
+        // if resolution=300.00dpi, grid is 2.00mm --> 23.62px
+        //
+        // if value is stored as integer (24px) then
+        //  unit        2mm     4mm     6mm     8mm     10mm    12mm
+        //  pixels     24px    48px    72px    96px    120px   144px
+        //
+        //  expected pixel value:
+        //             24px    47px    71px    94px    118px   142px
+        QPointF offsetPx;
+        QPointF spacingPx;
+        qreal cellSizePx;
+        qreal cellSpacingPx;
     };
 
 public:
@@ -149,7 +164,7 @@ public:
         m_offsetActive = value;
     }
 
-    QPoint offsetPx() const {
+    QPointF offsetPx() const {
         return m_trigoCache.offsetPx;
     }
     QPointF offset() const {
@@ -170,7 +185,7 @@ public:
         updateCache();
     }
 
-    QPoint spacingPx() const {
+    QPointF spacingPx() const {
         return m_trigoCache.spacingPx;
     }
     QPointF spacing() const {
@@ -245,8 +260,8 @@ public:
         m_angleRightActive = value;
     }
 
-    int cellSpacingPx() const {
-        return convertFromUnitToPx(m_cellSpacing, m_cellSpacingUnit);
+    qreal cellSpacingPx() const {
+        return m_trigoCache.cellSpacingPx;
     }
     qreal cellSpacing() const {
         return m_cellSpacing;
@@ -266,7 +281,7 @@ public:
     }
 
     qreal cellSizePx() const {
-        return convertFromUnitToPx(m_cellSize, m_cellSizeUnit);
+        return m_trigoCache.cellSizePx;
     }
     qreal cellSize() const {
         return m_cellSize;
@@ -397,7 +412,7 @@ public:
     /// Used with image-wide transformations.
     void transform(const QTransform &transform);
 
-    int convertFromUnitToPx(qreal value, const QString fromUnit) const;
+    qreal convertFromUnitToPx(qreal value, const QString fromUnit) const;
     qreal convertFromUnitToUnit(qreal value, const QString fromUnit, const QString toUnit) const;
 
     void setMassUpdate(const bool mode) {

@@ -383,14 +383,11 @@ void KisCanvas2::gridSize(QPointF *offset, QSizeF *spacing) const
 {
     QTransform transform = coordinatesConverter()->imageToDocumentTransform();
 
-    const QPoint intSpacing = m_d->view->document()->gridConfig().spacingPx();
-    const QPoint intOffset = m_d->view->document()->gridConfig().offsetPx();
-
-    QPointF size = transform.map(QPointF(intSpacing));
+    QPointF size = transform.map(m_d->view->document()->gridConfig().spacingPx());
     spacing->rwidth() = size.x();
     spacing->rheight() = size.y();
 
-    *offset = transform.map(QPointF(intOffset));
+    *offset = transform.map(m_d->view->document()->gridConfig().offsetPx());
 }
 
 bool KisCanvas2::snapToGrid() const

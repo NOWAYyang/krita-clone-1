@@ -49,7 +49,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
     QTransform transform = converter->imageToWidgetTransform();
 
-    const QPoint spacing = m_d->config.trigoCache().spacingPx;
+    const QPointF spacing = m_d->config.trigoCache().spacingPx;
     const qreal scale = KoUnit::approxTransformScale(transform);
     const int minWidgetSize = 3;
     const int effectiveSize = qMin(spacing.x(), spacing.y());
@@ -101,11 +101,11 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
         if (m_d->config.xSpacingActive()) {
             // vertical lines
-            int offset = 0;
+            qreal offset = 0;
             if (m_d->config.offsetActive()) {
                 offset = trigoCache.offsetPx.x();
             }
-            const int step = scaleCoeff * trigoCache.spacingPx.x();
+            const qreal step = scaleCoeff * trigoCache.spacingPx.x();
             const int lineIndexFirst = qCeil((x1 - offset) / step);
             const int lineIndexLast = qFloor((x2 - offset) / step);
 
@@ -117,7 +117,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             }
 
             for (int i = lineIndexFirst; i <= lineIndexLast; i++) {
-                int w = offset + i * step;
+                qreal w = offset + i * step;
 
                 gc.setPen(i % subdivision == 0 ? mainPen : subdivisionPen);
                 // we adjusted y2 to draw the grid correctly, clip it now...
@@ -127,11 +127,11 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
         if (m_d->config.ySpacingActive()) {
             // horizontal lines
-            int offset = 0;
+            qreal offset = 0;
             if (m_d->config.offsetActive()) {
                 offset = trigoCache.offsetPx.y();
             }
-            const int step = scaleCoeff * trigoCache.spacingPx.y();
+            const qreal step = scaleCoeff * trigoCache.spacingPx.y();
             const int lineIndexFirst = qCeil((y1 - offset) / step);
             const int lineIndexLast = qFloor((y2 - offset) / step);
 
@@ -143,7 +143,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             }
 
             for (int i = lineIndexFirst; i <= lineIndexLast; i++) {
-                int w = offset + i * step;
+                qreal w = offset + i * step;
 
                 gc.setPen(i % subdivision == 0 ? mainPen : subdivisionPen);
                 // we adjusted x2 to draw the grid correctly, clip it now...
@@ -168,7 +168,6 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             offset = trigoCache.offsetPx.x();
             offsetY = trigoCache.offsetPx.y();
         }
-        const int cellSpacing = m_d->config.cellSpacingPx();
 
         gc.setClipping(true);
         gc.setClipRect(updateRectInImagePixels, Qt::IntersectClip);
@@ -181,9 +180,9 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
             // figure out the spacing based off the angle. The spacing needs to be perpendicular to the angle,
             // so we need to do a bit of trig to get the correct spacing.
-            qreal correctedAngleSpacing = cellSpacing;
+            qreal correctedAngleSpacing = trigoCache.cellSpacingPx;
             if (gridXAngle > 0.0) {
-                correctedAngleSpacing = cellSpacing / qCos(qDegreesToRadians(gridXAngle));
+                correctedAngleSpacing = trigoCache.cellSpacingPx / qCos(qDegreesToRadians(gridXAngle));
                 gc.setRenderHints(QPainter::Antialiasing, true);
             } else {
                 // horizontal line: don't want to be antialiased
@@ -218,9 +217,9 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             const qreal bottomLeftOfImageY = y2;
 
             // figure out the spacing based off the angle
-            qreal correctedAngleSpacing = cellSpacing;
+            qreal correctedAngleSpacing = trigoCache.cellSpacingPx;
             if (gridXAngle > 0.0) {
-                correctedAngleSpacing = cellSpacing / qCos(qDegreesToRadians(gridXAngle));
+                correctedAngleSpacing = trigoCache.cellSpacingPx / qCos(qDegreesToRadians(gridXAngle));
                 gc.setRenderHints(QPainter::Antialiasing, true);
             } else {
                 // horizontal line: don't want to be antialiased

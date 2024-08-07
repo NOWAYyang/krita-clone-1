@@ -33,7 +33,7 @@ public Q_SLOTS:
     QPointF offset() const;
     void setOffset(QPointF offset, const QString unit = "");
 
-    QPoint offsetPx() const;
+    QPointF offsetPx() const;
     void setOffsetPx(QPoint offset);
 
     QString offsetUnit();
@@ -42,7 +42,7 @@ public Q_SLOTS:
     QPointF spacing() const;
     void setSpacing(QPointF spacing, const QString unit = "");
 
-    QPoint spacingPx() const;
+    QPointF spacingPx() const;
     void setSpacingPx(QPoint spacing);
 
     QString spacingUnit();
@@ -72,8 +72,8 @@ public Q_SLOTS:
     qreal cellSpacing() const;
     void setCellSpacing(qreal cellSpacing, const QString unit = "");
 
-    int cellSpacingPx() const;
-    void setCellSpacingPx(int cellSpacing);
+    qreal cellSpacingPx() const;
+    void setCellSpacingPx(qreal cellSpacing);
 
     QString cellSpacingUnit();
     void setCellSpacingUnit(const QString unit);
@@ -81,8 +81,8 @@ public Q_SLOTS:
     qreal cellSize() const;
     void setCellSize(qreal cellSize, const QString unit = "");
 
-    int cellSizePx() const;
-    void setCellSizePx(int cellSize);
+    qreal cellSizePx() const;
+    void setCellSizePx(qreal cellSize);
 
     QString cellSizeUnit();
     void setCellSizeUnit(const QString unit);

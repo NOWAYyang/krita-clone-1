@@ -102,14 +102,14 @@ void GridConfig::setOffset(QPointF offset, const QString unit)
     d->gridConfig->setOffset(rangeOffset);
 }
 
-QPoint GridConfig::offsetPx() const
+QPointF GridConfig::offsetPx() const
 {
     return d->gridConfig->offsetPx();
 }
 
-void GridConfig::setOffsetPx(QPoint offset)
+void GridConfig::setOffsetPx(QPointF offset)
 {
-    setOffset(QPointF(offset), "px");
+    setOffset(offset, "px");
 }
 
 QString GridConfig::offsetUnit()
@@ -140,25 +140,17 @@ void GridConfig::setSpacing(QPointF spacing, const QString unit)
 
     QPointF rangeSpacing = QPointF(d->gridConfig->convertFromUnitToUnit(spacing.x(), fromUnit, spacingUnit()),
                                    d->gridConfig->convertFromUnitToUnit(spacing.y(), fromUnit, spacingUnit()));
-    /*
-    if (rangeSpacing.x() < 1) {
-        rangeSpacing.setX(1);
-    }
-    if (rangeSpacing.y() < 1) {
-        rangeSpacing.setY(1);
-    }
-    */
     d->gridConfig->setSpacing(rangeSpacing);
 }
 
-QPoint GridConfig::spacingPx() const
+QPointF GridConfig::spacingPx() const
 {
     return d->gridConfig->spacingPx();
 }
 
-void GridConfig::setSpacingPx(QPoint spacing)
+void GridConfig::setSpacingPx(QPointF spacing)
 {
-    setSpacing(QPointF(spacing), "px");
+    setSpacing(spacing, "px");
 }
 
 QString GridConfig::spacingUnit()
@@ -260,12 +252,12 @@ void GridConfig::setCellSpacing(qreal cellSpacing, const QString unit)
     d->gridConfig->setCellSpacing(d->gridConfig->convertFromUnitToUnit(cellSpacing, fromUnit, spacingUnit()));
 }
 
-int GridConfig::cellSpacingPx() const
+qreal GridConfig::cellSpacingPx() const
 {
     return d->gridConfig->cellSpacingPx();
 }
 
-void GridConfig::setCellSpacingPx(int cellSpacing)
+void GridConfig::setCellSpacingPx(qreal cellSpacing)
 {
     setCellSpacing(cellSpacing, "px");
 }
@@ -299,12 +291,12 @@ void GridConfig::setCellSize(qreal cellSize, const QString unit)
     d->gridConfig->setCellSize(d->gridConfig->convertFromUnitToUnit(cellSize, fromUnit, offsetUnit()));
 }
 
-int GridConfig::cellSizePx() const
+qreal GridConfig::cellSizePx() const
 {
     return d->gridConfig->cellSizePx();
 }
 
-void GridConfig::setCellSizePx(int cellSize)
+void GridConfig::setCellSizePx(qreal cellSize)
 {
     setCellSize(cellSize, "px");
 }

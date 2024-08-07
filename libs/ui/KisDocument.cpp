@@ -2307,7 +2307,7 @@ void KisDocument::setGridConfig(const KisGridConfig &config)
 
         // Store last assigned value as future default...
         KisConfig cfg(false);
-        cfg.setDefaultGridSpacing(config.spacingPx());
+        cfg.setDefaultGridSpacing(config.spacingPx().toPoint());
     }
 }
 
@@ -2599,7 +2599,9 @@ bool KisDocument::newImage(const QString& name,
 
     connect(image, SIGNAL(sigImageModified()), this, SLOT(setImageModified()), Qt::UniqueConnection);
     connect(image, SIGNAL(sigImageModifiedWithoutUndo()), this, SLOT(setImageModifiedWithoutUndo()), Qt::UniqueConnection);
-    connect(image, SIGNAL(sigResolutionChanged(double, double)), this, SLOT(slotUpdateResolution()), Qt::UniqueConnection);
+    // not sure why, but within PyKrita API, if not signal is not Qt::DirectConnection, then script instruction are executed
+    // before the emitted signal is processed, then need to set option
+    connect(image, SIGNAL(sigResolutionChanged(double, double)), this, SLOT(slotUpdateResolution()), static_cast<Qt::ConnectionType>(Qt::DirectConnection|Qt::UniqueConnection));
     image->setResolution(imageResolution, imageResolution);
 
     image->assignImageProfile(cs->profile());
@@ -2813,7 +2815,9 @@ void KisDocument::setCurrentImage(KisImageSP image, bool forceInitialUpdate, Kis
     connect(d->image, SIGNAL(sigImageModified()), this, SLOT(setImageModified()), Qt::UniqueConnection);
     connect(d->image, SIGNAL(sigImageModifiedWithoutUndo()), this, SLOT(setImageModifiedWithoutUndo()), Qt::UniqueConnection);
     connect(d->image, SIGNAL(sigLayersChangedAsync()), this, SLOT(slotImageRootChanged()));
-    connect(d->image, SIGNAL(sigResolutionChanged(double, double)), this, SLOT(slotUpdateResolution()), Qt::UniqueConnection);
+    // not sure why, but within PyKrita API, if not signal is not Qt::DirectConnection, then script instruction are executed
+    // before the emitted signal is processed, then need to set option
+    connect(d->image, SIGNAL(sigResolutionChanged(double, double)), this, SLOT(slotUpdateResolution()), static_cast<Qt::ConnectionType>(Qt::DirectConnection|Qt::UniqueConnection));
 
     if (forceInitialUpdate) {
         d->image->initialRefreshGraph();
