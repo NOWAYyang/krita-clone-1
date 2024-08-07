@@ -116,6 +116,8 @@ void Document::setBatchmode(bool value)
 
 Node *Document::activeNode() const
 {
+    if (!d->document) return 0;
+
     QList<KisNodeSP> activeNodes;
     Q_FOREACH(QPointer<KisView> view, KisPart::instance()->views()) {
         if (view && view->document() == d->document) {
@@ -133,6 +135,7 @@ Node *Document::activeNode() const
 
 void Document::setActiveNode(Node* value)
 {
+    if (!d->document) return;
     if (!value) return;
     if (!value->node()) return;
     KisMainWindow *mainWin = KisPart::instance()->currentMainwindow();
@@ -246,6 +249,7 @@ bool Document::setBackgroundColor(const QColor &color)
 
 QString Document::documentInfo() const
 {
+    if (!d->document) return "";
     QDomDocument doc = KisDocument::createDomDocument("document-info"
                                                       /*DTD name*/, "document-info" /*tag name*/, "1.1");
     doc = d->document->documentInfo()->save(doc);
@@ -254,6 +258,7 @@ QString Document::documentInfo() const
 
 void Document::setDocumentInfo(const QString &document)
 {
+    if (!d->document) return;
     QDomDocument doc;
     QString errorMsg;
     int errorLine, errorColumn;
@@ -475,6 +480,8 @@ QByteArray Document::pixelData(int x, int y, int w, int h) const
 
 bool Document::close()
 {
+    // if document already closed, return true
+    if (!d->document) return true;
     bool retval = d->document->closePath(false);
 
     Q_FOREACH(KisView *view, KisPart::instance()->views()) {
@@ -867,12 +874,14 @@ QList<qreal> Document::verticalGuides() const
 bool Document::guidesVisible() const
 {
     warnScript << "DEPRECATED Document.guidesVisible() - use Document.guidesConfig().visible() instead";
+    if (!d->document) return false;
     return d->document->guidesConfig().showGuides();
 }
 
 bool Document::guidesLocked() const
 {
     warnScript << "DEPRECATED Document.guidesLocked() - use Document.guidesConfig().locked() instead";
+    if (!d->document) return false;
     return d->document->guidesConfig().lockGuides();
 }
 
@@ -972,6 +981,8 @@ void Document::setOwnsDocument(bool ownsDocument)
 
 bool Document::importAnimation(const QList<QString> &files, int firstFrame, int step)
 {
+    if (!d->document) return false;
+
     KisView *activeView = KisPart::instance()->currentMainwindow()->activeView();
 
     KoUpdaterPtr updater = 0;
@@ -1114,6 +1125,7 @@ QStringList Document::annotationTypes() const
 
 QString Document::annotationDescription(const QString &type) const
 {
+    if (!d->document) return "";
     KisImageSP image = d->document->image().toStrongRef();
     KisAnnotationSP annotation = image->annotation(type);
     return annotation->description();
@@ -1121,6 +1133,7 @@ QString Document::annotationDescription(const QString &type) const
 
 QByteArray Document::annotation(const QString &type)
 {
+    if (!d->document) return QByteArray();
     KisImageSP image = d->document->image().toStrongRef();
     KisAnnotationSP annotation = image->annotation(type);
     if (annotation) {
@@ -1133,6 +1146,7 @@ QByteArray Document::annotation(const QString &type)
 
 void Document::setAnnotation(const QString &key, const QString &description, const QByteArray &annotation)
 {
+    if (!d->document) return;
     KisAnnotation *a = new KisAnnotation(key, description, annotation);
     KisImageSP image = d->document->image().toStrongRef();
     image->addAnnotation(a);
@@ -1141,22 +1155,26 @@ void Document::setAnnotation(const QString &key, const QString &description, con
 
 void Document::removeAnnotation(const QString &type)
 {
+    if (!d->document) return;
     KisImageSP image = d->document->image().toStrongRef();
     image->removeAnnotation(type);
 }
 
 void Document::setAutosave(bool active)
 {
+    if (!d->document) return;
     d->document->setAutoSaveActive(active);
 }
 
 bool Document::autosave()
 {
+    if (!d->document) return false;
     return d->document->isAutoSaveActive();
 }
 
 GuidesConfig *Document::guidesConfig()
 {
+    if (!d->document) return 0;
     // The way Krita manage guides position is a little bit strange
     //
     // Let's say, set a guide at a position of 100pixels from UI
@@ -1250,6 +1268,7 @@ void Document::setGuidesConfig(GuidesConfig *guidesConfig)
 
 GridConfig *Document::gridConfig()
 {
+    if (!d->document) return 0;
     KisGridConfig *tmpConfig = new KisGridConfig(d->document->gridConfig());
     GridConfig *gridConfig = new GridConfig(tmpConfig);
     return gridConfig;
@@ -1264,17 +1283,20 @@ void Document::setGridConfig(GridConfig *gridConfig)
 
 qreal Document::audioLevel() const
 {
+    if (!d->document) return 0.0;
     return d->document->getAudioLevel();
 }
 
 void Document::setAudioLevel(const qreal level)
 {
+    if (!d->document) return;
     d->document->setAudioVolume(level);
 }
 
 QList<QString> Document::audioTracks() const
 {
     QList<QString> fileList;
+    if (!d->document) return fileList;
     Q_FOREACH(QFileInfo fileInfo, d->document->getAudioTracks()) {
         fileList.append(fileInfo.absoluteFilePath());
     }
@@ -1283,6 +1305,7 @@ QList<QString> Document::audioTracks() const
 
 bool Document::setAudioTracks(const QList<QString> files) const
 {
+    if (!d->document) return false;
     bool returned = true;
     QVector<QFileInfo> fileList;
     QFileInfo fileInfo;
