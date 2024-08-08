@@ -19,6 +19,8 @@
 #include "kis_grid_config.h"
 #include "kis_coordinates_converter.h"
 
+#define MIN_WIDGET_SIZE 3
+
 struct KisGridDecoration::Private
 {
     KisGridConfig config;
@@ -72,22 +74,21 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
         // subdivision & scalecoeff
         const QPointF spacing = m_d->config.trigoCache().spacingPx;
         const qreal scale = KoUnit::approxTransformScale(transform);
-        const int minWidgetSize = 3;
 
         int scaleCoeffX = 1;
         int scaleCoeffY = 1;
         quint32 subdivisionX = m_d->config.subdivision();
         quint32 subdivisionY = m_d->config.subdivision();
 
-        bool needToCalculateX = (qFloor(scale * scaleCoeffX * spacing.x()) <= minWidgetSize);
-        bool needToCalculateY = (qFloor(scale * scaleCoeffY * spacing.y()) <= minWidgetSize);
+        bool needToCalculateX = (qFloor(scale * scaleCoeffX * spacing.x()) <= MIN_WIDGET_SIZE);
+        bool needToCalculateY = (qFloor(scale * scaleCoeffY * spacing.y()) <= MIN_WIDGET_SIZE);
         while (needToCalculateX || needToCalculateY) {
             if (needToCalculateX) {
                 if (subdivisionX > 1) {
                     scaleCoeffX = subdivisionX;
                     subdivisionX = 1;
                 } else {
-                    scaleCoeffX *= 2;
+                    scaleCoeffX = scaleCoeffX << 1;
                 }
 
                 if (scaleCoeffX > 32768) {
@@ -95,14 +96,14 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
                     gc.restore();
                     return;
                 }
-                needToCalculateX = (qFloor(scale * scaleCoeffX * spacing.x()) <=     minWidgetSize);
+                needToCalculateX = (qFloor(scale * scaleCoeffX * spacing.x()) <= MIN_WIDGET_SIZE);
             }
             if (needToCalculateY) {
                 if (subdivisionY > 1) {
                     scaleCoeffY = subdivisionY;
                     subdivisionY = 1;
                 } else {
-                    scaleCoeffY *= 2;
+                    scaleCoeffY = scaleCoeffY << 1;
                 }
 
                 if (scaleCoeffY > 32768) {
@@ -110,7 +111,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
                     gc.restore();
                     return;
                 }
-                needToCalculateY = (qFloor(scale * scaleCoeffY * spacing.y()) <= minWidgetSize);
+                needToCalculateY = (qFloor(scale * scaleCoeffY * spacing.y()) <= MIN_WIDGET_SIZE);
             }
         }
 
@@ -285,23 +286,21 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
         // also spacing X and Y are not the same, then need to calculate values separatly to determinate
         // subdivision & scalecoeff
         const qreal scale = KoUnit::approxTransformScale(transform);
-        const int minWidgetSize = 3;
 
         int scaleCoeffX = 1;
         int scaleCoeffY = 1;
         quint32 subdivisionX = m_d->config.subdivision();
         quint32 subdivisionY = m_d->config.subdivision();
 
-        bool needToCalculateX = (qFloor(scale * scaleCoeffX * trigoCache.correctedAngleLeftCellSize) <= minWidgetSize);
-        bool needToCalculateY = (qFloor(scale * scaleCoeffY * trigoCache.correctedAngleRightCellSize) <= minWidgetSize);
+        bool needToCalculateX = (qFloor(scale * scaleCoeffX * trigoCache.correctedAngleLeftCellSize) <= MIN_WIDGET_SIZE);
+        bool needToCalculateY = (qFloor(scale * scaleCoeffY * trigoCache.correctedAngleRightCellSize) <= MIN_WIDGET_SIZE);
         while (needToCalculateX || needToCalculateY) {
             if (needToCalculateX) {
                 if (subdivisionX > 1) {
                     scaleCoeffX = subdivisionX;
-
-            subdivisionX = 1;
+                    subdivisionX = 1;
                 } else {
-                    scaleCoeffX *= 2;
+                    scaleCoeffX = scaleCoeffX << 1;
                 }
 
                 if (scaleCoeffX > 32768) {
@@ -309,14 +308,14 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
                     gc.restore();
                     return;
                 }
-                needToCalculateX = (qFloor(scale * scaleCoeffX * trigoCache.correctedAngleLeftCellSize) <= minWidgetSize);
+                needToCalculateX = (qFloor(scale * scaleCoeffX * trigoCache.correctedAngleLeftCellSize) <= MIN_WIDGET_SIZE);
             }
             if (needToCalculateY) {
                 if (subdivisionY > 1) {
                     scaleCoeffY = subdivisionY;
                     subdivisionY = 1;
                 } else {
-                    scaleCoeffY *= 2;
+                    scaleCoeffY = scaleCoeffY << 1;
                 }
 
                 if (scaleCoeffY > 32768) {
@@ -324,7 +323,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
                     gc.restore();
                     return;
                 }
-                needToCalculateY = (qFloor(scale * scaleCoeffY * trigoCache.correctedAngleRightCellSize) <= minWidgetSize);
+                needToCalculateY = (qFloor(scale * scaleCoeffY * trigoCache.correctedAngleRightCellSize) <= MIN_WIDGET_SIZE);
             }
         }
 
