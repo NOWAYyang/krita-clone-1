@@ -96,6 +96,11 @@ class TestDocument():
             qDebug("-- Test 08 - bounds (loaded) --")
             self.newDoc = Krita.instance().openDocument(tmpFileName)
             self.checkTestValues08(self.newDoc)
+            self.newDoc.close()
+
+            qDebug("-- Test 09 - unit conversion --")
+            self.newDoc = Krita.instance().openDocument(tmpFileName)
+            self.checkTestValues09(self.newDoc)
 
             self.newDoc.close()
 
@@ -420,6 +425,25 @@ class TestDocument():
 
         self.checkResult('grid cell size', grid.cellSize(), 0.48, 2)
         self.checkResult('grid cell size px', grid.cellSizePx(), 1.0, 2)
+
+    def checkTestValues09(self, doc):
+        grid = doc.gridConfig()
+        # document resolution = 150.00dpi here; unit is "pt" for all values
+        # 1 pixel = 0.48pt
+
+        # quick check when grid unit is set to "xx" and set spacing with another unit "zz"
+
+        grid.setSpacing(QPointF(10, 10))
+        self.checkResult('grid spacing', grid.spacing(), QPointF(10, 10), 2)
+        self.checkResult('grid spacing px', grid.spacingPx(), QPointF(20.8333, 20.8333), 2)
+
+        grid.setSpacing(QPointF(20, 20), "px")
+        self.checkResult('grid spacing', grid.spacing(), QPointF(9.6, 9.6), 2)
+        self.checkResult('grid spacing px', grid.spacingPx(), QPointF(20, 20), 2)
+
+        grid.setSpacing(QPointF(2.54, 25.4), "mm")
+        self.checkResult('grid spacing', grid.spacing(), QPointF(7.2, 72.0), 2)
+        self.checkResult('grid spacing px', grid.spacingPx(), QPointF(15, 150), 2)
 
     def roundToPrecision(self, value, precision):
         if precision is not None:

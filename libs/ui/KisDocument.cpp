@@ -633,6 +633,7 @@ KisDocument::KisDocument(bool addStorage)
     d->shapeController = new KisShapeController(d->nserver, d->undoStack, this);
     d->koShapeController = new KoShapeController(0, d->shapeController);
     d->shapeController->resourceManager()->setGlobalShapeController(d->koShapeController);
+    d->gridConfig.setDocument(this);
 
     slotConfigChanged();
 }
@@ -648,6 +649,7 @@ KisDocument::KisDocument(const KisDocument &rhs, bool addStorage)
         KisResourceLocator::instance()->addStorage(d->embeddedResourcesStorageID, d->embeddedResourceStorage);
         d->wasStorageAdded = true;
     }
+    d->gridConfig.setDocument(this);
 }
 
 KisDocument::~KisDocument()
