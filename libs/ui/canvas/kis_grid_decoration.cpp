@@ -381,7 +381,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
                 gc.drawLine(QPointF(0.0, startingY), QPointF(xRight, finalY));
 
                 subdivisionIndex++;
-                startingY += trigoCache.correctedAngleLeftCellSize;
+                startingY += scaleCoeffX * trigoCache.correctedAngleLeftCellSize;
             }
         }
 
@@ -418,7 +418,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
                 gc.drawLine(QPointF(xRight, startingY), QPointF(0.0, finalY));
 
                 subdivisionIndex++;
-                startingY += trigoCache.correctedAngleRightCellSize;
+                startingY += scaleCoeffY * trigoCache.correctedAngleRightCellSize;
             }
         }
 
@@ -444,7 +444,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
                 if (pX > updateRectInImagePixels.left()) {
                     gc.drawLine(QPointF(pX, updateRectInImagePixels.top()),QPointF(pX, qMin(yBottom, qreal(updateRectInImagePixels.bottom() + 1))));
                 }
-                pX += trigoCache.verticalSpace;
+                pX += scaleCoeffX * trigoCache.verticalSpace;
             }
         }
     }
