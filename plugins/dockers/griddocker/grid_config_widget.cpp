@@ -253,9 +253,11 @@ void GridConfigWidget::slotGridCellSizeUnitChanged(const int index)
 {
     ui->cellSize->setReturnUnit(m_d->unitManagerCellSize->getApparentUnitSymbol());
     ui->sizeUnitCellSize->setCurrentIndex(index);
+    slotGridGuiChanged();
 
-    // 1.05 pixels and not 1px due to round values with some units, converted back to pixels returns 0 pixels..
-    qreal onePixel = qMax(0.01, m_d->gridConfig.convertFromUnitToUnit(1.05, "px", m_d->unitManagerCellSize->getApparentUnitSymbol()));
+    // ensure minimum value is one pixel or at least minimum value for unit (0.01 for all unit except pixels)
+    qreal const onePixel = qMax(0.01, m_d->gridConfig.cellSizeOnePixelToUnit());
+    // maximum value of 1000px for grid size is arbitrary
     ui->cellSize->setMinMaxStep(onePixel, onePixel * 1000, onePixel);
 }
 
@@ -263,9 +265,11 @@ void GridConfigWidget::slotGridCellSpacingUnitChanged(const int index)
 {
     ui->cellSpacing->setReturnUnit(m_d->unitManagerCellSpacing->getApparentUnitSymbol());
     ui->sizeUnitCellSpacing->setCurrentIndex(index);
+    slotGridGuiChanged();
 
-    // 1.05 pixels and not 1px due to round values with some units, converted back to pixels returns 0 pixels..
-    qreal onePixel = qMax(0.01, m_d->gridConfig.convertFromUnitToUnit(1.05, "px", m_d->unitManagerCellSpacing->getApparentUnitSymbol()));
+    // ensure minimum value is one pixel or at least minimum value for unit (0.01 for all unit except pixels)
+    qreal const onePixel = qMax(0.01, m_d->gridConfig.cellSpacingOnePixelToUnit());
+    // maximum value of 1000px for grid size is arbitrary
     ui->cellSpacing->setMinMaxStep(onePixel, onePixel * 1000, onePixel);
 }
 
@@ -317,14 +321,9 @@ void GridConfigWidget::gridOffsetUnitChanged(const int index)
     ui->xOffset->setReturnUnit(m_d->unitManagerOffsetX->getApparentUnitSymbol());
     ui->yOffset->setReturnUnit(m_d->unitManagerOffsetY->getApparentUnitSymbol());
     ui->sizeUnitOffset->setCurrentIndex(index);
+    slotGridGuiChanged();
 
-    // 1.05 pixels and not 1px due to round values with some units, converted back to pixels returns 0 pixels..
-    qreal onePixel = qMax(0.01, m_d->gridConfig.convertFromUnitToUnit(1.05, "px", m_d->unitManagerOffsetX->getApparentUnitSymbol()));
-    ui->xOffset->setMinMaxStep(-onePixel * 250, onePixel * 250, onePixel);
-
-    // 1.05 pixels and not 1px due to round values with some units, converted back to pixels returns 0 pixels..
-    onePixel = qMax(0.01, m_d->gridConfig.convertFromUnitToUnit(1.05, "px", m_d->unitManagerOffsetY->getApparentUnitSymbol()));
-    ui->yOffset->setMinMaxStep(-onePixel * 250, onePixel * 250, onePixel);
+    updateUiOffsetMinMax();
 
     // reset flag status
     m_d->unitOffsetChanged = 0;
@@ -338,7 +337,6 @@ void GridConfigWidget::slotGridSpacingUnitChangedH(const int index)
         // will be synchronized
         return;
     }
-
     gridSpacingUnitChanged(index);
 }
 
@@ -347,7 +345,6 @@ void GridConfigWidget::slotGridSpacingUnitChangedV(const int index)
     if (m_d->unitSpacingChanged != 2) {
         return;
     }
-
     gridSpacingUnitChanged(index);
 }
 
@@ -378,14 +375,27 @@ void GridConfigWidget::gridSpacingUnitChanged(const int index)
     ui->hSpacing->setReturnUnit(m_d->unitManagerSpacingH->getApparentUnitSymbol());
     ui->vSpacing->setReturnUnit(m_d->unitManagerSpacingV->getApparentUnitSymbol());
     ui->sizeUnitSpacing->setCurrentIndex(index);
+    slotGridGuiChanged();
 
-    // 1.05 pixels and not 1px due to round values with some units, converted back to pixels returns 0 pixels..
-    qreal onePixel = qMax(0.01, m_d->gridConfig.convertFromUnitToUnit(1.05, "px", m_d->unitManagerSpacingH->getApparentUnitSymbol()));
+    // ensure minimum value is one pixel or at least minimum value for unit (0.01 for all unit except pixels)
+    qreal const onePixel = qMax(0.01, m_d->gridConfig.spacingOnePixelToUnit());
+    // maximum value of 1000px for grid size is arbitrary
     ui->hSpacing->setMinMaxStep(onePixel, onePixel * 1000, onePixel);
     ui->vSpacing->setMinMaxStep(onePixel, onePixel * 1000, onePixel);
 
     // reset flag status
     m_d->unitSpacingChanged = 0;
+}
+
+void GridConfigWidget::updateUiOffsetMinMax()
+{
+    // ensure minimum value is one pixel or at least minimum value for unit (0.01 for all unit except pixels)
+    qreal const onePixel = qMax(0.01, m_d->gridConfig.offsetOnePixelToUnit());
+
+    // offset minimum and maximum takes in account current grid size and are updated when unit and/or grid size value are
+    // modified
+    ui->xOffset->setMinMaxStep(m_d->gridConfig.offsetMinX(), m_d->gridConfig.offsetMaxX(), onePixel);
+    ui->yOffset->setMinMaxStep(m_d->gridConfig.offsetMinY(), m_d->gridConfig.offsetMaxY(), onePixel);
 }
 
 void GridConfigWidget::setGridConfig(const KisGridConfig &value)
@@ -410,6 +420,8 @@ void GridConfigWidget::setGridConfigImpl(const KisGridConfig &value)
     m_d->guiSignalsBlocked = true;
 
     ui->chkShowGrid->setChecked(m_d->gridConfig.showGrid());
+
+    ui->gridTypeCombobox->setCurrentIndex(int(m_d->gridConfig.gridType()));
 
     ui->spacingAspectButton->setKeepAspectRatio(false);
     m_d->unitManagerSpacingH->setApparentUnitFromSymbol(m_d->gridConfig.spacingUnit());
@@ -461,11 +473,12 @@ void GridConfigWidget::setGridConfigImpl(const KisGridConfig &value)
     ui->selectMainStyle->setCurrentIndex(int(m_d->gridConfig.lineTypeMain()));
     ui->selectSubdivisionStyle->setCurrentIndex(int(m_d->gridConfig.lineTypeSubdivision()));
     ui->selectVerticalStyle->setCurrentIndex(int(m_d->gridConfig.lineTypeVertical()));
-    ui->gridTypeCombobox->setCurrentIndex(int(m_d->gridConfig.gridType()));
 
     ui->colorMain->setColor(m_d->gridConfig.colorMain());
     ui->colorSubdivision->setColor(m_d->gridConfig.colorSubdivision());
     ui->colorVertical->setColor(m_d->gridConfig.colorVertical());
+
+    updateUiOffsetMinMax();
 
     m_d->guiSignalsBlocked = false;
 
@@ -510,6 +523,8 @@ KisGridConfig GridConfigWidget::fetchGuiGridConfig() const
 
     config.setMassUpdate(true);
 
+    config.setGridType(KisGridConfig::GridType(ui->gridTypeCombobox->currentIndex()));
+
     config.setShowGrid(ui->chkShowGrid->isChecked());
     config.setSnapToGrid(ui->chkSnapToGrid->isChecked());
 
@@ -518,11 +533,6 @@ KisGridConfig GridConfigWidget::fetchGuiGridConfig() const
 
     config.setXSpacingActive(ui->chkXSpacingActive->isChecked());
     config.setYSpacingActive(ui->chkYSpacingActive->isChecked());
-
-    config.setOffsetUnit(m_d->unitManagerOffsetX->getApparentUnitSymbol());
-    config.setOffset(QPointF(ui->xOffset->value(), ui->yOffset->value()));
-
-    config.setOffsetActive(ui->chkOffset->isChecked());
 
     config.setSubdivision(ui->intSubdivision->value());
     config.setAngleLeft(ui->angleLeftAngleSelector->angle());
@@ -536,7 +546,7 @@ KisGridConfig GridConfigWidget::fetchGuiGridConfig() const
     config.setCellSizeUnit(m_d->unitManagerCellSize->getApparentUnitSymbol());
     config.setCellSize(ui->cellSize->value());
 
-    config.setGridType(KisGridConfig::GridType(ui->gridTypeCombobox->currentIndex()));
+    config.setOffsetActive(ui->chkOffset->isChecked());
 
     config.setOffsetAspectLocked(ui->offsetAspectButton->keepAspectRatio());
     config.setSpacingAspectLocked(ui->spacingAspectButton->keepAspectRatio());
@@ -551,6 +561,9 @@ KisGridConfig GridConfigWidget::fetchGuiGridConfig() const
     config.setColorVertical(ui->colorVertical->color());
 
     config.setMassUpdate(false);
+
+    config.setOffsetUnit(m_d->unitManagerOffsetX->getApparentUnitSymbol());
+    config.setOffset(QPointF(ui->xOffset->value(), ui->yOffset->value()));
 
     return config;
 }
@@ -586,6 +599,9 @@ void GridConfigWidget::slotGridGuiChanged()
     if (currentConfig == m_d->gridConfig) return;
 
     m_d->gridConfig = currentConfig;
+
+    updateUiOffsetMinMax();
+
     emit gridValueChanged();
 }
 

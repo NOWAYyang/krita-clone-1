@@ -93,12 +93,8 @@ void GridConfig::setOffset(QPointF offset, const QString unit)
         // if provided unit is valid, use it
         fromUnit = unit;
     }
-
     QPointF rangeOffset = QPointF(d->gridConfig->convertFromUnitToUnit(offset.x(), fromUnit, offsetUnit()),
                                   d->gridConfig->convertFromUnitToUnit(offset.y(), fromUnit, offsetUnit()));
-    //qDebug() << "GridConfig::setOffset()" << offset << unit << fromUnit << offsetUnit() << rangeOffset;
-    //rangeOffset.setX(qBound(0.0, rangeOffset.x(), 500.0));
-    //rangeOffset.setY(qBound(0.0, rangeOffset.y(), 500.0));
     d->gridConfig->setOffset(rangeOffset);
 }
 
@@ -132,12 +128,11 @@ QPointF GridConfig::spacing() const
 void GridConfig::setSpacing(QPointF spacing, const QString unit)
 {
     // get default unit for offset
-    QString fromUnit = offsetUnit();
+    QString fromUnit = spacingUnit();
     if (isValidUnit(unit)) {
         // if provided unit is valid, use it
         fromUnit = unit;
     }
-
     QPointF rangeSpacing = QPointF(d->gridConfig->convertFromUnitToUnit(spacing.x(), fromUnit, spacingUnit()),
                                    d->gridConfig->convertFromUnitToUnit(spacing.y(), fromUnit, spacingUnit()));
     d->gridConfig->setSpacing(rangeSpacing);

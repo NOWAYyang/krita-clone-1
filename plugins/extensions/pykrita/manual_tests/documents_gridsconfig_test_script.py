@@ -87,6 +87,15 @@ class TestDocument():
             self.newDoc = Krita.instance().openDocument(tmpFileName)
             self.checkTestValues07(self.newDoc)
 
+            qDebug("-- Test 08 - bounds --")
+            self.setTestValues08(self.newDoc)
+            self.checkTestValues08(self.newDoc)
+            self.newDoc.save()
+            self.newDoc.close()
+
+            qDebug("-- Test 08 - bounds (loaded) --")
+            self.newDoc = Krita.instance().openDocument(tmpFileName)
+            self.checkTestValues08(self.newDoc)
 
             self.newDoc.close()
 
@@ -97,11 +106,11 @@ class TestDocument():
         grid.setType("rectangular")
         grid.setVisible(True)
         grid.setSnap(True)
-        grid.setOffset(QPointF(5, 10))
         grid.setSpacing(QPointF(15, 20))
+        grid.setSubdivision(2)
+        grid.setOffset(QPointF(5, 10))
         grid.setSpacingActiveHorizontal(True)
         grid.setSpacingActiveVertical(True)
-        grid.setSubdivision(2)
         grid.setAngleLeft(0)
         grid.setAngleRight(0)
         grid.setAngleLeftActive(True)
@@ -125,10 +134,10 @@ class TestDocument():
         self.checkResult('grid visible', grid.visible(), True)
         self.checkResult('grid snap', grid.snap(), True)
         self.checkResult('grid offset', grid.offset(), QPointF(5, 10))
-        self.checkResult('grid offset px', grid.offsetPx(), QPoint(5, 10))
+        self.checkResult('grid offset px', grid.offsetPx(), QPointF(5, 10))
         self.checkResult('grid offset unit', grid.offsetUnit(), "px")
         self.checkResult('grid spacing', grid.spacing(), QPointF(15, 20))
-        self.checkResult('grid spacing px', grid.spacingPx(), QPoint(15, 20))
+        self.checkResult('grid spacing px', grid.spacingPx(), QPointF(15, 20))
         self.checkResult('grid spacing unit', grid.spacingUnit(), "px")
         self.checkResult('grid spacing active H', grid.spacingActiveHorizontal(), True)
         self.checkResult('grid spacing active V', grid.spacingActiveVertical(), True)
@@ -158,11 +167,11 @@ class TestDocument():
         grid.setType("isometric_legacy")
         grid.setVisible(False)
         grid.setSnap(False)
-        grid.setOffset(QPoint(10, 5))
-        grid.setSpacing(QPoint(20, 15))
+        grid.setSpacing(QPointF(20, 15))
         grid.setSpacingActiveHorizontal(False)
         grid.setSpacingActiveVertical(False)
         grid.setSubdivision(3)
+        grid.setOffset(QPointF(10, 5))
         grid.setAngleLeft(15)
         grid.setAngleRight(30)
         grid.setAngleLeftActive(False)
@@ -185,8 +194,8 @@ class TestDocument():
         self.checkResult('grid type', grid.type(), "isometric_legacy")
         self.checkResult('grid visible', grid.visible(), False)
         self.checkResult('grid snap', grid.snap(), False)
-        self.checkResult('grid offset', grid.offset(), QPoint(10, 5))
-        self.checkResult('grid spacing', grid.spacing(), QPoint(20, 15))
+        self.checkResult('grid offset', grid.offset(), QPointF(10, 5))
+        self.checkResult('grid spacing', grid.spacing(), QPointF(20, 15))
         self.checkResult('grid spacing active H', grid.spacingActiveHorizontal(), False)
         self.checkResult('grid spacing active V', grid.spacingActiveVertical(), False)
         self.checkResult('grid subdivision', grid.subdivision(), 3)
@@ -211,11 +220,11 @@ class TestDocument():
         grid.setType("isometric")
         grid.setVisible(False)
         grid.setSnap(False)
-        grid.setOffset(QPoint(-10, -10))
-        grid.setSpacing(QPoint(-20, -20))
+        grid.setSpacing(QPointF(-20, -20))
         grid.setSpacingActiveHorizontal(False)
         grid.setSpacingActiveVertical(False)
         grid.setSubdivision(-3)
+        grid.setOffset(QPointF(-10, -15))
         grid.setAngleLeft(-15)
         grid.setAngleRight(-30)
         grid.setAngleLeftActive(False)
@@ -238,8 +247,8 @@ class TestDocument():
         self.checkResult('grid type', grid.type(), "isometric")
         self.checkResult('grid visible', grid.visible(), False)
         self.checkResult('grid snap', grid.snap(), False)
-        self.checkResult('grid offset', grid.offset(), QPoint())
-        self.checkResult('grid spacing', grid.spacing(), QPoint(1, 1))
+        self.checkResult('grid offset', grid.offset(), QPointF(-10, -15))
+        self.checkResult('grid spacing', grid.spacing(), QPointF(1, 1))
         self.checkResult('grid spacing active H', grid.spacingActiveHorizontal(), False)
         self.checkResult('grid spacing active V', grid.spacingActiveVertical(), False)
         self.checkResult('grid subdivision', grid.subdivision(), 1)
@@ -247,8 +256,8 @@ class TestDocument():
         self.checkResult('grid angle right', grid.angleRight(), 0.0)
         self.checkResult('grid angle left active', grid.angleLeftActive(), False)
         self.checkResult('grid angle right active', grid.angleRightActive(), False)
-        self.checkResult('grid cell spacing', grid.cellSpacing(), 10)
-        self.checkResult('grid cell size', grid.cellSize(), 10)
+        self.checkResult('grid cell spacing', grid.cellSpacing(), 1.0)
+        self.checkResult('grid cell size', grid.cellSize(), 1.0)
         self.checkResult('grid offset aspect locked', grid.offsetAspectLocked(), True)
         self.checkResult('grid spacing aspect locked', grid.spacingAspectLocked(), True)
         self.checkResult('grid angle aspect locked', grid.angleAspectLocked(), True)
@@ -263,11 +272,12 @@ class TestDocument():
         # dedicated tests reduced to methods using units
         # set unit as px (so the same than default value), ensure everything works fine
         grid = GridConfig()
-        grid.setOffsetUnit("px")
-        grid.setOffset(QPointF(30, 15))
 
         grid.setSpacingUnit("px")
         grid.setSpacing(QPointF(60, 30))
+
+        grid.setOffsetUnit("px")
+        grid.setOffset(QPointF(30, 15))
 
         grid.setCellSpacingUnit("px")
         grid.setCellSpacing(75)
@@ -279,11 +289,11 @@ class TestDocument():
     def checkTestValues04(self, doc):
         grid = doc.gridConfig()
         self.checkResult('grid offset', grid.offset(), QPointF(30, 15))
-        self.checkResult('grid offset px', grid.offsetPx(), QPoint(30, 15))
+        self.checkResult('grid offset px', grid.offsetPx(), QPointF(30, 15))
         self.checkResult('grid offset unit', grid.offsetUnit(), "px")
 
         self.checkResult('grid spacing', grid.spacing(), QPointF(60, 30))
-        self.checkResult('grid spacing px', grid.spacingPx(), QPoint(60, 30))
+        self.checkResult('grid spacing px', grid.spacingPx(), QPointF(60, 30))
         self.checkResult('grid spacing unit', grid.spacingUnit(), "px")
 
         self.checkResult('grid cell spacing', grid.cellSpacing(), 75.0)
@@ -294,11 +304,10 @@ class TestDocument():
         self.checkResult('grid cell size px', grid.cellSizePx(), 45)
         self.checkResult('grid cell size unit', grid.cellSizeUnit(), "px")
 
-
     def setTestValues05(self, doc):
         # dedicated tests reduced to methods using units
         # set unit as mm, ensure everything works fine
-        grid = GridConfig()
+        grid = doc.gridConfig()
         grid.setOffsetUnit("mm")
         grid.setOffset(QPointF(2.54, 1.27))
 
@@ -378,6 +387,39 @@ class TestDocument():
 
         self.checkResult('grid cell size', grid.cellSize(), 10.8, 2)
         self.checkResult('grid cell size px', grid.cellSizePx(), 22.5, 2)
+
+    def setTestValues08(self, doc):
+        # dedicated tests to check bounds
+        grid = doc.gridConfig()
+        # document resolution = 150.00dpi here; unit is "pt" for all values
+        # 1 pixel = 0.48pt
+
+        grid.setSubdivision(2)
+
+        grid.setSpacing(QPointF(-10, 10))
+
+        grid.setOffset(QPointF(-30, 1000))
+
+        grid.setCellSpacing(-15)
+        grid.setCellSize(-30)
+        doc.setGridConfig(grid)
+
+    def checkTestValues08(self, doc):
+        grid = doc.gridConfig()
+        # document resolution = 150.00dpi here; unit is "pt" for all values
+
+        # need to check pixel value is properly updated
+        self.checkResult('grid offset', grid.offset(), QPointF(-0.96, 20), 2)
+        self.checkResult('grid offset px', grid.offsetPx(), QPointF(-2.00, 41.66666), 2)
+
+        self.checkResult('grid spacing', grid.spacing(), QPointF(0.48, 10), 2)
+        self.checkResult('grid spacing px', grid.spacingPx(), QPointF(1.0, 20.83333), 2)
+
+        self.checkResult('grid cell spacing', grid.cellSpacing(), 0.48, 2)
+        self.checkResult('grid cell spacing px', grid.cellSpacingPx(), 1.0, 2)
+
+        self.checkResult('grid cell size', grid.cellSize(), 0.48, 2)
+        self.checkResult('grid cell size px', grid.cellSizePx(), 1.0, 2)
 
     def roundToPrecision(self, value, precision):
         if precision is not None:

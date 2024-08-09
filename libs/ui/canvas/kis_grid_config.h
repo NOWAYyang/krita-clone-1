@@ -38,15 +38,22 @@ public:
     };
 
     struct TrigoCache {
-        qreal correctedAngleRightCellSize;
-        qreal correctedAngleRightOffsetX;
-        qreal tanAngleRight;
+        qreal correctedAngleRightCellSize{0};
+        qreal correctedAngleRightOffsetX{0};
+        qreal tanAngleRight{0};
 
-        qreal correctedAngleLeftCellSize;
-        qreal correctedAngleLeftOffsetX;
-        qreal tanAngleLeft;
+        qreal correctedAngleLeftCellSize{0};
+        qreal correctedAngleLeftOffsetX{0};
+        qreal tanAngleLeft{0};
 
-        qreal verticalSpace;
+        qreal verticalSpace{0};
+
+        // store unit value for 1 pixel
+        // this is used to ensure that whatever the unit, minimum value will never be lower than 1 pixel
+        qreal cellSizeOnePixelToUnit{1};
+        qreal cellSpacingOnePixelToUnit{1};
+        qreal spacingOnePixelToUnit{1};
+        qreal offsetOnePixelToUnit{1};
 
         // values in pixels are stored to avoid to recalculate them
         // everytime
@@ -62,10 +69,10 @@ public:
         //
         //  expected pixel value:
         //             24px    47px    71px    94px    118px   142px
-        QPointF offsetPx;
-        QPointF spacingPx;
-        qreal cellSizePx;
-        qreal cellSpacingPx;
+        QPointF offsetPx{QPointF()};
+        QPointF spacingPx{QPointF()};
+        qreal cellSizePx{0};
+        qreal cellSpacingPx{0};
     };
 
 public:
@@ -164,6 +171,38 @@ public:
         m_offsetActive = value;
     }
 
+    qreal offsetMaxX() {
+        if (m_gridType == GRID_RECTANGULAR) {
+            return convertFromUnitToUnit(m_spacing.x() * m_subdivision, m_spacingUnit, m_offsetUnit);
+        } else if (m_gridType == GRID_ISOMETRIC_LEGACY) {
+            // value is arbitrary original (legacy) value
+            return convertFromUnitToUnit(500, "px", m_cellSpacingUnit);
+        } else {
+            // (m_gridType == GRID_ISOMETRIC)
+            return convertFromUnitToUnit(m_trigoCache.correctedAngleLeftCellSize * m_subdivision, m_cellSizeUnit, m_offsetUnit);
+        }
+    }
+
+    qreal offsetMinX() {
+        return -offsetMaxX();
+    }
+
+    qreal offsetMaxY() {
+        if (m_gridType == GRID_RECTANGULAR) {
+            return convertFromUnitToUnit(m_spacing.y() * m_subdivision, m_spacingUnit, m_offsetUnit);
+        } else if (m_gridType == GRID_ISOMETRIC_LEGACY) {
+            // value is arbitrary original (legacy) value
+            return convertFromUnitToUnit(500, "px", m_cellSpacingUnit);
+        } else {
+            // (m_gridType == GRID_ISOMETRIC)
+            return convertFromUnitToUnit(m_trigoCache.correctedAngleRightCellSize * m_subdivision, m_cellSizeUnit, m_offsetUnit);
+        }
+    }
+
+    qreal offsetMinY() {
+        return -offsetMaxY();
+    }
+
     QPointF offsetPx() const {
         return m_trigoCache.offsetPx;
     }
@@ -171,7 +210,9 @@ public:
         return m_offset;
     }
     void setOffset(const QPointF &value) {
-        m_offset = value;
+        m_offset = QPointF(qBound(offsetMinX(), value.x(), offsetMaxX()),
+                           qBound(offsetMinY(), value.y(), offsetMaxY())
+                           );
         updateCache();
     }
 
@@ -182,7 +223,12 @@ public:
         m_offset = QPointF(convertFromUnitToUnit(m_offset.x(), m_offsetUnit, unit),
                            convertFromUnitToUnit(m_offset.y(), m_offsetUnit, unit));
         m_offsetUnit = unit;
+        updateCacheOnePixelOffset();
         updateCache();
+    }
+
+    qreal offsetOnePixelToUnit() const {
+        return m_trigoCache.offsetOnePixelToUnit;
     }
 
     QPointF spacingPx() const {
@@ -192,7 +238,11 @@ public:
         return m_spacing;
     }
     void setSpacing(const QPointF &value) {
-        m_spacing = value;
+        qreal const mini = qMax(0.01, m_trigoCache.spacingOnePixelToUnit);
+        qreal const maxi = 1000 * m_trigoCache.spacingOnePixelToUnit;
+        m_spacing = QPointF(qBound(mini, value.x(), maxi),
+                            qBound(mini, value.y(), maxi)
+                            );
         updateCache();
     }
 
@@ -203,7 +253,12 @@ public:
         m_spacing = QPointF(convertFromUnitToUnit(m_spacing.x(), m_spacingUnit, unit),
                             convertFromUnitToUnit(m_spacing.y(), m_spacingUnit, unit));
         m_spacingUnit = unit;
+        updateCacheOnePixelSpacing();
         updateCache();
+    }
+
+    qreal spacingOnePixelToUnit() const {
+        return m_trigoCache.spacingOnePixelToUnit;
     }
 
     bool xSpacingActive() const {
@@ -267,7 +322,7 @@ public:
         return m_cellSpacing;
     }
     void setCellSpacing(qreal spacing) {
-        m_cellSpacing = spacing;
+        m_cellSpacing = qBound(qMax(0.01, m_trigoCache.cellSpacingOnePixelToUnit), spacing, 1000 * m_trigoCache.cellSpacingOnePixelToUnit);
         updateCache();
     }
 
@@ -277,8 +332,14 @@ public:
     void setCellSpacingUnit(QString unit) {
         m_cellSpacing = convertFromUnitToUnit(m_cellSpacing, m_cellSpacingUnit, unit);
         m_cellSpacingUnit = unit;
+        updateCacheOnePixelCellSpacing();
         updateCache();
     }
+
+    qreal cellSpacingOnePixelToUnit() const {
+        return m_trigoCache.cellSpacingOnePixelToUnit;
+    }
+
 
     qreal cellSizePx() const {
         return m_trigoCache.cellSizePx;
@@ -287,7 +348,7 @@ public:
         return m_cellSize;
     }
     void setCellSize(qreal spacing) {
-        m_cellSize = spacing;
+        m_cellSize = qBound(qMax(0.01, m_trigoCache.cellSizeOnePixelToUnit), spacing, 1000 * m_trigoCache.cellSizeOnePixelToUnit);
         updateCache();
     }
 
@@ -297,7 +358,12 @@ public:
     void setCellSizeUnit(QString unit) {
         m_cellSize = convertFromUnitToUnit(m_cellSize, m_cellSizeUnit, unit);
         m_cellSizeUnit = unit;
+        updateCacheOnePixelCellSize();
         updateCache();
+    }
+
+    qreal cellSizeOnePixelToUnit() const {
+        return m_trigoCache.cellSizeOnePixelToUnit;
     }
 
     GridType gridType() const {
@@ -305,6 +371,7 @@ public:
     }
     void setGridType(GridType type) {
         m_gridType = type;
+        updateCache();
     }
 
     bool offsetAspectLocked() const {
@@ -432,6 +499,10 @@ private:
     void setDocument(KisDocument *document);
     // document must update grid is resolution has been modified; then need to call updateCache()
     void updateCache();
+    void updateCacheOnePixelCellSpacing();
+    void updateCacheOnePixelCellSize();
+    void updateCacheOnePixelSpacing();
+    void updateCacheOnePixelOffset();
 
 private:
     void updatePenStyle(QPen *pen, QColor color, LineTypeInternal type);

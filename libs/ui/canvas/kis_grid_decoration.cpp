@@ -188,10 +188,10 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
         x2++;
         y2++;
 
-        int offset = 0;
-        int offsetY = 0;
+        qreal offsetX = 0;
+        qreal offsetY = 0;
         if (m_d->config.offsetActive()) {
-            offset = trigoCache.offsetPx.x();
+            offsetX = trigoCache.offsetPx.x();
             offsetY = trigoCache.offsetPx.y();
         }
 
@@ -215,11 +215,11 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
                 gc.setRenderHints(QPainter::Antialiasing, false);
             }
 
-            qreal counter = qFloor((-(offset + offsetY)) / correctedAngleSpacing);
+            qreal counter = qFloor((-(offsetX + offsetY)) / correctedAngleSpacing);
 
             while (finalY < bottomRightOfImageY) {
 
-                const qreal w = (counter * correctedAngleSpacing) + offsetY + offset;
+                const qreal w = (counter * correctedAngleSpacing) + offsetY + offsetX;
                 gc.setPen(mainPen);
 
                 // calculate where the ending point will be based off the angle
@@ -264,11 +264,11 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             const qreal yLeftFirst = qCeil(yHigher / correctedAngleSpacing) * correctedAngleSpacing;
             const qreal additionalOffset = yLeftFirst - yHigher;
             qreal finalY = 0.0;
-            qreal counter = qFloor((-(offsetY - offset)) / correctedAngleSpacing);
+            qreal counter = qFloor((-(offsetY - offsetX)) / correctedAngleSpacing);
 
             while (finalY < bottomLeftOfImageY) {
 
-                const qreal w = (counter * correctedAngleSpacing) + offsetY - offset + additionalOffset;
+                const qreal w = (counter * correctedAngleSpacing) + offsetY - offsetX + additionalOffset;
                 gc.setPen(mainPen);
 
                 // calculate where the ending point will be based off the angle
@@ -333,13 +333,13 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
         QRectF trueImageRect = converter->imageRectInImagePixels();
         trueImageRect.getCoords(&x1, &y1, &xRight, &yBottom);
 
-        // compensate the fact the getCoordt returns off-by-one pixel
+        // compensate the fact the getCoords returns off-by-one pixel
         // at the bottom right of the rect.
-        xRight++;
+        //xRight++;  // --> when set, there's a weird offset for isometric grid (not centered)
         yBottom++;
 
-        int offsetX = 0;
-        int offsetY = 0;
+        qreal offsetX = 0;
+        qreal offsetY = 0;
         if (m_d->config.offsetActive()) {
             offsetX = trigoCache.correctedAngleRightOffsetX;
             offsetY = trigoCache.offsetPx.y();
@@ -363,7 +363,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             const qreal yLower = 0.0;
             const qreal yHigher = yLower - length2;
 
-            const qreal yLeftFirst = qCeil(yHigher / trigoCache.correctedAngleLeftCellSize) * trigoCache.correctedAngleLeftCellSize;
+            const qreal yLeftFirst = (yHigher / trigoCache.correctedAngleLeftCellSize) * trigoCache.correctedAngleLeftCellSize;
             const qreal additionalOffset = yLeftFirst - yHigher;
 
             qreal finalY = 0.0;
@@ -400,7 +400,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             const qreal yLower = 0.0;
             const qreal yHigher = yLower - length2;
 
-            const qreal yLeftFirst = qCeil(yHigher / trigoCache.correctedAngleRightCellSize) * trigoCache.correctedAngleRightCellSize;
+            const qreal yLeftFirst = (yHigher / trigoCache.correctedAngleRightCellSize) * trigoCache.correctedAngleRightCellSize;
             const qreal additionalOffset = yLeftFirst - yHigher;
 
             qreal finalY = 0.0;

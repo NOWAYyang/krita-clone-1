@@ -74,6 +74,8 @@ private:
     void gridOffsetUnitChanged(const int index);
     void gridSpacingUnitChanged(const int index);
 
+    void updateUiOffsetMinMax();
+
 private:
     Ui::GridConfigWidget *ui;
 
