@@ -122,8 +122,6 @@ bool KisGridConfig::loadDynamicDataFromXml(const QDomElement &gridElement)
     bool hasSpacingUnit = false;
     bool hasOffsetUnit = false;
 
-    setMassUpdate(true);
-
     result &= KisDomUtils::loadValue(gridElement, "gridType", (int*)(&m_gridType));
 
     // following variables may not be present in older files; do not update result variable
@@ -208,8 +206,6 @@ bool KisGridConfig::loadDynamicDataFromXml(const QDomElement &gridElement)
     updatePenStyle(&m_penMain, m_colorMain, m_lineTypeMain);
     updatePenStyle(&m_penSubdivision, m_colorSubdivision, m_lineTypeSubdivision);
     updatePenStyle(&m_penVertical, m_colorIsoVertical, m_lineTypeIsoVertical);
-
-    setMassUpdate(false);
 
     return result;
 }
@@ -329,7 +325,7 @@ qreal KisGridConfig::convertFromUnitToUnit(qreal value, const QString fromUnit, 
     return KoUnit::convertFromUnitToUnit(value, KoUnit::fromSymbol(fromUnit), KoUnit::fromSymbol(toUnit), factor);
 }
 
-void KisGridConfig::updateCacheOnePixelCellSize()
+void KisGridConfig::updateCache()
 {
     // calculate minimum value in unit for 1 pixel
     if (m_cellSizeUnit == "px") {
@@ -337,50 +333,21 @@ void KisGridConfig::updateCacheOnePixelCellSize()
     } else {
         m_trigoCache.cellSizeOnePixelToUnit = convertFromUnitToUnit(1.0, "px", m_cellSizeUnit);
     }
-}
-
-void KisGridConfig::updateCacheOnePixelCellSpacing()
-{
-    // calculate minimum value in unit for 1 pixel
     if (m_cellSpacingUnit == "px") {
         m_trigoCache.cellSpacingOnePixelToUnit = 1.0;
     } else {
         m_trigoCache.cellSpacingOnePixelToUnit = convertFromUnitToUnit(1.0, "px", m_cellSpacingUnit);
     }
-}
-
-void KisGridConfig::updateCacheOnePixelSpacing()
-{
-    // calculate minimum value in unit for 1 pixel
     if (m_spacingUnit == "px") {
         m_trigoCache.spacingOnePixelToUnit = 1.0;
     } else {
         m_trigoCache.spacingOnePixelToUnit = convertFromUnitToUnit(1.0, "px", m_spacingUnit);
     }
-}
-
-void KisGridConfig::updateCacheOnePixelOffset()
-{
-    // calculate minimum value in unit for 1 pixel
     if (m_offsetUnit == "px") {
         m_trigoCache.offsetOnePixelToUnit = 1.0;
     } else {
         m_trigoCache.offsetOnePixelToUnit = convertFromUnitToUnit(1.0, "px", m_offsetUnit);
     }
-}
-
-void KisGridConfig::updateCache()
-{
-    if (m_massUpdate == true) {
-        // a massive update is ongoing, do not recalculate everything for nothing
-        return;
-    }
-
-    updateCacheOnePixelCellSpacing();
-    updateCacheOnePixelCellSize();
-    updateCacheOnePixelSpacing();
-    updateCacheOnePixelOffset();
-
     // Here some variable needed to render grid that can be calculated when grid settings in done, instead
     // of doing recalculation on every canvas refresh
     const qreal cosAngleRight = qCos(qDegreesToRadians(m_angleRight));
@@ -427,9 +394,5 @@ void KisGridConfig::setDocument(KisDocument *document)
     // note: call method with 0 value -> setDocument(0) to unset document
     //       is made automatically when KisDocument is destroyed
     m_document = document;
-    updateCacheOnePixelCellSpacing();
-    updateCacheOnePixelCellSize();
-    updateCacheOnePixelSpacing();
-    updateCacheOnePixelOffset();
     updateCache();
 }

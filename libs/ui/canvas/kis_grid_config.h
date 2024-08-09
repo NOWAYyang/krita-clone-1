@@ -109,7 +109,6 @@ public:
           m_penSubdivision(QPen()),
           m_penVertical(QPen()),
           m_unitPx(KoUnit::fromSymbol("px")),
-          m_massUpdate(false),
           m_document(0) // by default no document
     {
         loadStaticData();
@@ -223,7 +222,6 @@ public:
         m_offset = QPointF(convertFromUnitToUnit(m_offset.x(), m_offsetUnit, unit),
                            convertFromUnitToUnit(m_offset.y(), m_offsetUnit, unit));
         m_offsetUnit = unit;
-        updateCacheOnePixelOffset();
         updateCache();
     }
 
@@ -253,7 +251,6 @@ public:
         m_spacing = QPointF(convertFromUnitToUnit(m_spacing.x(), m_spacingUnit, unit),
                             convertFromUnitToUnit(m_spacing.y(), m_spacingUnit, unit));
         m_spacingUnit = unit;
-        updateCacheOnePixelSpacing();
         updateCache();
     }
 
@@ -332,7 +329,6 @@ public:
     void setCellSpacingUnit(QString unit) {
         m_cellSpacing = convertFromUnitToUnit(m_cellSpacing, m_cellSpacingUnit, unit);
         m_cellSpacingUnit = unit;
-        updateCacheOnePixelCellSpacing();
         updateCache();
     }
 
@@ -358,7 +354,6 @@ public:
     void setCellSizeUnit(QString unit) {
         m_cellSize = convertFromUnitToUnit(m_cellSize, m_cellSizeUnit, unit);
         m_cellSizeUnit = unit;
-        updateCacheOnePixelCellSize();
         updateCache();
     }
 
@@ -482,16 +477,6 @@ public:
     qreal convertFromUnitToPx(qreal value, const QString fromUnit) const;
     qreal convertFromUnitToUnit(qreal value, const QString fromUnit, const QString toUnit) const;
 
-    void setMassUpdate(const bool mode) {
-        if (m_massUpdate == mode) {
-            return;
-        }
-        m_massUpdate = mode;
-        if (!m_massUpdate) {
-            updateCache();
-        }
-    }
-
 private:
     friend class KisDocument;
 
@@ -499,10 +484,6 @@ private:
     void setDocument(KisDocument *document);
     // document must update grid is resolution has been modified; then need to call updateCache()
     void updateCache();
-    void updateCacheOnePixelCellSpacing();
-    void updateCacheOnePixelCellSize();
-    void updateCacheOnePixelSpacing();
-    void updateCacheOnePixelOffset();
 
 private:
     void updatePenStyle(QPen *pen, QColor color, LineTypeInternal type);
@@ -552,8 +533,6 @@ private:
     TrigoCache m_trigoCache;
 
     KoUnit m_unitPx;
-
-    bool m_massUpdate;
 
     // document linked to grid; used for conversion related to resolution (mm <--> px for example)
     // note: if no document is provided, active document if any will be used

@@ -521,8 +521,6 @@ KisGridConfig GridConfigWidget::fetchGuiGridConfig() const
 {
     KisGridConfig config;
 
-    config.setMassUpdate(true);
-
     config.setGridType(KisGridConfig::GridType(ui->gridTypeCombobox->currentIndex()));
 
     config.setShowGrid(ui->chkShowGrid->isChecked());
@@ -552,6 +550,10 @@ KisGridConfig GridConfigWidget::fetchGuiGridConfig() const
     config.setSpacingAspectLocked(ui->spacingAspectButton->keepAspectRatio());
     config.setAngleAspectLocked(ui->angleAspectButton->keepAspectRatio());
 
+    // need to be set after type & space/cell size
+    config.setOffsetUnit(m_d->unitManagerOffsetX->getApparentUnitSymbol());
+    config.setOffset(QPointF(ui->xOffset->value(), ui->yOffset->value()));
+
     config.setLineTypeMain(KisGridConfig::LineTypeInternal(ui->selectMainStyle->currentIndex()));
     config.setLineTypeSubdivision(KisGridConfig::LineTypeInternal(ui->selectSubdivisionStyle->currentIndex()));
     config.setLineTypeVertical(KisGridConfig::LineTypeInternal(ui->selectVerticalStyle->currentIndex()));
@@ -559,11 +561,6 @@ KisGridConfig GridConfigWidget::fetchGuiGridConfig() const
     config.setColorMain(ui->colorMain->color());
     config.setColorSubdivision(ui->colorSubdivision->color());
     config.setColorVertical(ui->colorVertical->color());
-
-    config.setMassUpdate(false);
-
-    config.setOffsetUnit(m_d->unitManagerOffsetX->getApparentUnitSymbol());
-    config.setOffset(QPointF(ui->xOffset->value(), ui->yOffset->value()));
 
     return config;
 }
