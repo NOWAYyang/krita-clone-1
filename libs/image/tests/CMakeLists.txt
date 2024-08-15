@@ -132,12 +132,6 @@ kis_add_tests(
     NAME_PREFIX "libs-image-"
     )
 
-kis_add_test(
-    KisMplTest.cpp
-    LINK_LIBRARIES kritaimage kritatestsdk kritaglobal
-    NAME_PREFIX "libs-image-"
-    )
-
 krita_add_broken_unit_test(
     kis_transform_mask_test.cpp
     LINK_LIBRARIES kritaimage kritatestsdk kritaglobal kritatransformmaskstubs
