@@ -1,0 +1,9 @@
+{
+    "Id": "Unit Converter Docker",
+    "Type": "Service",
+    "X-KDE-Library": "kritaunitconverterdocker",
+    "X-KDE-ServiceTypes": [
+        "Krita/Dock"
+    ],
+    "X-Krita-Version": "28"
+}

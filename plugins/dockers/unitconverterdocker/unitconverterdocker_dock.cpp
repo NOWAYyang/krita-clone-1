@@ -1,0 +1,63 @@
+/*
+ *  SPDX-FileCopyrightText: 2024 Grum999 <grum999@grum.fr>
+ *
+ *  SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+#include "unitconverterdocker_dock.h"
+#include <klocalizedstring.h>
+
+#include "kis_canvas2.h"
+#include <KisViewManager.h>
+#include "unitconverter_docker_widget.h"
+
+#include <KoToolProxy.h>
+#include <KoShapeManager.h>
+
+
+UnitConverterDockerDock::UnitConverterDockerDock( )
+    : QDockWidget(i18n("Unit Converter"))
+    , m_canvas(0)
+{
+    m_configWidget = new UnitConverterDockerWidget(this);
+    setWidget(m_configWidget);
+    setEnabled(m_canvas);
+}
+
+UnitConverterDockerDock::~UnitConverterDockerDock()
+{
+}
+
+void UnitConverterDockerDock::setCanvas(KoCanvasBase * canvas)
+{
+    if(canvas && m_canvas == canvas)
+        return;
+
+    if (m_canvas) {
+        m_canvasConnections.clear();
+        m_canvas->disconnectCanvasObserver(this);
+        m_canvas->image()->disconnect(this);
+    }
+
+    m_canvas = canvas ? dynamic_cast<KisCanvas2*>(canvas) : 0;
+    setEnabled(m_canvas);
+
+    if (m_canvas && m_canvas->image()) {
+        m_canvas->image();
+
+        m_canvasConnections.addUniqueConnection(m_canvas->image(),
+                                                SIGNAL(sigResolutionChanged(double, double)),
+                                                m_configWidget,
+                                                SLOT(updateUI()));
+        m_canvasConnections.addUniqueConnection(m_canvas->image(),
+                                                SIGNAL(sigSizeChanged(QPointF, QPointF)),
+                                                m_configWidget,
+                                                SLOT(updateUI()));
+        m_configWidget->updateUI();
+    }
+}
+
+void UnitConverterDockerDock::unsetCanvas()
+{
+    setCanvas(0);
+}

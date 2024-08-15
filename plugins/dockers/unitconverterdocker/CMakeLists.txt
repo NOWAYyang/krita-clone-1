@@ -1,0 +1,8 @@
+set(KRITA_UNITCONVERTERDOCKER_SOURCES unitconverterdocker.cpp unitconverterdocker_dock.cpp unitconverter_docker_widget.cpp)
+ki18n_wrap_ui(KRITA_UNITCONVERTERDOCKER_SOURCES
+    unitconverter_docker_widget.ui
+)
+
+kis_add_library(kritaunitconverterdocker MODULE ${KRITA_UNITCONVERTERDOCKER_SOURCES})
+target_link_libraries(kritaunitconverterdocker kritaui)
+install(TARGETS kritaunitconverterdocker  DESTINATION ${KRITA_PLUGIN_INSTALL_DIR})
