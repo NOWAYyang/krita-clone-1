@@ -7,11 +7,9 @@
 #ifndef VISUAL_LENGTH_WIDGET_H
 #define VISUAL_LENGTH_WIDGET_H
 
-#include "kritawidgets_export.h"
-
 #include <QWidget>
 
-class KRITAWIDGETS_EXPORT VisualLengthWidget : public QWidget
+class VisualLengthWidget : public QWidget
 {
 Q_OBJECT
 public:

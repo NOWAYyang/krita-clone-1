@@ -7,11 +7,9 @@
 #ifndef VISUAL_ANGLE_WIDGET_H
 #define VISUAL_ANGLE_WIDGET_H
 
-#include "kritawidgets_export.h"
-
 #include <QWidget>
 
-class KRITAWIDGETS_EXPORT VisualAngleWidget : public QWidget
+class VisualAngleWidget : public QWidget
 {
 Q_OBJECT
 public:
