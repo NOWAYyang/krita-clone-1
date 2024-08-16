@@ -33,6 +33,35 @@
        </property>
       </widget>
      </item>
+     <item row="3" column="0" colspan="4">
+      <widget class="QToolButton" name="tbExpandConvertLength">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>11</pointsize>
+         <weight>75</weight>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="text">
+        <string>Convert length</string>
+       </property>
+       <property name="toolButtonStyle">
+        <enum>Qt::ToolButtonTextBesideIcon</enum>
+       </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
+       <property name="arrowType">
+        <enum>Qt::RightArrow</enum>
+       </property>
+      </widget>
+     </item>
      <item row="5" column="1" colspan="2">
       <widget class="KisDoubleParseUnitSpinBox" name="measureLengthTo">
        <property name="readOnly">
@@ -71,8 +100,46 @@
      </item>
      <item row="5" column="0">
       <widget class="QLabel" name="lblConvL2">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>25</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
         <string>To</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="0" colspan="4">
+      <widget class="QToolButton" name="tbExpandDocProperties">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>11</pointsize>
+         <weight>75</weight>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="text">
+        <string>Document properties</string>
+       </property>
+       <property name="checkable">
+        <bool>false</bool>
+       </property>
+       <property name="toolButtonStyle">
+        <enum>Qt::ToolButtonTextBesideIcon</enum>
+       </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
+       <property name="arrowType">
+        <enum>Qt::RightArrow</enum>
        </property>
       </widget>
      </item>
@@ -109,7 +176,14 @@
       </widget>
      </item>
      <item row="5" column="3">
-      <widget class="QComboBox" name="measureLengthToUnit"/>
+      <widget class="QComboBox" name="measureLengthToUnit">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+         <horstretch>40</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+      </widget>
      </item>
      <item row="1" column="3">
       <widget class="KisDoubleParseUnitSpinBox" name="documentSizeHeight">
@@ -137,84 +211,12 @@
       </widget>
      </item>
      <item row="4" column="3">
-      <widget class="QComboBox" name="measureLengthFromUnit"/>
-     </item>
-     <item row="9" column="3">
-      <widget class="QComboBox" name="measureAngleToUnit"/>
-     </item>
-     <item row="2" column="0">
-      <widget class="QLabel" name="lblDocProp3">
-       <property name="text">
-        <string>Resolution</string>
-       </property>
-      </widget>
-     </item>
-     <item row="4" column="1" colspan="2">
-      <widget class="KisDoubleParseUnitSpinBox" name="measureLengthFrom"/>
-     </item>
-     <item row="8" column="1" colspan="2">
-      <widget class="KisDoubleParseUnitSpinBox" name="measureAngleFrom"/>
-     </item>
-     <item row="8" column="3">
-      <widget class="QComboBox" name="measureAngleFromUnit"/>
-     </item>
-     <item row="1" column="0">
-      <widget class="QLabel" name="lblDocProp1">
-       <property name="text">
-        <string>Size</string>
-       </property>
-      </widget>
-     </item>
-     <item row="4" column="0">
-      <widget class="QLabel" name="lblConvL1">
-       <property name="text">
-        <string>From</string>
-       </property>
-      </widget>
-     </item>
-     <item row="6" column="1" colspan="3">
-      <widget class="VisualLengthWidget" name="visualMeasureLengthTo" native="true">
-       <property name="minimumSize">
-        <size>
-         <width>0</width>
-         <height>24</height>
-        </size>
-       </property>
-      </widget>
-     </item>
-     <item row="8" column="0">
-      <widget class="QLabel" name="lblConvA1">
-       <property name="text">
-        <string>From</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="0" colspan="4">
-      <widget class="QToolButton" name="tbExpandConvertLength">
+      <widget class="QComboBox" name="measureLengthFromUnit">
        <property name="sizePolicy">
-        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-         <horstretch>0</horstretch>
+        <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+         <horstretch>40</horstretch>
          <verstretch>0</verstretch>
         </sizepolicy>
-       </property>
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-         <weight>75</weight>
-         <bold>true</bold>
-        </font>
-       </property>
-       <property name="text">
-        <string>Convert length</string>
-       </property>
-       <property name="toolButtonStyle">
-        <enum>Qt::ToolButtonTextBesideIcon</enum>
-       </property>
-       <property name="autoRaise">
-        <bool>true</bool>
-       </property>
-       <property name="arrowType">
-        <enum>Qt::RightArrow</enum>
        </property>
       </widget>
      </item>
@@ -247,35 +249,108 @@
        </property>
       </widget>
      </item>
-     <item row="0" column="0" colspan="4">
-      <widget class="QToolButton" name="tbExpandDocProperties">
+     <item row="9" column="3">
+      <widget class="QComboBox" name="measureAngleToUnit">
        <property name="sizePolicy">
-        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+        <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+         <horstretch>40</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="lblDocProp3">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>25</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>Resolution</string>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="1" colspan="2">
+      <widget class="KisDoubleParseUnitSpinBox" name="measureLengthFrom">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
          <horstretch>0</horstretch>
          <verstretch>0</verstretch>
         </sizepolicy>
        </property>
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-         <weight>75</weight>
-         <bold>true</bold>
-        </font>
+      </widget>
+     </item>
+     <item row="8" column="1" colspan="2">
+      <widget class="KisDoubleParseUnitSpinBox" name="measureAngleFrom"/>
+     </item>
+     <item row="8" column="3">
+      <widget class="QComboBox" name="measureAngleFromUnit">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+         <horstretch>40</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="lblDocProp1">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>25</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
        </property>
        <property name="text">
-        <string>Document properties</string>
+        <string>Size</string>
        </property>
-       <property name="checkable">
-        <bool>false</bool>
+      </widget>
+     </item>
+     <item row="4" column="0">
+      <widget class="QLabel" name="lblConvL1">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>25</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
        </property>
-       <property name="toolButtonStyle">
-        <enum>Qt::ToolButtonTextBesideIcon</enum>
+       <property name="text">
+        <string>From</string>
        </property>
-       <property name="autoRaise">
-        <bool>true</bool>
+      </widget>
+     </item>
+     <item row="6" column="1" colspan="3">
+      <widget class="VisualLengthWidget" name="visualMeasureLengthTo" native="true">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>24</height>
+        </size>
        </property>
-       <property name="arrowType">
-        <enum>Qt::RightArrow</enum>
+      </widget>
+     </item>
+     <item row="8" column="0">
+      <widget class="QLabel" name="lblConvA1">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>25</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>From</string>
+       </property>
+      </widget>
+     </item>
+     <item row="10" column="1" colspan="3">
+      <widget class="VisualAngleWidget" name="visualMeasureAngleTo" native="true">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>64</height>
+        </size>
        </property>
       </widget>
      </item>
@@ -306,6 +381,12 @@
    <class>VisualLengthWidget</class>
    <extends>QWidget</extends>
    <header>VisualLengthWidget.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>VisualAngleWidget</class>
+   <extends>QWidget</extends>
+   <header>VisualAngleWidget.h</header>
    <container>1</container>
   </customwidget>
  </customwidgets>

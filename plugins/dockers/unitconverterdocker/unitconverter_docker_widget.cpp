@@ -21,6 +21,7 @@
 #include "kis_zoom_manager.h"
 
 #include "VisualLengthWidget.h"
+#include "VisualAngleWidget.h"
 
 #include <QAction>
 #include <QToolButton>
@@ -223,7 +224,7 @@ void UnitConverterDockerWidget::expandConvertAngle(const bool visible)
     ui->measureAngleFromUnit->setVisible(visible);
     ui->measureAngleTo->setVisible(visible);
     ui->measureAngleToUnit->setVisible(visible);
-    //ui->visualMeasureLengthTo->setVisible(visible);
+    ui->visualMeasureAngleTo->setVisible(visible);
 
     if (visible) {
         ui->tbExpandConvertAngle->setArrowType(Qt::DownArrow);
@@ -303,7 +304,7 @@ void UnitConverterDockerWidget::updateMeasureLengthTo()
                                              m_d->unitManagerLengthFrom->getApparentUnitSymbol(),
                                              "px");
     ui->measureLengthTo->changeValue(lenghtTo);
-    pixmapMeasureLengthTo(lenghtToPx);
+    ui->visualMeasureLengthTo->setLength(lenghtToPx);
     saveDefaultValue();
 }
 
@@ -313,13 +314,20 @@ void UnitConverterDockerWidget::updateMeasureAngleTo()
                                           ui->measureAngleFrom->value(),
                                           m_d->unitManagerAngleFrom->getApparentUnitSymbol(),
                                           m_d->unitManagerAngleTo->getApparentUnitSymbol());
+    qreal angleToDeg = convertFromUnitToUnit(KisSpinBoxUnitManager::ANGLE,
+                                             ui->measureAngleFrom->value(),
+                                             m_d->unitManagerAngleFrom->getApparentUnitSymbol(),
+                                             "°");
     ui->measureAngleTo->changeValue(angleTo);
+    ui->visualMeasureAngleTo->setAngle(angleToDeg);
     saveDefaultValue();
 }
 
 qreal UnitConverterDockerWidget::convertFromUnitToUnit(int dim, qreal value, const QString fromUnit, const QString toUnit) const
 {
-    if (fromUnit == toUnit) {
+    if (fromUnit == toUnit && dim == KisSpinBoxUnitManager::LENGTH) {
+        // same length unit, no need to convert
+        // for angle unit, we do a conversion because we want to modulo angle to 360°
         return value;
     }
 
@@ -388,7 +396,3 @@ qreal UnitConverterDockerWidget::convertFromUnitToUnit(int dim, qreal value, con
     return 0;
 }
 
-void UnitConverterDockerWidget::pixmapMeasureLengthTo(const qreal length)
-{
-    ui->visualMeasureLengthTo->setLength(length);
-}

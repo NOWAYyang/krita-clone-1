@@ -50,8 +50,6 @@ private:
     void loadDefaultValue();
     void saveDefaultValue();
 
-    void pixmapMeasureLengthTo(const qreal length);
-
     void expandDocProperties(const bool visible);
     void expandConvertLength(const bool visible);
     void expandConvertAngle(const bool visible);
