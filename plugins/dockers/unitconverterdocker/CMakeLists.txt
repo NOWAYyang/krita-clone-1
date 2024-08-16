@@ -1,4 +1,4 @@
-set(KRITA_UNITCONVERTERDOCKER_SOURCES unitconverterdocker.cpp unitconverterdocker_dock.cpp unitconverter_docker_widget.cpp)
+set(KRITA_UNITCONVERTERDOCKER_SOURCES VisualLengthWidget.cpp unitconverterdocker.cpp unitconverterdocker_dock.cpp unitconverter_docker_widget.cpp)
 ki18n_wrap_ui(KRITA_UNITCONVERTERDOCKER_SOURCES
     unitconverter_docker_widget.ui
 )

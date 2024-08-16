@@ -10,6 +10,8 @@
 #include <QWidget>
 #include <QScopedPointer>
 
+#include <KoZoomMode.h>
+
 
 namespace Ui {
 class UnitConverterDockerWidget;
@@ -25,6 +27,7 @@ public:
 
 public Q_SLOTS:
     void updateUI();
+    void updateUIZoom(const KoZoomMode::Mode mode, const qreal zoom);
 
 private Q_SLOTS:
     void slotDocumentAsUnitChanged(const int index);
@@ -32,6 +35,10 @@ private Q_SLOTS:
     void slotLengthToUnitChanged(const int index);
     void slotAngleFromUnitChanged(const int index);
     void slotAngleToUnitChanged(const int index);
+
+    void slotExpandDocProperties();
+    void slotExpandConvertLength();
+    void slotExpandConvertAngle();
 
     void updateDocument();
     void updateMeasureLengthTo();
@@ -42,6 +49,12 @@ private:
 
     void loadDefaultValue();
     void saveDefaultValue();
+
+    void pixmapMeasureLengthTo(const qreal length);
+
+    void expandDocProperties(const bool visible);
+    void expandConvertLength(const bool visible);
+    void expandConvertAngle(const bool visible);
 
 private:
     QScopedPointer<Ui::UnitConverterDockerWidget> ui;

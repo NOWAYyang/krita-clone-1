@@ -8,11 +8,12 @@
 #include <klocalizedstring.h>
 
 #include "kis_canvas2.h"
-#include <KisViewManager.h>
+#include "kis_zoom_manager.h"
 #include "unitconverter_docker_widget.h"
 
 #include <KoToolProxy.h>
 #include <KoShapeManager.h>
+#include <KoZoomMode.h>
 
 
 UnitConverterDockerDock::UnitConverterDockerDock( )
@@ -53,6 +54,11 @@ void UnitConverterDockerDock::setCanvas(KoCanvasBase * canvas)
                                                 SIGNAL(sigSizeChanged(QPointF, QPointF)),
                                                 m_configWidget,
                                                 SLOT(updateUI()));
+        m_canvasConnections.addUniqueConnection(m_canvas->imageView()->zoomManager()->zoomController(),
+                                                SIGNAL(zoomChanged(KoZoomMode::Mode, qreal)),
+                                                m_configWidget,
+                                                SLOT(updateUIZoom(KoZoomMode::Mode, qreal)));
+
         m_configWidget->updateUI();
     }
 }

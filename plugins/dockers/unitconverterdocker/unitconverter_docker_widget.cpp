@@ -13,12 +13,14 @@
 #include "KisPart.h"
 #include "KisMainWindow.h"
 #include "KisDocument.h"
+#include "KisView.h"
 #include "KoUnit.h"
 
 #include "kis_double_parse_unit_spin_box.h"
 #include "kis_document_aware_spin_box_unit_manager.h"
+#include "kis_zoom_manager.h"
 
-
+#include "VisualLengthWidget.h"
 
 #include <QAction>
 #include <QToolButton>
@@ -56,6 +58,10 @@ UnitConverterDockerWidget::UnitConverterDockerWidget(QWidget *parent) :
 
     ui->setupUi(this);
 
+    connect(ui->tbExpandDocProperties, SIGNAL(clicked(bool)), this, SLOT(slotExpandDocProperties()));
+    connect(ui->tbExpandConvertLength, SIGNAL(clicked(bool)), this, SLOT(slotExpandConvertLength()));
+    connect(ui->tbExpandConvertAngle, SIGNAL(clicked(bool)), this, SLOT(slotExpandConvertAngle()));
+
     ui->documentSizeWidth->setUnitManager(m_d->unitManagerDocument);
     ui->documentSizeWidth->setDisplayUnit(false);
     ui->documentSizeWidth->setReturnUnit("px");
@@ -91,7 +97,6 @@ UnitConverterDockerWidget::UnitConverterDockerWidget(QWidget *parent) :
 
     ui->measureAngleFrom->setUnitManager(m_d->unitManagerAngleFrom);
     ui->measureAngleFrom->setDisplayUnit(false);
-    ui->measureAngleFrom->setMinMaxStep(-360.0, 360.0, 1.0);
 
     ui->measureAngleFromUnit->setModel(m_d->unitManagerAngleFrom);
     ui->measureAngleFromUnit->setCurrentIndex(m_d->unitManagerAngleFrom->getApparentUnitId());
@@ -129,6 +134,10 @@ void UnitConverterDockerWidget::loadDefaultValue()
     m_d->unitManagerAngleTo->setApparentUnitFromSymbol(grp.readEntry("angleToUnit", "rad"));
     ui->measureLengthFrom->setValue(grp.readEntry("lengthFrom", 0));
     ui->measureAngleFrom->setValue(grp.readEntry("angleFrom", 0));
+
+    expandDocProperties(grp.readEntry("documentPropertiesVisible", true));
+    expandConvertLength(grp.readEntry("convertLengthVisible", true));
+    expandConvertAngle(grp.readEntry("convertAngleVisible", true));
 }
 
 void UnitConverterDockerWidget::saveDefaultValue()
@@ -147,7 +156,84 @@ void UnitConverterDockerWidget::saveDefaultValue()
     grp.writeEntry("angleFrom", ui->measureAngleFrom->value());
     grp.writeEntry("angleFromUnit", m_d->unitManagerAngleFrom->getApparentUnitSymbol());
     grp.writeEntry("angleToUnit", m_d->unitManagerAngleTo->getApparentUnitSymbol());
+
+    grp.writeEntry("documentPropertiesVisible", ui->lblDocProp1->isVisible());
+    grp.writeEntry("convertLengthVisible", ui->lblConvL1->isVisible());
+    grp.writeEntry("convertAngleVisible", ui->lblConvA1->isVisible());
 }
+
+void UnitConverterDockerWidget::slotExpandDocProperties()
+{
+    expandDocProperties(!ui->lblDocProp1->isVisible());
+}
+
+void UnitConverterDockerWidget::slotExpandConvertLength()
+{
+    expandConvertLength(!ui->lblConvL1->isVisible());
+}
+
+void UnitConverterDockerWidget::slotExpandConvertAngle()
+{
+    expandConvertAngle(!ui->lblConvA1->isVisible());
+}
+
+void UnitConverterDockerWidget::expandDocProperties(const bool visible)
+{
+    ui->lblDocProp1->setVisible(visible);
+    ui->lblDocProp2->setVisible(visible);
+    ui->lblDocProp3->setVisible(visible);
+    ui->documentSizeWidth->setVisible(visible);
+    ui->documentSizeHeight->setVisible(visible);
+    ui->documentResolution->setVisible(visible);
+    ui->documentSizeAsUnit->setVisible(visible);
+
+    if (visible) {
+        ui->tbExpandDocProperties->setArrowType(Qt::DownArrow);
+    } else {
+        ui->tbExpandDocProperties->setArrowType(Qt::RightArrow);
+    }
+
+    saveDefaultValue();
+}
+
+void UnitConverterDockerWidget::expandConvertLength(const bool visible)
+{
+    ui->lblConvL1->setVisible(visible);
+    ui->lblConvL2->setVisible(visible);
+    ui->measureLengthFrom->setVisible(visible);
+    ui->measureLengthFromUnit->setVisible(visible);
+    ui->measureLengthTo->setVisible(visible);
+    ui->measureLengthToUnit->setVisible(visible);
+    ui->visualMeasureLengthTo->setVisible(visible);
+
+    if (visible) {
+        ui->tbExpandConvertLength->setArrowType(Qt::DownArrow);
+    } else {
+        ui->tbExpandConvertLength->setArrowType(Qt::RightArrow);
+    }
+
+    saveDefaultValue();
+}
+
+void UnitConverterDockerWidget::expandConvertAngle(const bool visible)
+{
+    ui->lblConvA1->setVisible(visible);
+    ui->lblConvA2->setVisible(visible);
+    ui->measureAngleFrom->setVisible(visible);
+    ui->measureAngleFromUnit->setVisible(visible);
+    ui->measureAngleTo->setVisible(visible);
+    ui->measureAngleToUnit->setVisible(visible);
+    //ui->visualMeasureLengthTo->setVisible(visible);
+
+    if (visible) {
+        ui->tbExpandConvertAngle->setArrowType(Qt::DownArrow);
+    } else {
+        ui->tbExpandConvertAngle->setArrowType(Qt::RightArrow);
+    }
+
+    saveDefaultValue();
+}
+
 
 void UnitConverterDockerWidget::slotDocumentAsUnitChanged(const int index)
 {
@@ -189,6 +275,13 @@ void UnitConverterDockerWidget::updateUI()
     updateMeasureLengthTo();
 }
 
+void UnitConverterDockerWidget::updateUIZoom(const KoZoomMode::Mode mode, const qreal zoom)
+{
+    //qDebug() << "updateUIZoom(const qreal zoom)" << mode << zoom;
+    ui->visualMeasureLengthTo->setZoom(zoom);
+}
+
+
 void UnitConverterDockerWidget::updateDocument()
 {
     if (KisPart::instance()->currentMainwindow() && KisPart::instance()->currentMainwindow()->activeView()) {
@@ -205,7 +298,12 @@ void UnitConverterDockerWidget::updateMeasureLengthTo()
                                            ui->measureLengthFrom->value(),
                                            m_d->unitManagerLengthFrom->getApparentUnitSymbol(),
                                            m_d->unitManagerLengthTo->getApparentUnitSymbol());
+    qreal lenghtToPx = convertFromUnitToUnit(KisSpinBoxUnitManager::LENGTH,
+                                             ui->measureLengthFrom->value(),
+                                             m_d->unitManagerLengthFrom->getApparentUnitSymbol(),
+                                             "px");
     ui->measureLengthTo->changeValue(lenghtTo);
+    pixmapMeasureLengthTo(lenghtToPx);
     saveDefaultValue();
 }
 
@@ -290,3 +388,7 @@ qreal UnitConverterDockerWidget::convertFromUnitToUnit(int dim, qreal value, con
     return 0;
 }
 
+void UnitConverterDockerWidget::pixmapMeasureLengthTo(const qreal length)
+{
+    ui->visualMeasureLengthTo->setLength(length);
+}

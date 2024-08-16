@@ -1,0 +1,114 @@
+/*
+ * SPDX-FileCopyrightText: 2022 Alvin Wong <alvin@alvinhc.com>
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+#include "VisualLengthWidget.h"
+
+#include <QPainter>
+#include <QPaintEvent>
+
+#define RULER_HEIGHT 4.0
+#define RULER_TICK_BIG 10.0
+#define RULER_TICK_MEDIUM 5.0
+#define RULER_TICK_SMALL 1.5
+#define RULER_TICK_MINSPACE 4
+
+VisualLengthWidget::VisualLengthWidget(QWidget* parent)
+  : QWidget(parent)
+{
+}
+
+VisualLengthWidget::~VisualLengthWidget()
+{
+}
+
+void VisualLengthWidget::setLength(const qreal value)
+{
+    if (length != value) {
+        length = value;
+        update();
+    }
+}
+
+void VisualLengthWidget::setZoom(const qreal value)
+{
+    if (zoom != value) {
+        zoom = value;
+        update();
+    }
+}
+
+void VisualLengthWidget::paintRuler(QPainter &painter, const QRectF rect, const qreal scale)
+{
+    QRectF realRect(rect);
+
+    if (scale != 0) {
+        realRect.setWidth(rect.width() * scale);
+    }
+
+    QRectF tooLargeRect(devicePixelRatioF() * painter.viewport().width(), realRect.top(), 0, realRect.height());
+
+    // draw ruler base
+    painter.fillRect(realRect, painter.brush());
+    // draw begin tick
+    painter.drawLine(QPointF(realRect.left(), realRect.top() - RULER_TICK_BIG), QPointF(realRect.left(), realRect.bottom() - 1));
+    // draw end tick
+    painter.drawLine(QPointF(realRect.right(), realRect.top() - RULER_TICK_BIG), QPointF(realRect.right(), realRect.bottom() - 1));
+
+    // draw intermediary mid ticks (half size)
+    qreal tickStep = realRect.width()/10;
+    qreal tickX = tickStep;
+    bool allowTooLargeRectUpdate = true;
+    if (tickX >= RULER_TICK_MINSPACE) {
+        for (int tickNumber = 1; tickNumber < 10; tickNumber++) {
+            if (tickNumber == 5) {
+                painter.drawLine(QPointF(tickX, realRect.top() - RULER_TICK_MEDIUM), QPointF(tickX, realRect.bottom() - 1));
+            } else {
+                painter.drawLine(QPointF(tickX, realRect.top() - RULER_TICK_SMALL), QPointF(tickX, realRect.bottom() - 1));
+            }
+
+            if (allowTooLargeRectUpdate && (tickX + tickStep) > tooLargeRect.right()) {
+                tooLargeRect.setLeft(tickX);
+                allowTooLargeRectUpdate = false;
+            }
+
+            tickX += tickStep;
+        }
+    } else {
+        tickX = realRect.width()/2;
+        if (tickX >= RULER_TICK_MINSPACE) {
+            painter.drawLine(QPointF(tickX, realRect.top() - RULER_TICK_MEDIUM), QPointF(tickX, realRect.bottom() - 1));
+        }
+    }
+
+    if (realRect.width() > tooLargeRect.right()) {
+        painter.eraseRect(tooLargeRect);
+        painter.fillRect(tooLargeRect, QBrush(painter.brush().color(), Qt::Dense6Pattern));
+    }
+}
+
+void VisualLengthWidget::paintEvent(QPaintEvent* event)
+{
+    QColor ruleColor(palette().color(foregroundRole()));
+    QPen pen(ruleColor, 1.5);
+    QBrush brush(ruleColor);
+    QRectF ruleRect(0.0, (height()/2 - RULER_HEIGHT), length, RULER_HEIGHT);
+
+    QPainter painter(this);
+    qreal dpr = 1/devicePixelRatioF();
+
+    painter.setRenderHints(QPainter::Antialiasing, true);
+    painter.setPen(pen);
+    painter.setBrush(brush);
+    painter.scale(dpr, dpr);
+
+    // screen size
+    paintRuler(painter, ruleRect, 1.0);
+    // scaled size (match current zoom)
+    painter.translate(0, height());
+    painter.scale(1.0, -1.0);
+    paintRuler(painter, ruleRect, zoom);
+}
+
