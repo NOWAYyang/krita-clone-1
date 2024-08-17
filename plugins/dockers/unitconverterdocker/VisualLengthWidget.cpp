@@ -24,10 +24,11 @@ VisualLengthWidget::~VisualLengthWidget()
 {
 }
 
-void VisualLengthWidget::setLength(const qreal value)
+void VisualLengthWidget::setLength(const qreal valuePx, const qreal valueIn)
 {
-    if (length != value) {
-        length = value;
+    if (lengthPx != valuePx || lengthIn != valueIn) {
+        lengthPx = valuePx;
+        lengthIn = valueIn;
         update();
     }
 }
@@ -39,6 +40,15 @@ void VisualLengthWidget::setZoom(const qreal value)
         update();
     }
 }
+
+void VisualLengthWidget::setZoomMappingPrint(const bool value)
+{
+    if (zoomMappingPrint != value) {
+        zoomMappingPrint = value;
+        update();
+    }
+}
+
 
 void VisualLengthWidget::paintRuler(QPainter &painter, const QRectF rect, const qreal scale)
 {
@@ -94,14 +104,24 @@ void VisualLengthWidget::paintEvent(QPaintEvent* event)
     QColor ruleColor(palette().color(foregroundRole()));
     QPen pen(ruleColor, 1.5);
     QBrush brush(ruleColor);
-    QRectF ruleRect(0.0, (height()/2 - RULER_HEIGHT), length, RULER_HEIGHT);
+    QRectF ruleRect(0.0, (height()/2 - RULER_HEIGHT), lengthPx, RULER_HEIGHT);
 
     QPainter painter(this);
     qreal dpr = 1/devicePixelRatioF();
+    qreal scaled = zoom;
+
+    if (zoomMappingPrint) {
+        if (lengthPx != 0) {
+            // scaled takes in account zoom level + mapping mode + QT_ZOOM_FACTOR
+            // (at 100%, one inch is one inch on screen)
+            scaled = devicePixelRatioF() * zoom * (lengthIn * physicalDpiX()) / lengthPx;
+        }
+    }
 
     painter.setRenderHints(QPainter::Antialiasing, true);
     painter.setPen(pen);
     painter.setBrush(brush);
+    // we want to have 1pixel to be on pixel on screen, whatever the QT_ZOOM_FACTOR is
     painter.scale(dpr, dpr);
 
     // screen size
@@ -109,6 +129,6 @@ void VisualLengthWidget::paintEvent(QPaintEvent* event)
     // scaled size (match current zoom)
     painter.translate(0, height());
     painter.scale(1.0, -1.0);
-    paintRuler(painter, ruleRect, zoom);
+    paintRuler(painter, ruleRect, scaled);
 }
 

@@ -16,8 +16,9 @@ public:
     VisualLengthWidget(QWidget* parent);
     ~VisualLengthWidget() override;
 
-    void setLength(const qreal value);
+    void setLength(const qreal valuePx, const qreal valueIn);
     void setZoom(const qreal value);
+    void setZoomMappingPrint(const bool value);
 
 protected:
     /// reimplemented
@@ -25,8 +26,10 @@ protected:
 
 private:
     void paintRuler(QPainter &painter, const QRectF rect, const qreal scale);
-    qreal length{0};
+    qreal lengthPx{0};
+    qreal lengthIn{0};
     qreal zoom{1.0};
+    bool zoomMappingPrint{false};
 };
 
 

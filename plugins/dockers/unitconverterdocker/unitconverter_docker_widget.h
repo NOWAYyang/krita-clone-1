@@ -27,7 +27,8 @@ public:
 
 public Q_SLOTS:
     void updateUI();
-    void updateUIZoom(const KoZoomMode::Mode mode, const qreal zoom);
+    void updateUIZoomValue(const KoZoomMode::Mode mode, const qreal zoom);
+    void updateUIZoomMappingMode(const bool status);
 
 private Q_SLOTS:
     void slotDocumentAsUnitChanged(const int index);

@@ -57,7 +57,11 @@ void UnitConverterDockerDock::setCanvas(KoCanvasBase * canvas)
         m_canvasConnections.addUniqueConnection(m_canvas->imageView()->zoomManager()->zoomController(),
                                                 SIGNAL(zoomChanged(KoZoomMode::Mode, qreal)),
                                                 m_configWidget,
-                                                SLOT(updateUIZoom(KoZoomMode::Mode, qreal)));
+                                                SLOT(updateUIZoomValue(KoZoomMode::Mode, qreal)));
+        m_canvasConnections.addUniqueConnection(m_canvas->imageView()->zoomManager()->zoomController(),
+                                                SIGNAL(canvasMappingModeChanged(bool)),
+                                                m_configWidget,
+                                                SLOT(updateUIZoomMappingMode(bool)));
 
         m_configWidget->updateUI();
     }

@@ -276,10 +276,14 @@ void UnitConverterDockerWidget::updateUI()
     updateMeasureLengthTo();
 }
 
-void UnitConverterDockerWidget::updateUIZoom(const KoZoomMode::Mode mode, const qreal zoom)
+void UnitConverterDockerWidget::updateUIZoomValue(const KoZoomMode::Mode mode, const qreal zoom)
 {
-    //qDebug() << "updateUIZoom(const qreal zoom)" << mode << zoom;
     ui->visualMeasureLengthTo->setZoom(zoom);
+}
+
+void UnitConverterDockerWidget::updateUIZoomMappingMode(const bool status)
+{
+    ui->visualMeasureLengthTo->setZoomMappingPrint(status);
 }
 
 
@@ -303,8 +307,12 @@ void UnitConverterDockerWidget::updateMeasureLengthTo()
                                              ui->measureLengthFrom->value(),
                                              m_d->unitManagerLengthFrom->getApparentUnitSymbol(),
                                              "px");
+    qreal lenghtToIn = convertFromUnitToUnit(KisSpinBoxUnitManager::LENGTH,
+                                             ui->measureLengthFrom->value(),
+                                             m_d->unitManagerLengthFrom->getApparentUnitSymbol(),
+                                             "in");
     ui->measureLengthTo->changeValue(lenghtTo);
-    ui->visualMeasureLengthTo->setLength(lenghtToPx);
+    ui->visualMeasureLengthTo->setLength(lenghtToPx, lenghtToIn);
     saveDefaultValue();
 }
 
