@@ -132,3 +132,16 @@ void VisualLengthWidget::paintEvent(QPaintEvent* event)
     paintRuler(painter, ruleRect, scaled);
 }
 
+void VisualLengthWidget::wheelEvent(QWheelEvent *event)
+{
+    int lengthFactor = 1;
+    if (event->angleDelta().y() < 0) {
+        lengthFactor = -1;
+    }
+
+    if (event->modifiers() && Qt::ControlModifier == Qt::ControlModifier) {
+        lengthFactor = lengthFactor * 10;
+    }
+
+    Q_EMIT lengthUpdate(lengthFactor);
+}

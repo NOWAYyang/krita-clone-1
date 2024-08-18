@@ -95,25 +95,29 @@ UnitConverterDockerWidget::UnitConverterDockerWidget(QWidget *parent) :
 
     connect(ui->measureLengthToUnit, SIGNAL(currentIndexChanged(int)), m_d->unitManagerLengthTo, SLOT(selectApparentUnitFromIndex(int)));
     connect(m_d->unitManagerLengthTo, SIGNAL(unitChanged(int)), this, SLOT(slotLengthToUnitChanged(int)));
+    connect(ui->visualMeasureLengthTo, SIGNAL(lengthUpdate(int)), this, SLOT(slotLengthUpdate(int)));
 
     ui->measureAngleFrom->setUnitManager(m_d->unitManagerAngleFrom);
     ui->measureAngleFrom->setDisplayUnit(false);
+    ui->measureAngleFrom->preventDecimalsChangeFromUnitManager(true);
 
     ui->measureAngleFromUnit->setModel(m_d->unitManagerAngleFrom);
-    ui->measureAngleFromUnit->setCurrentIndex(m_d->unitManagerAngleFrom->getApparentUnitId());
 
     connect(ui->measureAngleFrom, SIGNAL(valueChangedPt(qreal)), SLOT(updateMeasureAngleTo()));
     connect(ui->measureAngleFromUnit, SIGNAL(currentIndexChanged(int)), m_d->unitManagerAngleFrom, SLOT(selectApparentUnitFromIndex(int)));
     connect(m_d->unitManagerAngleFrom, SIGNAL(unitChanged(int)), this, SLOT(slotAngleFromUnitChanged(int)));
+    ui->measureAngleFromUnit->setCurrentIndex(m_d->unitManagerAngleFrom->getApparentUnitId());
 
     ui->measureAngleTo->setUnitManager(m_d->unitManagerAngleTo);
     ui->measureAngleTo->setDisplayUnit(false);
+    ui->measureAngleTo->preventDecimalsChangeFromUnitManager(true);
 
     ui->measureAngleToUnit->setModel(m_d->unitManagerAngleTo);
-    ui->measureAngleToUnit->setCurrentIndex(m_d->unitManagerAngleTo->getApparentUnitId());
 
     connect(ui->measureAngleToUnit, SIGNAL(currentIndexChanged(int)), m_d->unitManagerAngleTo, SLOT(selectApparentUnitFromIndex(int)));
     connect(m_d->unitManagerAngleTo, SIGNAL(unitChanged(int)), this, SLOT(slotAngleToUnitChanged(int)));
+    connect(ui->visualMeasureAngleTo, SIGNAL(angleUpdate(int)), this, SLOT(slotAngleUpdate(int)));
+    ui->measureAngleToUnit->setCurrentIndex(m_d->unitManagerAngleTo->getApparentUnitId());
 
     loadDefaultValue();
     m_d->initialized=true;
@@ -258,6 +262,11 @@ void UnitConverterDockerWidget::slotLengthToUnitChanged(const int index)
 
 void UnitConverterDockerWidget::slotAngleFromUnitChanged(const int index)
 {
+    if(m_d->unitManagerAngleFrom->getApparentUnitSymbol() == "rad" || m_d->unitManagerAngleFrom->getApparentUnitSymbol() == "%") {
+        ui->measureAngleFrom->setDecimals(4);
+    } else {
+        ui->measureAngleFrom->setDecimals(2);
+    }
     ui->measureAngleFrom->setReturnUnit(m_d->unitManagerAngleFrom->getApparentUnitSymbol());
     ui->measureAngleFromUnit->setCurrentIndex(index);
     updateMeasureAngleTo();
@@ -265,6 +274,11 @@ void UnitConverterDockerWidget::slotAngleFromUnitChanged(const int index)
 
 void UnitConverterDockerWidget::slotAngleToUnitChanged(const int index)
 {
+    if(m_d->unitManagerAngleTo->getApparentUnitSymbol() == "rad" || m_d->unitManagerAngleTo->getApparentUnitSymbol() == "%") {
+        ui->measureAngleTo->setDecimals(4);
+    } else {
+        ui->measureAngleTo->setDecimals(2);
+    }
     ui->measureAngleTo->setReturnUnit(m_d->unitManagerAngleTo->getApparentUnitSymbol());
     ui->measureAngleToUnit->setCurrentIndex(index);
     updateMeasureAngleTo();
@@ -404,3 +418,47 @@ qreal UnitConverterDockerWidget::convertFromUnitToUnit(int dim, qreal value, con
     return 0;
 }
 
+void UnitConverterDockerWidget::slotAngleUpdate(const int angleValue)
+{
+    // angle value provided in degrees
+    qreal currentAngleDeg = convertFromUnitToUnit(KisSpinBoxUnitManager::ANGLE,
+                                                  ui->measureAngleFrom->value(),
+                                                  m_d->unitManagerAngleFrom->getApparentUnitSymbol(),
+                                                  "°");
+    if (qAbs(angleValue) == 1) {
+        currentAngleDeg = qRound(currentAngleDeg) + angleValue;
+    }
+    else {
+        currentAngleDeg =  angleValue + qRound(currentAngleDeg/15) * 15;
+    }
+
+    qreal newAngle = convertFromUnitToUnit(KisSpinBoxUnitManager::ANGLE,
+                                           currentAngleDeg,
+                                           "°",
+                                           m_d->unitManagerAngleFrom->getApparentUnitSymbol());
+
+    ui->measureAngleFrom->setValue(newAngle);
+}
+
+void UnitConverterDockerWidget::slotLengthUpdate(const int lengthValue)
+{
+    // length value provided in pixels
+    qreal currentLengthPx = convertFromUnitToUnit(KisSpinBoxUnitManager::LENGTH,
+                                                  ui->measureLengthFrom->value(),
+                                                  m_d->unitManagerLengthFrom->getApparentUnitSymbol(),
+                                                  "px");
+
+    if (qAbs(lengthValue) == 1) {
+        currentLengthPx = qMax(0.0, currentLengthPx + lengthValue);
+    }
+    else {
+        currentLengthPx =  qMax(0, lengthValue + qRound(currentLengthPx/10) * 10);
+    }
+
+    qreal newLength = convertFromUnitToUnit(KisSpinBoxUnitManager::LENGTH,
+                                            currentLengthPx,
+                                            "px",
+                                            m_d->unitManagerLengthFrom->getApparentUnitSymbol());
+
+    ui->measureLengthFrom->setValue(newLength);
+}

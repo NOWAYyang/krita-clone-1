@@ -19,9 +19,13 @@ public:
     // angle is provided in degrees
     void setAngle(const qreal value);
 
+Q_SIGNALS:
+    void angleUpdate(const int delta);
+
 protected:
     /// reimplemented
     void paintEvent(QPaintEvent* event) override;
+    void wheelEvent(QWheelEvent *event) override;
 
 private:
     qreal angle{0};

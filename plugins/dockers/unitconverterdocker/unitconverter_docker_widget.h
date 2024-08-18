@@ -45,6 +45,9 @@ private Q_SLOTS:
     void updateMeasureLengthTo();
     void updateMeasureAngleTo();
 
+    void slotAngleUpdate(const int angleValue);
+    void slotLengthUpdate(const int lengthValue);
+
 private:
     qreal convertFromUnitToUnit(int dim, qreal value, const QString fromUnit, const QString toUnit) const;
 

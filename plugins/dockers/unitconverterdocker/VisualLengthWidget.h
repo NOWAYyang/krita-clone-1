@@ -20,9 +20,13 @@ public:
     void setZoom(const qreal value);
     void setZoomMappingPrint(const bool value);
 
+Q_SIGNALS:
+    void lengthUpdate(const int length);
+
 protected:
     /// reimplemented
     void paintEvent(QPaintEvent* event) override;
+    void wheelEvent(QWheelEvent *event) override;
 
 private:
     void paintRuler(QPainter &painter, const QRectF rect, const qreal scale);
