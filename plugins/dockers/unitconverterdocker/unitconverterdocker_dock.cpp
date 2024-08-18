@@ -9,12 +9,13 @@
 
 #include "kis_canvas2.h"
 #include "kis_zoom_manager.h"
+#include "KisViewManager.h"
 #include "unitconverter_docker_widget.h"
 
 #include <KoToolProxy.h>
 #include <KoShapeManager.h>
 #include <KoZoomMode.h>
-
+#include <KoCanvasResourceProvider.h>
 
 UnitConverterDockerDock::UnitConverterDockerDock( )
     : QDockWidget(i18n("Unit Converter"))
@@ -62,7 +63,10 @@ void UnitConverterDockerDock::setCanvas(KoCanvasBase * canvas)
                                                 SIGNAL(canvasMappingModeChanged(bool)),
                                                 m_configWidget,
                                                 SLOT(updateUIZoomMappingMode(bool)));
-
+        m_canvasConnections.addUniqueConnection(m_canvas->viewManager(),
+                                                SIGNAL(viewChanged()),
+                                                this,
+                                                SLOT(viewChanged()));
         m_configWidget->updateUI();
     }
 }
@@ -70,4 +74,10 @@ void UnitConverterDockerDock::setCanvas(KoCanvasBase * canvas)
 void UnitConverterDockerDock::unsetCanvas()
 {
     setCanvas(0);
+}
+
+void UnitConverterDockerDock::viewChanged()
+{
+    m_configWidget->updateUIZoomValue(KoZoomMode::Mode:: ZOOM_CONSTANT, m_canvas->imageView()->zoomManager()->zoomUnscaled());
+    m_configWidget->updateUIZoomMappingMode(m_canvas->imageView()->zoomManager()->canvasMappingMode());
 }

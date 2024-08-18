@@ -25,6 +25,9 @@ public:
     void setCanvas(KoCanvasBase *canvas) override;
     void unsetCanvas() override;
 
+private Q_SLOTS:
+    void viewChanged();
+
 private:
     UnitConverterDockerWidget *m_configWidget;
     QPointer<KisCanvas2> m_canvas;
