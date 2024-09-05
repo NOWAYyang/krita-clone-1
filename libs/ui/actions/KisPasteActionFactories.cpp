@@ -221,7 +221,6 @@ void KisPasteActionFactory::run(bool pasteAtCursorPosition, KisViewManager *view
         const QPointF offsetTopLeft = [&]() -> QPointF {
             KisPaintDeviceSP clip =
                 KisClipboard::instance()->clipFromKritaLayers(
-                    fittingBounds,
                     image->colorSpace());
 
             if (!clip) {
@@ -317,7 +316,7 @@ void KisPasteIntoActionFactory::run(KisViewManager *viewManager)
 
     QRect imageBounds = image->bounds();
 
-    KisPaintDeviceSP clipdev = KisClipboard::instance()->clipFromKritaLayers(imageBounds, image->colorSpace());
+    KisPaintDeviceSP clipdev = KisClipboard::instance()->clipFromKritaLayers(image->colorSpace());
     KisPaintDeviceSP clip = clipdev ? new KisPaintDevice(*clipdev) : nullptr;
 
     if (clip)
