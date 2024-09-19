@@ -14,7 +14,7 @@
 #include <KoCanvasResourceProvider.h>
 
 #include "kis_canvas_resource_provider.h"
-#include <util.h>
+#include "util.h"
 #include <KisMainWindow.h>
 #include <KisDocument.h>
 #include <KisPart.h>

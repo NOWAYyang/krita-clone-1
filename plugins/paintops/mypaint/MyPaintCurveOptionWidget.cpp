@@ -12,7 +12,6 @@
 #include "KisCurveOptionInputControlsStrategy.h"
 #include "MyPaintSensorPack.h"
 #include "kis_paintop_lod_limitations.h"
-#include "ui_wdgcurveoption2.h"
 
 namespace {
 KisPaintopLodLimitations calcGeneralMyPaintLodLimitations(const MyPaintCurveOptionData &data)

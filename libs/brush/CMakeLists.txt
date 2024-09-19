@@ -26,7 +26,7 @@ set(kritalibbrush_LIB_SRCS
 )
 
 kis_add_library(kritalibbrush SHARED ${kritalibbrush_LIB_SRCS})
-generate_export_header(kritalibbrush BASE_NAME kritabrush EXPORT_MACRO_NAME BRUSH_EXPORT)
+generate_export_header(kritalibbrush BASE_NAME kritabrush EXPORT_MACRO_NAME BRUSH_EXPORT EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritabrush_export.h)
 
 target_link_libraries(kritalibbrush kritaimage Qt${QT_MAJOR_VERSION}::Svg kritamultiarch lager)
 

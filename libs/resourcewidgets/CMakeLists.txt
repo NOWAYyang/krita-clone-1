@@ -20,7 +20,7 @@ set(kritaresourcewidgets_LIB_SRCS
 
 kis_add_library(kritaresourcewidgets SHARED ${kritaresourcewidgets_LIB_SRCS})
 
-generate_export_header(kritaresourcewidgets BASE_NAME kritaresourcewidgets)
+generate_export_header(kritaresourcewidgets EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaresourcewidgets_export.h)
 
 target_link_libraries(kritaresourcewidgets
     PUBLIC

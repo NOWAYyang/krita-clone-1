@@ -75,8 +75,8 @@
 #endif
 
 #ifdef Q_OS_MACOS
-#include "libs/macosutils/KisMacosEntitlements.h"
-#include "libs/macosutils/KisMacosSystemProber.h"
+#include <KisMacosEntitlements.h>
+#include <KisMacosSystemProber.h>
 #endif
 
 #ifdef Q_OS_HAIKU

@@ -25,8 +25,8 @@
 #include <KisResourceModel.h>
 #include <KisResourceTypes.h>
 
-#include <DummyResource.h>
-#include <ResourceTestHelper.h>
+#include "DummyResource.h"
+#include "ResourceTestHelper.h"
 
 #include <kis_debug.h>
 #include <KisResourceModelProvider.h>

@@ -95,7 +95,7 @@ ki18n_wrap_ui( kritawidgets_LIB_SRCS
 )
 
 kis_add_library(kritawidgets SHARED ${kritawidgets_LIB_SRCS})
-generate_export_header(kritawidgets BASE_NAME kritawidgets)
+generate_export_header(kritawidgets EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritawidgets_export.h)
 target_link_libraries(kritawidgets
     
     kritaglobal

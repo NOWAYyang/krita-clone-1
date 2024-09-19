@@ -7,7 +7,7 @@
 #ifndef WGSHADESELECTOR_H
 #define WGSHADESELECTOR_H
 
-#include <WGSelectorWidgetBase.h>
+#include "WGSelectorWidgetBase.h"
 
 #include <QObject>
 #include <QWidget>

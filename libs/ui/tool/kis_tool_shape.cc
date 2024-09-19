@@ -41,6 +41,17 @@
 #include "kis_shape_selection.h"
 #include "kis_processing_applicator.h"
 
+#include "ui_wdggeometryoptions.h"
+
+class WdgGeometryOptions : public QWidget, public Ui::WdgGeometryOptions
+{
+    Q_OBJECT
+
+public:
+    WdgGeometryOptions(QWidget *parent) : QWidget(parent) {
+        setupUi(this);
+    }
+};
 
 KisToolShape::KisToolShape(KoCanvasBase * canvas, const QCursor & cursor)
         : KisToolPaint(canvas, cursor)
@@ -274,3 +285,5 @@ void KisToolShape::addPathShape(KoPathShape* pathShape, const KUndo2MagicString&
 
     }
 }
+
+#include <kis_tool_shape.moc>

@@ -21,7 +21,7 @@ ki18n_wrap_ui(KRITA_STORYBOARDDOCKER_SOURCES
 kis_add_library(kritastoryboarddocker_static STATIC ${KRITA_STORYBOARDDOCKER_SOURCES}
 )
 
-generate_export_header(kritastoryboarddocker_static BASE_NAME kritastoryboarddocker)
+generate_export_header(kritastoryboarddocker_static BASE_NAME kritastoryboarddocker EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritastoryboarddocker_export.h)
 
 target_link_libraries(kritastoryboarddocker_static kritaui)
 

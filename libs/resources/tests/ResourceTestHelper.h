@@ -16,7 +16,7 @@
 
 #include <KisResourceCacheDb.h>
 #include "KisResourceTypes.h"
-#include <DummyResource.h>
+#include "DummyResource.h"
 #include <KisStoragePlugin.h>
 #include <simpletest.h>
 #include "kis_debug.h"

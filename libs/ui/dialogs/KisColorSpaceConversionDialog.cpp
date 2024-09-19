@@ -27,6 +27,21 @@
 #include "kis_image.h"
 #include "kis_layer_utils.h"
 
+#include "ui_wdgconvertcolorspace.h"
+
+class KoColorSpace;
+
+class KRITAUI_EXPORT WdgConvertColorSpace : public QWidget, public Ui::WdgConvertColorSpace
+{
+    Q_OBJECT
+
+public:
+    WdgConvertColorSpace(QWidget *parent) : QWidget(parent) {
+        setupUi(this);
+    }
+};
+
+
 KisColorSpaceConversionDialog::KisColorSpaceConversionDialog(QWidget *  parent,
         const char * name)
         : KoDialog(parent)
@@ -83,6 +98,17 @@ void KisColorSpaceConversionDialog::setInitialColorSpace(const KoColorSpace *cs,
     m_image = entireImage;
 }
 
+void KisColorSpaceConversionDialog::setInitialAllowLCMSOptimization(bool value)
+{
+    m_page->chkAllowLCMSOptimization->setChecked(value);
+}
+
+void KisColorSpaceConversionDialog::setHeadlineWarning(const QString &value)
+{
+    m_page->lblHeadlineWarning->setText(value);
+    m_page->lblHeadlineWarning->setVisible(!value.isEmpty());
+}
+
 const KoColorSpace *KisColorSpaceConversionDialog::colorSpace() const
 {
     return m_page->colorSpaceSelector->currentColorSpace();
@@ -131,3 +157,4 @@ void KisColorSpaceConversionDialog::slotColorSpaceChanged(const KoColorSpace *cs
     }
 }
 
+#include <KisColorSpaceConversionDialog.moc>

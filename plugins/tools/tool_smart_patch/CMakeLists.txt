@@ -9,7 +9,7 @@ ki18n_wrap_ui(kritatoolSmartPatch_SOURCES kis_tool_smart_patch_options_widget.ui
 
 kis_add_library(kritatoolSmartPatch MODULE ${kritatoolSmartPatch_SOURCES})
 
-generate_export_header(kritatoolSmartPatch BASE_NAME kritatoolSmartPatch)
+generate_export_header(kritatoolSmartPatch EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritatoolSmartPatch_export.h)
 
 target_link_libraries(kritatoolSmartPatch kritaui)
 

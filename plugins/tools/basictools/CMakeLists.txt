@@ -40,7 +40,7 @@ qt_add_resources(kritadefaulttools_SOURCES defaulttools.qrc )
 
 kis_add_library(kritadefaulttools MODULE ${kritadefaulttools_SOURCES})
 
-generate_export_header(kritadefaulttools BASE_NAME kritadefaulttools)
+generate_export_header(kritadefaulttools EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritadefaulttools_export.h)
 
 target_link_libraries(kritadefaulttools kritadefaulttools_static)
 

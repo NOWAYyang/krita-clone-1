@@ -677,7 +677,7 @@ endif()
 
 
 kis_add_library(kritaui SHARED ${kritaui_HEADERS_MOC} ${kritaui_LIB_SRCS})
-generate_export_header(kritaui BASE_NAME kritaui)
+generate_export_header(kritaui EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaui_export.h)
 
 target_link_libraries(kritaui
     PUBLIC
@@ -687,6 +687,7 @@ target_link_libraries(kritaui
         KF${KF_MAJOR}::ItemViews
 
         Qt${QT_MAJOR_VERSION}::Network
+        Qt${QT_MAJOR_VERSION}::Concurrent
 
         Eigen3::Eigen
         Boost::boost
@@ -723,10 +724,8 @@ endif()
 
 if(APPLE)
     target_link_libraries(kritaui
-        PUBLIC
-        kritamacosutils
-
         PRIVATE
+        kritamacosutils
         ${FOUNDATION_LIBRARY}
         ${APPKIT_LIBRARY}
     )

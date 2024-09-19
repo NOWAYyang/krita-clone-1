@@ -44,7 +44,7 @@ ki18n_wrap_ui(KRITA_ANIMATIONDOCKER_SOURCES
 
 kis_add_library(kritaanimationdocker_static STATIC ${KRITA_ANIMATIONDOCKER_SOURCES})
 
-generate_export_header(kritaanimationdocker_static BASE_NAME kritaanimationdocker EXPORT_MACRO_NAME KRITAANIMATIONDOCKER_EXPORT)
+generate_export_header(kritaanimationdocker_static BASE_NAME kritaanimationdocker EXPORT_MACRO_NAME KRITAANIMATIONDOCKER_EXPORT EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaanimationdocker_export.h)
 
 target_link_libraries(kritaanimationdocker_static kritaui kritawidgets)
 

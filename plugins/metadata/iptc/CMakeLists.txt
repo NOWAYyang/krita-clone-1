@@ -5,7 +5,7 @@ set(kritaiptc_SOURCES
 
 kis_add_library(kritaiptc MODULE ${kritaiptc_SOURCES})
 
-generate_export_header(kritaiptc)
+generate_export_header(kritaiptc EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaiptc_export.h)
 
 target_link_libraries(kritaiptc
     PRIVATE

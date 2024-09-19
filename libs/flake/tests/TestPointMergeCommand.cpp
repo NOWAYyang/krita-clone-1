@@ -235,7 +235,7 @@ void TestPointMergeCommand::connectCurveSubpaths()
     QVERIFY(!path1.pointByIndex(index1)->activeControlPoint2());
 }
 
-#include <MockShapes.h>
+#include "MockShapes.h"
 #include <commands/KoPathCombineCommand.h>
 #include "kis_debug.h"
 

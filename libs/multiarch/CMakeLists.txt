@@ -5,7 +5,7 @@ set(kritamultiarch_SRCS
 
 kis_add_library(kritamultiarch SHARED ${kritamultiarch_SRCS})
 
-generate_export_header(kritamultiarch)
+generate_export_header(kritamultiarch EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritamultiarch_export.h)
 
 if (HAVE_XSIMD)
     target_link_libraries(kritamultiarch PUBLIC xsimd)

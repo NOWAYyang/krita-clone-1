@@ -22,8 +22,8 @@
 #include <KisResourceLocator.h>
 #include <KisResourceModel.h>
 
-#include <DummyResource.h>
-#include <ResourceTestHelper.h>
+#include "DummyResource.h"
+#include "ResourceTestHelper.h"
 
 #include <KisStorageFilterProxyModel.h>
 

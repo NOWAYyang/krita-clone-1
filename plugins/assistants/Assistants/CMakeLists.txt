@@ -24,7 +24,7 @@ ki18n_wrap_ui(kritaassistanttool_SOURCES AssistantsToolOptions.ui )
 
 kis_add_library(kritaassistanttool_static STATIC ${kritaassistanttool_SOURCES})
 
-generate_export_header(kritaassistanttool_static BASE_NAME kritaassistanttool EXPORT_MACRO_NAME KRITAASSISTANTTOOL_EXPORT)
+generate_export_header(kritaassistanttool_static BASE_NAME kritaassistanttool EXPORT_MACRO_NAME KRITAASSISTANTTOOL_EXPORT EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaassistanttool_export.h)
 
 target_link_libraries(kritaassistanttool_static kritaui kritaflake)
 

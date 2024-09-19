@@ -24,8 +24,8 @@
 #include <KisResourceLoaderRegistry.h>
 #include <KisResourceTypeModel.h>
 
-#include <DummyResource.h>
-#include <ResourceTestHelper.h>
+#include "DummyResource.h"
+#include "ResourceTestHelper.h"
 
 
 #ifndef FILES_DATA_DIR

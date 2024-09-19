@@ -6,7 +6,7 @@ set(kritaimpex_LIB_SRCS
 
 kis_add_library(kritaimpex SHARED ${kritaimpex_HEADERS_MOC} ${kritaimpex_LIB_SRCS})
 
-generate_export_header(kritaimpex BASE_NAME kritaimpex)
+generate_export_header(kritaimpex EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaimpex_export.h)
 
 target_link_libraries(kritaimpex KF${KF_MAJOR}::CoreAddons KF${KF_MAJOR}::I18n kritaimage)
 

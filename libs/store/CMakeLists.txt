@@ -14,7 +14,7 @@ set(kritastore_LIB_SRCS
 )
 
 kis_add_library(kritastore SHARED ${kritastore_LIB_SRCS})
-generate_export_header(kritastore BASE_NAME kritastore)
+generate_export_header(kritastore EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritastore_export.h)
 
 target_link_libraries(kritastore 
     PRIVATE

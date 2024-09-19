@@ -24,8 +24,8 @@
 #include <KisTagFilterResourceProxyModel.h>
 #include <KisStorageModel.h>
 
-#include <DummyResource.h>
-#include <ResourceTestHelper.h>
+#include "DummyResource.h"
+#include "ResourceTestHelper.h"
 
 #ifndef FILES_DATA_DIR
 #error "FILES_DATA_DIR not set. A directory with the data used for testing installing resources"

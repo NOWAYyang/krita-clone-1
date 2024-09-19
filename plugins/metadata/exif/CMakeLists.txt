@@ -5,7 +5,7 @@ set(kritaexif_SOURCES
 
 kis_add_library(kritaexif MODULE ${kritaexif_SOURCES})
 
-generate_export_header(kritaexif)
+generate_export_header(kritaexif EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaexif_export.h)
 
 target_link_libraries(kritaexif
     PRIVATE

@@ -77,7 +77,7 @@ set(RAQM_VERSION_MAJOR ${libraqm_VERSION_MAJOR})
 set(RAQM_VERSION_MINOR ${libraqm_VERSION_MINOR})
 set(RAQM_VERSION_MICRO ${libraqm_VERSION_PATCH})
 set(RAQM_VERSION ${libraqm_VERSION})
-configure_file(${libraqm_src_SOURCE_DIR}/src/raqm-version.h.in ${CMAKE_CURRENT_BINARY_DIR}/raqm-version.h @ONLY)
+configure_file(${libraqm_src_SOURCE_DIR}/src/raqm-version.h.in ${KRITA_GENERATED_INCLUDES_PATH}/raqm-version.h @ONLY)
 
 set(libraqm_SRC
     ${libraqm_src_SOURCE_DIR}/src/raqm.c
@@ -88,7 +88,7 @@ add_library(libraqm STATIC ${libraqm_SRC})
 set_property(TARGET libraqm PROPERTY C_STANDARD 99)
 
 target_include_directories(libraqm INTERFACE ${libraqm_src_SOURCE_DIR}/src)
-target_include_directories(libraqm PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
+target_include_directories(libraqm PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 
 target_link_libraries(libraqm
     PUBLIC

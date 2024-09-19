@@ -79,6 +79,7 @@ foreach(_obj IN LISTS __per_arch_composition_objects)
     configure_file(kis_composition_benchmark.h ${_fake_header} COPYONLY)
 
     target_link_libraries(${_target} kritaimage kritatestsdk kritamultiarch)
+    target_include_directories(${_target} PRIVATE ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
 endforeach()
 endif()
 

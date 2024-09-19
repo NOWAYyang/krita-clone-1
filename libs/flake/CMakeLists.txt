@@ -19,7 +19,7 @@ if (APPLE)
 endif()
 
 # generate krita_xsimd_macos_workaround.h
-configure_file(krita_xsimd_macos_workaround.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/krita_xsimd_macos_workaround.h)
+configure_file(krita_xsimd_macos_workaround.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/krita_xsimd_macos_workaround.h)
 
 if(HAVE_XSIMD AND NOT DISABLE_CLIP_MASK_PAINTER_ON_MACOS)
     ko_compile_for_all_implementations(__per_arch_alpha_applicator_factory_objs xsimd/KoClipMaskApplicatorFactoryImpl.cpp)
@@ -254,7 +254,7 @@ ki18n_wrap_ui(kritaflake_SRCS
 )
 
 kis_add_library(kritaflake SHARED ${kritaflake_SRCS})
-generate_export_header(kritaflake BASE_NAME kritaflake)
+generate_export_header(kritaflake EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaflake_export.h)
 
 target_include_directories(kritaflake
     PUBLIC
@@ -277,9 +277,9 @@ target_link_libraries(kritaflake
         Qt${QT_MAJOR_VERSION}::Gui
         Qt${QT_MAJOR_VERSION}::Xml
         Boost::boost
+    PRIVATE
         Freetype::Freetype
         HarfBuzz::HarfBuzz
-    PRIVATE
         Raqm::Raqm
         Fontconfig::Fontconfig
         libunibreak::libunibreak

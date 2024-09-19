@@ -205,6 +205,30 @@ Static initializers
     CMake feature, but it is available only since CMake 3.24, so for now
     just avoid using initializers in plugins.
 
+Generated headers and export headers
+
+    When working on Windows, having too many include directory paths may significantly
+    degrade performance (both, for compilation with clang and parsing the sources with
+    clangd). Having current binary directory of **every** library be public just for 
+    the sake of an export header blows up the include paths list, especially for 
+    "superlibraries" like `kritaui`, which has 97 items in the include search path 
+    list, 24 of which are just "current binary" paths with only one export header in
+    each.
+
+    To avoid such includes search list blow-up we dump all the generated headers (e.g.
+    the ones generated with generate_export_header and configure_file) into the same
+    folder, which is defined as ${KRITA_GENERATED_INCLUDES_PATH}. 
+
+    Examples:
+
+    1) When generating an export header for a library, use the follwoing syntax:
+
+    generate_export_header(kritaimage EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaimage_export.h)
+
+    2) When generating a configuration file:
+
+    configure_file(config-safe-asserts.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-safe-asserts.h)
+
 With Krita now supporting Python scripting, we need guidelines for these as well.
 These guidelines are preliminary and may be further refined in the future.
 

@@ -19,7 +19,7 @@ set(kritametadata_LIB_SRCS
 )
 
 kis_add_library(kritametadata SHARED ${kritametadata_LIB_SRCS})
-generate_export_header(kritametadata)
+generate_export_header(kritametadata EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritametadata_export.h)
 
 target_link_libraries(kritametadata kritaversion kritaglobal kritaplugin kritawidgetutils)
 

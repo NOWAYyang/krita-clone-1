@@ -371,7 +371,7 @@
   <customwidget>
    <class>KisLayerFilterWidgetToolButton</class>
    <extends>QToolButton</extends>
-   <header>libs/ui/widgets/kis_layer_filter_widget.h</header>
+   <header>widgets/kis_layer_filter_widget.h</header>
   </customwidget>
  </customwidgets>
  <tabstops>

@@ -109,8 +109,7 @@ target_link_libraries(krita
                       Qt${QT_MAJOR_VERSION}::Xml
                       Qt${QT_MAJOR_VERSION}::Network
                       Qt${QT_MAJOR_VERSION}::PrintSupport
-                      Qt${QT_MAJOR_VERSION}::Svg
-                      Qt${QT_MAJOR_VERSION}::Concurrent)
+                      Qt${QT_MAJOR_VERSION}::Svg)
 if(HAVE_KCRASH)
     target_link_libraries(krita PRIVATE KF${KF_MAJOR}::Crash)
 endif()
@@ -127,6 +126,8 @@ if (APPLE)
     set_target_properties(krita PROPERTIES MACOSX_BUNDLE_SHORT_VERSION_STRING ${KRITA_VERSION_NUMBER_STRING})
     set_target_properties(krita PROPERTIES MACOSX_BUNDLE_BUNDLE_VERSION ${KRITA_VERSION_NUMBER_STRING})
     set_target_properties(krita PROPERTIES MACOSX_BUNDLE_COPYRIGHT "GNU Public License, V2 or, at your option, any later version.")
+
+    target_link_libraries(krita PRIVATE kritamacosutils)
 endif ()
 
 if (NOT ANDROID)

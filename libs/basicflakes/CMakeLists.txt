@@ -13,7 +13,7 @@ ki18n_wrap_ui( kritabasicflakes_LIB_SRCS
 
 
 kis_add_library(kritabasicflakes SHARED ${kritabasicflakes_LIB_SRCS})
-generate_export_header(kritabasicflakes)
+generate_export_header(kritabasicflakes EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritabasicflakes_export.h)
 
 target_include_directories(kritabasicflakes
     PUBLIC

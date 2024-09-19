@@ -29,7 +29,7 @@
 #include <KisCursorOverrideLock.h>
 
 #include "kis_tool_smart_patch_options_widget.h"
-#include "libs/image/kis_paint_device_debug_utils.h"
+#include <kis_paint_device_debug_utils.h>
 
 #include "kis_paint_layer.h"
 #include "kis_algebra_2d.h"

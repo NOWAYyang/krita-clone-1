@@ -11,17 +11,21 @@
 
 #include <kritaui_export.h>
 #include <QWidget>
-#include "ui_KisDitherWidget.h"
+
+#include <KisResourcesInterface.h>
 
 class KisResourceItemChooser;
 class KisPropertiesConfiguration;
 class KisFilterConfiguration;
+class Ui_KisDitherWidget;
+class KoResourceLoadResult;
 
-class KRITAUI_EXPORT KisDitherWidget : public QWidget, public Ui::KisDitherWidget
+class KRITAUI_EXPORT KisDitherWidget : public QWidget
 {
     Q_OBJECT
 public:
     KisDitherWidget(QWidget* parent = 0);
+    ~KisDitherWidget();
     void setConfiguration(const KisFilterConfiguration &config, const QString &prefix = "");
     void configuration(KisPropertiesConfiguration &config, const QString &prefix = "") const;
     static void factoryConfiguration(KisPropertiesConfiguration &config, const QString &prefix = "");
@@ -31,6 +35,7 @@ Q_SIGNALS:
     void sigConfigurationItemChanged();
 private:
     KisResourceItemChooser* m_ditherPatternWidget;
+    QScopedPointer<Ui_KisDitherWidget> m_ui;
 };
 
 #endif

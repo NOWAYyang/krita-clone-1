@@ -9,12 +9,15 @@
 #define _KIS_STOP_GRADIENT_EDITOR_H_
 
 #include "kritaui_export.h"
-#include "ui_wdgstopgradienteditor.h"
 #include <boost/optional.hpp>
 #include <KoStopGradient.h>
 #include <KisGradientWidgetsUtils.h>
+#include <QWidget>
 
-class KRITAUI_EXPORT KisStopGradientEditor : public QWidget, public Ui::KisWdgStopGradientEditor
+class QAction;
+class Ui_KisWdgStopGradientEditor;
+
+class KRITAUI_EXPORT KisStopGradientEditor : public QWidget
 {
     Q_OBJECT
 
@@ -28,6 +31,7 @@ public:
 
     KisStopGradientEditor(QWidget *parent);
     KisStopGradientEditor(KoStopGradientSP gradient, QWidget *parent, const char* name, const QString& caption, KoCanvasResourcesInterfaceSP canvasResourcesInterface);
+    ~KisStopGradientEditor();
 
     void setCompactMode(bool value);
 
@@ -44,6 +48,7 @@ Q_SIGNALS:
     void sigGradientChanged();
 
 private:
+    QScopedPointer<Ui_KisWdgStopGradientEditor> m_ui;
     KoStopGradientSP m_gradient;
     KoCanvasResourcesInterfaceSP m_canvasResourcesInterface;
     QAction *m_editStopAction;

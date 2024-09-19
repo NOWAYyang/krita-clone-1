@@ -371,7 +371,7 @@ set(einspline_SRCS
 
 kis_add_library(kritaimage SHARED ${kritaimage_LIB_SRCS} ${einspline_SRCS})
 
-generate_export_header(kritaimage BASE_NAME kritaimage)
+generate_export_header(kritaimage EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaimage_export.h)
 
 target_link_libraries(kritaimage 
     PUBLIC
@@ -385,8 +385,6 @@ target_link_libraries(kritaimage
         kritawidgetutils 
         kritametadata
         kritaresources
-
-        Qt${QT_MAJOR_VERSION}::Concurrent
 
         Eigen3::Eigen
         Boost::boost

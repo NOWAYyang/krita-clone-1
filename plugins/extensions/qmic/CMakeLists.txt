@@ -15,7 +15,7 @@ set(kritaqmicinterface_HEADERS
 )
 
 kis_add_library(kritaqmicinterface SHARED ${kritaqmicinterface_SOURCES})
-generate_export_header(kritaqmicinterface)
+generate_export_header(kritaqmicinterface EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaqmicinterface_export.h)
 target_link_libraries(kritaqmicinterface kritaui kritaimage)
 
 set_target_properties(kritaqmicinterface
