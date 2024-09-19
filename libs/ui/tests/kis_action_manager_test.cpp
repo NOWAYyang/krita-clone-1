@@ -13,7 +13,7 @@
 #include <KisMainWindow.h>
 #include <KisDocument.h>
 #include <KisView.h>
-#include <util.h>
+#include "util.h"
 #include <kis_action.h>
 #include <kis_action_manager.h>
 #include <KisViewManager.h>

@@ -13,15 +13,15 @@
 #include <resources/KoGamutMask.h>
 #include "kritaui_export.h"
 
-#include "ui_wdgGamutMaskToolbar.h"
-
 class KisCanvasResourceProvider;
+class Ui_wdgGamutMaskToolbar;
 
 class KRITAUI_EXPORT KisGamutMaskToolbar : public QWidget
 {
     Q_OBJECT
 public:
     KisGamutMaskToolbar(QWidget* parent = nullptr);
+    ~KisGamutMaskToolbar();
     void connectMaskSignals(KisCanvasResourceProvider* resourceProvider);
 
 Q_SIGNALS:

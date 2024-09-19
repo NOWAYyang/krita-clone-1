@@ -9,7 +9,7 @@
 #include <testui.h>
 
 
-#include <KisSpinBoxSplineUnitConverterTest.h>
+#include "KisSpinBoxSplineUnitConverterTest.h"
 
 
 void KisSpinBoxSplineUnitConverterTest::testCurveCalculationToCurve_data()

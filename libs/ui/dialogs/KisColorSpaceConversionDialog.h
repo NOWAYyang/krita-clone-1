@@ -19,19 +19,7 @@
 
 #include "kritaui_export.h"
 
-#include "ui_wdgconvertcolorspace.h"
-
-class KoColorSpace;
-
-class KRITAUI_EXPORT WdgConvertColorSpace : public QWidget, public Ui::WdgConvertColorSpace
-{
-    Q_OBJECT
-
-public:
-    WdgConvertColorSpace(QWidget *parent) : QWidget(parent) {
-        setupUi(this);
-    }
-};
+class WdgConvertColorSpace;
 
 /**
  * XXX
@@ -47,14 +35,13 @@ public:
     ~KisColorSpaceConversionDialog() override;
 
     void setInitialColorSpace(const KoColorSpace *cs, KisImageSP entireImage);
+    void setInitialAllowLCMSOptimization(bool value);
+
+    void setHeadlineWarning(const QString &value);
 
     const KoColorSpace *colorSpace() const;
     KoColorConversionTransformation::Intent conversionIntent() const;
     KoColorConversionTransformation::ConversionFlags conversionFlags() const;
-
-    WdgConvertColorSpace * m_page;
-
-    QButtonGroup m_intentButtonGroup;
 
 public Q_SLOTS:
     void selectionChanged(bool);
@@ -63,6 +50,8 @@ public Q_SLOTS:
 
 private:
     KisImageSP m_image;
+    WdgConvertColorSpace * m_page;
+    QButtonGroup m_intentButtonGroup;
 };
 
 #endif // KISCOLORSPACECONVERSIONDIALOG_H

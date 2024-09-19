@@ -18,21 +18,9 @@
 #include "KisSelectionToolFactoryBase.h"
 #include "KisToolShapeUtils.h"
 
-#include "ui_wdggeometryoptions.h"
-
 class KoCanvasBase;
 class KoPathShape;
-
-
-class WdgGeometryOptions : public QWidget, public Ui::WdgGeometryOptions
-{
-    Q_OBJECT
-
-public:
-    WdgGeometryOptions(QWidget *parent) : QWidget(parent) {
-        setupUi(this);
-    }
-};
+class WdgGeometryOptions;
 
 /**
  * Base for tools specialized in drawing shapes

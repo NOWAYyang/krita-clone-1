@@ -18,39 +18,45 @@
 #include <kis_properties_configuration.h>
 #include "KisDitherUtil.h"
 #include <KoResourceLoadResult.h>
+#include "ui_KisDitherWidget.h"
 
 KisDitherWidget::KisDitherWidget(QWidget* parent)
-    : QWidget(parent), Ui::KisDitherWidget()
+    : QWidget(parent)
+    , m_ui(new Ui_KisDitherWidget())
 {
-    setupUi(this);
+    m_ui->setupUi(this);
 
-    QObject::connect(thresholdModeComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &KisDitherWidget::sigConfigurationItemChanged);
+    QObject::connect(m_ui->thresholdModeComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &KisDitherWidget::sigConfigurationItemChanged);
 
-    patternIconWidget->setFixedSize(64, 64);
-    patternIconWidget->setBackgroundColor(Qt::white);
+    m_ui->patternIconWidget->setFixedSize(64, 64);
+    m_ui->patternIconWidget->setBackgroundColor(Qt::white);
     m_ditherPatternWidget = new KisResourceItemChooser(ResourceType::Patterns, false, this);
-    patternIconWidget->setPopupWidget(m_ditherPatternWidget);
-    QObject::connect(m_ditherPatternWidget, &KisResourceItemChooser::resourceSelected, patternIconWidget, &KisIconWidget::setResource);
+    m_ui->patternIconWidget->setPopupWidget(m_ditherPatternWidget);
+    QObject::connect(m_ditherPatternWidget, &KisResourceItemChooser::resourceSelected, m_ui->patternIconWidget, &KisIconWidget::setResource);
     QObject::connect(m_ditherPatternWidget, &KisResourceItemChooser::resourceSelected, this, &KisDitherWidget::sigConfigurationItemChanged);
 
-    QObject::connect(patternValueModeComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &KisDitherWidget::sigConfigurationItemChanged);
+    QObject::connect(m_ui->patternValueModeComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &KisDitherWidget::sigConfigurationItemChanged);
 
-    noiseSeedLineEdit->setValidator(new QIntValidator(this));
-    QObject::connect(noiseSeedLineEdit, &QLineEdit::textChanged, this, &KisDitherWidget::sigConfigurationItemChanged);
+    m_ui->noiseSeedLineEdit->setValidator(new QIntValidator(this));
+    QObject::connect(m_ui->noiseSeedLineEdit, &QLineEdit::textChanged, this, &KisDitherWidget::sigConfigurationItemChanged);
 
-    QObject::connect(noiseSeedRandomizeButton, &QToolButton::clicked, [this](){
-        noiseSeedLineEdit->setText(QString::number(rand()));
+    QObject::connect(m_ui->noiseSeedRandomizeButton, &QToolButton::clicked, [this](){
+        m_ui->noiseSeedLineEdit->setText(QString::number(rand()));
     });
 
-    spreadSpinBox->setPrefix(QString("%1  ").arg(i18n("Spread:")));
-    spreadSpinBox->setRange(0.0, 1.0, 3);
-    spreadSpinBox->setSingleStep(0.125);
-    QObject::connect(spreadSpinBox, QOverload<double>::of(&KisDoubleSliderSpinBox::valueChanged), this, &KisDitherWidget::sigConfigurationItemChanged);
+    m_ui->spreadSpinBox->setPrefix(QString("%1  ").arg(i18n("Spread:")));
+    m_ui->spreadSpinBox->setRange(0.0, 1.0, 3);
+    m_ui->spreadSpinBox->setSingleStep(0.125);
+    QObject::connect(m_ui->spreadSpinBox, QOverload<double>::of(&KisDoubleSliderSpinBox::valueChanged), this, &KisDitherWidget::sigConfigurationItemChanged);
+}
+
+KisDitherWidget::~KisDitherWidget()
+{
 }
 
 void KisDitherWidget::setConfiguration(const KisFilterConfiguration &config, const QString &prefix)
 {
-    thresholdModeComboBox->setCurrentIndex(config.getInt(prefix + "thresholdMode"));
+    m_ui->thresholdModeComboBox->setCurrentIndex(config.getInt(prefix + "thresholdMode"));
 
     auto source = config.resourcesInterface()->source<KoPattern>(ResourceType::Patterns);
     QString patternMD5 = config.getString(prefix + "md5sum");
@@ -58,18 +64,18 @@ void KisDitherWidget::setConfiguration(const KisFilterConfiguration &config, con
     KoPatternSP pattern = source.bestMatch(patternMD5, "", patternName);
 
     if (pattern) m_ditherPatternWidget->setCurrentResource(pattern);
-    patternValueModeComboBox->setCurrentIndex(config.getInt(prefix + "patternValueMode"));
-    noiseSeedLineEdit->setText(QString::number(config.getInt(prefix + "noiseSeed")));
-    spreadSpinBox->setValue(config.getDouble(prefix + "spread"));
+    m_ui->patternValueModeComboBox->setCurrentIndex(config.getInt(prefix + "patternValueMode"));
+    m_ui->noiseSeedLineEdit->setText(QString::number(config.getInt(prefix + "noiseSeed")));
+    m_ui->spreadSpinBox->setValue(config.getDouble(prefix + "spread"));
 }
 
 void KisDitherWidget::configuration(KisPropertiesConfiguration &config, const QString &prefix) const
 {
-    config.setProperty(prefix + "thresholdMode",thresholdModeComboBox->currentIndex());
+    config.setProperty(prefix + "thresholdMode",m_ui->thresholdModeComboBox->currentIndex());
     if (m_ditherPatternWidget->currentResource()) config.setProperty(prefix + "pattern", QVariant(m_ditherPatternWidget->currentResource()->name()));
-    config.setProperty(prefix + "patternValueMode", patternValueModeComboBox->currentIndex());
-    config.setProperty(prefix + "noiseSeed", noiseSeedLineEdit->text().toInt());
-    config.setProperty(prefix + "spread", spreadSpinBox->value());
+    config.setProperty(prefix + "patternValueMode", m_ui->patternValueModeComboBox->currentIndex());
+    config.setProperty(prefix + "noiseSeed", m_ui->noiseSeedLineEdit->text().toInt());
+    config.setProperty(prefix + "spread", m_ui->spreadSpinBox->value());
 }
 
 void KisDitherWidget::factoryConfiguration(KisPropertiesConfiguration &config, const QString &prefix)

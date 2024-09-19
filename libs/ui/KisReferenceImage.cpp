@@ -29,8 +29,8 @@
 #include <kis_coordinates_converter.h>
 #include <kis_dom_utils.h>
 #include <SvgUtil.h>
-#include <libs/flake/svg/parsers/SvgTransformParser.h>
-#include <libs/brush/kis_qimage_pyramid.h>
+#include <svg/parsers/SvgTransformParser.h>
+#include <kis_qimage_pyramid.h>
 
 #include <KisDocument.h>
 #include <KisPart.h>

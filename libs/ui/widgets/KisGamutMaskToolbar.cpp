@@ -10,6 +10,9 @@
 #include <kis_canvas_resource_provider.h>
 #include <kis_signals_blocker.h>
 
+#include "ui_wdgGamutMaskToolbar.h"
+
+
 KisGamutMaskToolbar::KisGamutMaskToolbar(QWidget* parent) : QWidget(parent)
   , m_selectedMask(nullptr)
   , m_selfUpdate(false)
@@ -34,6 +37,10 @@ KisGamutMaskToolbar::KisGamutMaskToolbar(QWidget* parent) : QWidget(parent)
     // gamut mask connections
     connect(m_ui->bnToggleMask, SIGNAL(toggled(bool)), SLOT(slotGamutMaskToggle(bool)));
     connect(m_ui->rotationAngleSelector, SIGNAL(angleChanged(qreal)), SLOT(slotGamutMaskRotate(qreal)));
+}
+
+KisGamutMaskToolbar::~KisGamutMaskToolbar()
+{
 }
 
 void KisGamutMaskToolbar::connectMaskSignals(KisCanvasResourceProvider* resourceProvider)

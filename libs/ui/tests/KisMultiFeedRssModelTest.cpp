@@ -9,7 +9,7 @@
 #include <simpletest.h>
 #include <QSignalSpy>
 
-#include <MockNetworkAccessManager.h>
+#include "MockNetworkAccessManager.h"
 #include <KisMultiFeedRSSModel.h>
 #include <testutil.h>
 

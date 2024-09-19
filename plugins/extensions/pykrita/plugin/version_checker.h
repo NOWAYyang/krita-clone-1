@@ -7,7 +7,7 @@
 #ifndef __VERSION_CHECKER_H__
 # define  __VERSION_CHECKER_H__
 
-#include <libs/global/kis_debug.h>
+#include <kis_debug.h>
 #include "utilities.h"
 # include <QtCore/QString>
 # include <QtCore/QStringList>

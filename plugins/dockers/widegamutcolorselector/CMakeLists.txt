@@ -29,6 +29,7 @@ ki18n_wrap_ui(KRITA_WGCOLORSELECTOR_SOURCES
 add_library(kritawgcolorselector MODULE ${KRITA_WGCOLORSELECTOR_SOURCES})
 
 target_link_libraries(kritawgcolorselector kritaui)
+target_include_directories(kritawgcolorselector PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 
 install(TARGETS kritawgcolorselector DESTINATION ${KRITA_PLUGIN_INSTALL_DIR})
 install( FILES  WGColorSelector.action  DESTINATION ${DATA_INSTALL_DIR}/krita/actions)

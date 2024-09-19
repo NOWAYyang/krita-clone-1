@@ -10,7 +10,6 @@
 
 #include <QString>
 #include <QWidget>
-#include <ui_WdgPaletteListWidget.h>
 
 #include "kritawidgets_export.h"
 
@@ -20,6 +19,7 @@ class KoResource;
 
 
 struct KisPaletteChooserPrivate;
+class Ui_WdgPaletteListWidget;
 
 class KRITAWIDGETS_EXPORT KisPaletteChooser : public QWidget
 {

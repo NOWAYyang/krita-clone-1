@@ -7,7 +7,7 @@
 #ifndef WGSHADELINEEDITOR_H
 #define WGSHADELINEEDITOR_H
 
-#include <WGConfig.h>
+#include "WGConfig.h"
 
 #include <KisVisualColorModel.h>
 #include <QIcon>

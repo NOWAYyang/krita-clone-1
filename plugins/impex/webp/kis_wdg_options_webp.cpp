@@ -12,17 +12,20 @@
 
 #include "kis_wdg_options_webp.h"
 
+#include "ui_kis_wdg_options_webp.h"
+
 KisWdgOptionsWebP::KisWdgOptionsWebP(QWidget *parent)
     : KisConfigWidget(parent)
+    , m_ui(new Ui_KisWdgOptionsWebP())
 {
-    setupUi(this);
+    m_ui->setupUi(this);
 
     // HACK ALERT!
     // QScrollArea contents are opaque at multiple levels
     // The contents themselves AND the viewport widget
     {
-        scrollAreaWidgetContents->setAutoFillBackground(false);
-        scrollAreaWidgetContents->parentWidget()->setAutoFillBackground(false);
+        m_ui->scrollAreaWidgetContents->setAutoFillBackground(false);
+        m_ui->scrollAreaWidgetContents->parentWidget()->setAutoFillBackground(false);
     }
 
 #if WEBP_ENCODER_ABI_VERSION < 0x020f
@@ -30,80 +33,80 @@ KisWdgOptionsWebP::KisWdgOptionsWebP(QWidget *parent)
     qMax->setEnabled(false);
 #endif
 
-    preset->addItem(i18nc("WebP presets", "Default"), WEBP_PRESET_DEFAULT);
-    preset->addItem(i18nc("WebP presets", "Portrait"), WEBP_PRESET_PICTURE);
-    preset->addItem(i18nc("WebP presets", "Outdoor photo"), WEBP_PRESET_PHOTO);
-    preset->addItem(i18nc("WebP presets", "Line drawing"), WEBP_PRESET_DRAWING);
-    preset->addItem(i18nc("WebP presets", "Icon"), WEBP_PRESET_ICON);
-    preset->addItem(i18nc("WebP presets", "Text"), WEBP_PRESET_TEXT);
+    m_ui->preset->addItem(i18nc("WebP presets", "Default"), WEBP_PRESET_DEFAULT);
+    m_ui->preset->addItem(i18nc("WebP presets", "Portrait"), WEBP_PRESET_PICTURE);
+    m_ui->preset->addItem(i18nc("WebP presets", "Outdoor photo"), WEBP_PRESET_PHOTO);
+    m_ui->preset->addItem(i18nc("WebP presets", "Line drawing"), WEBP_PRESET_DRAWING);
+    m_ui->preset->addItem(i18nc("WebP presets", "Icon"), WEBP_PRESET_ICON);
+    m_ui->preset->addItem(i18nc("WebP presets", "Text"), WEBP_PRESET_TEXT);
 
-    filterType->addItem(i18nc("WebP filters", "Simple"), 0);
-    filterType->addItem(i18nc("WebP filters", "Strong"), 1);
+    m_ui->filterType->addItem(i18nc("WebP filters", "Simple"), 0);
+    m_ui->filterType->addItem(i18nc("WebP filters", "Strong"), 1);
 
-    alphaCompression->addItem(i18nc("WebP alpha plane compression", "None"), 0);
-    alphaCompression->addItem(i18nc("WebP alpha plane compression", "Lossless"),
+    m_ui->alphaCompression->addItem(i18nc("WebP alpha plane compression", "None"), 0);
+    m_ui->alphaCompression->addItem(i18nc("WebP alpha plane compression", "Lossless"),
                               1);
 
-    preprocessing->addItem(i18nc("WebP preprocessing filters", "None"), 0);
-    preprocessing->addItem(
+    m_ui->preprocessing->addItem(i18nc("WebP preprocessing filters", "None"), 0);
+    m_ui->preprocessing->addItem(
         i18nc("WebP preprocessing filters", "Segment-smooth"),
         1);
-    preprocessing->addItem(
+    m_ui->preprocessing->addItem(
         i18nc("WebP preprocessing filters", "Pseudo-random dithering"),
         2);
 
-    targetPSNR->setDisplayUnit(false);
-    targetPSNR->setSuffix(" dB");
+    m_ui->targetPSNR->setDisplayUnit(false);
+    m_ui->targetPSNR->setSuffix(" dB");
 
-    metaDataFilters->setModel(&m_filterRegistryModel);
+    m_ui->metaDataFilters->setModel(&m_filterRegistryModel);
 
-    connect(preset,
+    connect(m_ui->preset,
             SIGNAL(currentIndexChanged(int)),
             this,
             SLOT(changePreset(void)));
-    connect(lossless, SIGNAL(toggled(bool)), this, SLOT(changePreset(void)));
+    connect(m_ui->lossless, SIGNAL(toggled(bool)), this, SLOT(changePreset(void)));
 }
 
 void KisWdgOptionsWebP::setConfiguration(const KisPropertiesConfigurationSP cfg)
 {
-    haveAnimation->setChecked(cfg->getBool("haveAnimation", true));
+    m_ui->haveAnimation->setChecked(cfg->getBool("haveAnimation", true));
 
-    preset->setCurrentIndex(cfg->getInt("preset", 0));
-    lossless->setChecked(cfg->getBool("lossless", true));
-    quality->setValue(cfg->getDouble("quality", 75.0));
-    tradeoff->setValue(cfg->getInt("method", 4));
-    dithering->setChecked(cfg->getBool("dithering", true));
+    m_ui->preset->setCurrentIndex(cfg->getInt("preset", 0));
+    m_ui->lossless->setChecked(cfg->getBool("lossless", true));
+    m_ui->quality->setValue(cfg->getDouble("quality", 75.0));
+    m_ui->tradeoff->setValue(cfg->getInt("method", 4));
+    m_ui->dithering->setChecked(cfg->getBool("dithering", true));
 
-    targetSize->setValue(cfg->getInt("target_size", 0));
-    targetPSNR->setValue(cfg->getDouble("target_PSNR", 0.0));
-    segments->setValue(cfg->getInt("segments", 4));
-    snsStrength->setValue(cfg->getInt("sns_strength", 50));
-    filterStrength->setValue(cfg->getInt("filter_strength", 60));
-    filterSharpness->setValue(cfg->getInt("filter_sharpness", 0));
-    filterType->setCurrentIndex(cfg->getInt("filter_type", 1));
-    autofilter->setChecked(cfg->getBool("autofilter", false));
-    alphaCompression->setCurrentIndex(cfg->getInt("alpha_compression", 1));
-    alphaFiltering->setValue(cfg->getInt("alpha_filtering", 1));
-    alphaQuality->setValue(cfg->getInt("alpha_quality", 100));
-    pass->setValue(cfg->getInt("pass", 1));
-    showCompressed->setChecked(cfg->getBool("show_compressed", false));
-    preprocessing->setCurrentIndex(cfg->getInt("preprocessing", 0));
-    partitions->setValue(cfg->getInt("partitions", 0));
-    partitionLimit->setValue(cfg->getInt("partition_limit", 0));
-    emulateJPEGSize->setChecked(cfg->getBool("emulate_jpeg_size", false));
-    threadLevel->setChecked(cfg->getBool("thread_level", false));
-    lowMemory->setChecked(cfg->getBool("low_memory", false));
-    nearLossless->setValue(cfg->getInt("near_lossless", 100));
-    exact->setChecked(cfg->getBool("exact", false));
-    useSharpYUV->setChecked(cfg->getBool("use_sharp_yuv", false));
+    m_ui->targetSize->setValue(cfg->getInt("target_size", 0));
+    m_ui->targetPSNR->setValue(cfg->getDouble("target_PSNR", 0.0));
+    m_ui->segments->setValue(cfg->getInt("segments", 4));
+    m_ui->snsStrength->setValue(cfg->getInt("sns_strength", 50));
+    m_ui->filterStrength->setValue(cfg->getInt("filter_strength", 60));
+    m_ui->filterSharpness->setValue(cfg->getInt("filter_sharpness", 0));
+    m_ui->filterType->setCurrentIndex(cfg->getInt("filter_type", 1));
+    m_ui->autofilter->setChecked(cfg->getBool("autofilter", false));
+    m_ui->alphaCompression->setCurrentIndex(cfg->getInt("alpha_compression", 1));
+    m_ui->alphaFiltering->setValue(cfg->getInt("alpha_filtering", 1));
+    m_ui->alphaQuality->setValue(cfg->getInt("alpha_quality", 100));
+    m_ui->pass->setValue(cfg->getInt("pass", 1));
+    m_ui->showCompressed->setChecked(cfg->getBool("show_compressed", false));
+    m_ui->preprocessing->setCurrentIndex(cfg->getInt("preprocessing", 0));
+    m_ui->partitions->setValue(cfg->getInt("partitions", 0));
+    m_ui->partitionLimit->setValue(cfg->getInt("partition_limit", 0));
+    m_ui->emulateJPEGSize->setChecked(cfg->getBool("emulate_jpeg_size", false));
+    m_ui->threadLevel->setChecked(cfg->getBool("thread_level", false));
+    m_ui->lowMemory->setChecked(cfg->getBool("low_memory", false));
+    m_ui->nearLossless->setValue(cfg->getInt("near_lossless", 100));
+    m_ui->exact->setChecked(cfg->getBool("exact", false));
+    m_ui->useSharpYUV->setChecked(cfg->getBool("use_sharp_yuv", false));
 #if WEBP_ENCODER_ABI_VERSION >= 0x020f
-    qMin->setValue(cfg->getInt("qmin", 0));
-    qMax->setValue(cfg->getInt("qmax", 100));
+    m_ui->qMin->setValue(cfg->getInt("qmin", 0));
+    m_ui->qMax->setValue(cfg->getInt("qmax", 100));
 #endif
 
-    exif->setChecked(cfg->getBool("exif", true));
-    xmp->setChecked(cfg->getBool("xmp", true));
-    chkMetadata->setChecked(cfg->getBool("storeMetaData", true));
+    m_ui->exif->setChecked(cfg->getBool("exif", true));
+    m_ui->xmp->setChecked(cfg->getBool("xmp", true));
+    m_ui->chkMetadata->setChecked(cfg->getBool("storeMetaData", true));
     m_filterRegistryModel.setEnabledFilters(
         cfg->getString("filters").split(','));
 }
@@ -114,46 +117,46 @@ void KisWdgOptionsWebP::changePreset()
 
     if (!WebPConfigPreset(
             &preset,
-            static_cast<WebPPreset>(this->preset->currentData().value<int>()),
-            static_cast<float>(this->quality->value()))) {
+            static_cast<WebPPreset>(m_ui->preset->currentData().value<int>()),
+            static_cast<float>(m_ui->quality->value()))) {
         return;
     }
 
-    if (this->lossless->isChecked()
-        && !WebPConfigLosslessPreset(&preset, this->tradeoff->value())) {
+    if (m_ui->lossless->isChecked()
+        && !WebPConfigLosslessPreset(&preset, m_ui->tradeoff->value())) {
         return;
     }
 
-    quality->setValue(static_cast<double>(preset.quality));
-    tradeoff->setValue(preset.method);
+    m_ui->quality->setValue(static_cast<double>(preset.quality));
+    m_ui->tradeoff->setValue(preset.method);
 
-    targetSize->setValue(preset.target_size);
-    targetPSNR->setValue(static_cast<double>(preset.target_PSNR));
-    segments->setValue(preset.segments);
-    snsStrength->setValue(preset.sns_strength);
-    filterStrength->setValue(preset.filter_strength);
-    filterSharpness->setValue(preset.filter_sharpness);
-    filterType->setCurrentIndex(preset.filter_type);
-    autofilter->setChecked(preset.autofilter == 1);
-    alphaCompression->setCurrentIndex(
-        alphaCompression->findData(preset.alpha_compression));
-    alphaFiltering->setValue(preset.alpha_filtering);
-    alphaQuality->setValue(preset.alpha_quality);
-    pass->setValue(preset.pass);
-    showCompressed->setChecked(preset.show_compressed == 1);
-    preprocessing->setCurrentIndex(
-        preprocessing->findData(preset.preprocessing));
-    partitions->setValue(preset.partitions);
-    partitionLimit->setValue(preset.partition_limit);
-    emulateJPEGSize->setChecked(preset.emulate_jpeg_size == 1);
-    threadLevel->setChecked(preset.thread_level > 0);
-    lowMemory->setChecked(preset.low_memory == 1);
-    nearLossless->setValue(preset.near_lossless);
-    exact->setChecked(preset.exact == 1);
-    useSharpYUV->setChecked(preset.use_sharp_yuv);
+    m_ui->targetSize->setValue(preset.target_size);
+    m_ui->targetPSNR->setValue(static_cast<double>(preset.target_PSNR));
+    m_ui->segments->setValue(preset.segments);
+    m_ui->snsStrength->setValue(preset.sns_strength);
+    m_ui->filterStrength->setValue(preset.filter_strength);
+    m_ui->filterSharpness->setValue(preset.filter_sharpness);
+    m_ui->filterType->setCurrentIndex(preset.filter_type);
+    m_ui->autofilter->setChecked(preset.autofilter == 1);
+    m_ui->alphaCompression->setCurrentIndex(
+        m_ui->alphaCompression->findData(preset.alpha_compression));
+    m_ui->alphaFiltering->setValue(preset.alpha_filtering);
+    m_ui->alphaQuality->setValue(preset.alpha_quality);
+    m_ui->pass->setValue(preset.pass);
+    m_ui->showCompressed->setChecked(preset.show_compressed == 1);
+    m_ui->preprocessing->setCurrentIndex(
+        m_ui->preprocessing->findData(preset.preprocessing));
+    m_ui->partitions->setValue(preset.partitions);
+    m_ui->partitionLimit->setValue(preset.partition_limit);
+    m_ui->emulateJPEGSize->setChecked(preset.emulate_jpeg_size == 1);
+    m_ui->threadLevel->setChecked(preset.thread_level > 0);
+    m_ui->lowMemory->setChecked(preset.low_memory == 1);
+    m_ui->nearLossless->setValue(preset.near_lossless);
+    m_ui->exact->setChecked(preset.exact == 1);
+    m_ui->useSharpYUV->setChecked(preset.use_sharp_yuv);
 #if WEBP_ENCODER_ABI_VERSION >= 0x020f
-    qMin->setValue(preset.qmin);
-    qMax->setValue(preset.qmax);
+    m_ui->qMin->setValue(preset.qmin);
+    m_ui->qMax->setValue(preset.qmax);
 #endif
 }
 
@@ -161,46 +164,46 @@ KisPropertiesConfigurationSP KisWdgOptionsWebP::configuration() const
 {
     KisPropertiesConfigurationSP cfg(new KisPropertiesConfiguration());
 
-    cfg->setProperty("haveAnimation", haveAnimation->isChecked());
+    cfg->setProperty("haveAnimation", m_ui->haveAnimation->isChecked());
 
-    cfg->setProperty("preset", preset->currentIndex());
-    cfg->setProperty("lossless", lossless->isChecked());
-    cfg->setProperty("quality", quality->value());
-    cfg->setProperty("method", tradeoff->value());
-    cfg->setProperty("dithering", dithering->isChecked());
+    cfg->setProperty("preset", m_ui->preset->currentIndex());
+    cfg->setProperty("lossless", m_ui->lossless->isChecked());
+    cfg->setProperty("quality", m_ui->quality->value());
+    cfg->setProperty("method", m_ui->tradeoff->value());
+    cfg->setProperty("dithering", m_ui->dithering->isChecked());
 
-    cfg->setProperty("target_size", targetSize->value());
-    cfg->setProperty("target_PSNR", targetPSNR->value());
-    cfg->setProperty("segments", segments->value());
-    cfg->setProperty("sns_strength", snsStrength->value());
-    cfg->setProperty("filter_strength", filterStrength->value());
-    cfg->setProperty("filter_sharpness", filterSharpness->value());
-    cfg->setProperty("filter_type", filterType->currentData().value<int>());
-    cfg->setProperty("autofilter", autofilter->isChecked());
+    cfg->setProperty("target_size", m_ui->targetSize->value());
+    cfg->setProperty("target_PSNR", m_ui->targetPSNR->value());
+    cfg->setProperty("segments", m_ui->segments->value());
+    cfg->setProperty("sns_strength", m_ui->snsStrength->value());
+    cfg->setProperty("filter_strength", m_ui->filterStrength->value());
+    cfg->setProperty("filter_sharpness", m_ui->filterSharpness->value());
+    cfg->setProperty("filter_type", m_ui->filterType->currentData().value<int>());
+    cfg->setProperty("autofilter", m_ui->autofilter->isChecked());
     cfg->setProperty("alpha_compression",
-                     alphaCompression->currentData().value<int>());
-    cfg->setProperty("alpha_filtering", alphaFiltering->value());
-    cfg->setProperty("alpha_quality", alphaQuality->value());
-    cfg->setProperty("pass", pass->value());
-    cfg->setProperty("show_compressed", showCompressed->isChecked());
+                     m_ui->alphaCompression->currentData().value<int>());
+    cfg->setProperty("alpha_filtering", m_ui->alphaFiltering->value());
+    cfg->setProperty("alpha_quality", m_ui->alphaQuality->value());
+    cfg->setProperty("pass", m_ui->pass->value());
+    cfg->setProperty("show_compressed", m_ui->showCompressed->isChecked());
     cfg->setProperty("preprocessing",
-                     preprocessing->currentData().value<int>());
-    cfg->setProperty("partitions", partitions->value());
-    cfg->setProperty("partition_limit", partitionLimit->value());
-    cfg->setProperty("emulate_jpeg_size", emulateJPEGSize->isChecked());
-    cfg->setProperty("thread_level", threadLevel->isChecked());
-    cfg->setProperty("low_memory", lowMemory->isChecked());
-    cfg->setProperty("near_lossless", nearLossless->value());
-    cfg->setProperty("exact", exact->isChecked());
-    cfg->setProperty("use_sharp_yuv", useSharpYUV->isChecked());
+                     m_ui->preprocessing->currentData().value<int>());
+    cfg->setProperty("partitions", m_ui->partitions->value());
+    cfg->setProperty("partition_limit", m_ui->partitionLimit->value());
+    cfg->setProperty("emulate_jpeg_size", m_ui->emulateJPEGSize->isChecked());
+    cfg->setProperty("thread_level", m_ui->threadLevel->isChecked());
+    cfg->setProperty("low_memory", m_ui->lowMemory->isChecked());
+    cfg->setProperty("near_lossless", m_ui->nearLossless->value());
+    cfg->setProperty("exact", m_ui->exact->isChecked());
+    cfg->setProperty("use_sharp_yuv", m_ui->useSharpYUV->isChecked());
 #if WEBP_ENCODER_ABI_VERSION >= 0x020f
-    cfg->setProperty("qmin", qMin->value());
-    cfg->setProperty("qmax", qMax->value());
+    cfg->setProperty("qmin", m_ui->qMin->value());
+    cfg->setProperty("qmax", m_ui->qMax->value());
 #endif
 
-    cfg->setProperty("exif", exif->isChecked());
-    cfg->setProperty("xmp", xmp->isChecked());
-    cfg->setProperty("storeMetaData", chkMetadata->isChecked());
+    cfg->setProperty("exif", m_ui->exif->isChecked());
+    cfg->setProperty("xmp", m_ui->xmp->isChecked());
+    cfg->setProperty("storeMetaData", m_ui->chkMetadata->isChecked());
 
     QString enabledFilters;
     for (const KisMetaData::Filter *filter :

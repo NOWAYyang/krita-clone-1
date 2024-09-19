@@ -24,8 +24,8 @@
 #include <KisResourceLocator.h>
 #include <KisStorageModel.h>
 
-#include <DummyResource.h>
-#include <ResourceTestHelper.h>
+#include "DummyResource.h"
+#include "ResourceTestHelper.h"
 
 
 #ifndef FILES_DATA_DIR

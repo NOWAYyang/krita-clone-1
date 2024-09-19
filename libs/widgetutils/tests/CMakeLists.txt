@@ -23,3 +23,4 @@ kis_add_test(
     NAME_PREFIX "libs-widgetutils-"
     )
 
+target_include_directories(KisDialogStateSaverTest PRIVATE ${CMAKE_CURRENT_BINARY_DIR})

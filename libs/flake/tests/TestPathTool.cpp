@@ -10,7 +10,7 @@
 #include "../tools/KoPathTool.h"
 #include "../tools/KoPathToolSelection.h"
 #include "../KoPathPointData.h"
-#include <MockShapes.h>
+#include "MockShapes.h"
 #include <simpletest.h>
 
 void TestPathTool::koPathPointSelection_selectedSegmentsData()

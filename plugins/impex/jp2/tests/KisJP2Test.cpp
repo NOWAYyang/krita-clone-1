@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include <KisJP2Test.h>
+#include "KisJP2Test.h"
 
 #include <simpletest.h>
 #include <QCoreApplication>

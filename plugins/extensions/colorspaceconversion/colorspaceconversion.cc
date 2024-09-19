@@ -57,12 +57,11 @@ void ColorSpaceConversion::slotImageColorSpaceConversion()
     if (!image) return;
 
     KisColorSpaceConversionDialog * dlgColorSpaceConversion = new KisColorSpaceConversionDialog(viewManager()->mainWindowAsQWidget(), "ColorSpaceConversion");
-    bool allowLCMSOptimization = KisConfig(true).allowLCMSOptimization();
-    dlgColorSpaceConversion->m_page->chkAllowLCMSOptimization->setChecked(allowLCMSOptimization);
     Q_CHECK_PTR(dlgColorSpaceConversion);
 
     dlgColorSpaceConversion->setCaption(i18n("Convert All Layers From %1", image->colorSpace()->name()));
     dlgColorSpaceConversion->setInitialColorSpace(image->colorSpace(), image);
+    dlgColorSpaceConversion->setInitialAllowLCMSOptimization(KisConfig(true).allowLCMSOptimization());
 
     if (dlgColorSpaceConversion->exec() == QDialog::Accepted) {
 
@@ -91,12 +90,11 @@ void ColorSpaceConversion::slotLayerColorSpaceConversion()
     dlgColorSpaceConversion->setInitialColorSpace(layer->colorSpace(), 0);
 
     if (dlgColorSpaceConversion->exec() == QDialog::Accepted) {
-        const KoColorSpace * cs = dlgColorSpaceConversion->m_page->colorSpaceSelector->currentColorSpace();
+        const KoColorSpace * cs = dlgColorSpaceConversion->colorSpace();
         if (cs) {
-            KoColorConversionTransformation::ConversionFlags conversionFlags = KoColorConversionTransformation::HighQuality;
-            if (dlgColorSpaceConversion->m_page->chkBlackpointCompensation->isChecked()) conversionFlags |= KoColorConversionTransformation::BlackpointCompensation;
-            if (!dlgColorSpaceConversion->m_page->chkAllowLCMSOptimization->isChecked()) conversionFlags |= KoColorConversionTransformation::NoOptimization;
-            image->convertLayerColorSpace(layer, cs, (KoColorConversionTransformation::Intent)dlgColorSpaceConversion->m_intentButtonGroup.checkedId(), conversionFlags);
+            image->convertLayerColorSpace(layer, cs,
+                                          dlgColorSpaceConversion->conversionIntent(),
+                                          dlgColorSpaceConversion->conversionFlags());
         }
     }
     delete dlgColorSpaceConversion;

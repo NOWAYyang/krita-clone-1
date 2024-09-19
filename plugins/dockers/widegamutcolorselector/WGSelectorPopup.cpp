@@ -14,8 +14,8 @@
 
 #include <kis_global.h>
 #include <KisVisualColorSelector.h>
-#include <WGSelectorWidgetBase.h>
-#include <WGShadeSelector.h>
+#include "WGSelectorWidgetBase.h"
+#include "WGShadeSelector.h"
 
 WGSelectorPopup::WGSelectorPopup(QWidget *parent)
     : QWidget(parent, Qt::Popup | Qt::FramelessWindowHint), m_hideTimer(new QTimer(this))

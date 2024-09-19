@@ -5,7 +5,7 @@
 */
 #include "TestShapeStrokeCommand.h"
 
-#include <MockShapes.h>
+#include "MockShapes.h"
 #include "KoShapeStrokeModel.h"
 #include "KoShapeStroke.h"
 #include "KoShapeStrokeCommand.h"

@@ -6,7 +6,7 @@
 
 #include "KisDumbAnimatedTransformMaskParamsHolder.h"
 
-#include <KisDumbTransformMaskParams.h>
+#include "KisDumbTransformMaskParams.h"
 #include "KisChangeValueCommand.h"
 #include "kis_pointer_utils.h"
 

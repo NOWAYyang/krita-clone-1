@@ -3,7 +3,7 @@
  *  SPDX-License-Identifier: GPL-2.0-or-later
  */
 #include "TestSelection.h"
-#include <MockShapes.h>
+#include "MockShapes.h"
 
 #include <KoSelection.h>
 #include <FlakeDebug.h>

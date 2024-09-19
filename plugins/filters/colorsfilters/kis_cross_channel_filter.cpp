@@ -34,7 +34,7 @@
 #include <kis_selection.h>
 #include <kis_paint_device.h>
 #include <kis_processing_information.h>
-#include <libs/global/kis_dom_utils.h>
+#include <kis_dom_utils.h>
 
 #include "kis_histogram.h"
 #include "kis_painter.h"

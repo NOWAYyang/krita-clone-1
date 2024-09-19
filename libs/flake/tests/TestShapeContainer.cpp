@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: GPL-2.0-or-later
  */
 #include "TestShapeContainer.h"
-#include <MockShapes.h>
+#include "MockShapes.h"
 
 #include <KoShape.h>
 #include <KoShapeGroupCommand.h>

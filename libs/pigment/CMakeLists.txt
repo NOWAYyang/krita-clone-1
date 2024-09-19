@@ -85,7 +85,7 @@ endif()
 
 kis_add_library(kritapigment SHARED ${kritapigment_SRCS})
 
-generate_export_header(kritapigment)
+generate_export_header(kritapigment EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritapigment_export.h)
 
 target_include_directories( kritapigment
     PUBLIC

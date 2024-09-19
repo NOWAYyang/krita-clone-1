@@ -26,20 +26,22 @@
 #include <KoCanvasResourcesInterface.h>
 
 #include "KisStopGradientEditor.h"
+#include <ui_wdgstopgradienteditor.h>
 
 KisStopGradientEditor::KisStopGradientEditor(QWidget *parent)
     : QWidget(parent),
+      m_ui(new Ui_KisWdgStopGradientEditor()),
       m_gradient(0)
 {
-    setupUi(this);
+    m_ui->setupUi(this);
 
     QAction *selectPreviousStopAction = new QAction(KisIconUtils::loadIcon("arrow-left"), i18nc("Button to select previous stop in the stop gradient editor", "Select previous stop"), this);
     selectPreviousStopAction->setToolTip(selectPreviousStopAction->text());
-    connect(selectPreviousStopAction, SIGNAL(triggered()), gradientSlider, SLOT(selectPreviousStop()));
+    connect(selectPreviousStopAction, SIGNAL(triggered()), m_ui->gradientSlider, SLOT(selectPreviousStop()));
 
     QAction *selectNextStopAction = new QAction(KisIconUtils::loadIcon("arrow-right"), i18nc("Button to select next stop in the stop gradient editor", "Select next stop"), this);
     selectNextStopAction->setToolTip(selectNextStopAction->text());
-    connect(selectNextStopAction, SIGNAL(triggered()), gradientSlider, SLOT(selectNextStop()));
+    connect(selectNextStopAction, SIGNAL(triggered()), m_ui->gradientSlider, SLOT(selectNextStop()));
 
     m_editStopAction = new QAction(KisIconUtils::loadIcon("document-edit"), i18nc("Button to edit the selected stop color in the stop gradient editor", "Edit stop"), this);
     m_editStopAction->setToolTip(m_editStopAction->text());
@@ -47,7 +49,7 @@ KisStopGradientEditor::KisStopGradientEditor(QWidget *parent)
 
     m_deleteStopAction = new QAction(KisIconUtils::loadIcon("edit-delete"), i18nc("Button to delete the selected stop in the stop gradient editor", "Delete stop"), this);
     m_deleteStopAction->setToolTip(m_deleteStopAction->text());
-    connect(m_deleteStopAction, SIGNAL(triggered()), gradientSlider, SLOT(deleteSelectedStop()));
+    connect(m_deleteStopAction, SIGNAL(triggered()), m_ui->gradientSlider, SLOT(deleteSelectedStop()));
 
     QAction *flipStopsAction = new QAction(KisIconUtils::loadIcon("transform_icons_mirror_x"), i18nc("Button to flip the stops in the stop gradient editor", "Flip gradient"), this);
     flipStopsAction->setToolTip(flipStopsAction->text());
@@ -65,37 +67,37 @@ KisStopGradientEditor::KisStopGradientEditor(QWidget *parent)
     distributeEvenlyAction->setToolTip(distributeEvenlyAction->text());
     connect(distributeEvenlyAction, SIGNAL(triggered()), this, SLOT(distributeStopsEvenly()));
 
-    selectPreviousStopButton->setAutoRaise(true);
-    selectPreviousStopButton->setDefaultAction(selectPreviousStopAction);
+    m_ui->selectPreviousStopButton->setAutoRaise(true);
+    m_ui->selectPreviousStopButton->setDefaultAction(selectPreviousStopAction);
     
-    selectNextStopButton->setAutoRaise(true);
-    selectNextStopButton->setDefaultAction(selectNextStopAction);
+    m_ui->selectNextStopButton->setAutoRaise(true);
+    m_ui->selectNextStopButton->setDefaultAction(selectNextStopAction);
 
-    deleteStopButton->setAutoRaise(true);
-    deleteStopButton->setDefaultAction(m_deleteStopAction);
+    m_ui->deleteStopButton->setAutoRaise(true);
+    m_ui->deleteStopButton->setDefaultAction(m_deleteStopAction);
 
-    flipStopsButton->setAutoRaise(true);
-    flipStopsButton->setDefaultAction(flipStopsAction);
+    m_ui->flipStopsButton->setAutoRaise(true);
+    m_ui->flipStopsButton->setDefaultAction(flipStopsAction);
 
-    sortByValueButton->setAutoRaise(true);
-    sortByValueButton->setDefaultAction(sortByValueAction);
+    m_ui->sortByValueButton->setAutoRaise(true);
+    m_ui->sortByValueButton->setDefaultAction(sortByValueAction);
 
-    sortByHueButton->setAutoRaise(true);
-    sortByHueButton->setDefaultAction(sortByHueAction);
+    m_ui->sortByHueButton->setAutoRaise(true);
+    m_ui->sortByHueButton->setDefaultAction(sortByHueAction);
 
-    distributeEvenlyButton->setAutoRaise(true);
-    distributeEvenlyButton->setDefaultAction(distributeEvenlyAction);
+    m_ui->distributeEvenlyButton->setAutoRaise(true);
+    m_ui->distributeEvenlyButton->setDefaultAction(distributeEvenlyAction);
 
-    compactModeSelectPreviousStopButton->setAutoRaise(true);
-    compactModeSelectPreviousStopButton->setDefaultAction(selectPreviousStopAction);
+    m_ui->compactModeSelectPreviousStopButton->setAutoRaise(true);
+    m_ui->compactModeSelectPreviousStopButton->setDefaultAction(selectPreviousStopAction);
     
-    compactModeSelectNextStopButton->setAutoRaise(true);
-    compactModeSelectNextStopButton->setDefaultAction(selectNextStopAction);
+    m_ui->compactModeSelectNextStopButton->setAutoRaise(true);
+    m_ui->compactModeSelectNextStopButton->setDefaultAction(selectNextStopAction);
     
-    compactModeMiscOptionsButton->setPopupMode(QToolButton::InstantPopup);
-    compactModeMiscOptionsButton->setArrowVisible(false);
-    compactModeMiscOptionsButton->setAutoRaise(true);
-    compactModeMiscOptionsButton->setIcon(KisIconUtils::loadIcon("view-choose"));
+    m_ui->compactModeMiscOptionsButton->setPopupMode(QToolButton::InstantPopup);
+    m_ui->compactModeMiscOptionsButton->setArrowVisible(false);
+    m_ui->compactModeMiscOptionsButton->setAutoRaise(true);
+    m_ui->compactModeMiscOptionsButton->setIcon(KisIconUtils::loadIcon("view-choose"));
     QMenu *compactModeMiscOptionsButtonMenu = new QMenu(this);
     QAction *separator = new QAction(this);
     separator->setSeparator(true);
@@ -106,16 +108,16 @@ KisStopGradientEditor::KisStopGradientEditor(QWidget *parent)
     compactModeMiscOptionsButtonMenu->addAction(sortByValueAction);
     compactModeMiscOptionsButtonMenu->addAction(sortByHueAction);
     compactModeMiscOptionsButtonMenu->addAction(distributeEvenlyAction);
-    compactModeMiscOptionsButton->setPopupWidget(compactModeMiscOptionsButtonMenu);
+    m_ui->compactModeMiscOptionsButton->setPopupWidget(compactModeMiscOptionsButtonMenu);
 
-    stopEditor->setUseTransParentCheckBox(false);
+    m_ui->stopEditor->setUseTransParentCheckBox(false);
 
-    connect(gradientSlider, SIGNAL(sigSelectedStop(int)), this, SLOT(stopChanged(int)));
-    connect(nameedit, SIGNAL(editingFinished()), this, SLOT(nameChanged()));
-    connect(stopEditor, SIGNAL(colorChanged(KoColor)), SLOT(colorChanged(KoColor)));
-    connect(stopEditor, SIGNAL(colorTypeChanged(KisGradientWidgetsUtils::ColorType)), this, SLOT(stopTypeChanged(KisGradientWidgetsUtils::ColorType)));
-    connect(stopEditor, SIGNAL(opacityChanged(qreal)), this, SLOT(opacityChanged(qreal)));
-    connect(stopEditor, SIGNAL(positionChanged(qreal)), this, SLOT(positionChanged(qreal)));
+    connect(m_ui->gradientSlider, SIGNAL(sigSelectedStop(int)), this, SLOT(stopChanged(int)));
+    connect(m_ui->nameedit, SIGNAL(editingFinished()), this, SLOT(nameChanged()));
+    connect(m_ui->stopEditor, SIGNAL(colorChanged(KoColor)), SLOT(colorChanged(KoColor)));
+    connect(m_ui->stopEditor, SIGNAL(colorTypeChanged(KisGradientWidgetsUtils::ColorType)), this, SLOT(stopTypeChanged(KisGradientWidgetsUtils::ColorType)));
+    connect(m_ui->stopEditor, SIGNAL(opacityChanged(qreal)), this, SLOT(opacityChanged(qreal)));
+    connect(m_ui->stopEditor, SIGNAL(positionChanged(qreal)), this, SLOT(positionChanged(qreal)));
 
     setCompactMode(false);
 
@@ -133,13 +135,17 @@ KisStopGradientEditor::KisStopGradientEditor(KoStopGradientSP gradient, QWidget 
     setGradient(gradient);
 }
 
+KisStopGradientEditor::~KisStopGradientEditor()
+{
+}
+
 void KisStopGradientEditor::setCompactMode(bool value)
 {
-    lblName->setVisible(!value);
-    nameedit->setVisible(!value);
-    buttonsContainer->setVisible(!value);
-    stopEditorContainer->setVisible(!value);
-    compactModeButtonsContainer->setVisible(value);
+    m_ui->lblName->setVisible(!value);
+    m_ui->nameedit->setVisible(!value);
+    m_ui->buttonsContainer->setVisible(!value);
+    m_ui->stopEditorContainer->setVisible(!value);
+    m_ui->compactModeButtonsContainer->setVisible(value);
 }
 
 void KisStopGradientEditor::setGradient(KoStopGradientSP gradient)
@@ -148,8 +154,8 @@ void KisStopGradientEditor::setGradient(KoStopGradientSP gradient)
     setEnabled(m_gradient);
 
     if (m_gradient) {
-        nameedit->setText(gradient->name());
-        gradientSlider->setGradientResource(m_gradient);
+        m_ui->nameedit->setText(gradient->name());
+        m_ui->gradientSlider->setGradientResource(m_gradient);
         // stopChanged(gradientSlider->selectedStop());
     }
 
@@ -168,16 +174,16 @@ KoCanvasResourcesInterfaceSP KisStopGradientEditor::canvasResourcesInterface() c
 
 void KisStopGradientEditor::notifyGlobalColorChanged(const KoColor &color)
 {
-    if (stopEditor->colorType() == KisGradientWidgetsUtils::Custom) {
+    if (m_ui->stopEditor->colorType() == KisGradientWidgetsUtils::Custom) {
 
-        stopEditor->setColor(color);
+        m_ui->stopEditor->setColor(color);
     }
 }
 
 boost::optional<KoColor> KisStopGradientEditor::currentActiveStopColor() const
 {
-    if (stopEditor->colorType() != KisGradientWidgetsUtils::Custom) return boost::none;
-    return stopEditor->color();
+    if (m_ui->stopEditor->colorType() != KisGradientWidgetsUtils::Custom) return boost::none;
+    return m_ui->stopEditor->color();
 }
 
 void KisStopGradientEditor::stopChanged(int stop)
@@ -188,21 +194,21 @@ void KisStopGradientEditor::stopChanged(int stop)
 
     m_editStopAction->setEnabled(hasStopSelected);
     m_deleteStopAction->setEnabled(hasStopSelected && m_gradient->stops().size() > 2);
-    stopEditorContainer->setCurrentIndex(hasStopSelected ? 0 : 1);
+    m_ui->stopEditorContainer->setCurrentIndex(hasStopSelected ? 0 : 1);
 
     if (hasStopSelected) {
-        selectedStopLabel->setText(i18nc("Text that indicates the selected stop in the stop gradient editor", "Stop #%1", stop + 1));
+        m_ui->selectedStopLabel->setText(i18nc("Text that indicates the selected stop in the stop gradient editor", "Stop #%1", stop + 1));
 
         KoGradientStop gradientStop = m_gradient->stops()[stop];
-        KisSignalsBlocker blocker(stopEditor);
-        stopEditor->setPosition(gradientStop.position * 100.0);
+        KisSignalsBlocker blocker(m_ui->stopEditor);
+        m_ui->stopEditor->setPosition(gradientStop.position * 100.0);
 
         KoColor color;
         qreal opacity;
         KoGradientStopType type = gradientStop.type;
 
         if (type == FOREGROUNDSTOP) {
-            stopEditor->setColorType(KisGradientWidgetsUtils::Foreground);
+            m_ui->stopEditor->setColorType(KisGradientWidgetsUtils::Foreground);
             if (m_canvasResourcesInterface) {
                 color = m_canvasResourcesInterface->resource(KoCanvasResource::ForegroundColor).value<KoColor>();
             } else {
@@ -211,7 +217,7 @@ void KisStopGradientEditor::stopChanged(int stop)
             opacity = 100.0;
         }
         else if (type == BACKGROUNDSTOP) {
-            stopEditor->setColorType(KisGradientWidgetsUtils::Background);
+            m_ui->stopEditor->setColorType(KisGradientWidgetsUtils::Background);
             if (m_canvasResourcesInterface) {
                 color = m_canvasResourcesInterface->resource(KoCanvasResource::BackgroundColor).value<KoColor>();
             } else {
@@ -220,16 +226,16 @@ void KisStopGradientEditor::stopChanged(int stop)
             opacity = 100.0;
         }
         else {
-            stopEditor->setColorType(KisGradientWidgetsUtils::Custom);
+            m_ui->stopEditor->setColorType(KisGradientWidgetsUtils::Custom);
             color = gradientStop.color;
             opacity = color.opacityF() * 100.0;
         }
 
-        stopEditor->setColor(color);
-        stopEditor->setOpacity(opacity);
+        m_ui->stopEditor->setColor(color);
+        m_ui->stopEditor->setOpacity(opacity);
 
     } else {
-        selectedStopLabel->setText(i18nc("Text that indicates no stop is selected in the stop gradient editor", "No stop selected"));
+        m_ui->selectedStopLabel->setText(i18nc("Text that indicates no stop is selected in the stop gradient editor", "No stop selected"));
     }
 
     Q_EMIT sigGradientChanged();
@@ -237,7 +243,7 @@ void KisStopGradientEditor::stopChanged(int stop)
 
 void KisStopGradientEditor::stopTypeChanged(KisGradientWidgetsUtils::ColorType type) {
     QList<KoGradientStop> stops = m_gradient->stops();
-    int currentStop = gradientSlider->selectedStop();
+    int currentStop = m_ui->gradientSlider->selectedStop();
     KoGradientStop stop = stops[currentStop];
  
     if (type == KisGradientWidgetsUtils::Foreground) {
@@ -259,9 +265,9 @@ void KisStopGradientEditor::stopTypeChanged(KisGradientWidgetsUtils::ColorType t
     stops.removeAt(currentStop);
     stops.insert(currentStop, stop);
     m_gradient->setStops(stops);
-    stopEditor->setColor(stop.color);
-    stopEditor->setOpacity(100.0);
-    Q_EMIT gradientSlider->updateRequested(); //setSelectedStopType(type);
+    m_ui->stopEditor->setColor(stop.color);
+    m_ui->stopEditor->setOpacity(100.0);
+    Q_EMIT m_ui->gradientSlider->updateRequested(); //setSelectedStopType(type);
     Q_EMIT sigGradientChanged();
 }
 
@@ -270,7 +276,7 @@ void KisStopGradientEditor::colorChanged(const KoColor& color)
     if (!m_gradient) return;
 
     QList<KoGradientStop> stops = m_gradient->stops();
-    int currentStop = gradientSlider->selectedStop();
+    int currentStop = m_ui->gradientSlider->selectedStop();
     KoGradientStop stop = stops[currentStop];
         
     KoColor c(color);
@@ -281,7 +287,7 @@ void KisStopGradientEditor::colorChanged(const KoColor& color)
     stops.insert(currentStop, stop);
     m_gradient->setStops(stops);
 
-    Q_EMIT gradientSlider->updateRequested();
+    Q_EMIT m_ui->gradientSlider->updateRequested();
     Q_EMIT sigGradientChanged();
 }
 
@@ -290,7 +296,7 @@ void KisStopGradientEditor::opacityChanged(qreal value)
     if (!m_gradient) return;
 
     QList<KoGradientStop> stops = m_gradient->stops();
-    int currentStop = gradientSlider->selectedStop();
+    int currentStop = m_ui->gradientSlider->selectedStop();
     KoGradientStop stop = stops[currentStop];
     
     stop.color.setOpacity(value / 100.0);
@@ -299,7 +305,7 @@ void KisStopGradientEditor::opacityChanged(qreal value)
     stops.insert(currentStop, stop);
     m_gradient->setStops(stops);
 
-    Q_EMIT gradientSlider->updateRequested();
+    Q_EMIT m_ui->gradientSlider->updateRequested();
     Q_EMIT sigGradientChanged();
 }
 
@@ -308,7 +314,7 @@ void KisStopGradientEditor::positionChanged(qreal value)
     if (!m_gradient) return;
 
     QList<KoGradientStop> stops = m_gradient->stops();
-    int currentStop = gradientSlider->selectedStop();
+    int currentStop = m_ui->gradientSlider->selectedStop();
     KoGradientStop stop = stops[currentStop];
     stop.position = value / 100.0;
     
@@ -323,9 +329,9 @@ void KisStopGradientEditor::positionChanged(qreal value)
     }
     stops.insert(currentStop, stop);
     m_gradient->setStops(stops);
-    gradientSlider->setSelectedStop(currentStop);
+    m_ui->gradientSlider->setSelectedStop(currentStop);
 
-    Q_EMIT gradientSlider->updateRequested();
+    Q_EMIT m_ui->gradientSlider->updateRequested();
     Q_EMIT sigGradientChanged();
 }
 
@@ -333,8 +339,8 @@ void KisStopGradientEditor::nameChanged()
 {
     if (!m_gradient) return;
 
-    m_gradient->setName(nameedit->text());
-    m_gradient->setFilename(nameedit->text() + m_gradient->defaultFileExtension());
+    m_gradient->setName(m_ui->nameedit->text());
+    m_gradient->setFilename(m_ui->nameedit->text() + m_gradient->defaultFileExtension());
     Q_EMIT sigGradientChanged();
 }
 
@@ -348,10 +354,10 @@ void KisStopGradientEditor::reverse()
         reversedStops.push_front(KoGradientStop(1 - stop.position, stop.color, stop.type));
     }
     m_gradient->setStops(reversedStops);
-    if (gradientSlider->selectedStop() >= 0) {
-        gradientSlider->setSelectedStop(stops.size() - 1 - gradientSlider->selectedStop());
+    if (m_ui->gradientSlider->selectedStop() >= 0) {
+        m_ui->gradientSlider->setSelectedStop(stops.size() - 1 - m_ui->gradientSlider->selectedStop());
     } else {
-        Q_EMIT gradientSlider->updateRequested();
+        Q_EMIT m_ui->gradientSlider->updateRequested();
     }
 
     Q_EMIT sigGradientChanged();
@@ -367,10 +373,10 @@ void KisStopGradientEditor::distributeStopsEvenly()
         stops[i].position = qBound(0.0, static_cast<qreal>(i) * spacing, 1.0);
     }
     m_gradient->setStops(stops);
-    if (gradientSlider->selectedStop() >= 0) {
-        stopEditor->setPosition(stops[gradientSlider->selectedStop()].position * 100.0);
+    if (m_ui->gradientSlider->selectedStop() >= 0) {
+        m_ui->stopEditor->setPosition(stops[m_ui->gradientSlider->selectedStop()].position * 100.0);
     }
-    Q_EMIT gradientSlider->updateRequested();
+    Q_EMIT m_ui->gradientSlider->updateRequested();
     Q_EMIT sigGradientChanged();
 }
 
@@ -402,9 +408,9 @@ void KisStopGradientEditor::sortByValue( SortFlags flags = SORT_ASCENDING )
     }
 
     m_gradient->setStops(sortedStops);
-    gradientSlider->setSelectedStop(stopCount - 1);
+    m_ui->gradientSlider->setSelectedStop(stopCount - 1);
 
-    Q_EMIT gradientSlider->updateRequested();
+    Q_EMIT m_ui->gradientSlider->updateRequested();
     Q_EMIT sigGradientChanged();
 }
 
@@ -436,15 +442,15 @@ void KisStopGradientEditor::sortByHue( SortFlags flags = SORT_ASCENDING )
     }
 
     m_gradient->setStops(sortedStops);
-    gradientSlider->setSelectedStop(stopCount - 1);
+    m_ui->gradientSlider->setSelectedStop(stopCount - 1);
 
-    Q_EMIT gradientSlider->updateRequested();
+    Q_EMIT m_ui->gradientSlider->updateRequested();
     Q_EMIT sigGradientChanged();
 }
 
 void KisStopGradientEditor::editSelectedStop()
 {
-    if (gradientSlider->selectedStop() < 0) {
+    if (m_ui->gradientSlider->selectedStop() < 0) {
         return;
     }
 
@@ -453,9 +459,9 @@ void KisStopGradientEditor::editSelectedStop()
     dialog->setWindowTitle(i18nc("Title for the gradient stop editor", "Edit Stop"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
 
-    QWidget *editor = stopEditorContainer->currentWidget();
-    int index = stopEditorContainer->indexOf(editor);
-    stopEditorContainer->removeWidget(editor);
+    QWidget *editor = m_ui->stopEditorContainer->currentWidget();
+    int index = m_ui->stopEditorContainer->indexOf(editor);
+    m_ui->stopEditorContainer->removeWidget(editor);
 
     QVBoxLayout *dialogLayout = new QVBoxLayout;
     dialogLayout->setContentsMargins(10, 10, 10, 10);
@@ -467,8 +473,8 @@ void KisStopGradientEditor::editSelectedStop()
 
     connect(dialog, &QDialog::finished, [this, editor, index](int)
                                         {
-                                            stopEditorContainer->insertWidget(index, editor);
-                                            stopEditorContainer->setCurrentIndex(index);
+                                            m_ui->stopEditorContainer->insertWidget(index, editor);
+                                            m_ui->stopEditorContainer->setCurrentIndex(index);
                                         });
 
     dialog->show();

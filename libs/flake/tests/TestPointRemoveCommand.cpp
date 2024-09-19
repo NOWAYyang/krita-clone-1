@@ -8,7 +8,7 @@
 #include "KoPathPointRemoveCommand.h"
 #include "KoPathShape.h"
 #include "KoShapeController.h"
-#include <MockShapes.h>
+#include "MockShapes.h"
 #include <QPainterPath>
 #include <simpletest.h>
 #include <testflake.h>

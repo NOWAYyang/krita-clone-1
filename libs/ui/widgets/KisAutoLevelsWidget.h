@@ -16,7 +16,7 @@
 #include <KisAutoLevels.h>
 #include <kritaui_export.h>
 
-#include "ui_KisAutoLevelsWidget.h"
+class Ui_KisAutoLevelsWidget;
 
 /**
  * @brief A widget that allows to select a combination of auto levels parameters
@@ -124,7 +124,7 @@ Q_SIGNALS:
     void parametersChanged();
 
 private:
-    Ui_KisAutoLevelsWidget m_ui;
+    QScopedPointer<Ui_KisAutoLevelsWidget> m_ui;
 };
 
 #endif

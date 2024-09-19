@@ -7,6 +7,8 @@ target_compile_definitions(kritatestsdk INTERFACE
     SYSTEM_RESOURCES_DATA_DIR="${CMAKE_SOURCE_DIR}/krita/data/"
 )
 
+target_include_directories(kritatestsdk INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+
 add_library(kritatransformmaskstubs STATIC
     KisDumbTransformMaskParams.cpp
     KisDumbAnimatedTransformMaskParamsHolder.cpp

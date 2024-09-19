@@ -8,7 +8,7 @@
 #define KIS_CANVAS_CONTROLLER_H
 
 #include <KoCanvasControllerWidget.h>
-#include <libs/flake/KoCanvasSupervisor.h>
+#include <KoCanvasSupervisor.h>
 
 #include "kritaui_export.h"
 #include "kis_types.h"

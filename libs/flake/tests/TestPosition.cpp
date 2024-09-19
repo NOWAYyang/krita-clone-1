@@ -4,7 +4,7 @@
  */
 #include "TestPosition.h"
 
-#include <MockShapes.h>
+#include "MockShapes.h"
 #include <QPointF>
 #include <simpletest.h>
 

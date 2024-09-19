@@ -76,8 +76,8 @@
 #include "KisView.h"
 
 #include <kis_signals_blocker.h>
-#include <libs/image/kis_layer_properties_icons.h>
-#include <libs/image/commands/kis_node_property_list_command.h>
+#include <kis_layer_properties_icons.h>
+#include <commands/kis_node_property_list_command.h>
 #include <KisSynchronizedConnection.h>
 
 struct KisNodeManager::Private {

@@ -724,10 +724,8 @@ endif()
 
 if(APPLE)
     target_link_libraries(kritaui
-        PUBLIC
-        kritamacosutils
-
         PRIVATE
+        kritamacosutils
         ${FOUNDATION_LIBRARY}
         ${APPKIT_LIBRARY}
     )

@@ -11,7 +11,7 @@
 #include <QString>
 #include <QScopedPointer>
 #include <KisManualUpdater.h>
-#include <MockMultiFeedRssModel.h>
+#include "MockMultiFeedRssModel.h"
 
 #include <testui.h>
 
