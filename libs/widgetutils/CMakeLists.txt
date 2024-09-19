@@ -1,6 +1,6 @@
 add_subdirectory(tests)
 
-configure_file(xmlgui/config-xmlgui.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-xmlgui.h )
+configure_file(xmlgui/config-xmlgui.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-xmlgui.h )
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/config)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/xmlgui)
@@ -122,7 +122,7 @@ target_include_directories(kritawidgetutils
     ${Qt5Gui_PRIVATE_INCLUDE_DIRS}
 )
 
-generate_export_header(kritawidgetutils BASE_NAME kritawidgetutils)
+generate_export_header(kritawidgetutils EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritawidgetutils_export.h)
 
 if (HAVE_DBUS)
    set (KRITA_WIDGET_UTILS_EXTRA_LIBS ${KRITA_WIDGET_UTILS_EXTRA_LIBS} Qt${QT_MAJOR_VERSION}::DBus)

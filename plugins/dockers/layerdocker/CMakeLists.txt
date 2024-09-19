@@ -32,7 +32,7 @@ endif()
 
 kis_add_library(kritalayerdocker_static STATIC ${kritalayerdocker_static_SRCS} ${kritalayerdocker_HEADERS_MOC})
 
-generate_export_header(kritalayerdocker_static BASE_NAME kritalayerdocker)
+generate_export_header(kritalayerdocker_static BASE_NAME kritalayerdocker EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritalayerdocker_export.h)
 
 target_link_libraries(kritalayerdocker_static kritaui)
 

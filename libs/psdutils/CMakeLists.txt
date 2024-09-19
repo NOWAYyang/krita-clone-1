@@ -12,7 +12,7 @@ set(kritapsdutils_LIB_SRCS
 )
 
 kis_add_library(kritapsdutils SHARED ${kritapsdutils_LIB_SRCS})
-generate_export_header(kritapsdutils BASE_NAME kritapsdutils)
+generate_export_header(kritapsdutils EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritapsdutils_export.h)
 
 target_link_libraries(kritapsdutils
     PUBLIC

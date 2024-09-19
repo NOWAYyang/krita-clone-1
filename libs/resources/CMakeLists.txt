@@ -59,7 +59,7 @@ qt_add_resources(kritaresources_LIB_SRCS sql.qrc)
 
 kis_add_library(kritaresources SHARED ${kritaresources_LIB_SRCS})
 
-generate_export_header(kritaresources BASE_NAME kritaresources)
+generate_export_header(kritaresources EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaresources_export.h)
 
 target_link_libraries(kritaresources
     PUBLIC

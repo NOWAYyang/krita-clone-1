@@ -21,7 +21,7 @@ set(kritalibkra_LIB_SRCS
 
 kis_add_library(kritalibkra SHARED ${kritalibkra_LIB_SRCS})
 target_link_libraries(kritalibkra kritaui)
-generate_export_header(kritalibkra BASE_NAME kritalibkra)
+generate_export_header(kritalibkra EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritalibkra_export.h)
 
 set_target_properties(kritalibkra PROPERTIES
     VERSION ${GENERIC_KRITA_LIB_VERSION} SOVERSION ${GENERIC_KRITA_LIB_SOVERSION}

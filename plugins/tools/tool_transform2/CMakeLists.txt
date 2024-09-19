@@ -26,7 +26,7 @@ set(kritatooltransform_static_SRCS
 ki18n_wrap_ui(kritatooltransform_static_SRCS wdg_tool_transform.ui)
 
 kis_add_library(kritatooltransform_static STATIC ${kritatooltransform_static_SRCS})
-generate_export_header(kritatooltransform_static BASE_NAME kritatooltransform)
+generate_export_header(kritatooltransform_static BASE_NAME kritatooltransform EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritatooltransform_export.h)
 
 set(kritatooltransform_SOURCES
   tool_transform.cc

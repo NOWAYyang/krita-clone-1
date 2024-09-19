@@ -4,7 +4,7 @@ set(kritaexifcommon_SOURCES
 
 kis_add_library(kritaexifcommon SHARED ${kritaexifcommon_SOURCES})
 
-generate_export_header(kritaexifcommon)
+generate_export_header(kritaexifcommon EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaexifcommon_export.h)
 
 target_link_libraries(kritaexifcommon kritaglobal kritametadata LibExiv2::LibExiv2)
 

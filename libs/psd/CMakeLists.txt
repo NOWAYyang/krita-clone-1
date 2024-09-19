@@ -9,7 +9,7 @@ set(kritapsd_SRCS
 )
 
 kis_add_library(kritapsd SHARED ${kritapsd_SRCS})
-generate_export_header(kritapsd)
+generate_export_header(kritapsd EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritapsd_export.h)
 
 target_link_libraries(kritapsd
     PUBLIC

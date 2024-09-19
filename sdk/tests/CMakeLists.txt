@@ -13,7 +13,7 @@ add_library(kritatransformmaskstubs STATIC
     KritaTransformMaskStubs.cpp
 )
 
-generate_export_header(kritatransformmaskstubs BASE_NAME kritatransformmaskstubs)
+generate_export_header(kritatransformmaskstubs EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritatransformmaskstubs_export.h)
 
 target_link_libraries(kritatransformmaskstubs INTERFACE kritatestsdk)
 target_link_libraries(kritatransformmaskstubs PUBLIC kritaimage)

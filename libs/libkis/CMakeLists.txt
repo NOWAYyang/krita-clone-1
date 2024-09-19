@@ -49,7 +49,7 @@ set(kritalibkis_LIB_SRCS
 )
 
 kis_add_library(kritalibkis SHARED ${kritalibkis_LIB_SRCS})
-generate_export_header(kritalibkis)
+generate_export_header(kritalibkis EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritalibkis_export.h)
 
 target_link_libraries(kritalibkis kritaui kritaimage kritaversion)
 target_link_libraries(kritalibkis LINK_INTERFACE_LIBRARIES kritaimage kritaui)

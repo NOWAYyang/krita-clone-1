@@ -677,7 +677,7 @@ endif()
 
 
 kis_add_library(kritaui SHARED ${kritaui_HEADERS_MOC} ${kritaui_LIB_SRCS})
-generate_export_header(kritaui BASE_NAME kritaui)
+generate_export_header(kritaui EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaui_export.h)
 
 target_link_libraries(kritaui
     PUBLIC

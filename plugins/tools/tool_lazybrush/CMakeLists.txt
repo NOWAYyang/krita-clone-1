@@ -8,7 +8,7 @@ ki18n_wrap_ui(kritatoollazybrush_SOURCES kis_tool_lazy_brush_options_widget.ui)
 
 kis_add_library(kritatoollazybrush MODULE ${kritatoollazybrush_SOURCES})
 
-generate_export_header(kritatoollazybrush BASE_NAME kritatoollazybrush)
+generate_export_header(kritatoollazybrush EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritatoollazybrush_export.h)
 
 target_link_libraries(kritatoollazybrush kritaui)
 

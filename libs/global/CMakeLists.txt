@@ -2,11 +2,11 @@ add_subdirectory( tests )
 
 include(CheckFunctionExists)
 check_function_exists(backtrace HAVE_BACKTRACE)
-configure_file(config-debug.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-debug.h)
+configure_file(config-debug.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-debug.h)
 
 option(HAVE_MEMORY_LEAK_TRACKER "Enable memory leak tracker (always disabled in release build)" OFF)
 option(HAVE_BACKTRACE_SUPPORT "Enable recording of backtrace in memory leak tracker" OFF)
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/config-memory-leak-tracker.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-memory-leak-tracker.h) ### WRONG PLACE???
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/config-memory-leak-tracker.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-memory-leak-tracker.h) ### WRONG PLACE???
 
 set(kritaglobal_LIB_SRCS
     kis_assert.cpp
@@ -64,7 +64,7 @@ endif()
 
 kis_add_library(kritaglobal SHARED ${kritaglobal_LIB_SRCS}
    )
-generate_export_header(kritaglobal BASE_NAME kritaglobal)
+generate_export_header(kritaglobal EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaglobal_export.h)
 
 target_link_libraries(kritaglobal 
     PUBLIC

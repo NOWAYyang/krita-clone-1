@@ -11,7 +11,7 @@ else ()
 endif ()
 
 kis_add_library(kritacolor SHARED ${kritacolor_LIB_SRCS})
-generate_export_header(kritacolor BASE_NAME kritacolor)
+generate_export_header(kritacolor EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritacolor_export.h)
 
 target_link_libraries(kritacolor kritaglobal ${QT_QTCORE_LIBRARY} KF${KF_MAJOR}::I18n  ${kritacolor_EXTRA_LIBRARIES})
 

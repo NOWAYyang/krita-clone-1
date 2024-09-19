@@ -16,7 +16,7 @@ qt_add_resources(kritaselectiontools_SOURCES selectiontools.qrc)
 
 kis_add_library(kritaselectiontools MODULE ${kritaselectiontools_SOURCES})
 
-generate_export_header(kritaselectiontools BASE_NAME kritaselectiontools)
+generate_export_header(kritaselectiontools EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaselectiontools_export.h)
 
 target_link_libraries(kritaselectiontools kritaui kritabasicflakes kritaimage)
 

@@ -44,7 +44,7 @@ set(SvgTextTool_SOURCES
 
 kis_add_library(krita_tool_svgtext_static STATIC ${SvgTextTool_SRCS})
 kis_add_library(krita_tool_svgtext MODULE ${SvgTextTool_SOURCES})
-generate_export_header(krita_tool_svgtext_static BASE_NAME kritatoolsvgtext)
+generate_export_header(krita_tool_svgtext_static BASE_NAME kritatoolsvgtext EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritatoolsvgtext_export.h)
 
 target_link_libraries(krita_tool_svgtext_static kritaui KF${KF_MAJOR}::I18n)
 target_link_libraries(krita_tool_svgtext PRIVATE krita_tool_svgtext_static)

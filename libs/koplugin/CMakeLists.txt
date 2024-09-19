@@ -11,7 +11,7 @@ if (BUILD_TESTING)
 endif()
 
 kis_add_library(kritaplugin SHARED ${kritaplugin_LIB_SRCS})
-generate_export_header(kritaplugin BASE_NAME kritaplugin)
+generate_export_header(kritaplugin EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritaplugin_export.h)
 
 target_link_libraries(kritaplugin
     PUBLIC

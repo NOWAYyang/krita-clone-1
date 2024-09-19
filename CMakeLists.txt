@@ -176,6 +176,12 @@ set(KRITA_TESTS_TARGET "" CACHE INTERNAL "KRITA_TESTS_TARGET")
 #############
 ############
 
+set(KRITA_GENERATED_INCLUDES_PATH "${CMAKE_CURRENT_BINARY_DIR}/generated")
+if(NOT EXISTS ${KRITA_GENERATED_INCLUDES_PATH})
+    file(MAKE_DIRECTORY ${KRITA_GENERATED_INCLUDES_PATH})
+endif()
+include_directories(${KRITA_GENERATED_INCLUDES_PATH})
+
 include(FeatureSummary)
 
 if (WIN32)
@@ -236,10 +242,10 @@ add_feature_info("Install benchmarks" INSTALL_BENCHMARKS "Install benchmarks int
 option(CRASH_ON_SAFE_ASSERTS "Crash unconditionally whenever a \"safe\" assert happens. Useful for running unittests" OFF)
 add_feature_info("Crash on safe asserts" CRASH_ON_SAFE_ASSERTS "Crash unconditionally whenever a \"safe\" assert happens. Useful for running unittests")
 
-configure_file(config-safe-asserts.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-safe-asserts.h)
+configure_file(config-safe-asserts.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-safe-asserts.h)
 
 option(USE_LOCK_FREE_HASH_TABLE "Use lock free hash table instead of blocking." ON)
-configure_file(config-hash-table-implementation.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-hash-table-implementation.h)
+configure_file(config-hash-table-implementation.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-hash-table-implementation.h)
 add_feature_info("Lock free hash table" USE_LOCK_FREE_HASH_TABLE "Use lock free hash table instead of blocking.")
 
 option(FOUNDATION_BUILD "A Foundation build is a binary release build that can package some extra things like color themes. Linux distributions that build and install Krita into a default system location should not define this option to true." OFF)
@@ -249,14 +255,14 @@ option(KRITA_ENABLE_BROKEN_TESTS "Enable tests that are marked as broken" OFF)
 add_feature_info("Enable Broken Tests" KRITA_ENABLE_BROKEN_TESTS "Runs broken test when \"make test\" is invoked (use -DKRITA_ENABLE_BROKEN_TESTS=ON to enable).")
 
 option(LIMIT_LONG_TESTS "Run long running unittests in a limited quick mode" ON)
-configure_file(config-limit-long-tests.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-limit-long-tests.h)
+configure_file(config-limit-long-tests.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-limit-long-tests.h)
 add_feature_info("Limit long tests" LIMIT_LONG_TESTS "Run long running unittests in a limited quick mode")
 
 option(BUILD_KRITA_QT_DESIGNER_PLUGINS "Build Qt Designer plugins for Krita widgets" OFF)
 add_feature_info("Build Qt Designer plugins" BUILD_KRITA_QT_DESIGNER_PLUGINS "Builds Qt Designer plugins for Krita widgets (use -DBUILD_KRITA_QT_DESIGNER_PLUGINS=ON to enable).")
 
 option(ENABLE_UPDATERS "Enable updaters/update notifications" ON)
-configure_file(config-updaters.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-updaters.h)
+configure_file(config-updaters.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-updaters.h)
 add_feature_info("Enable updaters" ENABLE_UPDATERS "Enable updaters/update notifications.")
 
 option(KRITA_ENABLE_PCH "Enable precompiled headers support" OFF)
@@ -383,6 +389,12 @@ endif()
 include(KDECMakeSettings)
 include(KDECompilerSettings)
 
+# KDECompilerSettings automatically makes all the build folders to be included,
+# which degrades complation performance on Windows. We use KRITA_GENERATED_INCLUDES_PATH
+# instead, so just disable this option
+set(CMAKE_INCLUDE_CURRENT_DIR OFF)
+set(CMAKE_INCLUDE_CURRENT_DIR_IN_INTERFACE OFF)
+
 if (WIN32)
 # KDECompilerSettings sets Windows Vista as the default,
 # while MSVC's default is 0x0A00 (_WIN32_WINNT_WIN10, sdkddkver.h) and
@@ -478,7 +490,7 @@ QCoreApplication::setAttribute(Qt::AA_MSWindowsUseWinTabAPI);
 
     option(USE_QT_TABLET_WINDOWS "Do not use Krita's forked Wintab and Windows Ink support on Windows, but leave everything to Qt." ON)
 	add_feature_info("Use Qt's Windows Tablet Support" USE_QT_TABLET_WINDOWS "Do not use Krita's forked Wintab and Windows Ink support on Windows, but leave everything to Qt.")
-    configure_file(config_use_qt_tablet_windows.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config_use_qt_tablet_windows.h)
+    configure_file(config_use_qt_tablet_windows.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config_use_qt_tablet_windows.h)
 endif ()     
 
 set(CMAKE_REQUIRED_INCLUDES ${Qt5Core_INCLUDE_DIRS} ${Qt5Gui_INCLUDE_DIRS} ${Qt5Widgets_INCLUDE_DIRS})
@@ -497,7 +509,7 @@ if (WIN32)
     HAVE_HDR
     )
 endif()
-configure_file(config-hdr.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-hdr.h)
+configure_file(config-hdr.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-hdr.h)
 
 CHECK_CXX_SOURCE_COMPILES("
 #include <QGuiApplication>
@@ -509,7 +521,7 @@ QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRound
 "
 HAVE_HIGH_DPI_SCALE_FACTOR_ROUNDING_POLICY
 )
-configure_file(config-high-dpi-scale-factor-rounding-policy.h.in ${CMAKE_CURRENT_BINARY_DIR}/config-high-dpi-scale-factor-rounding-policy.h)
+configure_file(config-high-dpi-scale-factor-rounding-policy.h.in ${KRITA_GENERATED_INCLUDES_PATH}/config-high-dpi-scale-factor-rounding-policy.h)
 
 CHECK_CXX_SOURCE_COMPILES("
 #include <QMdiArea>
@@ -520,7 +532,7 @@ area.setOption(QMdiArea::AlwaysShowSubwindowNameInTitleBar);
 "
 HAVE_QMDIAREA_ALWAYS_SHOW_SUBWINDOW_TITLE
 )
-configure_file(config-qmdiarea-always-show-subwindow-title.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-qmdiarea-always-show-subwindow-title.h)
+configure_file(config-qmdiarea-always-show-subwindow-title.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-qmdiarea-always-show-subwindow-title.h)
 
 if (WIN32)
     CHECK_CXX_SOURCE_COMPILES("
@@ -531,7 +543,7 @@ QWindowsWindowFunctions::setHasBorderInFullScreenDefault(true);
 "
     HAVE_SET_HAS_BORDER_IN_FULL_SCREEN_DEFAULT
     )
-    configure_file(config-set-has-border-in-full-screen-default.h.in ${CMAKE_CURRENT_BINARY_DIR}/config-set-has-border-in-full-screen-default.h)
+    configure_file(config-set-has-border-in-full-screen-default.h.in ${KRITA_GENERATED_INCLUDES_PATH}/config-set-has-border-in-full-screen-default.h)
 
 endif (WIN32)
 
@@ -752,18 +764,21 @@ macro(kis_add_library)
     cmake_parse_arguments(REAL "" PCH_FILE "" ${ARGV} )
     add_library(${REAL_UNPARSED_ARGUMENTS})
 
+    # the second run strips out all the option supported by the function
+    # to let the script to calculate the number of source files in
+    # the library
+    set(options INTERFACE STATIC SHARED MODULE EXCLUDE_FROM_ALL OBJECT ALIAS)
+    set(one_value_keywords PCH_FILE)
+    set(multi_value_keywords)
+    cmake_parse_arguments(LOCAL "${options}" "${one_value_keywords}" "" ${ARGV} )
+
+    list(LENGTH LOCAL_UNPARSED_ARGUMENTS source_count)
+    list(GET REAL_UNPARSED_ARGUMENTS 0 NEW_LIBRARY_TARGET)
+
+    target_include_directories(${NEW_LIBRARY_TARGET} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+    target_include_directories(${NEW_LIBRARY_TARGET} PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+
     if (KRITA_ENABLE_PCH)
-        # the second run strips out all the option supported by the function
-        # to let the script to calculate the number of source files in
-        # the library
-        set(options INTERFACE STATIC SHARED MODULE EXCLUDE_FROM_ALL OBJECT ALIAS)
-        set(one_value_keywords PCH_FILE)
-        set(multi_value_keywords)
-        cmake_parse_arguments(LOCAL "${options}" "${one_value_keywords}" "" ${ARGV} )
-
-        list(LENGTH LOCAL_UNPARSED_ARGUMENTS source_count)
-        list(GET REAL_UNPARSED_ARGUMENTS 0 NEW_LIBRARY_TARGET)
-
         if (NOT LOCAL_PCH_FILE)
             krita_select_pch_file(${NEW_LIBRARY_TARGET} LOCAL_PCH_FILE)
             #file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/out/${NEW_LIBRARY_TARGET}.txt" CONTENT ${LOCAL_PCH_FILE})
@@ -786,7 +801,9 @@ endmacro()
 
 # overcome some platform incompatibilities
 if(WIN32)
-    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/winquirks)
+    if (MSVC)
+        include_directories(${CMAKE_CURRENT_SOURCE_DIR}/winquirks)
+    endif()
     add_definitions(-D_USE_MATH_DEFINES)
     add_definitions(-DNOMINMAX)
 endif()
@@ -872,7 +889,7 @@ set_package_properties(GSL PROPERTIES
     TYPE RECOMMENDED
     PURPOSE "Required by Krita's Transform tool.")
 macro_bool_to_01(GSL_FOUND HAVE_GSL)
-configure_file(config-gsl.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-gsl.h )
+configure_file(config-gsl.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-gsl.h )
 
  ###########################
 ############################
@@ -898,7 +915,7 @@ set_package_properties(KSeExpr PROPERTIES
     PURPOSE "Required by the SeExpr generator layer"
 )
 macro_bool_to_01(KSeExpr_FOUND HAVE_SEEXPR)
-configure_file(config-seexpr.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-seexpr.h )
+configure_file(config-seexpr.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-seexpr.h )
 
 find_package(ZLIB REQUIRED)
 set_package_properties(ZLIB PROPERTIES
@@ -921,7 +938,7 @@ set_package_properties(TIFF PROPERTIES
     TYPE OPTIONAL
     PURPOSE "Required by the Krita TIFF filter")
 include(CheckLibTIFFPSDSupport)
-configure_file(config-tiff.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-tiff.h)
+configure_file(config-tiff.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-tiff.h)
 
 find_package(JPEG)
 set_package_properties(JPEG PROPERTIES
@@ -940,7 +957,7 @@ set_package_properties(libjpeg-turbo PROPERTIES
     TYPE OPTIONAL
     PURPOSE "Required by the Krita JPEG and TIFF filters")
 macro_bool_to_01(libjpeg-turbo_FOUND HAVE_JPEG_TURBO)
-configure_file(config-jpeg.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-jpeg.h )
+configure_file(config-jpeg.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-jpeg.h )
 
 if(libjpeg-turbo_FOUND)
     set(JPEG_TURBO_LIBRARIES libjpeg-turbo::turbojpeg)
@@ -996,7 +1013,7 @@ macro_bool_to_01(OpenColorIO_FOUND HAVE_OCIO)
 if (OPENCOLORIO_VERSION VERSION_GREATER_EQUAL "2.0.0")
     set(HAVE_OCIO_V2 TRUE)
 endif()
-configure_file(config-ocio.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-ocio.h)
+configure_file(config-ocio.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-ocio.h)
 
 set_package_properties(PythonLibrary PROPERTIES
     DESCRIPTION "Python Library"
@@ -1061,7 +1078,7 @@ if (Mlt7_FOUND)
   endif()
 endif()
 macro_bool_to_01(Mlt7_FOUND HAVE_MLT)
-configure_file(config-mlt.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-mlt.h)
+configure_file(config-mlt.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-mlt.h)
 
 find_package(LibMyPaint 1.4.0)
 set_package_properties(LibMyPaint PROPERTIES
@@ -1069,7 +1086,7 @@ set_package_properties(LibMyPaint PROPERTIES
     TYPE OPTIONAL
     PURPOSE "Required for the MyPaint brush engine")
 macro_bool_to_01(LibMyPaint_FOUND HAVE_LIBMYPAINT)
-configure_file(config-mypaint.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-mypaint.h )
+configure_file(config-mypaint.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-mypaint.h )
 
 ##
 ## Look for OpenGL
@@ -1144,7 +1161,7 @@ set_package_properties(xsimd PROPERTIES
     TYPE OPTIONAL
     PURPOSE "Required by Krita for vectorization")
 macro_bool_to_01(xsimd_FOUND HAVE_XSIMD)
-configure_file(config-xsimd.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-xsimd.h )
+configure_file(config-xsimd.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-xsimd.h )
 
 if(HAVE_XSIMD)
     macro(ko_compile_for_all_implementations_no_scalar _objs _src)
@@ -1295,11 +1312,6 @@ include(MacroKritaAddBenchmark)
 #####################
 ####################
 
-# for config.h and <toplevel/foo.h> includes (if any?)
-include_directories(BEFORE ${CMAKE_CURRENT_SOURCE_DIR}
-                           ${CMAKE_CURRENT_BINARY_DIR}
-)
-
 add_subdirectory(sdk/tests)
 
 add_subdirectory(libs)
@@ -1309,12 +1321,12 @@ if (BUILD_TESTING)
 endif()
 add_subdirectory(krita)
 
-configure_file(KoConfig.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/KoConfig.h )
-configure_file(KoTestConfig.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/KoTestConfig.h )
-configure_file(config_convolution.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config_convolution.h)
+configure_file(KoConfig.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/KoConfig.h )
+configure_file(KoTestConfig.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/KoTestConfig.h )
+configure_file(config_convolution.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config_convolution.h)
 
 check_function_exists(powf HAVE_POWF)
-configure_file(config-powf.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-powf.h)
+configure_file(config-powf.h.cmake ${KRITA_GENERATED_INCLUDES_PATH}/config-powf.h)
 
 if(WIN32)
     include(${CMAKE_CURRENT_LIST_DIR}/packaging/windows/installer/ConfigureInstallerNsis.cmake)

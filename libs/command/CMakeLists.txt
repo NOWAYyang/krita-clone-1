@@ -14,7 +14,7 @@ set(kritacommand_LIB_SRCS
 )
 
 kis_add_library(kritacommand SHARED ${kritacommand_LIB_SRCS})
-generate_export_header(kritacommand BASE_NAME kritacommand)
+generate_export_header(kritacommand EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritacommand_export.h)
 
 target_link_libraries(kritacommand
     PUBLIC

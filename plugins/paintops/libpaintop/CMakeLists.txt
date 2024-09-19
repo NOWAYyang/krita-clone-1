@@ -132,7 +132,7 @@ ki18n_wrap_ui(kritalibpaintop_LIB_SRCS
 )
 
 kis_add_library(kritalibpaintop SHARED ${kritalibpaintop_LIB_SRCS} )
-generate_export_header(kritalibpaintop BASE_NAME kritapaintop EXPORT_MACRO_NAME PAINTOP_EXPORT)
+generate_export_header(kritalibpaintop BASE_NAME kritapaintop EXPORT_MACRO_NAME PAINTOP_EXPORT EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritapaintop_export.h)
 
 target_link_libraries(kritalibpaintop kritaui kritalibbrush kritawidgetutils)
 target_link_libraries(kritalibpaintop LINK_INTERFACE_LIBRARIES kritaui kritalibbrush)

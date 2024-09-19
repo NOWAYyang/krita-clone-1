@@ -7,7 +7,7 @@ if (TIFF_HAS_PSD_TAGS)
     )
 
     kis_add_library(kritatiffpsd SHARED ${libkritatiffpsd_SRCS})
-    generate_export_header(kritatiffpsd)
+    generate_export_header(kritatiffpsd EXPORT_FILE_NAME ${KRITA_GENERATED_INCLUDES_PATH}/kritatiffpsd_export.h)
 
     set_target_properties(kritatiffpsd PROPERTIES
         VERSION ${GENERIC_KRITA_LIB_VERSION} SOVERSION ${GENERIC_KRITA_LIB_SOVERSION}
