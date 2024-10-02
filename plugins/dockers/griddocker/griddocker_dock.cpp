@@ -64,6 +64,8 @@ void GridDockerDock::setCanvas(KoCanvasBase * canvas)
             this,
             SLOT(slotGridConfigUpdateRequested(KisGridConfig)));
 
+        m_canvasConnections.addConnection(m_canvas->viewManager()->image(),SIGNAL(sigResolutionChanged(double, double)),m_configWidget,SLOT(refreshGrid()));
+
         slotGridConfigUpdateRequested(m_canvas->viewManager()->document()->gridConfig());
 
         KisAction* action = m_canvas->viewManager()->actionManager()->actionByName("view_ruler");

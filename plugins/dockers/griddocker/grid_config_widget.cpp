@@ -569,6 +569,15 @@ KisGuidesConfig GridConfigWidget::fetchGuiGuidesConfig() const
     return config;
 }
 
+void GridConfigWidget::refreshGrid()
+{
+    // this will force grid rendering to refreshed, even if grid settings hasn't been modified
+    // (typical case: when document resolution is modified, we need to refresh grid render even
+    // if grid settings itself is not modified)
+    m_d->gridConfig = fetchGuiGridConfig();
+    emit gridValueChanged();
+}
+
 void GridConfigWidget::slotGridGuiChanged()
 {
     if (m_d->guiSignalsBlocked) return;

@@ -654,6 +654,10 @@ KisDocument::~KisDocument()
 {
     d->documentIsClosing = true;
 
+    // ensure current grid config is not linked to current document
+    // before document is destroyed
+    d->gridConfig.setDocument(0);
+
     // wait until all the pending operations are in progress
     waitForSavingToComplete();
     d->imageIdleWatcher.setTrackedImage(0);
@@ -2006,6 +2010,11 @@ bool KisDocument::openFile()
         setPath(QString());
     }
 
+    // when document is loaded from .kra file, resolution is not set yet
+    // now everything is loaded and initialized, we can update grid cache to take in account resolution
+    // of document
+    d->gridConfig.updateCache();
+
     setMimeTypeAfterLoading(typeName);
     d->syncDecorationsWrapperLayerState();
     Q_EMIT sigLoadingFinished();
@@ -2292,6 +2301,7 @@ void KisDocument::setGridConfig(const KisGridConfig &config)
 {
     if (d->gridConfig != config) {
         d->gridConfig = config;
+        d->gridConfig.setDocument(this);
         d->syncDecorationsWrapperLayerState();
         Q_EMIT sigGridConfigChanged(config);
 
@@ -2589,6 +2599,7 @@ bool KisDocument::newImage(const QString& name,
 
     connect(image, SIGNAL(sigImageModified()), this, SLOT(setImageModified()), Qt::UniqueConnection);
     connect(image, SIGNAL(sigImageModifiedWithoutUndo()), this, SLOT(setImageModifiedWithoutUndo()), Qt::UniqueConnection);
+    connect(image, SIGNAL(sigResolutionChanged(double, double)), this, SLOT(slotUpdateResolution()), Qt::UniqueConnection);
     image->setResolution(imageResolution, imageResolution);
 
     image->assignImageProfile(cs->profile());
@@ -2802,6 +2813,7 @@ void KisDocument::setCurrentImage(KisImageSP image, bool forceInitialUpdate, Kis
     connect(d->image, SIGNAL(sigImageModified()), this, SLOT(setImageModified()), Qt::UniqueConnection);
     connect(d->image, SIGNAL(sigImageModifiedWithoutUndo()), this, SLOT(setImageModifiedWithoutUndo()), Qt::UniqueConnection);
     connect(d->image, SIGNAL(sigLayersChangedAsync()), this, SLOT(slotImageRootChanged()));
+    connect(d->image, SIGNAL(sigResolutionChanged(double, double)), this, SLOT(slotUpdateResolution()), Qt::UniqueConnection);
 
     if (forceInitialUpdate) {
         d->image->initialRefreshGraph();
@@ -2877,4 +2889,16 @@ QRectF KisDocument::documentBounds() const
 void KisDocument::setColorHistory(const QList<KoColor> &colors)
 {
     d->colorHistory = colors;
+}
+
+void KisDocument::slotUpdateResolution()
+{
+    // need to ensure grid is properly updated if resolution is changed
+    // (especially if grid unit is not pixels)
+    d->gridConfig.updateCache();
+    Q_FOREACH (KisView *view, KisPart::instance()->views()) {
+        if (view && view->document() == this) {
+            view->canvasBase()->updateCanvas();
+        }
+    }
 }

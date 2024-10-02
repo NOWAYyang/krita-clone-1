@@ -94,7 +94,9 @@ void KisGridManager::setView(QPointer<KisView> imageView)
     m_d->imageView = imageView;
 
     if (imageView) {
-        if (!imageView->document()) {
+        KisDocument *document = imageView->document();
+
+        if (!document) {
             return;
         }
 
@@ -103,10 +105,10 @@ void KisGridManager::setView(QPointer<KisView> imageView)
             m_d->gridDecoration = new KisGridDecoration(imageView);
             imageView->canvasBase()->addDecoration(m_d->gridDecoration);
         }
-        m_d->connections.addConnection(imageView->document(), SIGNAL(sigGridConfigChanged(KisGridConfig)),
+        m_d->connections.addConnection(document, SIGNAL(sigGridConfigChanged(KisGridConfig)),
                                        this, SIGNAL(sigRequestUpdateGridConfig(KisGridConfig)));
 
-        KisGridConfig config = imageView->document()->gridConfig();
+        KisGridConfig config = document->gridConfig();
         setGridConfigImpl(config, false);
 
         KisSignalsBlocker blocker(m_d->toggleGrid, m_d->toggleSnapToGrid);

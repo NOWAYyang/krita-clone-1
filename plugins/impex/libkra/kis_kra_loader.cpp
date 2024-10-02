@@ -1437,6 +1437,10 @@ void KisKraLoader::loadGrid(const QDomElement& elem)
     KisGridConfig config;
     config.loadStaticData();
     config.loadDynamicDataFromXml(domElement);
+    // here, when called the document->image() is not set yet...
+    // then when we link document and grid, document resolution is not known
+    // the unit conversion to pixels (if any) will be wrong
+    // this is fixed later on loading process (directly in KisDocument::openFile())
     m_d->document->setGridConfig(config);
 }
 

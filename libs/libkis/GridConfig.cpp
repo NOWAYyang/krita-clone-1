@@ -96,6 +96,7 @@ void GridConfig::setOffset(QPointF offset, const QString unit)
 
     QPointF rangeOffset = QPointF(d->gridConfig->convertFromUnitToUnit(offset.x(), fromUnit, offsetUnit()),
                                   d->gridConfig->convertFromUnitToUnit(offset.y(), fromUnit, offsetUnit()));
+    //qDebug() << "GridConfig::setOffset()" << offset << unit << fromUnit << offsetUnit() << rangeOffset;
     //rangeOffset.setX(qBound(0.0, rangeOffset.x(), 500.0));
     //rangeOffset.setY(qBound(0.0, rangeOffset.y(), 500.0));
     d->gridConfig->setOffset(rangeOffset);

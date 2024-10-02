@@ -11,7 +11,6 @@
 
 #include "KisPart.h"
 #include "KisMainWindow.h"
-#include "KisDocument.h"
 #include "kis_config.h"
 #include "kis_dom_utils.h"
 #include "kis_algebra_2d.h"
@@ -136,6 +135,7 @@ bool KisGridConfig::loadDynamicDataFromXml(const QDomElement &gridElement)
     KisDomUtils::loadValue(gridElement, "cellSizeUnit", &m_cellSizeUnit);
     KisDomUtils::loadValue(gridElement, "cellSize", &m_cellSize);
     KisDomUtils::loadValue(gridElement, "cellSpacingUnit", &m_cellSpacingUnit);
+
     hasOffsetUnit = KisDomUtils::loadValue(gridElement, "offsetUnit", &m_offsetUnit);
     hasSpacingUnit = KisDomUtils::loadValue(gridElement, "spacingUnit", &m_spacingUnit);
 
@@ -239,21 +239,39 @@ int KisGridConfig::convertFromUnitToPx(qreal value, const QString fromUnit) cons
 
     // calculate sizes in Pixels
     qreal factor = 1.00;
-    if (KisPart::instance()->currentMainwindow()) {
-        if (KisPart::instance()->currentMainwindow()->activeView()) {
-            if (fromUnit == "vw") {
-                // factor is ratio from document width
-                factor = KisPart::instance()->currentMainwindow()->activeView()->document()->image()->width()/100;
-            } else if (fromUnit == "vh") {
-                // factor is ratio from document height
-                factor = KisPart::instance()->currentMainwindow()->activeView()->document()->image()->height()/100;
-            } else {
-                // resolution is returned in pt... can be used directly as factor
-                // note: we assume resolution x & y are the same (not what what todo if not the case...)
-                factor = KisPart::instance()->currentMainwindow()->activeView()->document()->image()->xRes();
+
+    KisDocument *refDocument = 0;
+
+    if (m_document) {
+        // a specific document is provided, use it
+        refDocument = m_document;
+    } else {
+        // no document is provided, use the active one, if any
+        if (KisPart::instance()->currentMainwindow()) {
+            if (KisPart::instance()->currentMainwindow()->activeView()) {
+                refDocument = KisPart::instance()->currentMainwindow()->activeView()->document();
             }
         }
     }
+
+    if (refDocument && refDocument->image()) {
+        // we have a reference document, use it to get conversion factor
+        if (fromUnit == "vw") {
+            // factor is ratio from document width
+            factor = refDocument->image()->width()/100;
+        } else if (fromUnit == "vh") {
+            // factor is ratio from document height
+            factor = refDocument->image()->height()/100;
+        } else {
+            // resolution is returned in pt... can be used directly as factor
+            // note: even if internally Krita is able to manage different x & y resolution, we
+            // assume here resolution x & y are the same and then only us xRes
+            // (as it's not possible through UI to manage different x & y resolution, not sure
+            // how to test an implementation of xRes/yRes)
+            factor = refDocument->image()->xRes();
+        }
+    }
+
     return KoUnit::convertFromUnitToUnit(value, KoUnit::fromSymbol(fromUnit), m_unitPx, factor);
 }
 
@@ -263,42 +281,57 @@ qreal KisGridConfig::convertFromUnitToUnit(qreal value, const QString fromUnit, 
         return value;
     }
 
-    // calculate sizes in Pixels
     qreal factor = 1.00;
-    if (KisPart::instance()->currentMainwindow()) {
-        if (KisPart::instance()->currentMainwindow()->activeView()) {
-            // to convert a length measure (mm, cm, dm, pt, in, pi, cc)
-            // - into vw, vh: it depends of document size
-            // - into px: it depends of document resolution
 
-            if (fromUnit == "vw") {
-                // factor is ratio from document width
-                if (toUnit == "vh") {
-                    factor = KisPart::instance()->currentMainwindow()->activeView()->document()->image()->width()/KisPart::instance()->currentMainwindow()->activeView()->document()->image()->height();
-                } else {
-                    factor = KisPart::instance()->currentMainwindow()->activeView()->document()->image()->width()/100;
-                }
-            } else if (fromUnit == "vh") {
-                // factor is ratio from document height
-                if (toUnit == "vw") {
-                    factor = KisPart::instance()->currentMainwindow()->activeView()->document()->image()->height()/KisPart::instance()->currentMainwindow()->activeView()->document()->image()->width();
-                } else {
-                    factor = KisPart::instance()->currentMainwindow()->activeView()->document()->image()->height()/100;
-                }
-            } else {
-                // resolution is returned in pt... can be used directly as factor
-                // note: we assume resolution x & y are the same (not what what todo if not the case...)
-                factor = KisPart::instance()->currentMainwindow()->activeView()->document()->image()->xRes();
+    KisDocument *refDocument = 0;
+
+    if (m_document) {
+        // a specific document is provided, use it
+        refDocument = m_document;
+    } else {
+        // no document is provided, use the active one, if any
+        if (KisPart::instance()->currentMainwindow()) {
+            if (KisPart::instance()->currentMainwindow()->activeView()) {
+                refDocument = KisPart::instance()->currentMainwindow()->activeView()->document();
             }
+        }
+    }
+
+    if (refDocument && refDocument->image()) {
+        // to convert a length measure (mm, cm, dm, pt, in, pi, cc)
+        // - into vw, vh: it depends of document size
+        // - into px: it depends of document resolution
+
+        if (fromUnit == "vw") {
+            // factor is ratio from document width
+            if (toUnit == "vh") {
+                factor = refDocument->image()->width()/refDocument->image()->height();
+            } else {
+                factor = refDocument->image()->width()/100;
+            }
+        } else if (fromUnit == "vh") {
+            // factor is ratio from document height
+            if (toUnit == "vw") {
+                factor = refDocument->image()->height()/refDocument->image()->width();
+            } else {
+                factor = refDocument->image()->height()/100;
+            }
+        } else {
+            // resolution is returned in pt... can be used directly as factor
+            // note: even if internally Krita is able to manage different x & y resolution, we
+            // assume here resolution x & y are the same and then only us xRes
+            // (as it's not possible through UI to manage different x & y resolution, not sure
+            // how to test an implementation of xRes/yRes)
+            factor = refDocument->image()->xRes();
         }
     }
     return KoUnit::convertFromUnitToUnit(value, KoUnit::fromSymbol(fromUnit), KoUnit::fromSymbol(toUnit), factor);
 }
 
-void KisGridConfig::updateTrigoCache()
+void KisGridConfig::updateCache()
 {
     if (m_massUpdate == true) {
-        // a massibve update is ongoing, do not recalculate everything for nothing
+        // a massive update is ongoing, do not recalculate everything for nothing
         return;
     }
 
@@ -334,4 +367,19 @@ void KisGridConfig::updateTrigoCache()
         // allow vertical grid line only if angle left and right are the same
         m_trigoCache.verticalSpace = 0;
     }
+}
+
+
+void KisGridConfig::setDocument(KisDocument *document)
+{
+    if (document == m_document) {
+        return;
+    }
+
+    // private method called from KisDocument (friend class) to link grid
+    // as grid need a document to get resolution to manage pixels<-->physical lenght
+    // note: call method with 0 value -> setDocument(0) to unset document
+    //       is made automatically when KisDocument is destroyed
+    m_document = document;
+    updateCache();
 }

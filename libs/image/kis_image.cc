@@ -1510,6 +1510,8 @@ double KisImage::yRes() const
 
 void KisImage::setResolution(double xres, double yres)
 {
+    bool changed = (m_d->xres != xres) || (m_d->yres != yres);
+
     if (xres > 0) {
         m_d->xres = xres;
     } else {
@@ -1520,6 +1522,12 @@ void KisImage::setResolution(double xres, double yres)
         m_d->yres = yres;
     } else {
         qWarning() << "WARNING: Ignoring attempt to set image y resolution <= 0 (" << yres << ")!";
+    }
+
+    if (changed) {
+        // when resolution is chnaged, emit signal sigResolutionChanged is needed to
+        // let grid being updated
+        emit sigResolutionChanged(m_d->xres, m_d->yres);
     }
 }
 

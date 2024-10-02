@@ -15,6 +15,8 @@
 #include "kritaui_export.h"
 #include "KoUnit.h"
 
+#include "KisDocument.h"
+
 class QDomElement;
 class QDomDocument;
 
@@ -85,7 +87,8 @@ public:
           m_penSubdivision(QPen()),
           m_penVertical(QPen()),
           m_unitPx(KoUnit::fromSymbol("px")),
-          m_massUpdate(false)
+          m_massUpdate(false),
+          m_document(0) // by default no document
     {
         loadStaticData();
         m_penMain.setWidth(0);
@@ -154,15 +157,17 @@ public:
     }
     void setOffset(const QPointF &value) {
         m_offset = value;
-        updateTrigoCache();
+        updateCache();
     }
 
     QString offsetUnit() const {
         return m_offsetUnit;
     }
     void setOffsetUnit(const QString unit) {
+        m_offset = QPointF(convertFromUnitToUnit(m_offset.x(), m_offsetUnit, unit),
+                           convertFromUnitToUnit(m_offset.y(), m_offsetUnit, unit));
         m_offsetUnit = unit;
-        updateTrigoCache();
+        updateCache();
     }
 
     QPoint spacingPx() const {
@@ -173,15 +178,17 @@ public:
     }
     void setSpacing(const QPointF &value) {
         m_spacing = value;
-        updateTrigoCache();
+        updateCache();
     }
 
     QString spacingUnit() const {
         return m_spacingUnit;
     }
     void setSpacingUnit(const QString unit) {
+        m_spacing = QPointF(convertFromUnitToUnit(m_spacing.x(), m_spacingUnit, unit),
+                            convertFromUnitToUnit(m_spacing.y(), m_spacingUnit, unit));
         m_spacingUnit = unit;
-        updateTrigoCache();
+        updateCache();
     }
 
     bool xSpacingActive() const {
@@ -210,7 +217,7 @@ public:
     }
     void setAngleLeft(qreal angle) {
         m_angleLeft = angle;
-        updateTrigoCache();
+        updateCache();
     }
 
     qreal angleRight() const {
@@ -219,7 +226,7 @@ public:
 
     void setAngleRight(qreal angle) {
         m_angleRight = angle;
-        updateTrigoCache();
+        updateCache();
     }
 
     bool angleLeftActive() const {
@@ -246,15 +253,16 @@ public:
     }
     void setCellSpacing(qreal spacing) {
         m_cellSpacing = spacing;
-        updateTrigoCache();
+        updateCache();
     }
 
     QString cellSpacingUnit() const {
         return m_cellSpacingUnit;
     }
     void setCellSpacingUnit(QString unit) {
+        m_cellSpacing = convertFromUnitToUnit(m_cellSpacing, m_cellSpacingUnit, unit);
         m_cellSpacingUnit = unit;
-        updateTrigoCache();
+        updateCache();
     }
 
     qreal cellSizePx() const {
@@ -265,15 +273,16 @@ public:
     }
     void setCellSize(qreal spacing) {
         m_cellSize = spacing;
-        updateTrigoCache();
+        updateCache();
     }
 
     QString cellSizeUnit() const {
         return m_cellSizeUnit;
     }
     void setCellSizeUnit(QString unit) {
+        m_cellSize = convertFromUnitToUnit(m_cellSize, m_cellSizeUnit, unit);
         m_cellSizeUnit = unit;
-        updateTrigoCache();
+        updateCache();
     }
 
     GridType gridType() const {
@@ -328,7 +337,7 @@ public:
     void setLineTypeVertical(LineTypeInternal value) {
         m_lineTypeIsoVertical= value;
         updatePenStyle(&m_penVertical, m_colorIsoVertical, m_lineTypeIsoVertical);
-        updateTrigoCache();
+        updateCache();
     }
 
     QColor colorMain() const {
@@ -397,13 +406,20 @@ public:
         }
         m_massUpdate = mode;
         if (!m_massUpdate) {
-            updateTrigoCache();
+            updateCache();
         }
     }
 
 private:
+    friend class KisDocument;
+
+    // only a document can declare itself as owner of the grid
+    void setDocument(KisDocument *document);
+    // document must update grid is resolution has been modified; then need to call updateCache()
+    void updateCache();
+
+private:
     void updatePenStyle(QPen *pen, QColor color, LineTypeInternal type);
-    void updateTrigoCache();
 
 private:
     // Dynamic data. Stored in KisDocument.
@@ -452,6 +468,11 @@ private:
     KoUnit m_unitPx;
 
     bool m_massUpdate;
+
+    // document linked to grid; used for conversion related to resolution (mm <--> px for example)
+    // note: if no document is provided, active document if any will be used
+    //       if really there's no document, then conversion will consider 1 unit = 1 px as resolution is unknow
+    KisDocument *m_document;
 };
 
 Q_DECLARE_METATYPE(KisGridConfig)
