@@ -244,6 +244,18 @@
       <isCheckable>false</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="file_restart">
+      <icon></icon>
+      <text>&amp;Restart</text>
+      <whatsThis></whatsThis>
+      <toolTip>Restart application</toolTip>
+      <iconText>Restart</iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Ctrl+Alt+R</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="file_quit">
       <icon></icon>
       <text>&amp;Quit</text>

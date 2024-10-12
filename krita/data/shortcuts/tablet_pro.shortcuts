@@ -79,6 +79,7 @@ file_new=Ctrl+N
 file_open=Ctrl+O
 file_open_recent=none
 file_quit=Ctrl+Q
+file_restart=Ctrl+Alt+R
 file_save_as=Ctrl+Shift+S
 file_save=Ctrl+S
 fill_selection_background_color=Backspace

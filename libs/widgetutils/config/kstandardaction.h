@@ -113,7 +113,7 @@ enum StandardAction {
 
     // File Menu
     New, Open, OpenRecent, Save, SaveAs, Revert, Close,
-    Print, PrintPreview, Mail, Quit,
+    Print, PrintPreview, Mail, Restart, Quit,
 
     // Edit Menu
     Undo, Redo, Cut, Copy, Paste, SelectAll, Deselect, Find, FindNext, FindPrev,
@@ -259,6 +259,11 @@ KRITAWIDGETUTILS_EXPORT QAction *printPreview(const QObject *recvr, const char *
  * Mail this document.
  */
 KRITAWIDGETUTILS_EXPORT QAction *mail(const QObject *recvr, const char *slot, QObject *parent);
+
+/**
+ * Restart the application.
+ */
+KRITAWIDGETUTILS_EXPORT QAction *restart(const QObject *recvr, const char *slot, QObject *parent);
 
 /**
  * Quit the program.
