@@ -17,9 +17,9 @@
 #include <FlakeDebug.h>
 
 KoZoomTool::KoZoomTool(KoCanvasBase *canvas)
-        : KoInteractionTool(canvas)
-        , m_controller(nullptr)
-        , m_zoomInMode(true)
+: KoInteractionTool(canvas)
+, m_controller(nullptr)
+, m_zoomInMode(true)
 {
     QPixmap inPixmap, outPixmap;
     inPixmap.load(":/zoom_in_cursor.png");
@@ -42,17 +42,19 @@ void KoZoomTool::mouseMoveEvent(KoPointerEvent *event)
 
 void KoZoomTool::keyPressEvent(QKeyEvent *event)
 {
-    event->ignore();
+    if (event->key() != Qt::Key_Control) {
+        m_otherKeyPressed = true;
+    }
     updateCursor(event->modifiers() & Qt::ControlModifier);
-
     KoInteractionTool::keyPressEvent(event);
 }
 
 void KoZoomTool::keyReleaseEvent(QKeyEvent *event)
 {
-    event->ignore();
+    if (event->key() != Qt::Key_Control) {
+        m_otherKeyPressed = false;
+    }
     updateCursor(event->modifiers() & Qt::ControlModifier);
-
     KoInteractionTool::keyReleaseEvent(event);
 }
 
@@ -73,14 +75,14 @@ KoInteractionStrategy *KoZoomTool::createStrategy(KoPointerEvent *event)
     if (event->button() == Qt::RightButton ||
         event->modifiers() == Qt::ControlModifier) {
         shouldZoomIn = !shouldZoomIn;
-    }
+        }
 
-    if (shouldZoomIn) {
-        zs->forceZoomIn();
-    } else {
-        zs->forceZoomOut();
-    }
-    return zs;
+        if (shouldZoomIn) {
+            zs->forceZoomIn();
+        } else {
+            zs->forceZoomOut();
+        }
+        return zs;
 }
 
 QWidget *KoZoomTool::createOptionWidget()
@@ -98,7 +100,11 @@ void KoZoomTool::updateCursor(bool swap)
 {
     bool setZoomInCursor = m_zoomInMode;
     if (swap) {
-        setZoomInCursor = !setZoomInCursor;
+        if (QApplication::queryKeyboardModifiers() == Qt::ControlModifier && !m_otherKeyPressed) {
+            setZoomInCursor = !setZoomInCursor;
+        } else {
+            setZoomInCursor = true;
+        }
     }
 
     if (setZoomInCursor) {
