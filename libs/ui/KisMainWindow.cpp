@@ -2133,10 +2133,10 @@ void KisMainWindow::restartApplication()
     QStringList args = QCoreApplication::arguments();
     args.removeFirst();  // Prevents the application to try opening itself as an image.
 
-    QProcess::startDetached(program, args);
-    fflush(stdout);
-    fflush(stderr);
     QCoreApplication::quit();
+    fclose(stdout);
+    fclose(stderr);
+    QProcess::startDetached(program, args);
 }
 
 void KisMainWindow::importAnimation()
