@@ -13,6 +13,9 @@
 
 #include <boost/operators.hpp>
 #include "kritaui_export.h"
+#include "KoUnit.h"
+
+#include "KisDocument.h"
 
 class QDomElement;
 class QDomDocument;
@@ -35,22 +38,49 @@ public:
     };
 
     struct TrigoCache {
-        qreal correctedAngleRightCellSize;
-        qreal correctedAngleRightOffsetX;
-        qreal tanAngleRight;
+        qreal correctedAngleRightCellSize{0};
+        qreal correctedAngleRightOffsetX{0};
+        qreal tanAngleRight{0};
 
-        qreal correctedAngleLeftCellSize;
-        qreal correctedAngleLeftOffsetX;
-        qreal tanAngleLeft;
+        qreal correctedAngleLeftCellSize{0};
+        qreal correctedAngleLeftOffsetX{0};
+        qreal tanAngleLeft{0};
 
-        qreal verticalSpace;
+        qreal verticalSpace{0};
+
+        // store unit value for 1 pixel
+        // this is used to ensure that whatever the unit, minimum value will never be lower than 1 pixel
+        qreal cellSizeOnePixelToUnit{1};
+        qreal cellSpacingOnePixelToUnit{1};
+        qreal spacingOnePixelToUnit{1};
+        qreal offsetOnePixelToUnit{1};
+
+        // values in pixels are stored to avoid to recalculate them
+        // everytime
+        //
+        // we store them as QPointF and not QPoint as we need to internally
+        // manage decimals to avoid rounding errors when cumulating cell sizes
+        //
+        // if resolution=300.00dpi, grid is 2.00mm --> 23.62px
+        //
+        // if value is stored as integer (24px) then
+        //  unit        2mm     4mm     6mm     8mm     10mm    12mm
+        //  pixels     24px    48px    72px    96px    120px   144px
+        //
+        //  expected pixel value:
+        //             24px    47px    71px    94px    118px   142px
+        QPointF offsetPx{QPointF()};
+        QPointF spacingPx{QPointF()};
+        qreal cellSizePx{0};
+        qreal cellSpacingPx{0};
     };
 
 public:
     KisGridConfig()
         : m_showGrid(false),
           m_snapToGrid(false),
-          m_spacing(16,16),
+          m_spacing(QPointF(16,16)),
+          m_spacingUnit("px"),
           m_xSpacingActive(true),
           m_ySpacingActive(true),
           m_offsetActive(false),
@@ -62,9 +92,13 @@ public:
           m_angleLeftActive(true),
           m_angleRightActive(true),
           m_cellSpacing(30),
+          m_cellSpacingUnit("px"),
           m_cellSize(30),
+          m_cellSizeUnit("px"),
           m_gridType(GRID_RECTANGULAR),
           m_subdivision(2),
+          m_offset(QPointF(0, 0)),
+          m_offsetUnit("px"),
           m_lineTypeMain(LINE_SOLID),
           m_lineTypeSubdivision(LINE_DOTTED),
           m_lineTypeIsoVertical(LINE_DASHED),
@@ -73,7 +107,9 @@ public:
           m_colorIsoVertical(200, 200, 200, 100),
           m_penMain(QPen()),
           m_penSubdivision(QPen()),
-          m_penVertical(QPen())
+          m_penVertical(QPen()),
+          m_unitPx(KoUnit::fromSymbol("px")),
+          m_document(0) // by default no document
     {
         loadStaticData();
         m_penMain.setWidth(0);
@@ -86,10 +122,12 @@ public:
             m_showGrid == rhs.m_showGrid &&
             m_snapToGrid == rhs.m_snapToGrid &&
             m_spacing == rhs.m_spacing &&
+            m_spacingUnit == rhs.m_spacingUnit &&
             m_xSpacingActive == rhs.m_xSpacingActive &&
             m_ySpacingActive == rhs.m_ySpacingActive &&
             m_offsetActive == rhs.m_offsetActive &&
             m_offset == rhs.m_offset &&
+            m_offsetUnit == rhs.m_offsetUnit &&
             m_offsetAspectLocked == rhs.m_offsetAspectLocked &&
             m_spacingAspectLocked == rhs.m_spacingAspectLocked &&
             m_angleRight == rhs.m_angleRight &&
@@ -99,7 +137,9 @@ public:
             m_angleRightActive == rhs.m_angleRightActive &&
             m_gridType == rhs.m_gridType &&
             m_cellSpacing == rhs.m_cellSpacing &&
+            m_cellSpacingUnit == rhs.m_cellSpacingUnit &&
             m_cellSize == rhs.m_cellSize &&
+            m_cellSizeUnit == rhs.m_cellSizeUnit &&
             m_subdivision == rhs.m_subdivision &&
             m_lineTypeMain == rhs.m_lineTypeMain &&
             m_lineTypeSubdivision == rhs.m_lineTypeSubdivision &&
@@ -130,19 +170,92 @@ public:
         m_offsetActive = value;
     }
 
-    QPoint offset() const {
-        return m_offset;
-    }
-    void setOffset(const QPoint &value) {
-        m_offset = value;
-        updateTrigoCache();
+    qreal offsetMaxX() {
+        if (m_gridType == GRID_RECTANGULAR) {
+            return convertFromUnitToUnit(m_spacing.x() * m_subdivision, m_spacingUnit, m_offsetUnit);
+        } else if (m_gridType == GRID_ISOMETRIC_LEGACY) {
+            // value is arbitrary original (legacy) value
+            return convertFromUnitToUnit(500, "px", m_cellSpacingUnit);
+        } else {
+            // (m_gridType == GRID_ISOMETRIC)
+            return convertFromUnitToUnit(m_trigoCache.correctedAngleLeftCellSize * m_subdivision, m_cellSizeUnit, m_offsetUnit);
+        }
     }
 
-    QPoint spacing() const {
+    qreal offsetMinX() {
+        return -offsetMaxX();
+    }
+
+    qreal offsetMaxY() {
+        if (m_gridType == GRID_RECTANGULAR) {
+            return convertFromUnitToUnit(m_spacing.y() * m_subdivision, m_spacingUnit, m_offsetUnit);
+        } else if (m_gridType == GRID_ISOMETRIC_LEGACY) {
+            // value is arbitrary original (legacy) value
+            return convertFromUnitToUnit(500, "px", m_cellSpacingUnit);
+        } else {
+            // (m_gridType == GRID_ISOMETRIC)
+            return convertFromUnitToUnit(m_trigoCache.correctedAngleRightCellSize * m_subdivision, m_cellSizeUnit, m_offsetUnit);
+        }
+    }
+
+    qreal offsetMinY() {
+        return -offsetMaxY();
+    }
+
+    QPointF offsetPx() const {
+        return m_trigoCache.offsetPx;
+    }
+    QPointF offset() const {
+        return m_offset;
+    }
+    void setOffset(const QPointF &value) {
+        m_offset = QPointF(qBound(offsetMinX(), value.x(), offsetMaxX()),
+                           qBound(offsetMinY(), value.y(), offsetMaxY())
+                           );
+        updateCache();
+    }
+
+    QString offsetUnit() const {
+        return m_offsetUnit;
+    }
+    void setOffsetUnit(const QString unit) {
+        m_offset = QPointF(convertFromUnitToUnit(m_offset.x(), m_offsetUnit, unit),
+                           convertFromUnitToUnit(m_offset.y(), m_offsetUnit, unit));
+        m_offsetUnit = unit;
+        updateCache();
+    }
+
+    qreal offsetOnePixelToUnit() const {
+        return m_trigoCache.offsetOnePixelToUnit;
+    }
+
+    QPointF spacingPx() const {
+        return m_trigoCache.spacingPx;
+    }
+    QPointF spacing() const {
         return m_spacing;
     }
-    void setSpacing(const QPoint &value) {
-        m_spacing = value;
+    void setSpacing(const QPointF &value) {
+        qreal const mini = qMax(0.01, m_trigoCache.spacingOnePixelToUnit);
+        qreal const maxi = 1000 * m_trigoCache.spacingOnePixelToUnit;
+        m_spacing = QPointF(qBound(mini, value.x(), maxi),
+                            qBound(mini, value.y(), maxi)
+                            );
+        updateCache();
+    }
+
+    QString spacingUnit() const {
+        return m_spacingUnit;
+    }
+    void setSpacingUnit(const QString unit) {
+        m_spacing = QPointF(convertFromUnitToUnit(m_spacing.x(), m_spacingUnit, unit),
+                            convertFromUnitToUnit(m_spacing.y(), m_spacingUnit, unit));
+        m_spacingUnit = unit;
+        updateCache();
+    }
+
+    qreal spacingOnePixelToUnit() const {
+        return m_trigoCache.spacingOnePixelToUnit;
     }
 
     bool xSpacingActive() const {
@@ -171,7 +284,7 @@ public:
     }
     void setAngleLeft(qreal angle) {
         m_angleLeft = angle;
-        updateTrigoCache();
+        updateCache();
     }
 
     qreal angleRight() const {
@@ -180,7 +293,7 @@ public:
 
     void setAngleRight(qreal angle) {
         m_angleRight = angle;
-        updateTrigoCache();
+        updateCache();
     }
 
     bool angleLeftActive() const {
@@ -199,19 +312,53 @@ public:
         m_angleRightActive = value;
     }
 
-    int cellSpacing() const {
+    qreal cellSpacingPx() const {
+        return m_trigoCache.cellSpacingPx;
+    }
+    qreal cellSpacing() const {
         return m_cellSpacing;
     }
-    void setCellSpacing(int spacing) {
-        m_cellSpacing = spacing;
+    void setCellSpacing(qreal spacing) {
+        m_cellSpacing = qBound(qMax(0.01, m_trigoCache.cellSpacingOnePixelToUnit), spacing, 1000 * m_trigoCache.cellSpacingOnePixelToUnit);
+        updateCache();
     }
 
-    int cellSize() const {
+    QString cellSpacingUnit() const {
+        return m_cellSpacingUnit;
+    }
+    void setCellSpacingUnit(QString unit) {
+        m_cellSpacing = convertFromUnitToUnit(m_cellSpacing, m_cellSpacingUnit, unit);
+        m_cellSpacingUnit = unit;
+        updateCache();
+    }
+
+    qreal cellSpacingOnePixelToUnit() const {
+        return m_trigoCache.cellSpacingOnePixelToUnit;
+    }
+
+
+    qreal cellSizePx() const {
+        return m_trigoCache.cellSizePx;
+    }
+    qreal cellSize() const {
         return m_cellSize;
     }
-    void setCellSize(int spacing) {
-        m_cellSize = spacing;
-        updateTrigoCache();
+    void setCellSize(qreal spacing) {
+        m_cellSize = qBound(qMax(0.01, m_trigoCache.cellSizeOnePixelToUnit), spacing, 1000 * m_trigoCache.cellSizeOnePixelToUnit);
+        updateCache();
+    }
+
+    QString cellSizeUnit() const {
+        return m_cellSizeUnit;
+    }
+    void setCellSizeUnit(QString unit) {
+        m_cellSize = convertFromUnitToUnit(m_cellSize, m_cellSizeUnit, unit);
+        m_cellSizeUnit = unit;
+        updateCache();
+    }
+
+    qreal cellSizeOnePixelToUnit() const {
+        return m_trigoCache.cellSizeOnePixelToUnit;
     }
 
     GridType gridType() const {
@@ -219,6 +366,7 @@ public:
     }
     void setGridType(GridType type) {
         m_gridType = type;
+        updateCache();
     }
 
     bool offsetAspectLocked() const {
@@ -266,7 +414,7 @@ public:
     void setLineTypeVertical(LineTypeInternal value) {
         m_lineTypeIsoVertical= value;
         updatePenStyle(&m_penVertical, m_colorIsoVertical, m_lineTypeIsoVertical);
-        updateTrigoCache();
+        updateCache();
     }
 
     QColor colorMain() const {
@@ -326,16 +474,27 @@ public:
     /// Used with image-wide transformations.
     void transform(const QTransform &transform);
 
+    qreal convertFromUnitToPx(qreal value, const QString fromUnit) const;
+    qreal convertFromUnitToUnit(qreal value, const QString fromUnit, const QString toUnit) const;
+
+private:
+    friend class KisDocument;
+
+    // only a document can declare itself as owner of the grid
+    void setDocument(KisDocument *document);
+    // document must update grid is resolution has been modified; then need to call updateCache()
+    void updateCache();
+
 private:
     void updatePenStyle(QPen *pen, QColor color, LineTypeInternal type);
-    void updateTrigoCache();
 
 private:
     // Dynamic data. Stored in KisDocument.
 
     bool m_showGrid;
     bool m_snapToGrid;
-    QPoint m_spacing;
+    QPointF m_spacing;
+    QString m_spacingUnit;
     bool m_xSpacingActive;
     bool m_ySpacingActive;
     bool m_offsetActive;
@@ -346,13 +505,16 @@ private:
     bool m_angleAspectLocked;
     bool m_angleLeftActive;
     bool m_angleRightActive;
-    int m_cellSpacing;
-    int m_cellSize;
+    qreal m_cellSpacing;
+    QString m_cellSpacingUnit;
+    qreal m_cellSize;
+    QString m_cellSizeUnit;
 
     GridType m_gridType;
     int m_subdivision;
 
-    QPoint m_offset;
+    QPointF m_offset;
+    QString m_offsetUnit;
 
     // Static data. Stored in the Krita config.
 
@@ -369,6 +531,13 @@ private:
     QPen m_penVertical;
 
     TrigoCache m_trigoCache;
+
+    KoUnit m_unitPx;
+
+    // document linked to grid; used for conversion related to resolution (mm <--> px for example)
+    // note: if no document is provided, active document if any will be used
+    //       if really there's no document, then conversion will consider 1 unit = 1 px as resolution is unknow
+    KisDocument *m_document;
 };
 
 Q_DECLARE_METATYPE(KisGridConfig)

@@ -19,6 +19,8 @@
 #include "kis_grid_config.h"
 #include "kis_coordinates_converter.h"
 
+#define MIN_WIDGET_SIZE 3
+
 struct KisGridDecoration::Private
 {
     KisGridConfig config;
@@ -49,27 +51,6 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
     QTransform transform = converter->imageToWidgetTransform();
 
-    const qreal scale = KoUnit::approxTransformScale(transform);
-    const int minWidgetSize = 3;
-    const int effectiveSize = qMin(m_d->config.spacing().x(), m_d->config.spacing().y());
-
-    int scaleCoeff = 1;
-    quint32 subdivision = m_d->config.subdivision();
-
-    while (qFloor(scale * scaleCoeff * effectiveSize) <= minWidgetSize) {
-        if (subdivision > 1) {
-            scaleCoeff = subdivision;
-            subdivision = 1;
-        } else {
-            scaleCoeff *= 2;
-        }
-
-        if (scaleCoeff > 32768) {
-            qWarning() << "WARNING: Grid Scale Coeff is too high! That is surely a bug!";
-            return;
-        }
-    }
-
     QPen mainPen = m_d->config.penMain();
     QPen subdivisionPen = m_d->config.penSubdivision();
 
@@ -85,7 +66,55 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
     // also add options to hide specific lines (vertical, horizontal, angle 1, etc
     KisGridConfig::GridType gridType = m_d->config.gridType();
 
+    const KisGridConfig::TrigoCache trigoCache = m_d->config.trigoCache();
+
     if (gridType == KisGridConfig::GRID_RECTANGULAR) {
+        // spacing for RECTANGULAR and ISOMETRIC are not the same -> need to use different value for space
+        // also spacing X and Y are not the same, then need to calculate values separatly to determinate
+        // subdivision & scalecoeff
+        const QPointF spacing = m_d->config.trigoCache().spacingPx;
+        const qreal scale = KoUnit::approxTransformScale(transform);
+
+        int scaleCoeffX = 1;
+        int scaleCoeffY = 1;
+        quint32 subdivisionX = m_d->config.subdivision();
+        quint32 subdivisionY = m_d->config.subdivision();
+
+        bool needToCalculateX = (qFloor(scale * scaleCoeffX * spacing.x()) <= MIN_WIDGET_SIZE);
+        bool needToCalculateY = (qFloor(scale * scaleCoeffY * spacing.y()) <= MIN_WIDGET_SIZE);
+        while (needToCalculateX || needToCalculateY) {
+            if (needToCalculateX) {
+                if (subdivisionX > 1) {
+                    scaleCoeffX = subdivisionX;
+                    subdivisionX = 1;
+                } else {
+                    scaleCoeffX = scaleCoeffX << 1;
+                }
+
+                if (scaleCoeffX > 32768) {
+                    qWarning() << "WARNING: Grid ScaleX Coeff is too high! That is surely a bug!";
+                    gc.restore();
+                    return;
+                }
+                needToCalculateX = (qFloor(scale * scaleCoeffX * spacing.x()) <= MIN_WIDGET_SIZE);
+            }
+            if (needToCalculateY) {
+                if (subdivisionY > 1) {
+                    scaleCoeffY = subdivisionY;
+                    subdivisionY = 1;
+                } else {
+                    scaleCoeffY = scaleCoeffY << 1;
+                }
+
+                if (scaleCoeffY > 32768) {
+                    qWarning() << "WARNING: Grid ScaleY Coeff is too high! That is surely a bug!";
+                    gc.restore();
+                    return;
+                }
+                needToCalculateY = (qFloor(scale * scaleCoeffY * spacing.y()) <= MIN_WIDGET_SIZE);
+            }
+        }
+
         gc.setRenderHints(QPainter::Antialiasing, false);
         qreal x1, y1, x2, y2;
         updateRectInImagePixels.getCoords(&x1, &y1, &x2, &y2);
@@ -97,11 +126,11 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
         if (m_d->config.xSpacingActive()) {
             // vertical lines
-            int offset = 0;
+            qreal offset = 0;
             if (m_d->config.offsetActive()) {
-                offset = m_d->config.offset().x();
+                offset = trigoCache.offsetPx.x();
             }
-            const int step = scaleCoeff * m_d->config.spacing().x();
+            const qreal step = scaleCoeffX * trigoCache.spacingPx.x();
             const int lineIndexFirst = qCeil((x1 - offset) / step);
             const int lineIndexLast = qFloor((x2 - offset) / step);
 
@@ -113,9 +142,9 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             }
 
             for (int i = lineIndexFirst; i <= lineIndexLast; i++) {
-                int w = offset + i * step;
+                qreal w = offset + i * step;
 
-                gc.setPen(i % subdivision == 0 ? mainPen : subdivisionPen);
+                gc.setPen(i % subdivisionX == 0 ? mainPen : subdivisionPen);
                 // we adjusted y2 to draw the grid correctly, clip it now...
                 gc.drawLine(QPointF(w, y1),QPointF(w, qMin(y2, qreal(imageRectInImagePixels.bottom() + 1))));
             }
@@ -123,11 +152,11 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
         if (m_d->config.ySpacingActive()) {
             // horizontal lines
-            int offset = 0;
+            qreal offset = 0;
             if (m_d->config.offsetActive()) {
-                offset = m_d->config.offset().y();
+                offset = trigoCache.offsetPx.y();
             }
-            const int step = scaleCoeff * m_d->config.spacing().y();
+            const qreal step = scaleCoeffY * trigoCache.spacingPx.y();
             const int lineIndexFirst = qCeil((y1 - offset) / step);
             const int lineIndexLast = qFloor((y2 - offset) / step);
 
@@ -139,13 +168,14 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             }
 
             for (int i = lineIndexFirst; i <= lineIndexLast; i++) {
-                int w = offset + i * step;
+                qreal w = offset + i * step;
 
-                gc.setPen(i % subdivision == 0 ? mainPen : subdivisionPen);
+                gc.setPen(i % subdivisionY == 0 ? mainPen : subdivisionPen);
                 // we adjusted x2 to draw the grid correctly, clip it now...
                 gc.drawLine(QPointF(x1, w),QPointF(qMin(x2, qreal(imageRectInImagePixels.right() + 1)), w));
             }
         }
+
     } else if (gridType == KisGridConfig::GRID_ISOMETRIC_LEGACY)  {
         qreal x1, y1, x2, y2;
 
@@ -158,13 +188,12 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
         x2++;
         y2++;
 
-        int offset = 0;
-        int offsetY = 0;
+        qreal offsetX = 0;
+        qreal offsetY = 0;
         if (m_d->config.offsetActive()) {
-            offset = m_d->config.offset().x();
-            offsetY = m_d->config.offset().y();
+            offsetX = trigoCache.offsetPx.x();
+            offsetY = trigoCache.offsetPx.y();
         }
-        const int cellSpacing = m_d->config.cellSpacing();
 
         gc.setClipping(true);
         gc.setClipRect(updateRectInImagePixels, Qt::IntersectClip);
@@ -177,20 +206,20 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
             // figure out the spacing based off the angle. The spacing needs to be perpendicular to the angle,
             // so we need to do a bit of trig to get the correct spacing.
-            qreal correctedAngleSpacing = cellSpacing;
+            qreal correctedAngleSpacing = trigoCache.cellSpacingPx;
             if (gridXAngle > 0.0) {
-                correctedAngleSpacing = cellSpacing / qCos(qDegreesToRadians(gridXAngle));
+                correctedAngleSpacing = trigoCache.cellSpacingPx / qCos(qDegreesToRadians(gridXAngle));
                 gc.setRenderHints(QPainter::Antialiasing, true);
             } else {
                 // horizontal line: don't want to be antialiased
                 gc.setRenderHints(QPainter::Antialiasing, false);
             }
 
-            qreal counter = qFloor((-(offset + offsetY)) / correctedAngleSpacing);
+            qreal counter = qFloor((-(offsetX + offsetY)) / correctedAngleSpacing);
 
             while (finalY < bottomRightOfImageY) {
 
-                const qreal w = (counter * correctedAngleSpacing) + offsetY + offset;
+                const qreal w = (counter * correctedAngleSpacing) + offsetY + offsetX;
                 gc.setPen(mainPen);
 
                 // calculate where the ending point will be based off the angle
@@ -214,9 +243,9 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             const qreal bottomLeftOfImageY = y2;
 
             // figure out the spacing based off the angle
-            qreal correctedAngleSpacing = cellSpacing;
+            qreal correctedAngleSpacing = trigoCache.cellSpacingPx;
             if (gridXAngle > 0.0) {
-                correctedAngleSpacing = cellSpacing / qCos(qDegreesToRadians(gridXAngle));
+                correctedAngleSpacing = trigoCache.cellSpacingPx / qCos(qDegreesToRadians(gridXAngle));
                 gc.setRenderHints(QPainter::Antialiasing, true);
             } else {
                 // horizontal line: don't want to be antialiased
@@ -235,11 +264,11 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             const qreal yLeftFirst = qCeil(yHigher / correctedAngleSpacing) * correctedAngleSpacing;
             const qreal additionalOffset = yLeftFirst - yHigher;
             qreal finalY = 0.0;
-            qreal counter = qFloor((-(offsetY - offset)) / correctedAngleSpacing);
+            qreal counter = qFloor((-(offsetY - offsetX)) / correctedAngleSpacing);
 
             while (finalY < bottomLeftOfImageY) {
 
-                const qreal w = (counter * correctedAngleSpacing) + offsetY - offset + additionalOffset;
+                const qreal w = (counter * correctedAngleSpacing) + offsetY - offsetX + additionalOffset;
                 gc.setPen(mainPen);
 
                 // calculate where the ending point will be based off the angle
@@ -253,24 +282,67 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             }
         }
     } else if (gridType == KisGridConfig::GRID_ISOMETRIC)  {
+        // spacing for RECTANGULAR and ISOMETRIC are not the same -> need to use different value for space
+        // also spacing X and Y are not the same, then need to calculate values separatly to determinate
+        // subdivision & scalecoeff
+        const qreal scale = KoUnit::approxTransformScale(transform);
+
+        int scaleCoeffX = 1;
+        int scaleCoeffY = 1;
+        quint32 subdivisionX = m_d->config.subdivision();
+        quint32 subdivisionY = m_d->config.subdivision();
+
+        bool needToCalculateX = (qFloor(scale * scaleCoeffX * trigoCache.correctedAngleLeftCellSize) <= MIN_WIDGET_SIZE);
+        bool needToCalculateY = (qFloor(scale * scaleCoeffY * trigoCache.correctedAngleRightCellSize) <= MIN_WIDGET_SIZE);
+        while (needToCalculateX || needToCalculateY) {
+            if (needToCalculateX) {
+                if (subdivisionX > 1) {
+                    scaleCoeffX = subdivisionX;
+                    subdivisionX = 1;
+                } else {
+                    scaleCoeffX = scaleCoeffX << 1;
+                }
+
+                if (scaleCoeffX > 32768) {
+                    qWarning() << "WARNING: Grid Scale Coeff is too high! That is surely a bug!";
+                    gc.restore();
+                    return;
+                }
+                needToCalculateX = (qFloor(scale * scaleCoeffX * trigoCache.correctedAngleLeftCellSize) <= MIN_WIDGET_SIZE);
+            }
+            if (needToCalculateY) {
+                if (subdivisionY > 1) {
+                    scaleCoeffY = subdivisionY;
+                    subdivisionY = 1;
+                } else {
+                    scaleCoeffY = scaleCoeffY << 1;
+                }
+
+                if (scaleCoeffY > 32768) {
+                    qWarning() << "WARNING: Grid Scale Coeff is too high! That is surely a bug!";
+                    gc.restore();
+                    return;
+                }
+                needToCalculateY = (qFloor(scale * scaleCoeffY * trigoCache.correctedAngleRightCellSize) <= MIN_WIDGET_SIZE);
+            }
+        }
+
         qreal x1, y1, xRight, yBottom;
 
         // get true coordinates, not just the updateArea
         QRectF trueImageRect = converter->imageRectInImagePixels();
         trueImageRect.getCoords(&x1, &y1, &xRight, &yBottom);
 
-        // compensate the fact the getCoordt returns off-by-one pixel
+        // compensate the fact the getCoords returns off-by-one pixel
         // at the bottom right of the rect.
-        xRight++;
+        //xRight++;  // --> when set, there's a weird offset for isometric grid (not centered)
         yBottom++;
 
-        const KisGridConfig::TrigoCache trigoCache = m_d->config.trigoCache();
-
-        int offsetX = 0;
-        int offsetY = 0;
+        qreal offsetX = 0;
+        qreal offsetY = 0;
         if (m_d->config.offsetActive()) {
             offsetX = trigoCache.correctedAngleRightOffsetX;
-            offsetY = m_d->config.offset().y();
+            offsetY = trigoCache.offsetPx.y();
         }
 
         gc.setClipping(true);
@@ -291,7 +363,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             const qreal yLower = 0.0;
             const qreal yHigher = yLower - length2;
 
-            const qreal yLeftFirst = qCeil(yHigher / trigoCache.correctedAngleLeftCellSize) * trigoCache.correctedAngleLeftCellSize;
+            const qreal yLeftFirst = (yHigher / trigoCache.correctedAngleLeftCellSize) * trigoCache.correctedAngleLeftCellSize;
             const qreal additionalOffset = yLeftFirst - yHigher;
 
             qreal finalY = 0.0;
@@ -305,11 +377,11 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
                 // calculate where the ending point will be based off the angle
                 finalY = startingY - length2;
 
-                gc.setPen(qAbs(subdivisionIndex) % subdivision == 0 ? mainPen : subdivisionPen);
+                gc.setPen(qAbs(subdivisionIndex) % subdivisionX == 0 ? mainPen : subdivisionPen);
                 gc.drawLine(QPointF(0.0, startingY), QPointF(xRight, finalY));
 
                 subdivisionIndex++;
-                startingY += trigoCache.correctedAngleLeftCellSize;
+                startingY += scaleCoeffX * trigoCache.correctedAngleLeftCellSize;
             }
         }
 
@@ -328,7 +400,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
             const qreal yLower = 0.0;
             const qreal yHigher = yLower - length2;
 
-            const qreal yLeftFirst = qCeil(yHigher / trigoCache.correctedAngleRightCellSize) * trigoCache.correctedAngleRightCellSize;
+            const qreal yLeftFirst = (yHigher / trigoCache.correctedAngleRightCellSize) * trigoCache.correctedAngleRightCellSize;
             const qreal additionalOffset = yLeftFirst - yHigher;
 
             qreal finalY = 0.0;
@@ -342,11 +414,11 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
                 // calculate where the ending point will be based off the angle
                 finalY = startingY - length2;
 
-                gc.setPen(qAbs(subdivisionIndex) % subdivision == 0 ? mainPen : subdivisionPen);
+                gc.setPen(qAbs(subdivisionIndex) % subdivisionY == 0 ? mainPen : subdivisionPen);
                 gc.drawLine(QPointF(xRight, startingY), QPointF(0.0, finalY));
 
                 subdivisionIndex++;
-                startingY += trigoCache.correctedAngleRightCellSize;
+                startingY += scaleCoeffY * trigoCache.correctedAngleRightCellSize;
             }
         }
 
@@ -361,7 +433,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
 
             int offset = 0;
             if (m_d->config.offsetActive()) {
-                offset = m_d->config.offset().x();
+                offset = trigoCache.offsetPx.x();
             }
 
             qreal pX = (xRight - x1)/(2*trigoCache.verticalSpace);
@@ -372,7 +444,7 @@ void KisGridDecoration::drawDecoration(QPainter& gc, const QRectF& updateArea, c
                 if (pX > updateRectInImagePixels.left()) {
                     gc.drawLine(QPointF(pX, updateRectInImagePixels.top()),QPointF(pX, qMin(yBottom, qreal(updateRectInImagePixels.bottom() + 1))));
                 }
-                pX += trigoCache.verticalSpace;
+                pX += scaleCoeffX * trigoCache.verticalSpace;
             }
         }
     }

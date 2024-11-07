@@ -706,6 +706,8 @@ private Q_SLOTS:
 
     void slotImageRootChanged();
 
+    void slotUpdateResolution();
+
 
 public:
     /**

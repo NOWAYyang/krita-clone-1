@@ -633,6 +633,7 @@ KisDocument::KisDocument(bool addStorage)
     d->shapeController = new KisShapeController(d->nserver, d->undoStack, this);
     d->koShapeController = new KoShapeController(0, d->shapeController);
     d->shapeController->resourceManager()->setGlobalShapeController(d->koShapeController);
+    d->gridConfig.setDocument(this);
 
     slotConfigChanged();
 }
@@ -648,11 +649,16 @@ KisDocument::KisDocument(const KisDocument &rhs, bool addStorage)
         KisResourceLocator::instance()->addStorage(d->embeddedResourcesStorageID, d->embeddedResourceStorage);
         d->wasStorageAdded = true;
     }
+    d->gridConfig.setDocument(this);
 }
 
 KisDocument::~KisDocument()
 {
     d->documentIsClosing = true;
+
+    // ensure current grid config is not linked to current document
+    // before document is destroyed
+    d->gridConfig.setDocument(0);
 
     // wait until all the pending operations are in progress
     waitForSavingToComplete();
@@ -2006,6 +2012,11 @@ bool KisDocument::openFile()
         setPath(QString());
     }
 
+    // when document is loaded from .kra file, resolution is not set yet
+    // now everything is loaded and initialized, we can update grid cache to take in account resolution
+    // of document
+    d->gridConfig.updateCache();
+
     setMimeTypeAfterLoading(typeName);
     d->syncDecorationsWrapperLayerState();
     Q_EMIT sigLoadingFinished();
@@ -2292,12 +2303,13 @@ void KisDocument::setGridConfig(const KisGridConfig &config)
 {
     if (d->gridConfig != config) {
         d->gridConfig = config;
+        d->gridConfig.setDocument(this);
         d->syncDecorationsWrapperLayerState();
         Q_EMIT sigGridConfigChanged(config);
 
         // Store last assigned value as future default...
         KisConfig cfg(false);
-        cfg.setDefaultGridSpacing(config.spacing());
+        cfg.setDefaultGridSpacing(config.spacingPx().toPoint());
     }
 }
 
@@ -2589,6 +2601,9 @@ bool KisDocument::newImage(const QString& name,
 
     connect(image, SIGNAL(sigImageModified()), this, SLOT(setImageModified()), Qt::UniqueConnection);
     connect(image, SIGNAL(sigImageModifiedWithoutUndo()), this, SLOT(setImageModifiedWithoutUndo()), Qt::UniqueConnection);
+    // not sure why, but within PyKrita API, if not signal is not Qt::DirectConnection, then script instruction are executed
+    // before the emitted signal is processed, then need to set option
+    connect(image, SIGNAL(sigResolutionChanged(double, double)), this, SLOT(slotUpdateResolution()), static_cast<Qt::ConnectionType>(Qt::DirectConnection|Qt::UniqueConnection));
     image->setResolution(imageResolution, imageResolution);
 
     image->assignImageProfile(cs->profile());
@@ -2802,6 +2817,9 @@ void KisDocument::setCurrentImage(KisImageSP image, bool forceInitialUpdate, Kis
     connect(d->image, SIGNAL(sigImageModified()), this, SLOT(setImageModified()), Qt::UniqueConnection);
     connect(d->image, SIGNAL(sigImageModifiedWithoutUndo()), this, SLOT(setImageModifiedWithoutUndo()), Qt::UniqueConnection);
     connect(d->image, SIGNAL(sigLayersChangedAsync()), this, SLOT(slotImageRootChanged()));
+    // not sure why, but within PyKrita API, if not signal is not Qt::DirectConnection, then script instruction are executed
+    // before the emitted signal is processed, then need to set option
+    connect(d->image, SIGNAL(sigResolutionChanged(double, double)), this, SLOT(slotUpdateResolution()), static_cast<Qt::ConnectionType>(Qt::DirectConnection|Qt::UniqueConnection));
 
     if (forceInitialUpdate) {
         d->image->initialRefreshGraph();
@@ -2877,4 +2895,16 @@ QRectF KisDocument::documentBounds() const
 void KisDocument::setColorHistory(const QList<KoColor> &colors)
 {
     d->colorHistory = colors;
+}
+
+void KisDocument::slotUpdateResolution()
+{
+    // need to ensure grid is properly updated if resolution is changed
+    // (especially if grid unit is not pixels)
+    d->gridConfig.updateCache();
+    Q_FOREACH (KisView *view, KisPart::instance()->views()) {
+        if (view && view->document() == this) {
+            view->canvasBase()->updateCanvas();
+        }
+    }
 }

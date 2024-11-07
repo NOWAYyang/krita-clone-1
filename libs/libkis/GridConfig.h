@@ -13,7 +13,59 @@
 #include "libkis.h"
 
 /**
- * The GridConfig class encapsulates a Krita Guides configuration.
+ * The GridConfig class encapsulates a Krita Grid configuration.
+ *
+ * To use a grid configuration, especially if usage of unit other than pixel is required,
+ * it is recommended to get grid from document
+ *
+ * Example with grid initialized from document
+@code
+from krita import (Document, GridConfig)
+
+# create a document, 300.00dpi
+doc = Krita.instance().createDocument(500, 500, "Test", "RGBA", "U8", "", 300)
+
+# get grid from document
+# this grid is aware about document resolution
+grid = doc.gridConfig()
+
+# define grid unit (for spacing) as millimeters
+grid.setSpacingUnit("mm")
+grid.setSpacing(QPointF(2.54, 25.4))
+
+# modifications made on grid are not applied unless it is set to document
+doc.setGridConfig(grid)
+
+# should return:
+# - (2.54, 25.4) as millimeters
+# - (15, 150) as pixels
+print(grid.spacing(), grid.spacingPx())
+@endcode
+ *
+ * Example with grid initialized from new GridConfig class
+@code
+from krita import (Document, GridConfig)
+
+# create a document, 300.00dpi
+doc = Krita.instance().createDocument(500, 500, "Test", "RGBA", "U8", "", 300)
+
+# create a new grid: it not aware about document resolution
+# then unit conversion to/from pixels won't refer to anything
+# in this case if not a document grid, always use pixel unit (default unit)
+grid = GridConfig()
+
+grid.setSpacing(QPointF(5, 10))
+
+# modifications made on grid are not applied unless it is set to document
+doc.setGridConfig(grid)
+
+# should return:
+# - (5, 10) as pixels
+# - (5, 10) as pixels
+print(grid.spacing(), grid.spacingPx())
+
+@endcode
+ *
  *
  */
 class KRITALIBKIS_EXPORT GridConfig : public QObject
@@ -59,30 +111,168 @@ public Q_SLOTS:
     void setSnap(bool snap);
 
     /**
-     * @brief Returns grid offset (in pixels, from origin) for document.
-     * @return A QPoint that define X and Y offset.
+     * @brief Returns grid offset (in current unit for offset, from origin) for document.
+     * @return A QPointF that define X and Y offset, in current unit.
      */
-    QPoint offset() const;
+    QPointF offset() const;
+
+    /**
+     * @brief Define grid offset (from origin) for document.
+     * @param offset A QPointF that define X and Y offset
+     *               The offset value is bounded according to grid type
+     *               - "rectangular" = [-cell size * subdivision ; +cell size * subdivision ]
+     *               - "isometric" = [-cell size * subdivision ; +cell size * subdivision ]
+     *               - "isometric_legacy" = [-500px ; +500px]
+     * @param unit A QString that define the unit used to set offset; if empty (default) the current unit for offset
+     *             will be used; valid values are:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
+     */
+    void setOffset(QPointF offset, const QString unit = "");
+
+    /**
+     * @brief Returns grid offset (in pixels, from origin) for document.
+     * @return A QPointF that define X and Y offset, in current pixels.
+     */
+    QPointF offsetPx() const;
 
     /**
      * @brief Define grid offset (in pixels, from origin) for document.
-     * @param offset A QPoint that define X and Y offset (X and Y in range [0 - 500])
+     * @param offset A QPointF that define X and Y offset
      */
-    void setOffset(QPoint offset);
+    void setOffsetPx(QPointF offset);
+
+    /**
+     * @brief Returns grid offset unit for document.
+     * @return A QString for which value can be:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
+     */
+    QString offsetUnit();
+
+    /**
+     * @brief Set grid offset unit for document.
+     * @param unit A QString that define the unit used to set offset; if empty (default) the current unit for offset
+     *             will be used; valid values are:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
+     */
+    void setOffsetUnit(const QString unit);
+
+    /**
+     * @brief Returns grid spacing (in current unit for spacing) for document.
+     * Spacing value is used for grid type "rectangular".
+     * @return A QPointF that define X and Y spacing.
+     */
+    QPointF spacing() const;
+
+    /**
+     * @brief Set grid spacing (in current unit for spacing) for document.
+     * Spacing value is used for grid type "rectangular".
+     * @param spacing A QPointF that define X and Y spacing, in range [equivalent to 1px - 1000px]
+     * @param unit A QString that define the unit used to set spacing; if empty (default) the current unit for spacing
+     *             will be used; valid values are:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
+     */
+    void setSpacing(QPointF spacing, const QString unit = "");
 
     /**
      * @brief Returns grid spacing (in pixels) for document.
      * Spacing value is used for grid type "rectangular".
-     * @return A QPoint that define X and Y spacing.
+     * @return A QPointF that define X and Y spacing.
      */
-    QPoint spacing() const;
+    QPointF spacingPx() const;
 
     /**
      * @brief Set grid spacing (in pixels) for document.
      * Spacing value is used for grid type "rectangular".
-     * @param spacing A QPoint that define X and Y spacing  (minimum value for X and Y is 1)
+     * @param spacing A QPointF that define X and Y spacing, in range [1px - 1000px]
      */
-    void setSpacing(QPoint spacing);
+    void setSpacingPx(QPointF spacing);
+
+    /**
+     * @brief Returns grid spacing unit for document.
+     * @return A QString for which value can be:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
+     */
+    QString spacingUnit();
+
+    /**
+     * @brief Set grid spacing unit for document.
+     * @param unit A QString that define the unit used to set spacing; if empty (default) the current unit for spacing
+     *             will be used; valid values are:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
+     */
+    void setSpacingUnit(const QString unit);
 
     /**
      * @brief Returns if horizontal grid spacing is active.
@@ -191,32 +381,168 @@ public Q_SLOTS:
     void setAngleRightActive(bool active);
 
     /**
-     * @brief Returns grid cell spacing (in pixels) for document.
+     * @brief Returns grid cell spacing (in current unit for cell spacing) for document.
      * Cell spacing value is used for grid type "isometric_legacy".
-     * @return A positive integer value, minimum value is 10
+     * @return A float value, minimum value is equivalent to 1px
      */
-    int cellSpacing() const;
+    qreal cellSpacing() const;
 
     /**
-     * @brief Set grid cell spacing for document.
+     * @brief Set grid cell spacing (in current unit for cell spacing) for document.
      * Cell spacing value is used for grid type "isometric_legacy".
-     * @param cellSpacing A integer that define spacing, in range [10 - 1000]
+     * @param cellSpacing A float that define spacing, in range [equivalent to 1px - 1000px]
+     * @param unit A QString that define the unit used to set cell size; if empty (default) the current unit for cell size
+     *             will be used; valid values are:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
      */
-    void setCellSpacing(int cellSpacing);
+    void setCellSpacing(qreal cellSpacing, const QString unit = "");
+
+    /**
+     * @brief Returns grid cell spacing (in pixels) for document.
+     * Cell spacing value is used for grid type "isometric_legacy".
+     * @return A positive float value, minimum value is 1px
+     */
+    qreal cellSpacingPx() const;
+
+    /**
+     * @brief Set grid cell spacing (in pixels) for document.
+     * Cell spacing value is used for grid type "isometric_legacy".
+     * @param cellSpacing A positive float that define spacing, in range [1px - 1000px]
+     */
+    void setCellSpacingPx(qreal cellSpacing);
+
+    /**
+     * @brief Returns grid cell spacing unit for document.
+     * @return A QString for which value can be:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
+     */
+    QString cellSpacingUnit();
+
+    /**
+     * @brief Set grid cell spacing unit for document.
+     * @param unit A QString that define the unit used to set cell spacing; if empty (default) the current unit for cell spacing
+     *             will be used; valid values are:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
+     */
+    void setCellSpacingUnit(const QString unit);
+
+    /**
+     * @brief Returns grid cell border size (in current unit for cell size) for document.
+     * Cell size value is used for grid type "isometric".
+     * @return A float value, in current unit.
+     */
+    qreal cellSize() const;
+
+    /**
+     * @brief Set grid cell size (in current unit for cell size) for document.
+     * Cell size value is used for grid type "isometric".
+     * @param cellSize A float that define cell border size.
+     * @param unit A QString that define the unit used to set cell size; if empty (default) the current unit for cell size
+     *             will be used; valid values are:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
+     */
+    void setCellSize(qreal cellSize, const QString unit = "");
 
     /**
      * @brief Returns grid cell border size (in pixels) for document.
      * Cell spacing value is used for grid type "isometric".
-     * @return A positive integer value, in range [10 - 1000]
+     * @return A positive float value, in range [1px - 1000px]
      */
-    int cellSize() const;
+    qreal cellSizePx() const;
 
     /**
      * @brief Set grid cell size (in pixels) for document.
      * Cell spacing value is used for grid type "isometric".
-     * @param cellSize An integer that define cell border size.
+     * @param cellSize A float value that define cell border size.
      */
-    void setCellSize(int cellSize);
+    void setCellSizePx(qreal cellSize);
+
+    /**
+     * @brief Returns grid cell size unit for document.
+     * @return A QString for which value can be:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
+     */
+    QString cellSizeUnit();
+
+    /**
+     * @brief Set grid cell size unit for document.
+     * @param unit A QString that define the unit used to set cell size; if empty (default) the current unit for cell size
+     *             will be used; valid values are:
+     * <ul>
+     *  <li>"px" pixels</li>
+     *  <li>"mm" millimeters</li>
+     *  <li>"cm" centimeters</li>
+     *  <li>"dm" decimeters</li>
+     *  <li>"pt" points</li>
+     *  <li>"in" inches</li>
+     *  <li>"pi" pica</li>
+     *  <li>"cc" cicero</li>
+     *  <li>"vw" percent of view width</li>
+     *  <li>"vh" percent of view height</li>
+     * </ul>
+     *
+     */
+    void setCellSizeUnit(const QString unit);
 
     /**
      * @brief Returns current grid type applied for document.
@@ -415,6 +741,7 @@ private:
     struct Private;
     Private *d;
 
+    bool isValidUnit(const QString unit) const;
 };
 
 #endif // LIBKIS_GRIDCONFIG_H
