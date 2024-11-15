@@ -1,0 +1,459 @@
+# BBD's Krita Script Starter Feb 2018
+'''
+    SPDX-FileCopyrightText: 2024 Agata Cacko <cacko.azh@gmail.com>
+
+    This file is part of Fast Sketch Cleanup Plugin
+
+    SPDX-License-Identifier: GPL-3.0-or-later
+'''
+
+
+from krita import Extension
+
+from PyQt5.QtWidgets import QDialog, QHBoxLayout, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QRadioButton, QMessageBox
+from PyQt5.QtGui import QImage
+from PyQt5.QtCore import QBuffer, QByteArray, pyqtSignal
+
+import threading
+#from threading import Thread, Lock
+
+from os.path import isfile
+import sys
+
+import openvino as ov
+from PIL import Image
+import numpy as np
+import math
+import sys
+
+import time
+
+
+print (sys.path)
+import sys
+import os
+
+sys.path.append(os.path.dirname(__file__))
+
+from converter import *
+
+
+EXTENSION_ID = 'pykrita_fast_sketch_cleanup'
+MENU_ENTRY = 'Fast Sketch Cleanup'
+
+
+class FastSketchCleanup(Extension):
+
+    executeButton : QPushButton = None
+    invert : bool = False
+    modelFilename : str = ""
+    dialog : QDialog = None
+    
+    settingGroup = "fast_sketch_cleanup_plugin"
+    modelSettingName = "last_model"
+    doubleRunSettingName = "double_run"
+    invertSettingName = "invert"
+    deviceSettingName = "device"
+
+    executionMutex = threading.Lock()
+    executionsAllowedCounter = 0
+    
+    
+    _parent : None
+    
+    
+
+    def __init__(self, parent):
+        # Always initialise the superclass.
+        # This is necessary to create the underlying C++ object
+        super().__init__(parent)
+        self._parent = parent
+
+    def setup(self):
+        pass
+
+    def createActions(self, window):
+        action = window.createAction(EXTENSION_ID, MENU_ENTRY, "tools/scripts")
+        # parameter 1 = the name that Krita uses to identify the action
+        # parameter 2 = the text to be added to the menu entry for this script
+        # parameter 3 = location of menu entry
+        action.triggered.connect(self.action_triggered)
+
+    def createDialog(self):
+        dialog = QDialog()
+        self.dialog = dialog
+        
+        # textbox for model file with button to choose the file
+        # radiobuttons to whether a new layer or save into a file
+        # right now, let's assume a layer
+
+        mainLayout = QVBoxLayout()
+        
+
+        self.executeButton = QPushButton("Run")
+        
+        self.executeButton.clicked.connect(self.updateGui)
+        self.executeButton.clicked.connect(self.updateGuiAndRun)
+        
+        self.invert = Krita.readSetting(self.settingGroup, self.invertSettingName, "false") == "true"
+        self.invertCheckbox = QCheckBox("Invert input and output")
+        self.invertCheckbox.stateChanged.connect(self.invertCheckboxChanged)
+        self.invertCheckbox.setChecked(self.invert)
+        
+        self.doubleRun = Krita.readSetting(self.settingGroup, self.doubleRunSettingName, "true") == "true"
+        self.doubleRunCheckbox = QCheckBox("Run it through the model twice")
+        self.doubleRunCheckbox.setChecked(self.doubleRun)
+        self.doubleRunCheckbox.stateChanged.connect(self.doubleRunCheckboxChanged)
+        
+        
+        
+        
+
+
+        modelFileLabel = QLabel("Choose model file:")
+        mainLayout.addWidget(modelFileLabel)
+
+        fileButtonLayout = QHBoxLayout()
+        
+        self.modelFileChooserButton = QToolButton()
+        self.modelFileChooserButton.clicked.connect(self.chooseModelFileButtonClicked)
+
+        self.modelFileFilenameTextbox = QLineEdit()
+        self.modelFilename = Krita.readSetting(self.settingGroup, self.modelSettingName, "")
+        
+        self.modelFileFilenameTextbox.setMinimumWidth(500)
+        self.modelFileFilenameTextbox.setText(self.modelFilename)
+        self.modelFileFilenameTextbox.setReadOnly(True)
+
+
+        fileButtonLayout.addWidget(self.modelFileFilenameTextbox)
+        fileButtonLayout.addWidget(self.modelFileChooserButton)
+
+
+        mainLayout.addLayout(fileButtonLayout)
+        #mainLayout.addWidget(self.invertCheckbox)
+        
+        deviceLabel = QLabel("Device to use:")
+        self.device = Krita.readSetting(self.settingGroup, self.deviceSettingName, "CPU")
+        
+        mainLayout.addWidget(deviceLabel)
+        self.cpuRadioButton = QRadioButton("CPU")
+        self.npuRadioButton = QRadioButton("NPU")
+        
+        if self.device == "CPU":
+            self.cpuRadioButton.setChecked(True)
+        else:
+            self.npuRadioButton.setChecked(True)
+        
+        self.cpuRadioButton.toggled.connect(self.deviceRadioButtonChanged)
+        self.npuRadioButton.toggled.connect(self.deviceRadioButtonChanged)
+        
+        
+        radioButtonLayout = QHBoxLayout()
+        
+        radioButtonLayout.addWidget(self.cpuRadioButton)
+        radioButtonLayout.addWidget(self.npuRadioButton)
+        mainLayout.addLayout(radioButtonLayout)
+        
+        
+        mainLayout.addWidget(self.doubleRunCheckbox)
+        mainLayout.addWidget(self.executeButton)
+        infoLabel = QLabel("(The dialog will close after converting the image)")
+        mainLayout.addWidget(infoLabel)
+
+        dialog.setLayout(mainLayout)
+        dialog.exec()
+
+
+    def action_triggered(self):
+        
+        self.createDialog()
+        with self.executionMutex:
+            self.executionsAllowedCounter = 1
+        pass  # your active code goes here.
+
+    def invertCheckboxChanged(self, value):
+        self.invert = value
+        Krita.writeSetting(self.settingGroup, self.invertSettingName, "true" if self.invert else "false")
+        
+    def doubleRunCheckboxChanged(self, value):
+        self.doubleRun = value
+        Krita.writeSetting(self.settingGroup, self.doubleRunSettingName, "true" if self.doubleRun else "false")
+
+    def chooseModelFileButtonClicked(self, value):
+        fileDialog = QFileDialog(caption="Choose model file...", filter="*.xml")
+        self.modelFilename = fileDialog.getOpenFileName(caption="Choose model file...", filter="*.xml")[0]
+        self.modelFileFilenameTextbox.setText(self.modelFilename)
+        Krita.writeSetting(self.settingGroup, self.modelSettingName, self.modelFilename)
+        
+    def deviceRadioButtonChanged(self, value):
+        if self.cpuRadioButton.isChecked():
+            self.device = "CPU"
+        else:
+            self.device = "NPU"
+        Krita.writeSetting(self.settingGroup, self.deviceSettingName, self.device)
+        
+
+    def _ensureDivisableByEight(self, size):
+        howMany : int = size/8
+        rest : int = size%8
+        if rest > 0:
+            howMany += 1
+        return int(howMany*8)
+        #return int((math.ceil(size - 1)/8)*8)
+
+
+    def convertKritaImageToNumpy(self):
+        application = Krita.instance()
+        currentDoc = application.activeDocument()
+
+        # get the current selected layer, called a 'node'
+        # currentLayer = currentDoc.activeNode()
+        # print(currentLayer.name())
+        currentDoc.refreshProjection()
+
+        width = self._ensureDivisableByEight(currentDoc.width())
+        height = self._ensureDivisableByEight(currentDoc.height())
+        
+
+        projection = currentDoc.projection(0, 0, width, height) # that's QImage
+        #ret = projection.save("/home/tymon/Dokumenty/krita_experiment_projection.png", "PNG")
+        #print(ret)
+        #print(projection.isNull())
+        #print("should be saved")
+        #print(dir(currentDoc))
+
+        print(currentDoc.name())
+
+
+        print(f"projection.size().width(): {projection.size().width()}")
+        print(f"projection.size().height(): {projection.size().height()}")
+        print(f"width = {width}, height = {height}")
+        bitsy1 = projection.bits()
+        bitsy1.setsize(height*width)
+        print(f"first ten bytes in projection: {byteArrayToString(bitsy1, 10)}")
+
+        projection = projection.convertToFormat(QImage.Format_Grayscale8)
+
+
+
+        #buffer = QBuffer()
+        #buffer.open(QBuffer.ReadWrite)
+
+        #projection.save(buffer, "PNG")
+
+
+        #pillowImage = Image.open(io.BytesIO(buffer.data()))
+        #pillowImage.show()
+
+        #(w, h) = image.size
+        #print(f"image size before = {image.size}")
+        #image = image.crop((0, 0, 8*(int(w/8)), 8*(int(h/8)))) # ensures %8 == 0
+        #image = image.convert("L")
+        #print(f"image size = {image.size}")
+        #data = transforms.ToTensor()(image)
+
+
+
+
+        #qimage = pixmap.convertToFormat(QImage.Format_RGB888)
+
+
+        bitsy = projection.bits()
+        bitsy.setsize(height*width)
+        print("First 10 bytes in the source: ")
+
+
+        return (convertImageToNumpy(bitsy, width, height, [projection.bytesPerLine(), 1, 1], self.invert), width, height)
+
+    def convertOutputToKritaLayer(self, output, width, height, invertOutput):
+
+        bytesArray = convertOutputToLayerData(output, invertOutput)
+
+        application = Krita.instance()
+        currentDoc = application.activeDocument()
+
+        root = currentDoc.rootNode()
+
+        result = currentDoc.createNode(f"result [sumAll] avg: [average], out of {width*height} pxs", "paintLayer")
+        root.addChildNode(result, None)
+
+
+
+        bytes = QByteArray()
+        bytes.append(chr(0))
+        bytes.append(chr(200))
+        bytes.append(chr(0))
+        bytes.append(chr(255))
+
+        def tobytes2(n):
+            return n.to_bytes(1, "big")
+        def tobytearr(n):
+            return QByteArray(1, tobytes2(n))
+
+        #bytes = QByteArray(5*5*4, tobytes(180))
+
+        
+        result.setColorSpace("RGBA", "U8", "sRGB-elle-V2-srgbtrc.icc")
+
+        #result.setPixelData(bytes, 0, 0, 5, 5)
+        #result.setPixelData(bytes, 0, 0, 1, 1)
+
+
+        print(f"pixels data is: " + f"{bytesArray}"[:30])
+        print(f"size of the pixel data = {bytesArray.count}")
+        print(f"reference pixel data:" + f"{bytes}")
+        print(f"the size of the area is: {width} {height}")
+        
+        result.setPixelData(bytesArray, 0, 0, width, height)
+        
+        
+        currentDoc.setActiveNode(result)
+
+        currentDoc.refreshProjection()
+        
+    signalToRun = pyqtSignal()
+    
+    def updateGui(self):
+        b : QPushButton = self.executeButton
+        b.setText("RUNNING...")
+        b.setDisabled(True)
+        
+    
+    def updateGuiAndRun(self):
+        b : QPushButton = self.executeButton
+        b.setText("RUNNING...")
+        b.setDisabled(True)
+        
+        
+        
+        self.signalToRun.connect(self.run)
+        
+        self.signalToRun.emit()
+        
+        
+        
+        
+    
+
+    def run(self):
+        #print(f"[{threading.current_thread().ident}] ---- RUN function start ----", file=sys.stderr)
+        canRun = self.executionMutex.acquire(False)
+        #print(f"[{threading.current_thread().ident}] Trying to acquire the lock, result = {canRun}", file=sys.stderr)
+        if not canRun:
+            self.dialog.close()
+            return
+        try:
+            #print(f"[{threading.current_thread().ident}] executions number = {self.executionsAllowedCounter}", file=sys.stderr)
+            if self.executionsAllowedCounter < 1:
+                #print(f"[{threading.current_thread().ident}] executions number = {self.executionsAllowedCounter} => returning early, releasing the mutex", file=sys.stderr)
+                
+                return
+            self.executionsAllowedCounter -= 1
+            #print(f"[{threading.current_thread().ident}] => executions number = {self.executionsAllowedCounter}", file=sys.stderr)
+            invert = self.invert
+            
+            (data, width, height) = self.convertKritaImageToNumpy()
+
+
+            print(f"is file? {isfile(self.modelFilename)}")
+
+
+            
+            model = None
+            compiled_model = None
+
+            ie = ov.Core()
+
+
+            #print(torch.load(modelFile))
+            try:
+                #model = torch.load(modelFile, map_location=torch.device(device))
+                print(f"model file = {self.modelFilename}")
+                model = ie.read_model(model=self.modelFilename)
+                if model is None:
+                    QMessageBox.critical(self.dialog, "The model file cannot be read", f"The model file cannot be read: {self.modelFilename}.")
+                    #print(f"[{threading.current_thread().ident}] Model file cannot be read, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
+                    
+                    return
+                compiled_model = ie.compile_model(model=model, device_name=self.device)
+            except Exception as e:
+                print(e)
+                print("there was an exception")
+            finally:
+                pass
+                #print("should've worked")
+                #print(f"model input shape = {compiled_model.input().get_shape()}", file=sys.stderr)
+
+            if (compiled_model is None):
+                print("The model cannot be compiled.", file=sys.stderr)
+                #print(f"[{threading.current_thread().ident}] Model file cannot be compiled, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
+                QMessageBox.critical(self.dialog, "The model cannot be compiled", f"The model cannot be compiled to specified device: {self.device}.")
+                
+                return
+
+            
+            compiledModelInputShape = compiled_model.input().get_shape()
+            print(f"model input shape = {compiledModelInputShape}")
+
+
+            if compiledModelInputShape[2] != data.shape[2] or compiledModelInputShape[3] != data.shape[3]:
+                QMessageBox.critical(self.dialog, "The input shape doesn't match the expected input shape", f"The input shape: {data.shape} doesn't match the expected input shape: {compiledModelInputShape}.")
+                print(f"[{threading.current_thread().ident}] The input shape doesn't match, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
+                
+                return
+
+
+
+            print(ov.__version__)
+            print(type(model))
+            
+            
+            #thread = Thread(target=self.runModel, args=[compiled_model, data, width, height])
+            #thread.start()
+            #thread.join()
+        
+        #updateGuiSignal = pyqtSignal()
+        
+        
+        
+        #def runModel(self, compiled_model, data, width, height):
+
+            
+            
+            #outputData = model(data)
+            
+            
+            outputData = compiled_model(data)[0]
+            if self.doubleRun:
+                #print("doing double run", file=sys.stderr)
+                outputData2 = compiled_model(outputData)[0]
+                
+                #print(f"double run effects 2-1: {np.sum(np.abs(outputData2 - outputData))}", file=sys.stderr)
+                #print(f"double run effects 5-1: {np.sum(np.abs(outputData5 - outputData))}", file=sys.stderr)
+                
+                outputData = outputData2
+                
+            #else:
+                #print("NOT doing double run", file=sys.stderr)
+            
+            print(f"data was: {data.shape}, output is: {outputData.shape}, sums: {np.sum(data)}, {np.sum(outputData)}")
+
+
+            self.convertOutputToKritaLayer(outputData, width, height, self.invert)
+            #outputData = outputData.to("cpu")
+            #Trainer().saveAsImage(outputData, outputFile)
+            
+
+
+            #b.setText("Run")
+            #b.setDisabled(False)
+
+
+            print("~~~~~~~~~~~~ THE END ~~~~~~~~~~~~~~~~")
+            #print(f"[{threading.current_thread().ident}] Still in the try, just before \"closing the dialog\" | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
+            
+        finally:
+            #print(f"[{threading.current_thread().ident}] In the finally, just before releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
+            self.dialog.close()
+            self.executionMutex.release()
