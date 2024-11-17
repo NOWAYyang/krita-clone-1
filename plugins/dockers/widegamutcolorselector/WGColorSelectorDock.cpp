@@ -428,7 +428,6 @@ void WGColorSelectorDock::slotSetNewColors()
     //KIS_SAFE_ASSERT_RECOVER_RETURN(m_pendingFgUpdate || m_pendingBgUpdate);
     if (m_pendingFgUpdate) {
         if (m_selector->proofColors()) {
-            qDebug() << proofColors() << proofColors(m_colorModelFG->currentColor()).toQColor();
             m_canvas->resourceManager()->setForegroundColor(proofColors(m_colorModelFG->currentColor()));
         } else {
             m_canvas->resourceManager()->setForegroundColor(m_colorModelFG->currentColor());
