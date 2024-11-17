@@ -77,6 +77,8 @@ private Q_SLOTS:
     void slotSetNewColors();
     void slotCanvasResourceChanged(int key, const QVariant &value);
     void slotOpenSettings();
+
+    KoColor proofColors(const KoColor &color) const;
 private:
     QPointer<KisCanvas2> m_canvas;
     WGSelectorDisplayConfigSP m_displayConfig;

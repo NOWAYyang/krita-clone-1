@@ -27,6 +27,8 @@
 #include <kis_signal_compressor.h>
 #include <KisUniqueColorSet.h>
 #include <KoCanvasResourceProvider.h>
+#include <KisProofingConfiguration.h>
+#include <kis_image_config.h>
 
 #include <QLabel>
 #include <QBoxLayout>
@@ -425,11 +427,21 @@ void WGColorSelectorDock::slotSetNewColors()
 {
     //KIS_SAFE_ASSERT_RECOVER_RETURN(m_pendingFgUpdate || m_pendingBgUpdate);
     if (m_pendingFgUpdate) {
-        m_canvas->resourceManager()->setForegroundColor(m_colorModelFG->currentColor());
+        if (m_selector->proofColors()) {
+            qDebug() << proofColors() << proofColors(m_colorModelFG->currentColor()).toQColor();
+            m_canvas->resourceManager()->setForegroundColor(proofColors(m_colorModelFG->currentColor()));
+        } else {
+            m_canvas->resourceManager()->setForegroundColor(m_colorModelFG->currentColor());
+        }
         m_pendingFgUpdate = false;
     }
     if (m_pendingBgUpdate) {
-        m_canvas->resourceManager()->setBackgroundColor(m_colorModelBG->currentColor());
+        if (m_selector->proofColors()) {
+            m_canvas->resourceManager()->setBackgroundColor(proofColors(m_colorModelBG->currentColor()));
+        } else {
+            m_canvas->resourceManager()->setBackgroundColor(m_colorModelBG->currentColor());
+        }
+
         m_pendingBgUpdate = false;
     }
 }
@@ -463,6 +475,18 @@ void WGColorSelectorDock::slotOpenSettings()
     if (settings.exec() == QDialog::Accepted) {
         //WGConfig::notifier()->notifyConfigChanged();
     }
+}
+
+KoColor WGColorSelectorDock::proofColors(const KoColor &color) const
+{
+    KisProofingConfigurationSP proofingConfig = KisImageConfig(true).defaultProofingconfiguration();
+    if (m_canvas && m_canvas->image() && m_canvas->image()->proofingConfiguration()) {
+        proofingConfig = m_canvas->image()->proofingConfiguration();
+    }
+    const KoColorSpace *cs = KoColorSpaceRegistry::instance()->colorSpace(proofingConfig->proofingModel,
+                                                        proofingConfig->proofingDepth,
+                                                        proofingConfig->proofingProfile);
+    return color.convertedTo(cs, proofingConfig->intent, proofingConfig->conversionFlags);
 }
 
 namespace WGConfig {
