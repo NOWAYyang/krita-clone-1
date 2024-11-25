@@ -23,6 +23,8 @@
 #include "KisViewManager.h"
 #include "kis_image.h"
 #include "kis_node.h"
+#include "kis_image_config.h"
+#include "KisProofingConfiguration.h"
 
 #include "kundo2command.h"
 #include "kis_config.h"
@@ -153,6 +155,16 @@ struct KisDisplayColorConverter::Private
                                     KoColorSpaceRegistry::instance()->p2020G10Profile()));
     }
 
+    const KoColorSpace* proofingSpace() const {
+        KisProofingConfigurationSP proofingConfig = KisImageConfig(true).defaultProofingconfiguration();
+        if (connectedNode && connectedNode->image() && connectedNode->image()->proofingConfiguration()) {
+            proofingConfig = connectedNode->image()->proofingConfiguration();
+        }
+        return KoColorSpaceRegistry::instance()->colorSpace(proofingConfig->proofingModel,
+                                                            proofingConfig->proofingDepth,
+                                                            proofingConfig->proofingProfile);
+    }
+
     const KoColorProfile *monitorProfile;
 
     KoColorConversionTransformation::Intent renderingIntent;
@@ -162,7 +174,6 @@ struct KisDisplayColorConverter::Private
 
     KoColor intermediateFgColor;
     KisNodeSP connectedNode;
-    KisImageSP image;
 
     bool useHDRMode = false;
     bool openGLCanvasIsActive = false;
@@ -487,8 +498,8 @@ QColor KisDisplayColorConverter::toQColor(const KoColor &srcColor, bool proofToP
 {
     KoColor c(srcColor);
 
-    if (proofToPaintColors && m_d->needsColorProofing(c.colorSpace())) {
-        c.convertTo(m_d->paintingColorSpace, m_d->renderingIntent, m_d->conversionFlags);
+    if (proofToPaintColors && m_d->needsColorProofing(m_d->proofingSpace())) {
+        c.convertTo(m_d->proofingSpace(), m_d->renderingIntent, m_d->conversionFlags);
     }
 
     if (m_d->useOcio()) {
@@ -554,8 +565,9 @@ QImage KisDisplayColorConverter::toQImage(KisPaintDeviceSP srcDevice, bool proof
     QRect bounds = srcDevice->exactBounds();
     if (bounds.isEmpty()) return QImage();
 
-    if (proofPaintColors && m_d->needsColorProofing(srcDevice->colorSpace())) {
-        srcDevice->convertTo(paintingColorSpace(), m_d->renderingIntent, m_d->conversionFlags);
+    if (proofPaintColors && m_d->needsColorProofing(m_d->proofingSpace())) {
+
+        srcDevice->convertTo(m_d->proofingSpace(), m_d->renderingIntent, m_d->conversionFlags);
     }
 
     if (m_d->useOcio()) {
@@ -595,15 +607,16 @@ QImage KisDisplayColorConverter::toQImage(const KoColorSpace *srcColorSpace, con
 
     QScopedArrayPointer<quint8> proofBuffer;
 
-    if (proofPaintColors && m_d->needsColorProofing(srcColorSpace)) {
-        const int imageSize = numPixels * paintingColorSpace()->pixelSize();
+    if (proofPaintColors && m_d->needsColorProofing(m_d->proofingSpace())) {
+        const KoColorSpace *proofCs = m_d->proofingSpace();
+        const int imageSize = numPixels * proofCs->pixelSize();
         proofBuffer.reset(new quint8[imageSize]);
         colorSpace->convertPixelsTo(pixels, proofBuffer.data(),
-                                      paintingColorSpace(),
+                                      proofCs,
                                       numPixels,
                                       m_d->renderingIntent,
                                       m_d->conversionFlags);
-        colorSpace = paintingColorSpace();
+        colorSpace = proofCs;
         pixels = proofBuffer.data();
     }
 
