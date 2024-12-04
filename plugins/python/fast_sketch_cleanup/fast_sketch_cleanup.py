@@ -36,6 +36,7 @@ import os
 sys.path.append(os.path.dirname(__file__))
 
 from converter import *
+from interference import *
 
 
 EXTENSION_ID = 'pykrita_fast_sketch_cleanup'
@@ -131,7 +132,7 @@ class FastSketchCleanup(Extension):
 
 
         mainLayout.addLayout(fileButtonLayout)
-        #mainLayout.addWidget(self.invertCheckbox)
+        mainLayout.addWidget(self.invertCheckbox)
         
         deviceLabel = QLabel("Device to use:")
         self.device = Krita.readSetting(self.settingGroup, self.deviceSettingName, "CPU")
@@ -173,7 +174,7 @@ class FastSketchCleanup(Extension):
         pass  # your active code goes here.
 
     def invertCheckboxChanged(self, value):
-        self.invert = value
+        self.invert = self.invertCheckbox.isChecked()
         Krita.writeSetting(self.settingGroup, self.invertSettingName, "true" if self.invert else "false")
         
     def doubleRunCheckboxChanged(self, value):
@@ -396,15 +397,11 @@ class FastSketchCleanup(Extension):
             compiledModelInputShape = compiled_model.input().get_shape()
             print(f"model input shape = {compiledModelInputShape}")
 
-
-            if compiledModelInputShape[2] != data.shape[2] or compiledModelInputShape[3] != data.shape[3]:
-                QMessageBox.critical(self.dialog, "The input shape doesn't match the expected input shape", f"The input shape: {data.shape} doesn't match the expected input shape: {compiledModelInputShape}.")
-                print(f"[{threading.current_thread().ident}] The input shape doesn't match, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
-                
-                return
-
-
-
+            #if compiledModelInputShape[2] != data.shape[2] or compiledModelInputShape[3] != data.shape[3]:
+            #    QMessageBox.critical(self.dialog, "The input shape doesn't match the expected input shape", f"The input shape: {data.shape} doesn't match the expected input shape: {compiledModelInputShape}.")
+            #    print(f"[{threading.current_thread().ident}] The input shape doesn't match, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
+            #    
+            #    return
             print(ov.__version__)
             print(type(model))
             
@@ -412,27 +409,22 @@ class FastSketchCleanup(Extension):
             #thread = Thread(target=self.runModel, args=[compiled_model, data, width, height])
             #thread.start()
             #thread.join()
-        
-        #updateGuiSignal = pyqtSignal()
-        
-        
-        
-        #def runModel(self, compiled_model, data, width, height):
-
-            
             
             #outputData = model(data)
             
             
-            outputData = compiled_model(data)[0]
-            if self.doubleRun:
+            #outputData = compiled_model(data)[0]
+            partSize = compiledModelInputShape[2]
+            assert partSize == compiledModelInputShape[3], "Part size must be equal in both dimensions"
+            outputData = interference(compiled_model, data, partSize, margin=32)
+            #if self.doubleRun:
                 #print("doing double run", file=sys.stderr)
-                outputData2 = compiled_model(outputData)[0]
+            #    outputData2 = compiled_model(outputData)[0]
                 
                 #print(f"double run effects 2-1: {np.sum(np.abs(outputData2 - outputData))}", file=sys.stderr)
                 #print(f"double run effects 5-1: {np.sum(np.abs(outputData5 - outputData))}", file=sys.stderr)
                 
-                outputData = outputData2
+            #    outputData = outputData2
                 
             #else:
                 #print("NOT doing double run", file=sys.stderr)

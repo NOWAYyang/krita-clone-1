@@ -13,7 +13,7 @@ from PyQt5.QtCore import QBuffer, QByteArray
 
 
 from PIL import Image
-
+import sys
 
 
 def byteArrayToString(data, maxBytes = 20):
@@ -70,7 +70,7 @@ def convertImageToNumpy(data, width, height, strides, invert):
 
     print(data.shape)
     
-    
+    print(f"###### INVERTING: {invert}", file=sys.stderr)
     if invert:
         data = 1.0 - data
 
@@ -96,6 +96,7 @@ def convertOutputToLayerData(output, invert):
 
     outputData = output
     
+    print(f"###### INVERTING: {invert}", file=sys.stderr)
     if invert:
         outputData = 1 - outputData
     
