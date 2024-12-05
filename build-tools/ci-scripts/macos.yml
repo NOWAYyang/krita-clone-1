@@ -55,7 +55,8 @@ macos-build:
 
   script:
     - python3 -u krita-deps-management/tools/replace-branch-in-seed-file.py krita-deps-management/latest/krita-deps.yml -p -o branch-corrected-deps.yml -d $EFFECTIVE_DEPS_BRANCH_NAME
-    - python3 -u krita-deps-management/tools/generate-deps-file.py -s branch-corrected-deps.yml -o .kde-ci.yml
+    - python3 -u krita-deps-management/tools/replace-branch-in-seed-file.py krita-deps-management/latest/openvino-packages.yml -p -o branch-corrected-openvino-packages.yml -d $EFFECTIVE_DEPS_BRANCH_NAME
+    - python3 -u krita-deps-management/tools/generate-deps-file.py -s branch-corrected-deps.yml branch-corrected-openvino-packages.yml -o .kde-ci.yml
     - python3 -u krita-deps-management/ci-utilities/run-ci-build.py --project $CI_PROJECT_NAME --branch $CI_COMMIT_REF_NAME --platform MacOS/Qt5/Shared --skip-publishing 2>&1 | tee build-krita.log
 
     # firstly, build .app bundle and sign it
