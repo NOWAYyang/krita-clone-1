@@ -10,7 +10,7 @@
 
 from krita import Extension
 
-from PyQt5.QtWidgets import QDialog, QHBoxLayout, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QRadioButton, QMessageBox, QGroupBox, QFrame
+from PyQt5.QtWidgets import QDialog, QHBoxLayout, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox
 from PyQt5.QtGui import QImage
 from PyQt5.QtCore import QBuffer, QByteArray, pyqtSignal
 
@@ -25,6 +25,9 @@ from PIL import Image
 import numpy as np
 import math
 import sys
+
+from os.path import isdir, isfile, join
+from os import mkdir, listdir
 
 import time
 
@@ -61,6 +64,9 @@ class FastSketchCleanup(Extension):
 
     executionMutex = threading.Lock()
     executionsAllowedCounter = 1
+
+    basePath = ""
+
     
     
     _parent : None
@@ -72,6 +78,7 @@ class FastSketchCleanup(Extension):
         # This is necessary to create the underlying C++ object
         super().__init__(parent)
         self._parent = parent
+        self.executionMutex = threading.Lock()
 
     def setup(self):
         pass
@@ -92,6 +99,12 @@ class FastSketchCleanup(Extension):
         # right now, let's assume a layer
 
         mainLayout = QVBoxLayout()
+
+
+        print(f"### CWD = {os.getcwd()}")
+        print(f"### file = {os.path.dirname(os.path.realpath(__file__))}")
+        
+        self.basePath = os.path.dirname(os.path.realpath(__file__))
         
 
         self.executeButton = QPushButton("Run")
@@ -117,25 +130,42 @@ class FastSketchCleanup(Extension):
         modelFileLabel = QLabel("Choose model file:")
         mainLayout.addWidget(modelFileLabel)
 
-        fileButtonLayout = QHBoxLayout()
+        #fileButtonLayout = QHBoxLayout()
         
-        self.modelFileChooserButton = QToolButton()
-        self.modelFileChooserButton.clicked.connect(self.chooseModelFileButtonClicked)
+        #self.modelFileChooserButton = QToolButton()
+        #self.modelFileChooserButton.clicked.connect(self.chooseModelFileButtonClicked)
 
-        self.modelFileFilenameTextbox = QLineEdit()
-        self.modelFilename = Krita.readSetting(self.settingGroup, self.modelSettingName, "")
-
+        #self.modelFileFilenameTextbox = QLineEdit()
+        #self.modelFilename = Krita.readSetting(self.settingGroup, self.modelSettingName, "")
         
-        self.modelFileFilenameTextbox.setMinimumWidth(500)
-        self.modelFileFilenameTextbox.setText(self.modelFilename)
-        self.modelFileFilenameTextbox.setReadOnly(True)
+        #self.modelFileFilenameTextbox.setMinimumWidth(500)
+        #self.modelFileFilenameTextbox.setText(self.modelFilename)
+        #self.modelFileFilenameTextbox.setReadOnly(True)
 
 
-        fileButtonLayout.addWidget(self.modelFileFilenameTextbox)
-        fileButtonLayout.addWidget(self.modelFileChooserButton)
+        #fileButtonLayout.addWidget(self.modelFileFilenameTextbox)
+        #fileButtonLayout.addWidget(self.modelFileChooserButton)
+
+        #mainLayout.addLayout(fileButtonLayout)
+        
+        self.modelCombobox = QComboBox()
+
+        print(f"### base path = {self.basePath}")
+        for f in sorted(listdir(self.basePath)):
+            print(f"### file to consider: {f}, or {join(self.basePath, f)} ({isfile(join(self.basePath, f))})")
+            if f.endswith(".xml") and isfile(join(self.basePath, f)):
+                self.modelCombobox.addItem(f)
+        
+        lastUsedModel = Krita.readSetting(self.settingGroup, self.modelSettingName, "")
+        lastUsedModelBase = os.path.basename(lastUsedModel)
+        if (isfile(join(self.basePath, lastUsedModel))):
+            self.modelCombobox.setCurrentText(lastUsedModel)
+
+        self.modelFilename = join(self.basePath, self.modelCombobox.currentText())
 
 
-        mainLayout.addLayout(fileButtonLayout)
+        self.modelCombobox.currentTextChanged.connect(self.modelComboboxTextChanged)
+        mainLayout.addWidget(self.modelCombobox)
         
         #deviceLabel = QLabel("Device to use:")
         self.device = Krita.readSetting(self.settingGroup, self.deviceSettingName, "CPU")
@@ -246,6 +276,14 @@ class FastSketchCleanup(Extension):
         Krita.writeSetting(self.settingGroup, self.modelSettingName, self.modelFilename)
 
         self.readConfigForModel(self.modelFilename)
+        
+
+    def modelComboboxTextChanged(self, text):
+        self.modelFilename = join(self.basePath, text)
+        Krita.writeSetting(self.settingGroup, self.modelSettingName, self.modelFilename)
+        self.readConfigForModel(self.modelFilename)
+        print(f"### Current model file: {self.modelFilename}")
+
 
         
     def deviceRadioButtonChanged(self, value):
