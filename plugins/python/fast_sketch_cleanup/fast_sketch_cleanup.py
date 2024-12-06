@@ -10,7 +10,7 @@
 
 from krita import Extension
 
-from PyQt5.QtWidgets import QDialog, QHBoxLayout, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QRadioButton, QMessageBox
+from PyQt5.QtWidgets import QDialog, QHBoxLayout, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QRadioButton, QMessageBox, QGroupBox, QFrame
 from PyQt5.QtGui import QImage
 from PyQt5.QtCore import QBuffer, QByteArray, pyqtSignal
 
@@ -56,8 +56,10 @@ class FastSketchCleanup(Extension):
     invertSettingName = "invert"
     deviceSettingName = "device"
 
+
+
     executionMutex = threading.Lock()
-    executionsAllowedCounter = 0
+    executionsAllowedCounter = 1
     
     
     _parent : None
@@ -102,7 +104,7 @@ class FastSketchCleanup(Extension):
         self.invertCheckbox.setChecked(self.invert)
         
         self.doubleRun = Krita.readSetting(self.settingGroup, self.doubleRunSettingName, "true") == "true"
-        self.doubleRunCheckbox = QCheckBox("Run it through the model twice")
+        self.doubleRunCheckbox = QCheckBox("Run twice through the model")
         self.doubleRunCheckbox.setChecked(self.doubleRun)
         self.doubleRunCheckbox.stateChanged.connect(self.doubleRunCheckboxChanged)
         
@@ -121,6 +123,7 @@ class FastSketchCleanup(Extension):
 
         self.modelFileFilenameTextbox = QLineEdit()
         self.modelFilename = Krita.readSetting(self.settingGroup, self.modelSettingName, "")
+
         
         self.modelFileFilenameTextbox.setMinimumWidth(500)
         self.modelFileFilenameTextbox.setText(self.modelFilename)
@@ -132,37 +135,91 @@ class FastSketchCleanup(Extension):
 
 
         mainLayout.addLayout(fileButtonLayout)
-        mainLayout.addWidget(self.invertCheckbox)
         
-        deviceLabel = QLabel("Device to use:")
+        #deviceLabel = QLabel("Device to use:")
         self.device = Krita.readSetting(self.settingGroup, self.deviceSettingName, "CPU")
         
-        mainLayout.addWidget(deviceLabel)
+        #mainLayout.addWidget(deviceLabel)
+
+
+        self.deviceGroupBox = QGroupBox("Device to use:")
+
         self.cpuRadioButton = QRadioButton("CPU")
         self.npuRadioButton = QRadioButton("NPU")
+        self.gpuRadioButton = QRadioButton("GPU")
+        
         
         if self.device == "CPU":
             self.cpuRadioButton.setChecked(True)
-        else:
+        elif self.device == "NPU":
             self.npuRadioButton.setChecked(True)
+        else:
+            self.gpuRadioButton.setChecked(True)
         
         self.cpuRadioButton.toggled.connect(self.deviceRadioButtonChanged)
         self.npuRadioButton.toggled.connect(self.deviceRadioButtonChanged)
+        self.gpuRadioButton.toggled.connect(self.deviceRadioButtonChanged)
+
+        self.cpuRadioButton.setEnabled(False)
+        self.npuRadioButton.setEnabled(False)
+        self.gpuRadioButton.setEnabled(False)
+
+        for availableDevice in ov.runtime.Core().get_available_devices():
+            if availableDevice == "CPU":
+                self.cpuRadioButton.setEnabled(True)
+            elif availableDevice == "GPU":
+                self.gpuRadioButton.setEnabled(True)
+            elif availableDevice == "NPU":
+                self.npuRadioButton.setEnabled(True)
+            
+
         
         
-        radioButtonLayout = QHBoxLayout()
+        
+        radioButtonLayout = QVBoxLayout()
+
+        
         
         radioButtonLayout.addWidget(self.cpuRadioButton)
+        radioButtonLayout.addWidget(self.gpuRadioButton)
         radioButtonLayout.addWidget(self.npuRadioButton)
-        mainLayout.addLayout(radioButtonLayout)
+        
+        self.deviceGroupBox.setLayout(radioButtonLayout)
+        mainLayout.addWidget(self.deviceGroupBox)
+        #mainLayout.addLayout(radioButtonLayout)
+        
+
+        self.advancedOptionsGroupBox = QGroupBox("Advanced options:")
+        advancedOptionsLayout = QHBoxLayout()
         
         
-        mainLayout.addWidget(self.doubleRunCheckbox)
-        mainLayout.addWidget(self.executeButton)
+        advancedOptionsLayout.addWidget(self.invertCheckbox)
+        advancedOptionsLayout.addWidget(self.doubleRunCheckbox)
+
+        self.advancedOptionsGroupBox.setLayout(advancedOptionsLayout)
+        mainLayout.addWidget(self.advancedOptionsGroupBox)
+        
+        
+
+        line = QFrame()
+        line.setFrameShape(QFrame.HLine)
+        line.setFrameShadow(QFrame.Plain)
+        line.setFrameShadow(QFrame.Plain)
+        
+        mainLayout.addWidget(line)
+
+
         infoLabel = QLabel("(The dialog will close after converting the image)")
         mainLayout.addWidget(infoLabel)
 
+
+        mainLayout.addWidget(self.executeButton)
+
         dialog.setLayout(mainLayout)
+
+
+        self.readConfigForModel(self.modelFilename)
+
         dialog.exec()
 
 
@@ -171,7 +228,7 @@ class FastSketchCleanup(Extension):
         self.createDialog()
         with self.executionMutex:
             self.executionsAllowedCounter = 1
-        pass  # your active code goes here.
+        #pass  # your active code goes here.
 
     def invertCheckboxChanged(self, value):
         self.invert = self.invertCheckbox.isChecked()
@@ -186,10 +243,15 @@ class FastSketchCleanup(Extension):
         self.modelFilename = fileDialog.getOpenFileName(caption="Choose model file...", filter="*.xml")[0]
         self.modelFileFilenameTextbox.setText(self.modelFilename)
         Krita.writeSetting(self.settingGroup, self.modelSettingName, self.modelFilename)
+
+        self.readConfigForModel(self.modelFilename)
+
         
     def deviceRadioButtonChanged(self, value):
         if self.cpuRadioButton.isChecked():
             self.device = "CPU"
+        elif self.gpuRadioButton.isChecked():
+            self.device = "GPU"
         else:
             self.device = "NPU"
         Krita.writeSetting(self.settingGroup, self.deviceSettingName, self.device)
@@ -332,15 +394,27 @@ class FastSketchCleanup(Extension):
         
         self.signalToRun.emit()
         
-        
-        
-        
+    def readConfigForModel(self, modelFile):
+        configFile = modelFile.replace(".xml", ".yaml")
+        self.readConfig(configFile)
+
+    def readConfig(self, configFile):
+        if isfile(configFile):
+            with open(configFile, "r") as file:
+                for line in file.readlines():
+                    if line.startswith("invert: "):
+                        line = line.replace("invert: ", "")
+                        
+                        invert = True if ("true" in line) else False
+                        print(f"line = [{line}], so invert = {invert}")
+                        self.invertCheckbox.setChecked(invert)
+            
     
 
     def run(self):
         #print(f"[{threading.current_thread().ident}] ---- RUN function start ----", file=sys.stderr)
         canRun = self.executionMutex.acquire(False)
-        #print(f"[{threading.current_thread().ident}] Trying to acquire the lock, result = {canRun}", file=sys.stderr)
+        print(f"[{threading.current_thread().ident}] Trying to acquire the lock, result = {canRun}", file=sys.stderr)
         if not canRun:
             self.dialog.close()
             return
@@ -360,7 +434,6 @@ class FastSketchCleanup(Extension):
             print(f"is file? {isfile(self.modelFilename)}")
 
 
-            
             model = None
             compiled_model = None
 
@@ -394,6 +467,11 @@ class FastSketchCleanup(Extension):
                 return
 
             
+
+
+
+
+            
             compiledModelInputShape = compiled_model.input().get_shape()
             print(f"model input shape = {compiledModelInputShape}")
 
@@ -406,46 +484,15 @@ class FastSketchCleanup(Extension):
             print(type(model))
             
             
-            #thread = Thread(target=self.runModel, args=[compiled_model, data, width, height])
-            #thread.start()
-            #thread.join()
-            
-            #outputData = model(data)
-            
-            
-            #outputData = compiled_model(data)[0]
             partSize = compiledModelInputShape[2]
             assert partSize == compiledModelInputShape[3], "Part size must be equal in both dimensions"
-            outputData = interference(compiled_model, data, partSize, margin=32)
-            #if self.doubleRun:
-                #print("doing double run", file=sys.stderr)
-            #    outputData2 = compiled_model(outputData)[0]
-                
-                #print(f"double run effects 2-1: {np.sum(np.abs(outputData2 - outputData))}", file=sys.stderr)
-                #print(f"double run effects 5-1: {np.sum(np.abs(outputData5 - outputData))}", file=sys.stderr)
-                
-            #    outputData = outputData2
-                
-            #else:
-                #print("NOT doing double run", file=sys.stderr)
-            
+            outputData = interference(compiled_model, data, partSize, margin=64)
             print(f"data was: {data.shape}, output is: {outputData.shape}, sums: {np.sum(data)}, {np.sum(outputData)}")
 
 
             self.convertOutputToKritaLayer(outputData, width, height, self.invert)
-            #outputData = outputData.to("cpu")
-            #Trainer().saveAsImage(outputData, outputFile)
-            
-
-
-            #b.setText("Run")
-            #b.setDisabled(False)
-
 
             print("~~~~~~~~~~~~ THE END ~~~~~~~~~~~~~~~~")
-            #print(f"[{threading.current_thread().ident}] Still in the try, just before \"closing the dialog\" | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
-            
         finally:
-            #print(f"[{threading.current_thread().ident}] In the finally, just before releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
             self.dialog.close()
             self.executionMutex.release()
