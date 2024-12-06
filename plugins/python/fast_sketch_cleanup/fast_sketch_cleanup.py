@@ -56,6 +56,7 @@ class FastSketchCleanup(Extension):
     invertSettingName = "invert"
     deviceSettingName = "device"
 
+    margin = 64
 
 
     executionMutex = threading.Lock()
@@ -257,16 +258,19 @@ class FastSketchCleanup(Extension):
         Krita.writeSetting(self.settingGroup, self.deviceSettingName, self.device)
         
 
-    def _ensureDivisableByEight(self, size):
-        howMany : int = size/8
-        rest : int = size%8
+    def _ensureDivisableByMargin(self, size, margin):
+        
+        howMany : int = int(size/margin)
+        rest : int = int(size%margin)
+        print(f"#### Sizes: size: {size} howmany: {howMany} rest: {rest}")
         if rest > 0:
             howMany += 1
-        return int(howMany*8)
+        print(f"#### End result: {int(howMany*margin)}")
+        return int(howMany*margin)
         #return int((math.ceil(size - 1)/8)*8)
 
 
-    def convertKritaImageToNumpy(self):
+    def convertKritaImageToNumpy(self, margin):
         application = Krita.instance()
         currentDoc = application.activeDocument()
 
@@ -275,8 +279,8 @@ class FastSketchCleanup(Extension):
         # print(currentLayer.name())
         currentDoc.refreshProjection()
 
-        width = self._ensureDivisableByEight(currentDoc.width())
-        height = self._ensureDivisableByEight(currentDoc.height())
+        width = self._ensureDivisableByMargin(currentDoc.width(), margin)
+        height = self._ensureDivisableByMargin(currentDoc.height(), margin)
         
 
         projection = currentDoc.projection(0, 0, width, height) # that's QImage
@@ -428,7 +432,7 @@ class FastSketchCleanup(Extension):
             #print(f"[{threading.current_thread().ident}] => executions number = {self.executionsAllowedCounter}", file=sys.stderr)
             invert = self.invert
             
-            (data, width, height) = self.convertKritaImageToNumpy()
+            (data, width, height) = self.convertKritaImageToNumpy(self.margin)
 
 
             print(f"is file? {isfile(self.modelFilename)}")
@@ -486,7 +490,7 @@ class FastSketchCleanup(Extension):
             
             partSize = compiledModelInputShape[2]
             assert partSize == compiledModelInputShape[3], "Part size must be equal in both dimensions"
-            outputData = interference(compiled_model, data, partSize, margin=64)
+            outputData = interference(compiled_model, data, partSize, margin=self.margin)
             print(f"data was: {data.shape}, output is: {outputData.shape}, sums: {np.sum(data)}, {np.sum(outputData)}")
 
 

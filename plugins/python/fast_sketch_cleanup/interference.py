@@ -42,7 +42,7 @@ def interference(model, data, partSize, margin=16):
     width = shape[2]
     height = shape[3]
 
-    assert (width % margin == 0 and height % margin == 0), "Size of data must be already divisavble by the margin"
+    assert (width % margin == 0 and height % margin == 0), "Size of data must be already divisable by the margin"
 
     
     
