@@ -9,6 +9,24 @@
 
 import numpy as np
 import sys
+import openvino as ov
+
+
+def interferenceInDifferentThread(model, inputData):
+    infer_request = model.create_infer_request()
+    
+    # Create tensor from external memory
+    input_tensor = ov.Tensor(array=inputData)
+    # Set input tensor for model with one input
+    infer_request.set_input_tensor(input_tensor)
+    infer_request.start_async()
+    infer_request.wait()
+    # Get output tensor for model with one output
+    output = infer_request.get_output_tensor()
+    output_buffer = output.data
+    # output_buffer[] - accessing output tensor data
+    return output_buffer
+
 
 
 
@@ -73,7 +91,13 @@ def interference(model, data, partSize, margin=16):
 
             print(f"Output data info is = [{(startWData - margin)}:{(endWData - margin)}, {(startHData - margin)}:{(endHData - margin)}]")
 
-            result = model(part)[0]
+            
+            
+            #result = model(part)[0]
+            result = interferenceInDifferentThread(model, part)
+
+
+
             print(f"Result shape is {result.shape}")
 
             result2 = result[:, :, margin:(partSize - margin), margin:(partSize - margin)]
