@@ -37,6 +37,9 @@ function(install_pykrita_plugin name)
                 PATTERN "*.txt"
                 PATTERN "*.csv"
                 PATTERN "*.html"
+                PATTERN "*.bin"
+                PATTERN "*.xml"
+                PATTERN "*.yaml"
                 PATTERN "__pycache__*" EXCLUDE
                 PATTERN "tests*" EXCLUDE
            )
