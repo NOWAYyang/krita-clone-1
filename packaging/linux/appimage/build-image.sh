@@ -343,10 +343,26 @@ EXTRA_RUNTIME_ARGUMENT=
 if [ -f $DEPS_INSTALL_PREFIX/appimage-tools/share/runtime-x86_64 ]; then
   EXTRA_RUNTIME_ARGUMENT=-runtime-file=$DEPS_INSTALL_PREFIX/appimage-tools/share/runtime-x86_64
 fi
+#
+# DIRTY HACK ALERT: linuxdeployqt requires all the dependencies of the libraries to be
+# present during the build time, but libze_loader.so.1 comes from the driver that user
+# is supposed to install him-/herself, so we don't have it during the build time.
+#
+# This hack tricks linuxdeployqt by providing a fake lib that somehow makes it pass
+# the verification step (effectively, by crashing ldd ;) )
+#
+if [ -d $DEPS_INSTALL_PREFIX/lib/python3.10/site-packages/openvino ]; then
+    EXCLUDE_FILES_ARG=-exclude-libs=libze_loader.so.1
+    mkdir $DOWNLOADS_DIR/temp-ze-wrapper
+    touch $DOWNLOADS_DIR/temp-ze-wrapper/libze_loader.so.1
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$DOWNLOADS_DIR/temp-ze-wrapper:$APPDIR/usr/lib/python3.10/site-packages/pillow.libs/:$APPDIR/usr/lib/python3.10/site-packages/openvino/libs/
+fi
+
 
 # Step 4: Build the image!!!
 linuxdeployqt $APPDIR/usr/share/applications/org.kde.krita.desktop \
   -executable=$APPDIR/usr/bin/krita \
+  $EXCLUDE_FILES_ARG \
   ${MLT_BINARIES} \
   ${FFMPEG_BINARIES} \
   -qmldir=$KRITA_SOURCES/plugins/dockers/textproperties \
