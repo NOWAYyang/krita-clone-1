@@ -61,11 +61,15 @@ public:
     KoRuler *verticalRuler() const;
 
     qreal zoom() const;
+    // unscaled zoom is the real raw zoom value, without any (resolution) factor applied
+    qreal zoomUnscaled() const;
 
     qreal resolutionX() const;
     qreal resolutionY() const;
 
     void updateZoomMarginSize();
+
+    bool canvasMappingMode() const;
 
 public Q_SLOTS:
 
@@ -111,6 +115,7 @@ private:
     bool m_canvasMappingMode {false};
     KisSignalCompressor m_guiUpdateCompressor;
     qreal m_previousZoomLevel {1.0};
+    qreal m_unscaledZoomLevel {1.0};
     KoZoomMode::Mode m_previousZoomMode;
     QPointF m_previousZoomPoint;
 };

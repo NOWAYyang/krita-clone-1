@@ -357,7 +357,7 @@ QWidget *KisZoomManager::zoomActionWidget() const
 void KisZoomManager::slotZoomChanged(KoZoomMode::Mode mode, qreal zoom)
 {
     Q_UNUSED(mode);
-    Q_UNUSED(zoom);
+    m_unscaledZoomLevel = zoom;
     m_view->canvasBase()->notifyZoomChanged();
     m_guiUpdateCompressor.start();
 }
@@ -443,3 +443,14 @@ void KisZoomManager::updateZoomMarginSize()
     KisConfig cfg(true);
     m_zoomController->setZoomMarginSize(cfg.zoomMarginSize());
 }
+
+bool KisZoomManager::canvasMappingMode() const
+{
+    return m_canvasMappingMode;
+}
+
+qreal KisZoomManager::zoomUnscaled() const
+{
+    return m_unscaledZoomLevel;
+}
+
