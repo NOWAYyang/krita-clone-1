@@ -381,7 +381,7 @@ class FastSketchCleanup(Extension):
         root = currentDoc.rootNode()
 
         result = currentDoc.createNode(f"result [sumAll] avg: [average], out of {width*height} pxs", "paintLayer")
-        root.addChildNode(result, None)
+        
 
 
 
@@ -412,10 +412,8 @@ class FastSketchCleanup(Extension):
         
         result.setPixelData(bytesArray, 0, 0, width, height)
         
-        
-        currentDoc.setActiveNode(result)
 
-        currentDoc.refreshProjection()
+        root.addChildNode(result, None)
         
     signalToRun = pyqtSignal()
     
