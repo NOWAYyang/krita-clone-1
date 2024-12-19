@@ -21,6 +21,8 @@ from os.path import isfile
 import sys
 
 import openvino as ov
+
+import openvino.properties.hint as hints
 from PIL import Image
 import numpy as np
 import math
@@ -59,7 +61,8 @@ class FastSketchCleanup(Extension):
     invertSettingName = "invert"
     deviceSettingName = "device"
 
-    margin = 64
+    margin = 40
+    divisableBy = 16
 
 
     executionMutex = threading.Lock()
@@ -296,15 +299,15 @@ class FastSketchCleanup(Extension):
         Krita.writeSetting(self.settingGroup, self.deviceSettingName, self.device)
         
 
-    def _ensureDivisableByMargin(self, size, margin):
+    def _ensureDivisableBy(self, size, disiableBy):
         
-        howMany : int = int(size/margin)
-        rest : int = int(size%margin)
+        howMany : int = int(size/disiableBy)
+        rest : int = int(size%disiableBy)
         print(f"#### Sizes: size: {size} howmany: {howMany} rest: {rest}")
         if rest > 0:
             howMany += 1
-        print(f"#### End result: {int(howMany*margin)}")
-        return int(howMany*margin)
+        print(f"#### End result: {int(howMany*disiableBy)}")
+        return int(howMany*disiableBy)
         #return int((math.ceil(size - 1)/8)*8)
 
 
@@ -317,8 +320,8 @@ class FastSketchCleanup(Extension):
         # print(currentLayer.name())
         currentDoc.refreshProjection()
 
-        width = self._ensureDivisableByMargin(currentDoc.width(), margin)
-        height = self._ensureDivisableByMargin(currentDoc.height(), margin)
+        width = self._ensureDivisableBy(currentDoc.width(), self.divisableBy)
+        height = self._ensureDivisableBy(currentDoc.height(), self.divisableBy)
         
 
         projection = currentDoc.projection(0, 0, width, height) # that's QImage
@@ -490,6 +493,7 @@ class FastSketchCleanup(Extension):
                     #print(f"[{threading.current_thread().ident}] Model file cannot be read, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
                     
                     return
+                config = {hints.performance_mode: hints.PerformanceMode.LATENCY}
                 compiled_model = ie.compile_model(model=model, device_name=self.device)
             except Exception as e:
                 print(e)
@@ -526,7 +530,7 @@ class FastSketchCleanup(Extension):
             
             partSize = compiledModelInputShape[2]
             assert partSize == compiledModelInputShape[3], "Part size must be equal in both dimensions"
-            outputData = interference(compiled_model, data, partSize, margin=self.margin)
+            outputData = interference(compiled_model, data, partSize, margin=self.margin, divisableBy=self.divisableBy)
             print(f"data was: {data.shape}, output is: {outputData.shape}, sums: {np.sum(data)}, {np.sum(outputData)}")
 
 

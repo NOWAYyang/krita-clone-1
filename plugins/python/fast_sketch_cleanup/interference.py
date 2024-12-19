@@ -30,10 +30,10 @@ def interferenceInDifferentThread(model, inputData):
 
 
 
-def interference(model, data, partSize, margin=16):
+def interference(model, data, partSize, margin, divisableBy):
     
     # we assume static model, therefore no smaller parts!
-    assert partSize%margin == 0, "Max size of the part must be divisable by the margin"
+    assert partSize%divisableBy == 0, "Max size of the part must be divisable by the margin"
     
 
     print(f"Shape of the data = {data}")
@@ -42,7 +42,7 @@ def interference(model, data, partSize, margin=16):
     width = shape[2]
     height = shape[3]
 
-    assert (width % margin == 0 and height % margin == 0), "Size of data must be already divisable by the margin"
+    assert (width % divisableBy == 0 and height % divisableBy == 0), "Size of data must be already divisable by the margin"
 
     
     
