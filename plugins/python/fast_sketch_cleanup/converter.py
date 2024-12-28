@@ -88,7 +88,7 @@ def saveAsImage(data, filename):
     im = Image.fromarray(data)
     im.save(filename)
 
-def convertOutputToLayerData(output, invert):
+def convertOutputToRGBANumpy(output, invert):
     
 
     sumAll = np.sum(output)
@@ -135,7 +135,7 @@ def convertOutputToLayerData(output, invert):
     
     #print(f"output shape = {output.shape}, width = {width}, height = {height}")
 
-    outputDataOneDim = outputData.reshape((-1))
+    #outputDataOneDim = outputData.reshape((-1))
 
 
     #print(f"first 10 bytes: {numpyArrayShortened(outputDataOneDim, 10)}")
@@ -144,11 +144,16 @@ def convertOutputToLayerData(output, invert):
     #print(f"outputDataOneDim: {numpyArrayShortened(outputDataOneDim, 10)}")
     
 
-    outputDataOneDim = outputDataOneDim.astype(np.uint8)
+    #outputDataOneDim = outputDataOneDim.astype(np.uint8)
     #outputRGB = outputRGB.astype(np.uint8)
-    
+    return outputRGBA
+
+def convertOutputRGBAToLayerData(outputRGBA):
     return outputRGBA.tobytes()
 
+
+def convertOutputToLayerData(output, invert):
+    return convertOutputRGBAToLayerData(convertOutputToRGBANumpy(output, invert))
 
     
     

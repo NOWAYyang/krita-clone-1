@@ -11,7 +11,7 @@
 from krita import Extension
 
 from PyQt5.QtWidgets import QDialog, QHBoxLayout, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox
-from PyQt5.QtGui import QImage
+from PyQt5.QtGui import QImage, QPixmap
 from PyQt5.QtCore import QBuffer, QByteArray, pyqtSignal
 
 import threading
@@ -48,6 +48,9 @@ EXTENSION_ID = 'pykrita_fast_sketch_cleanup'
 MENU_ENTRY = 'Fast Sketch Cleanup'
 
 
+def callback(inferRequest):
+    print(f"Invoke the callable!")
+
 class FastSketchCleanup(Extension):
 
     executeButton : QPushButton = None
@@ -64,6 +67,7 @@ class FastSketchCleanup(Extension):
     margin = 40
     divisableBy = 16
 
+    imageSampleSize = 256
 
     executionMutex = threading.Lock()
     executionsAllowedCounter = 1
@@ -223,6 +227,48 @@ class FastSketchCleanup(Extension):
         #mainLayout.addLayout(radioButtonLayout)
         
 
+        #################
+
+        self.updatePreviewButton = QPushButton("Update Preview")
+        self.updatePreviewButton.clicked.connect(self.updatePreviewButtonClicked)
+
+        mainLayout.addWidget(self.updatePreviewButton)
+        
+
+        examplePicturesLayout = QHBoxLayout()
+
+
+
+
+        self.beforePictureLabel = QLabel()
+        imageSamplePreviewLabelSize = 200
+        self.beforePictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
+        self.beforePictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
+        
+        #self.beforePictureLabel.setScaledContents(True)
+
+
+        self.afterPictureLabel = QLabel()
+        self.afterPictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
+        self.afterPictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
+        
+        #self.afterPictureLabel.setScaledContents(True)
+        
+
+        examplePicturesLayout.addWidget(self.beforePictureLabel)
+        examplePicturesLayout.addWidget(self.afterPictureLabel)
+        
+        mainLayout.addLayout(examplePicturesLayout)
+
+        sampleImage = self.getImageSample(self.imageSampleSize)
+        samplePixmap = QPixmap(sampleImage)
+        self.beforePictureLabel.setPixmap(samplePixmap)
+
+
+        #################
+
+
+
         self.advancedOptionsGroupBox = QGroupBox("Advanced options:")
         advancedOptionsLayout = QHBoxLayout()
         
@@ -297,7 +343,88 @@ class FastSketchCleanup(Extension):
         else:
             self.device = "NPU"
         Krita.writeSetting(self.settingGroup, self.deviceSettingName, self.device)
+    
+    def getImageSample(self, sampleSize) -> QImage:
+        # get the image:
+        application = Krita.instance()
+        currentDoc = application.activeDocument()
+        #currentDoc.refreshProjection()
+
+        docWidth = currentDoc.width()
+        docHeight = currentDoc.height()
+
+        x = int((docWidth-sampleSize)/2)
+        y = int((docHeight-sampleSize)/2)
+        w = int(sampleSize)
+        h = int(sampleSize)
+
+        sampleImage = currentDoc.projection(x, y, w, h)
+        return sampleImage
+
+
+    def updatePreviewButtonClicked(self):
+        sample : QImage = self.getImageSample(self.imageSampleSize)
+        self.beforePictureLabel.setPixmap(QPixmap(sample))
         
+        
+        print(f"Sample size before converting: {sample.width()} {sample.height()}")
+        numpyArrayResponse = self.convertQImageToNumpy(sample)
+        numpyArray = numpyArrayResponse[0]
+        print(f"Numpy array after everything [updatePreviewButtonClicked]: {numpyArrayResponse[0].shape} {numpyArrayResponse[1]} {numpyArrayResponse[2]}")
+        #print(f"Type of numpyArray: {type(numpyArray)}")
+        
+
+        # get model
+        model = self.getModel()
+        self.infer_request_for_preview = model.create_infer_request()
+    
+        numpyArray = self.applyPreProcessingNumpy(numpyArray)
+        input_tensor = ov.Tensor(array=numpyArray)
+        self.infer_request_for_preview.set_input_tensor(input_tensor)
+        self.infer_request_for_preview.set_callback(self.previewSampleInferRequestCallback, False)
+        #self.infer_request_for_preview.set_callback(callback, None)
+        
+        
+        self.infer_request_for_preview.start_async()
+
+
+        
+    def applyPreProcessingNumpy(self, numpyInput):
+        return numpyInput
+
+    def applyPostProcessingOnNumpy(self, numpyInput):
+        return numpyInput
+
+
+
+    def previewSampleInferRequestCallback(self, infer_request : ov.runtime.InferRequest):
+        try:
+            infer_request = self.infer_request_for_preview
+            print(f"GOT TO THE CALLBACK!", file=sys.stderr)
+            #infer_request.wait()
+            state = infer_request.query_state()
+            print(f"GOT TO THE CALLBACK! state = {state}", file=sys.stderr)
+            output = infer_request.get_output_tensor()
+            print(f"GOT TO THE CALLBACK! (2)", file=sys.stderr)
+            outputBuffer = output.data
+            print(f"GOT TO THE CALLBACK! (3)", file=sys.stderr)
+
+            outputBuffer = self.applyPostProcessingOnNumpy(outputBuffer)
+            print(f"GOT TO THE CALLBACK! (4)", file=sys.stderr)
+            outputBuffer = convertOutputToRGBANumpy(outputBuffer, self.invert)
+            print(f"GOT TO THE CALLBACK! (5)", file=sys.stderr)
+            preview = QImage(outputBuffer.data, outputBuffer.shape[0], outputBuffer.shape[1], QImage.Format_RGBA8888)
+
+            print(f"The preview image = {preview.width} {preview.height()}", file=sys.stderr)
+            self.afterPictureLabel.setPixmap(QPixmap(preview))
+        except Exception as e:
+            print(f"Exception {e}")
+
+
+
+
+
+
 
     def _ensureDivisableBy(self, size, disiableBy):
         
@@ -310,30 +437,10 @@ class FastSketchCleanup(Extension):
         return int(howMany*disiableBy)
         #return int((math.ceil(size - 1)/8)*8)
 
-
-    def convertKritaImageToNumpy(self, margin):
-        application = Krita.instance()
-        currentDoc = application.activeDocument()
-
-        # get the current selected layer, called a 'node'
-        # currentLayer = currentDoc.activeNode()
-        # print(currentLayer.name())
-        currentDoc.refreshProjection()
-
-        width = self._ensureDivisableBy(currentDoc.width(), self.divisableBy)
-        height = self._ensureDivisableBy(currentDoc.height(), self.divisableBy)
-        
-
-        projection = currentDoc.projection(0, 0, width, height) # that's QImage
-        #ret = projection.save("/home/tymon/Dokumenty/krita_experiment_projection.png", "PNG")
-        #print(ret)
-        #print(projection.isNull())
-        #print("should be saved")
-        #print(dir(currentDoc))
-
-        print(currentDoc.name())
-
-
+    def convertQImageToNumpy(self, image):
+        projection = image
+        width = projection.size().width()
+        height = projection.size().height()
         print(f"projection.size().width(): {projection.size().width()}")
         print(f"projection.size().height(): {projection.size().height()}")
         print(f"width = {width}, height = {height}")
@@ -343,36 +450,27 @@ class FastSketchCleanup(Extension):
 
         projection = projection.convertToFormat(QImage.Format_Grayscale8)
 
-
-
-        #buffer = QBuffer()
-        #buffer.open(QBuffer.ReadWrite)
-
-        #projection.save(buffer, "PNG")
-
-
-        #pillowImage = Image.open(io.BytesIO(buffer.data()))
-        #pillowImage.show()
-
-        #(w, h) = image.size
-        #print(f"image size before = {image.size}")
-        #image = image.crop((0, 0, 8*(int(w/8)), 8*(int(h/8)))) # ensures %8 == 0
-        #image = image.convert("L")
-        #print(f"image size = {image.size}")
-        #data = transforms.ToTensor()(image)
-
-
-
-
-        #qimage = pixmap.convertToFormat(QImage.Format_RGB888)
-
-
         bitsy = projection.bits()
         bitsy.setsize(height*width)
         print("First 10 bytes in the source: ")
 
+        response = (convertImageToNumpy(bitsy, width, height, [projection.bytesPerLine(), 1, 1], self.invert), width, height)
+        return response
 
-        return (convertImageToNumpy(bitsy, width, height, [projection.bytesPerLine(), 1, 1], self.invert), width, height)
+    def convertKritaImageToNumpy(self):
+        application = Krita.instance()
+        currentDoc = application.activeDocument()
+        currentDoc.refreshProjection()
+
+        width = self._ensureDivisableBy(currentDoc.width(), self.divisableBy)
+        height = self._ensureDivisableBy(currentDoc.height(), self.divisableBy)
+
+        projection = currentDoc.projection(0, 0, width, height) # that's QImage
+        print(currentDoc.name())
+
+        return self.convertQImageToNumpy(projection)
+
+        
 
     def convertOutputToKritaLayer(self, output, width, height, invertOutput):
 
@@ -454,7 +552,57 @@ class FastSketchCleanup(Extension):
                         print(f"line = [{line}], so invert = {invert}")
                         self.invertCheckbox.setChecked(invert)
             
-    
+    def getModel(self):
+        #print(f"is file? {isfile(self.modelFilename)}")
+
+
+        model = None
+        compiled_model = None
+
+        ie = ov.Core()
+
+
+        #print(torch.load(modelFile))
+        try:
+            #model = torch.load(modelFile, map_location=torch.device(device))
+            print(f"model file = {self.modelFilename}")
+            model = ie.read_model(model=self.modelFilename)
+            if model is None:
+                QMessageBox.critical(self.dialog, "The model file cannot be read", f"The model file cannot be read: {self.modelFilename}.")
+                #print(f"[{threading.current_thread().ident}] Model file cannot be read, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
+                
+                return
+            config = {hints.performance_mode: hints.PerformanceMode.LATENCY}
+            compiled_model = ie.compile_model(model=model, device_name=self.device)
+        except Exception as e:
+            print(e)
+            print("there was an exception")
+        finally:
+            pass
+            #print("should've worked")
+            #print(f"model input shape = {compiled_model.input().get_shape()}", file=sys.stderr)
+
+        if (compiled_model is None):
+            print("The model cannot be compiled.", file=sys.stderr)
+            #print(f"[{threading.current_thread().ident}] Model file cannot be compiled, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
+            QMessageBox.critical(self.dialog, "The model cannot be compiled", f"The model cannot be compiled to specified device: {self.device}.")
+            
+            return none
+
+
+
+        compiledModelInputShape = compiled_model.input().get_shape()
+        print(f"model input shape = {compiledModelInputShape}")
+
+
+        return compiled_model
+
+            
+
+
+
+
+            
 
     def run(self):
         #print(f"[{threading.current_thread().ident}] ---- RUN function start ----", file=sys.stderr)
@@ -473,7 +621,7 @@ class FastSketchCleanup(Extension):
             #print(f"[{threading.current_thread().ident}] => executions number = {self.executionsAllowedCounter}", file=sys.stderr)
             invert = self.invert
             
-            (data, width, height) = self.convertKritaImageToNumpy(self.margin)
+            (data, width, height) = self.convertKritaImageToNumpy()
 
 
             print(f"is file? {isfile(self.modelFilename)}")

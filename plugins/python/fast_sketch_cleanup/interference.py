@@ -12,6 +12,11 @@ import sys
 import openvino as ov
 
 
+
+
+
+
+
 def interferenceInDifferentThread(model, inputData):
     infer_request = model.create_infer_request()
     
