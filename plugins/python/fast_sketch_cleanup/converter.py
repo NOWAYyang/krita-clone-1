@@ -127,103 +127,26 @@ def convertOutputToLayerData(output, invert):
     outputRGBA[:, :, 3] = np.ones((width, height))*255
     
 
-    print(f"output to image final: {numpyArrayShortened(outputRGB, 30)}")
+    #print(f"output to image final: {numpyArrayShortened(outputRGB, 30)}")
     
-
-
-    print(f"The shape currently is: {outputRGB.shape}")
+    #print(f"The shape currently is: {outputRGB.shape}")
     
     
-    #saveAsImage(outputRGB, "/home/tymon/Dokumenty/SmartLineartPluginOutput.png")
-    print("Image saved!")
-
-    #from torchvision.utils import save_image
-    #save_image(outputData, outputFile)
-
     
-    print(f"output shape = {output.shape}, width = {width}, height = {height}")
+    #print(f"output shape = {output.shape}, width = {width}, height = {height}")
 
-
-    bytesArray = QByteArray(4*width*height, chr(0))
     outputDataOneDim = outputData.reshape((-1))
 
-    def tobytes(n):
-        return n.to_bytes(1, "big")
-    def tobytearr(n):
-        return QByteArray(1, tobytes(n))
+
+    #print(f"first 10 bytes: {numpyArrayShortened(outputDataOneDim, 10)}")
+
+    #print(f"outputData before big stuff: {numpyArrayShortened(outputData, 10)}")
+    #print(f"outputDataOneDim: {numpyArrayShortened(outputDataOneDim, 10)}")
     
-
-    print(f"first 10 bytes: {numpyArrayShortened(outputDataOneDim, 10)}")
-
-    print(f"outputData before big stuff: {numpyArrayShortened(outputData, 10)}")
-    print(f"outputDataOneDim: {numpyArrayShortened(outputDataOneDim, 10)}")
-    
-
-    for i in range(int(width * height)):
-
-        if (outputDataOneDim[i] < 1.0):
-            pass
-            #print(f"i = {i}, value = {outputDataOneDim[i]}")
-
-        #bytesArray[i*4:(i*4 + 3)] = bytes([0, 0, 0, 255*(1 - outputData[i])])
-        #bytesArray[i*4] = 0
-        #bytesArray[i*4 + 1] = 0
-        #bytesArray[i*4 + 2] = 0
-        #bytesArray[i*4 + 3] = 255*(1 - outputData[i])
-
-        #bytesArray.replace(i*4, 4, QByteArray(bytes([0, 0, 0, 255*(1 - outputData[i])])))
-        bytesArray.replace(i*4, 1, tobytearr(0))
-        bytesArray.replace(i*4 + 1, 1, tobytearr(0))
-        bytesArray.replace(i*4 + 2, 1, tobytearr(0))
-        bytesArray.replace(i*4 + 3, 1, tobytearr(255))
-        
-        #print(outputDataOneDim.shape)
-        #print(255*(1 - outputDataOneDim[i]))
-        #print(255*(1 - float(outputDataOneDim[i])))
-        
-        alpha = int((float(outputDataOneDim[i])))
-        #if invert:    
-        #   alpha = int((255 - float(outputDataOneDim[i])))
-        #print(alpha)
-
-        #print("replacing alpha with: {alpha}")
-        
-        #alpha = 255
-
-
-
-        bytesArray.replace(i*4 + 3, 1, tobytearr(alpha))
-
-
-
-        #bytesArray[i*4] = 0
-        #bytesArray[i*4 + 1] = 0
-        #bytesArray[i*4 + 2] = 0
-        #bytesArray[i*4 + 3] = tobytes(alpha)
-        
-        
-        #bytesArray[i*4 + 1] = 0
-        #bytesArray[i*4 + 2] = 0
-        #bytesArray[i*4 + 3] = 255*(1 - outputData[i])
-
-    #print(f"bytes array = {bytesArray}")
-    #return bytesArray
-
-    im = Image.fromarray(outputRGB)
-    im = im.convert("RGBA")
-    #im.save("/home/tymon/Dokumenty/SmartLineartPluginOutput2.png")
-    bytesArray2 = im.tobytes("raw", "RGBA")
-    outputRGBSize = outputRGB.shape[0]*outputRGB.shape[1]*outputRGB.shape[2]
-    print(f"{byteArrayToString(bytesArray2, min(outputRGBSize, 20))}")
 
     outputDataOneDim = outputDataOneDim.astype(np.uint8)
-    outputRGB = outputRGB.astype(np.uint8)
+    #outputRGB = outputRGB.astype(np.uint8)
     
-    
-    print(f"outputToImage2 in numbers (10) = \n" + (f"{numpyArrayShortened(outputRGB, 10)}"))
-    
-    print(f"outputToImage2 in bytes (20 letters) =  = \n" + (f"{byteArrayToString(outputRGB.tobytes(), min(outputRGBSize, 20))}"))
-    print(f"outputRGBA to bytes: {byteArrayToString(outputRGBA.tobytes(), min(outputDataOneDim.shape[0], 20))}")
     return outputRGBA.tobytes()
 
 
