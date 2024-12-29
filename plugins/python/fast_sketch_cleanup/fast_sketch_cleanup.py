@@ -12,7 +12,7 @@ from krita import Extension
 
 from PyQt5.QtWidgets import QDialog, QHBoxLayout, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox
 from PyQt5.QtGui import QImage, QPixmap
-from PyQt5.QtCore import QBuffer, QByteArray, pyqtSignal
+from PyQt5.QtCore import QBuffer, QByteArray, pyqtSignal, QCoreApplication
 
 import threading
 #from threading import Thread, Lock
@@ -42,6 +42,7 @@ sys.path.append(os.path.dirname(__file__))
 
 from converter import *
 from interference import *
+from inferenceRunner import *
 
 
 EXTENSION_ID = 'pykrita_fast_sketch_cleanup'
@@ -73,6 +74,8 @@ class FastSketchCleanup(Extension):
     executionsAllowedCounter = 1
 
     basePath = ""
+
+    currentInference = None
 
     
     
@@ -362,6 +365,16 @@ class FastSketchCleanup(Extension):
         return sampleImage
 
 
+        
+    def applyPreProcessingNumpy(self, numpyInput):
+        return numpyInput
+
+    def applyPostProcessingOnNumpy(self, numpyInput):
+        return numpyInput
+
+
+
+
     def updatePreviewButtonClicked(self):
         sample : QImage = self.getImageSample(self.imageSampleSize)
         self.beforePictureLabel.setPixmap(QPixmap(sample))
@@ -386,15 +399,6 @@ class FastSketchCleanup(Extension):
         
         
         self.infer_request_for_preview.start_async()
-
-
-        
-    def applyPreProcessingNumpy(self, numpyInput):
-        return numpyInput
-
-    def applyPostProcessingOnNumpy(self, numpyInput):
-        return numpyInput
-
 
 
     def previewSampleInferRequestCallback(self, infer_request : ov.runtime.InferRequest):
@@ -527,15 +531,18 @@ class FastSketchCleanup(Extension):
         
     
     def updateGuiAndRun(self):
+        print(f"updateGuiAndRun ???")
         b : QPushButton = self.executeButton
         b.setText("RUNNING...")
         b.setDisabled(True)
+
+        QCoreApplication.processEvents()
+        self.run()
         
         
-        
-        self.signalToRun.connect(self.run)
-        
-        self.signalToRun.emit()
+        #self.signalToRun.connect(self.run)
+        #self.signalToRun.emit()
+
         
     def readConfigForModel(self, modelFile):
         configFile = modelFile.replace(".xml", ".yaml")
@@ -605,88 +612,53 @@ class FastSketchCleanup(Extension):
             
 
     def run(self):
-        #print(f"[{threading.current_thread().ident}] ---- RUN function start ----", file=sys.stderr)
-        canRun = self.executionMutex.acquire(False)
-        print(f"[{threading.current_thread().ident}] Trying to acquire the lock, result = {canRun}", file=sys.stderr)
-        if not canRun:
-            self.dialog.close()
+        print(f"################ Fast Sketch Plugin: RUN ################")
+        if (self.currentInference is not None):
+            print(f"Inference is already running!")
             return
-        try:
-            #print(f"[{threading.current_thread().ident}] executions number = {self.executionsAllowedCounter}", file=sys.stderr)
-            if self.executionsAllowedCounter < 1:
-                #print(f"[{threading.current_thread().ident}] executions number = {self.executionsAllowedCounter} => returning early, releasing the mutex", file=sys.stderr)
-                
-                return
-            self.executionsAllowedCounter -= 1
-            #print(f"[{threading.current_thread().ident}] => executions number = {self.executionsAllowedCounter}", file=sys.stderr)
-            invert = self.invert
-            
-            (data, width, height) = self.convertKritaImageToNumpy()
+
+        compiled_model = self.getModel()
+        
+        compiledModelInputShape = compiled_model.input().get_shape()
+        #print(f"model input shape = {compiledModelInputShape}")
+
+        #if compiledModelInputShape[2] != data.shape[2] or compiledModelInputShape[3] != data.shape[3]:
+        #    QMessageBox.critical(self.dialog, "The input shape doesn't match the expected input shape", f"The input shape: {data.shape} doesn't match the expected input shape: {compiledModelInputShape}.")
+        #    print(f"[{threading.current_thread().ident}] The input shape doesn't match, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
+        #    
+        #    return
+        #print(ov.__version__)
+        #print(type(model))
+        
+        
+        partSize = compiledModelInputShape[2]
+        assert partSize == compiledModelInputShape[3], "Part size must be equal in both dimensions"
+
+        
+        (data, width, height) = self.convertKritaImageToNumpy()
+
+        self.currentInference = InferenceRunner(self)
+        
+        self.currentInference.startInference(compiled_model, data, partSize, margin=self.margin, divisableBy=self.divisableBy)
+        #outputData = interference(compiled_model, data, partSize, margin=self.margin, divisableBy=self.divisableBy)
+        
+        
+        #print(f"data was: {data.shape}, output is: {outputData.shape}, sums: {np.sum(data)}, {np.sum(outputData)}")
 
 
-            print(f"is file? {isfile(self.modelFilename)}")
-
-
-            model = None
-            compiled_model = None
-
-            ie = ov.Core()
-
-
-            #print(torch.load(modelFile))
-            try:
-                #model = torch.load(modelFile, map_location=torch.device(device))
-                print(f"model file = {self.modelFilename}")
-                model = ie.read_model(model=self.modelFilename)
-                if model is None:
-                    QMessageBox.critical(self.dialog, "The model file cannot be read", f"The model file cannot be read: {self.modelFilename}.")
-                    #print(f"[{threading.current_thread().ident}] Model file cannot be read, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
-                    
-                    return
-                config = {hints.performance_mode: hints.PerformanceMode.LATENCY}
-                compiled_model = ie.compile_model(model=model, device_name=self.device)
-            except Exception as e:
-                print(e)
-                print("there was an exception")
-            finally:
-                pass
-                #print("should've worked")
-                #print(f"model input shape = {compiled_model.input().get_shape()}", file=sys.stderr)
-
-            if (compiled_model is None):
-                print("The model cannot be compiled.", file=sys.stderr)
-                #print(f"[{threading.current_thread().ident}] Model file cannot be compiled, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
-                QMessageBox.critical(self.dialog, "The model cannot be compiled", f"The model cannot be compiled to specified device: {self.device}.")
-                
-                return
-
-            
+        #self.convertOutputToKritaLayer(outputData, width, height, self.invert)
 
 
 
 
-            
-            compiledModelInputShape = compiled_model.input().get_shape()
-            print(f"model input shape = {compiledModelInputShape}")
+        #print("~~~~~~~~~~~~ THE END ~~~~~~~~~~~~~~~~")
+    #finally:
+    #    self.dialog.close()
+    #    self.executionMutex.release()
 
-            #if compiledModelInputShape[2] != data.shape[2] or compiledModelInputShape[3] != data.shape[3]:
-            #    QMessageBox.critical(self.dialog, "The input shape doesn't match the expected input shape", f"The input shape: {data.shape} doesn't match the expected input shape: {compiledModelInputShape}.")
-            #    print(f"[{threading.current_thread().ident}] The input shape doesn't match, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
-            #    
-            #    return
-            print(ov.__version__)
-            print(type(model))
-            
-            
-            partSize = compiledModelInputShape[2]
-            assert partSize == compiledModelInputShape[3], "Part size must be equal in both dimensions"
-            outputData = interference(compiled_model, data, partSize, margin=self.margin, divisableBy=self.divisableBy)
-            print(f"data was: {data.shape}, output is: {outputData.shape}, sums: {np.sum(data)}, {np.sum(outputData)}")
+    def finishInference(self, outputData, width, height):
+        print(f"################ Fast Sketch Plugin: FINISH ################")
+        self.convertOutputToKritaLayer(outputData, width, height, self.invert)
+        self.currentInference = None
+        self.dialog.close()
 
-
-            self.convertOutputToKritaLayer(outputData, width, height, self.invert)
-
-            print("~~~~~~~~~~~~ THE END ~~~~~~~~~~~~~~~~")
-        finally:
-            self.dialog.close()
-            self.executionMutex.release()

@@ -67,6 +67,8 @@ def interference(model, data, partSize, margin, divisableBy):
 
     startWMargin = 0
 
+    partsList = []
+
     while True: # x/width
 
         startHMargin = 0
@@ -90,31 +92,40 @@ def interference(model, data, partSize, margin, divisableBy):
             
             
             print(f"Part is = [{startWMargin}:{endWMargin}, {startHMargin}:{endHMargin}]")
-            part = padded[:, :, startWMargin:endWMargin, startHMargin:endHMargin]
-            print(f"part shape = {part.shape}")
 
 
-            print(f"Output data info is = [{(startWData - margin)}:{(endWData - margin)}, {(startHData - margin)}:{(endHData - margin)}]")
+            ####################
+            partsList.append(((startWMargin, endWMargin, startHMargin, endHMargin), 
+                (margin,(partSize - margin), margin,(partSize - margin)), 
+                ((startWData-margin),(endWData-margin), (startHData-margin),(endHData-margin))))
+
+
+
+            #part = padded[:, :, startWMargin:endWMargin, startHMargin:endHMargin]
+            #print(f"part shape = {part.shape}")
+
+
+            #print(f"Output data info is = [{(startWData - margin)}:{(endWData - margin)}, {(startHData - margin)}:{(endHData - margin)}]")
 
             
             
             #result = model(part)[0]
-            result = interferenceInDifferentThread(model, part)
+            #result = interferenceInDifferentThread(model, part)
 
 
 
-            print(f"Result shape is {result.shape}")
+            #print(f"Result shape is {result.shape}")
 
-            result2 = result[:, :, margin:(partSize - margin), margin:(partSize - margin)]
-            print(f"Result2 shape = {result2.shape}, info was: {margin}:{(partSize - margin)}, {margin}:{(partSize - margin)}")
-            outputDataSubarray = outputDataPadded[:, :, (startWData - margin):(endWData - margin), (startHData - margin):(endHData - margin)]
-            print(f"output data subarray shape = {outputDataSubarray.shape}, info was: ^")
+            #result2 = result[:, :, margin:(partSize - margin), margin:(partSize - margin)]
+            #print(f"Result2 shape = {result2.shape}, info was: {margin}:{(partSize - margin)}, {margin}:{(partSize - margin)}")
+            #outputDataSubarray = outputDataPadded[:, :, (startWData - margin):(endWData - margin), (startHData - margin):(endHData - margin)]
+            #print(f"output data subarray shape = {outputDataSubarray.shape}, info was: ^")
 
             # NOTE: the output Data might need padding too?
-            outputDataPadded[:, :, (startWData-margin):(endWData-margin), (startHData-margin):(endHData-margin)] = result[:, :, margin:(partSize - margin), margin:(partSize - margin)]
+            #outputDataPadded[:, :, (startWData-margin):(endWData-margin), (startHData-margin):(endHData-margin)] = result[:, :, margin:(partSize - margin), margin:(partSize - margin)]
             
             
-            print(f"Finished processing one part.")
+            #print(f"Finished processing one part.")
 
             if endHMargin >= height + 2*margin:
                 break
@@ -126,6 +137,34 @@ def interference(model, data, partSize, margin, divisableBy):
         
         startWMargin += trueDataPartSize
     
+    for partInfo in partsList:
+        part = padded[:, :, partInfo[0][0]:partInfo[0][1], partInfo[0][2]:partInfo[0][3]]
+        
+        #print(f"part shape = {part.shape}")
+
+
+        #print(f"Output data info is = [{(startWData - margin)}:{(endWData - margin)}, {(startHData - margin)}:{(endHData - margin)}]")
+
+        
+        
+        #result = model(part)[0]
+        result = interferenceInDifferentThread(model, part)
+
+
+
+        #print(f"Result shape is {result.shape}")
+
+        #result2 = result[:, :, margin:(partSize - margin), margin:(partSize - margin)]
+        #print(f"Result2 shape = {result2.shape}, info was: {margin}:{(partSize - margin)}, {margin}:{(partSize - margin)}")
+        #outputDataSubarray = outputDataPadded[:, :, (startWData - margin):(endWData - margin), (startHData - margin):(endHData - margin)]
+        #print(f"output data subarray shape = {outputDataSubarray.shape}, info was: ^")
+
+        # NOTE: the output Data might need padding too?
+        outputDataPadded[:, :, partInfo[2][0]:partInfo[2][1], partInfo[2][2]:partInfo[2][3]] = result[:, :, partInfo[1][0]:partInfo[1][1], partInfo[1][2]:partInfo[1][3]]
+
+
+
+
     # shed the additional padding
     outputData = outputDataPadded[:, :, 0:width, 0:height]
 
