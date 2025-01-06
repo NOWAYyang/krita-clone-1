@@ -30,6 +30,7 @@ class InferenceRunner:
 
 		print(f"################ Inference Runner: START INFERENCE ################")
 		
+
 		# we assume static model, therefore no smaller parts!
 		assert partSize%divisableBy == 0, "Max size of the part must be divisable by the margin"
 		
@@ -194,10 +195,10 @@ class InferenceRunner:
 
 		print(f"Finished starting all inferences.")
 
-		self.timer = QTimer()
-		self.timer.timeout.connect(self.waitForQueue)
-		self.timer.setSingleShot(True)
-		msecs = 1000
+		#self.timer = QTimer()
+		#self.timer.timeout.connect(self.waitForQueue)
+		#self.timer.setSingleShot(True)
+		#msecs = 1000
 		#self.timer.start(msecs)
 
 		#return outputData

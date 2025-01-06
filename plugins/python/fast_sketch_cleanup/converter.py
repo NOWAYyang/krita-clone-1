@@ -15,6 +15,11 @@ from PyQt5.QtCore import QBuffer, QByteArray
 from PIL import Image
 import sys
 
+from numpy.core.umath import ndarray
+
+def invert(data: ndarray) -> ndarray:
+    return 1.0 - data
+    
 
 def byteArrayToString(data, maxBytes = 20):
     response = ""
@@ -32,7 +37,7 @@ def numpyArrayShortened(data: np.ndarray, maxBytes = 20):
     return response
 
 
-def convertImageToNumpy(data, width, height, strides, invert):
+def convertImageToNumpy(data, width, height, strides):
 
     print(f"data really is: {data} {width} {height}")
     #numpyarray = np.ndarray((width, height, 1), buffer=data, dtype=np.uint8)
@@ -70,9 +75,7 @@ def convertImageToNumpy(data, width, height, strides, invert):
 
     print(data.shape)
     
-    print(f"###### INVERTING: {invert}", file=sys.stderr)
-    if invert:
-        data = 1.0 - data
+    #print(f"###### INVERTING: {invert}", file=sys.stderr)
 
     print(f"sum of last numpy input: {np.sum(data)}")
     
@@ -88,7 +91,7 @@ def saveAsImage(data, filename):
     im = Image.fromarray(data)
     im.save(filename)
 
-def convertOutputToRGBANumpy(output, invert):
+def convertOutputToRGBANumpy(output):
     
 
     sumAll = np.sum(output)
@@ -96,9 +99,9 @@ def convertOutputToRGBANumpy(output, invert):
 
     outputData = output
     
-    print(f"###### INVERTING: {invert}", file=sys.stderr)
-    if invert:
-        outputData = 1 - outputData
+    #print(f"###### INVERTING: {invert}", file=sys.stderr)
+    #if invert:
+    #    outputData = 1 - outputData
     
 
     print(f"raw data = {numpyArrayShortened(output, 30)}")
@@ -152,8 +155,8 @@ def convertOutputRGBAToLayerData(outputRGBA):
     return outputRGBA.tobytes()
 
 
-def convertOutputToLayerData(output, invert):
-    return convertOutputRGBAToLayerData(convertOutputToRGBANumpy(output, invert))
+def convertOutputToLayerData(output):
+    return convertOutputRGBAToLayerData(convertOutputToRGBANumpy(output))
 
     
     
