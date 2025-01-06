@@ -11,7 +11,8 @@
 from numpy.core.umath import ndarray
 from krita import Extension
 
-from PyQt5.QtWidgets import QDialog, QHBoxLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox
+from PyQt5.QtWidgets import QDialog, QHBoxLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit
+from PyQt5.QtWidgets import QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox, QProgressBar
 from PyQt5.QtGui import QImage, QPixmap
 from PyQt5.QtCore import QBuffer, QByteArray, Qt, pyqtSignal, QCoreApplication
 
@@ -350,6 +351,10 @@ class FastSketchCleanup(Extension):
         mainLayout.addWidget(infoLabel)
 
 
+        self.progressBar = QProgressBar()
+        self.progressBar.setVisible(False)
+        mainLayout.addWidget(self.progressBar)
+
         mainLayout.addWidget(self.executeButton)
 
         dialog.setLayout(mainLayout)
@@ -649,9 +654,15 @@ class FastSketchCleanup(Extension):
         
     signalToRun = pyqtSignal()
         
+
+
+
+
     
     def updateGuiAndRun(self):
         print(f"updateGuiAndRun ???")
+        self.progressBar.setVisible(True)
+        
         b : QPushButton = self.executeButton
         b.setText("RUNNING...")
         b.setDisabled(True)
@@ -776,6 +787,12 @@ class FastSketchCleanup(Extension):
     #finally:
     #    self.dialog.close()
     #    self.executionMutex.release()
+
+    def stepInInference(self, currentStep, allSteps):
+        self.progressBar.setMaximum(allSteps)
+        self.progressBar.setValue(currentStep)
+        QCoreApplication.processEvents()
+
 
     def finishInference(self, outputData, width, height):
         print(f"################ Fast Sketch Plugin: FINISH ################")

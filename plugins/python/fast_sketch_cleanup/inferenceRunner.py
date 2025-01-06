@@ -132,7 +132,8 @@ class InferenceRunner:
 			startWMargin += trueDataPartSize
 		
 
-		self.inferenceRequestsNumber = len(partsList)
+		self.inferenceRequestsLeft = len(partsList)
+		self.inferenceRequestsAllCount = len(partsList)
 
 		self.width = width
 		self.height = height
@@ -215,7 +216,7 @@ class InferenceRunner:
 		# gather all the info together
 		# call the owner to remove the manager and finish the job
 		userdata = None
-		print(f"Callback! {self.inferenceRequestsNumber} {request}")
+		print(f"Callback! {self.inferenceRequestsLeft} {request}")
 		#print(f"Callback: Types: {type(self)} {type(i_request)} {type(request)}")
 		#print(f"Tuple = {request[1]}")
 		
@@ -228,8 +229,9 @@ class InferenceRunner:
 		self.outputDataPadded[:, :, partInfo[2][0]:partInfo[2][1], partInfo[2][2]:partInfo[2][3]] = result[:, :, partInfo[1][0]:partInfo[1][1], partInfo[1][2]:partInfo[1][3]]
 
 
-		self.inferenceRequestsNumber -= 1
-		if self.inferenceRequestsNumber > 0:
+		self.inferenceRequestsLeft -= 1
+		if self.inferenceRequestsLeft > 0:
+			self.owner.stepInInference(self.inferenceRequestsAllCount - self.inferenceRequestsLeft, self.inferenceRequestsAllCount)
 			return
 
 		outputData = self.outputDataPadded[:, :, 0:self.width, 0:self.height]
