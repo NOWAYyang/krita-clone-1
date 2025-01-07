@@ -239,7 +239,11 @@ class FastSketchCleanup(Extension):
         self.updatePreviewButton = QPushButton("Update Preview")
         self.updatePreviewButton.clicked.connect(self.updatePreviewButtonClicked)
 
-        mainLayout.addWidget(self.updatePreviewButton)
+        self.previewProgressBar = QProgressBar()
+        self.previewProgressBar.setMaximum(0)
+        self.previewProgressBar.setVisible(False)
+        
+
         
 
         examplePicturesLayout = QHBoxLayout()
@@ -280,8 +284,14 @@ class FastSketchCleanup(Extension):
         examplePicturesLayout.addWidget(self.afterPluginPictureLabel)
         examplePicturesLayout.addWidget(self.postprocessedPictureLabel)
 
+
+
         
         mainLayout.addLayout(examplePicturesLayout)
+
+
+        mainLayout.addWidget(self.updatePreviewButton)
+        mainLayout.addWidget(self.previewProgressBar)
 
         sampleImage = self.getImageSample(self.imageSampleSize)
         samplePixmap = QPixmap(sampleImage)
@@ -348,6 +358,7 @@ class FastSketchCleanup(Extension):
 
 
         infoLabel = QLabel("(The dialog will close after converting the image)")
+        infoLabel.setAlignment(Qt.AlignCenter)
         mainLayout.addWidget(infoLabel)
 
 
@@ -499,6 +510,10 @@ class FastSketchCleanup(Extension):
     
 
     def updatePreviewButtonClicked(self) -> None:
+        self.updatePreviewButton.setVisible(False)
+        self.previewProgressBar.setVisible(True)
+        QCoreApplication.processEvents()
+
         sample : QImage = self.getImageSample(self.imageSampleSize)
         self.beforePictureLabel.setPixmap(QPixmap(sample))
         
@@ -551,8 +566,15 @@ class FastSketchCleanup(Extension):
 
             print(f"The preview image = {preview.width} {preview.height()}", file=sys.stderr)
             self.postprocessedPictureLabel.setPixmap(QPixmap(preview))
+            
+            
         except Exception as e:
             print(f"Exception {e}")
+        
+        self.previewProgressBar.setVisible(False)
+        self.updatePreviewButton.setVisible(True)
+        
+
 
 
 
@@ -661,12 +683,13 @@ class FastSketchCleanup(Extension):
     
     def updateGuiAndRun(self):
         print(f"updateGuiAndRun ???")
+        self.executeButton.setVisible(False)
         self.progressBar.setVisible(True)
         
-        b : QPushButton = self.executeButton
-        b.setText("RUNNING...")
-        b.setDisabled(True)
-
+        #b : QPushButton = self.executeButton
+        #b.setText("RUNNING...")
+        #b.setDisabled(True)
+        
         QCoreApplication.processEvents()
         self.run()
         
