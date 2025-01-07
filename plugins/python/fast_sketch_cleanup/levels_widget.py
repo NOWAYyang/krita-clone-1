@@ -13,7 +13,7 @@
 
 
 from PyQt5.QtCore import QPointF, QRectF, pyqtSignal
-from PyQt5.QtGui import QColor, QPainter, QPainterPath, QPolygonF
+from PyQt5.QtGui import QBrush, QColor, QGradient, QLinearGradient, QPainter, QPainterPath, QPen, QPolygonF
 from PyQt5.QtWidgets import QAbstractSlider, qApp
 from numpy import sqrt
 
@@ -34,7 +34,8 @@ class LevelsWidget(QAbstractSlider):
 	triangleWidth = 10
 	triangleHeight = 15
 	sliderHeight = 20
-	triangleLowerBoundMargin = 2
+	#triangleLowerBoundMargin = 2
+	verticalMargins = 5
 	
 	# other constants:
 	closeToHandleMargin = 20
@@ -54,11 +55,14 @@ class LevelsWidget(QAbstractSlider):
 
 	def __init__(self, parent = None):
 		super().__init__(parent)
-		self.setMinimumHeight(30)
+		height = self.sliderHeight + self.triangleHeight + 2*self.verticalMargins
+		self.setMinimumHeight(height)
 
-	def paintTriangle(self, painter, location: QPointF, width: float, height: float, color):
+	def paintTriangle(self, painter: QPainter, location: QPointF, width: float, height: float, lineColor, fillColor):
 		triangle = QPainterPath()
 		polygon = QPolygonF()
+		location = location + QPointF(0, height)
+
 		polygon.append(QPointF(location.x() - width/2, location.y()))
 		polygon.append(QPointF(location.x(), location.y() - height))
 		polygon.append(QPointF(location.x() + width/2, location.y()))
@@ -67,48 +71,104 @@ class LevelsWidget(QAbstractSlider):
 		
 		
 		triangle.addPolygon(polygon)
-		painter.fillPath(triangle, color)
+		painter.fillPath(triangle, fillColor)
+		painter.strokePath(triangle, lineColor)
+		#painter.setPen(lineColor)
+		#painter.drawPath(triangle, lineColor)
+		#painter.drawPath()
 
 
 	def paintEvent(self, paintEvent):
 		
 		super().paintEvent(paintEvent)
 		painter = QPainter(self)
+		painter.save()
+
+		try:
+			painter.setRenderHint(QPainter.Antialiasing)
+
+			roundingMargin = 3
+
+			fullRect = self.rect()
+
+			path = QPainterPath()
+
+			
+			sliderWidth = fullRect.width() - 2*self.triangleWidth
+			#middleVertical = (fullRect.bottom() + fullRect.top())/2
+			middleVertical = (fullRect.top() - self.triangleHeight + fullRect.bottom())/2
+			middleHorizontal = (fullRect.right() - fullRect.left())/2
+			sliderRect = QRectF(middleHorizontal - sliderWidth/2, middleVertical - self.sliderHeight/2, sliderWidth, self.sliderHeight)
+			path.addRoundedRect(sliderRect, roundingMargin, roundingMargin)
 
 
-		painter.setRenderHint(QPainter.Antialiasing)
+			painter.fillPath(path, qApp.palette().base())
 
-		fullRect = self.rect()
+			#gradient = QLinearGradient(QPointF(0, 0), QPointF(sliderWidth, 0))
+			#gradient = QLinearGradient(QPointF(0, 0), QPointF(0, sliderWidth))
+			print(f"Slider width is = {sliderWidth}")
+			gradient = QLinearGradient(QPointF(0, 0), QPointF(sliderWidth, 0))
+			
+			
+			#gradient.setColorAt(0.0, QColor(0, 0, 0))
+			#gradient.setColorAt(1.0, QColor(1, 1, 1))
+			
+			gradientBrush = QBrush(gradient)
 
-		path = QPainterPath()
+			upperGradientRect = sliderRect.adjusted(0, 0, 0, -roundingMargin) 
+			lowerGradientRect = sliderRect.adjusted(0, self.sliderHeight/2, 0, 0)
 
-		
-		sliderWidth = fullRect.width() - 2*self.triangleWidth
-		middleVertical = (fullRect.bottom() + fullRect.top())/2
-		middleHorizontal = (fullRect.right() - fullRect.left())/2
-		sliderRect = QRectF(middleHorizontal - sliderWidth/2, middleVertical - self.sliderHeight/2, sliderWidth, self.sliderHeight)
-		path.addRoundedRect(sliderRect, 3, 3)
+			print(f"Upper rectangle: {upperGradientRect}, lower rectangle: {lowerGradientRect}, original: {sliderRect}")
+			
+			path.clear()
+			path.addRoundedRect(upperGradientRect, roundingMargin, roundingMargin)
+			painter.fillPath(path, gradientBrush)
 
 
 
-		painter.fillPath(path, qApp.palette().base())
 
-		# TODO: make universal?
-		lowerValueSliderRatio = self.lowerValue
-		upperValueSliderRatio = self.upperValue
+			# TODO: make universal?
+			lowerValueSliderRatio = self.lowerValue
+			upperValueSliderRatio = self.upperValue
 
-		
-		
-		self.lowerValueHandleLocation = QPointF(middleHorizontal - sliderWidth/2 + sliderWidth*lowerValueSliderRatio, middleVertical + self.sliderHeight/2 + self.triangleLowerBoundMargin)
-		self.upperValueHandleLocation = QPointF(middleHorizontal - sliderWidth/2 + sliderWidth*upperValueSliderRatio, middleVertical + self.sliderHeight/2 + self.triangleLowerBoundMargin)
-		
-		#qApp.palette().brightText()
-		self.paintTriangle(painter, self.lowerValueHandleLocation, self.triangleWidth, self.triangleHeight, qApp.palette().text())
-		self.paintTriangle(painter, self.upperValueHandleLocation, self.triangleWidth, self.triangleHeight, qApp.palette().text())
+			
+			
+			self.lowerValueHandleLocation = QPointF(middleHorizontal - sliderWidth/2 + sliderWidth*lowerValueSliderRatio, middleVertical + self.sliderHeight/2)
+			self.upperValueHandleLocation = QPointF(middleHorizontal - sliderWidth/2 + sliderWidth*upperValueSliderRatio, middleVertical + self.sliderHeight/2)
+			
 
-		self.lowerRangeEndX = middleHorizontal - sliderWidth/2
-		self.upperRangeEndX = middleHorizontal + sliderWidth/2
-		
+
+			path.clear()
+			gradient = QLinearGradient(QPointF(self.lowerValueHandleLocation.x(), 0), QPointF(self.upperValueHandleLocation.x(), 0))
+			if self.lowerValueHandleLocation.x() == self.upperValueHandleLocation.x():
+				gradient = QLinearGradient(QPointF(self.lowerValueHandleLocation.x(), 0), QPointF(self.upperValueHandleLocation.x() + 0.5, 0))
+			path.addRoundedRect(lowerGradientRect, roundingMargin, roundingMargin)
+			gradientBrush = QBrush(gradient)
+			painter.fillPath(path, gradientBrush)
+
+			path.clear()
+			path.addRoundedRect(sliderRect, roundingMargin, roundingMargin)
+			pen = QPen(qApp.palette().base(), 1)
+			painter.strokePath(path, pen)
+
+
+
+			#qApp.palette().brightText()
+
+			self.paintTriangle(painter, self.lowerValueHandleLocation, self.triangleWidth, self.triangleHeight, qApp.palette().base().color(), qApp.palette().text())
+			self.paintTriangle(painter, self.upperValueHandleLocation, self.triangleWidth, self.triangleHeight, qApp.palette().base().color(), qApp.palette().text())
+
+			self.lowerRangeEndX = middleHorizontal - sliderWidth/2
+			self.upperRangeEndX = middleHorizontal + sliderWidth/2
+
+
+
+
+		except Exception as e:
+			print(f"Exception: {e}")
+
+		painter.restore()
+			
 		
 
 	def grabClosestHandle(self, mouseLocation:QPointF):
