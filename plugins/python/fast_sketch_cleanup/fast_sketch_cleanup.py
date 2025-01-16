@@ -8,11 +8,10 @@
 '''
 
 
-from numpy.core.umath import ndarray
 from krita import Extension
 
-from PyQt5.QtWidgets import QDialog, QHBoxLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit
-from PyQt5.QtWidgets import QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox, QProgressBar
+from PyQt5.QtWidgets import QDialog, QHBoxLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QWidget
+from PyQt5.QtWidgets import QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox, QProgressBar, QDoubleSpinBox
 from PyQt5.QtGui import QImage, QPixmap
 from PyQt5.QtCore import QBuffer, QByteArray, Qt, pyqtSignal, QCoreApplication
 
@@ -33,9 +32,6 @@ from os.path import isfile, join
 from os import listdir
 
 
-
-
-
 print (sys.path)
 import sys
 import os
@@ -46,6 +42,11 @@ import converter as conv
 from interference import *
 from inferenceRunner import *
 from levels_widget import *
+
+from preview_image_label import *
+from preview_images_viewer import *
+
+
 
 EXTENSION_ID = 'pykrita_fast_sketch_cleanup'
 MENU_ENTRY = 'Fast Sketch Cleanup'
@@ -72,6 +73,8 @@ class FastSketchCleanup(Extension):
 
     imageSampleSize = 256
 
+    slidersRangeScaler = 1000
+
     executionMutex = threading.Lock()
     executionsAllowedCounter = 1
 
@@ -79,7 +82,7 @@ class FastSketchCleanup(Extension):
 
     currentInference = None
 
-    
+    images = None
     
     _parent : None
     
@@ -251,24 +254,24 @@ class FastSketchCleanup(Extension):
 
 
 
-        self.beforePictureLabel = QLabel()
+        self.beforePictureLabel = PreviewImageLabel()
         imageSamplePreviewLabelSize = 200
         self.beforePictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.beforePictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         
         #self.beforePictureLabel.setScaledContents(True)
 
-        self.preprocessedPictureLabel = QLabel()
+        self.preprocessedPictureLabel = PreviewImageLabel()
         self.preprocessedPictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.preprocessedPictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         
 
 
-        self.afterPluginPictureLabel = QLabel()
+        self.afterPluginPictureLabel = PreviewImageLabel()
         self.afterPluginPictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.afterPluginPictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
 
-        self.postprocessedPictureLabel = QLabel()
+        self.postprocessedPictureLabel = PreviewImageLabel()
         self.postprocessedPictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.postprocessedPictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
 
@@ -298,9 +301,16 @@ class FastSketchCleanup(Extension):
         self.beforePictureLabel.setPixmap(samplePixmap)
 
 
+        self.beforePictureLabel.labelClicked.connect(self.previewImageLabelClicked)
+        self.preprocessedPictureLabel.labelClicked.connect(self.previewImageLabelClicked)
+        self.afterPluginPictureLabel.labelClicked.connect(self.previewImageLabelClicked)
+        self.postprocessedPictureLabel.labelClicked.connect(self.previewImageLabelClicked)
+        
+
+
         #################
         self.preprocessingOptionsGroupBox = QGroupBox("Pre-processing:")
-        preprocessingOptionsLayout = QHBoxLayout()
+        preprocessingOptionsLayout = QVBoxLayout()
         
         self.preprocessingLevels = LevelsWidget()
         self.preprocessingLevels.changedValues.connect(self.updatePreviewButtonClicked)
@@ -319,8 +329,63 @@ class FastSketchCleanup(Extension):
         self.postprocessingLevels = LevelsWidget()
         self.sharpenCheckbox = QCheckBox("Apply Sharpen filter")
         postprocessingOptionsLayout = QVBoxLayout()
+
+        
+        resizeInPreLayout = QHBoxLayout()
+        resizeInPreLayout.addWidget(QLabel("Resize pre:"))
+        self.resizeInPreSlider = QSlider()
+        self.resizeInPreSlider.setOrientation(Qt.Horizontal)
+        rangeScaler = self.slidersRangeScaler
+        self.resizeInPreSlider.setRange(int(0.1*rangeScaler), int(4*rangeScaler)) # range * 1000
+        self.resizeInPreSlider.setTickPosition(QSlider.TicksAbove)
+        self.resizeInPreSlider.setTickInterval(int(rangeScaler/10))
+        self.resizeInPreSlider.setValue(int(1.0*rangeScaler))
+        self.resizeInPreSpinBox = QDoubleSpinBox()
+        self.resizeInPreSpinBox.setRange(0.1, 4)
+        self.resizeInPreSpinBox.setValue(1.0)
+        self.resizeInPreSpinBox.valueChanged.connect(self.resizeInPreSpinBoxValueChanged)
+        self.resizeInPreSlider.valueChanged.connect(self.resizeInPreSliderValueChanged)
+        
+        
+
+        resizeInPreLayout.addWidget(self.resizeInPreSlider)
+        resizeInPreLayout.addWidget(self.resizeInPreSpinBox)
+
+        
+        resizeInPostLayout = QHBoxLayout()
+        resizeInPostLayout.addWidget(QLabel("Resize post:"))
+        self.resizeInPostSlider = QSlider(Qt.Horizontal)
+        self.resizeInPostSlider.setRange(int(1/4*rangeScaler), int(1/0.1*rangeScaler)) # range * 1000
+        self.resizeInPostSlider.setTickPosition(QSlider.TicksAbove)
+        self.resizeInPostSlider.setTickInterval(int(rangeScaler/10))
+        self.resizeInPostSlider.setValue(int(1.0*rangeScaler))
+        self.resizeInPostSlider.setDisabled(True)
+
+        self.resizeInPostSpinBox = QDoubleSpinBox()
+        self.resizeInPostSpinBox.setRange(1/4, 1/0.1)
+        self.resizeInPostSpinBox.setValue(1.0)
+        
+        resizeInPostLayout.addWidget(self.resizeInPostSlider)
+        resizeInPostLayout.addWidget(self.resizeInPostSpinBox)
+        
+        
+        
+        
+        
+        resizeInPostWidget = QWidget()
+        resizeInPostWidget.setLayout(resizeInPostLayout)
+
+        resizeInPreWidget = QWidget()
+        resizeInPreWidget.setLayout(resizeInPreLayout)
+
+        preprocessingOptionsLayout.addWidget(resizeInPreWidget)
+
+
+        postprocessingOptionsLayout.addWidget(resizeInPostWidget)
         postprocessingOptionsLayout.addWidget(self.postprocessingLevels)
         postprocessingOptionsLayout.addWidget(self.sharpenCheckbox)
+
+
         self.sharpenCheckbox.stateChanged.connect(self.updatePreviewButtonClicked)
         self.postprocessingLevels.changedValues.connect(self.updatePreviewButtonClicked)
         
@@ -378,14 +443,22 @@ class FastSketchCleanup(Extension):
         dialog.exec()
 
 
-    def action_triggered(self):
+    def action_triggered(self) -> None:
         
         self.createDialog()
         with self.executionMutex:
             self.executionsAllowedCounter = 1
         #pass  # your active code goes here.
 
-    def invertCheckboxChanged(self, value):
+    def previewImageLabelClicked(self):
+        if (self.images == None):
+            return
+        dialog = PreviewImagesViewer(self.images)
+        dialog.exec()
+
+
+
+    def invertCheckboxChanged(self, value) -> None:
         self.invert = self.invertCheckbox.isChecked()
         Krita.writeSetting(self.settingGroup, self.invertSettingName, "true" if self.invert else "false")
         
@@ -393,7 +466,24 @@ class FastSketchCleanup(Extension):
     #    self.doubleRun = value
     #    Krita.writeSetting(self.settingGroup, self.doubleRunSettingName, "true" if self.doubleRun else "false")
 
-    def chooseModelFileButtonClicked(self, value):
+    def resizeInPreSpinBoxValueChanged(self, value: float) -> None:
+        if (value != self.resizeInPreSlider.value()):
+            self.resizeInPreSlider.setValue(int(value*self.slidersRangeScaler))
+            trueValue = value
+            self.resizeInPostSlider.setValue(int(1/trueValue*self.slidersRangeScaler))
+            self.resizeInPostSpinBox.setValue(1/trueValue)
+            
+            
+    
+    def resizeInPreSliderValueChanged(self, value: int) -> None:
+        if (value != self.resizeInPreSpinBox.value()):
+            trueValue = (float(value)/self.slidersRangeScaler)
+            self.resizeInPreSpinBox.setValue(trueValue)
+            self.resizeInPostSlider.setValue(int(1/trueValue*self.slidersRangeScaler))
+            self.resizeInPostSpinBox.setValue(1/trueValue)
+
+
+    def chooseModelFileButtonClicked(self, value) -> None:
         fileDialog = QFileDialog(caption="Choose model file...", filter="*.xml")
         self.modelFilename = fileDialog.getOpenFileName(caption="Choose model file...", filter="*.xml")[0]
         self.modelFileFilenameTextbox.setText(self.modelFilename)
@@ -432,11 +522,13 @@ class FastSketchCleanup(Extension):
         y = int((docHeight-sampleSize)/2)
         w = int(sampleSize)
         h = int(sampleSize)
+        print(f"~~~~~# numbers = {x} {y} {w} {h}")
 
         sampleImage = currentDoc.projection(x, y, w, h)
+        sampleImage.save("pre-preprocessing_1.png")
         return sampleImage
 
-    def applyLevels(seld, numpyInput: ndarray, lowerValue: float, upperValue: float) ->  ndarray:
+    def applyLevels(seld, numpyInput: np.ndarray, lowerValue: float, upperValue: float) ->  np.ndarray:
         print(f"Applying Levels: {lowerValue}, {upperValue}")
         if lowerValue == 0.0 and upperValue == 1.0:
             return numpyInput
@@ -446,18 +538,58 @@ class FastSketchCleanup(Extension):
 
 
         
-    def applyPreProcessingNumpy(self, numpyInput: ndarray) -> ndarray:
+    def applyPreProcessingNumpy(self, numpyInput: np.ndarray) -> np.ndarray:
         
         print(f"Applying levels in preprocessing")
+        pil1 = conv.convertNumpyToPillow(numpyInput)
+        pil1.save("preprocessing_1.png")
         numpyInput = self.applyLevels(numpyInput, self.preprocessingLevels.lowerValue, self.preprocessingLevels.upperValue)
+        pil2 = conv.convertNumpyToPillow(numpyInput)
+        pil2.save("preprocessing_2.png")
+
+        print(f"Shape of the data is now: {numpyInput.shape}")
+        scale = self.resizeInPreSpinBox.value()
+        if  scale != 1.0:
+            pillowImage = conv.convertNumpyToPillow(numpyInput)
+            pillowWidth = pillowImage.width
+            pillowHeight = pillowImage.height
+            
+            pillowImage = pillowImage.resize(size=(int(pillowWidth*scale), int(pillowHeight*scale)), resample=Image.BICUBIC)
+            numpyInput = conv.convertPillowToNumpy(pillowImage)
+
+            pil3 = conv.convertNumpyToPillow(numpyInput)
+            pil3.save("preprocessing_3.png")
+
+
+            #print(f"Image was loaded as: {pillowImage}")
+
 
         if (self.invert):
             numpyInput = conv.invert(numpyInput)
+            pil4 = conv.convertNumpyToPillow(numpyInput)
+            pil4.save("preprocessing_4.png")
+
+        pil5 = conv.convertNumpyToPillow(numpyInput)
+        pil5.save("preprocessing_5.png")
+
         return numpyInput
+    
 
-    def applyPostProcessingNumpy(self, numpyInput: ndarray) -> ndarray:
+
+    def applyPostProcessingNumpy(self, numpyInput: np.ndarray) -> np.ndarray:
         if (self.invert):
             numpyInput = conv.invert(numpyInput)
+
+        scale = self.resizeInPreSpinBox.value() # the other is just for display, let's say
+        if  scale != 1.0:
+            scale = 1/scale
+            pillowImage = conv.convertNumpyToPillow(numpyInput)
+            
+            pillowWidth = pillowImage.width
+            pillowHeight = pillowImage.height
+            
+            pillowImage = pillowImage.resize(size=(int(pillowWidth*scale), int(pillowHeight*scale)), resample=Image.BICUBIC)
+            numpyInput = conv.convertPillowToNumpy(pillowImage)
 
         if self.sharpenCheckbox.isChecked():
             pass
@@ -468,40 +600,6 @@ class FastSketchCleanup(Extension):
         return numpyInput
 
 
-    def convertNumpyToQImage(self, numpyArray) -> QImage:
-        channels = numpyArray.shape[2]
-        preview = QImage()
-        if channels == 4:
-            preview = QImage(numpyArray.data, numpyArray.shape[0], numpyArray.shape[1], QImage.Format_RGBA8888)
-        elif channels == 1:
-            preview = QImage(numpyArray.data, numpyArray.shape[0], numpyArray.shape[1], QImage.Format_Grayscale8)
-        elif (numpyArray.shape[0] == 1 and numpyArray.shape[1] == 1 and len(numpyArray.shape) == 4):
-            # it means it has four dimentions, (1, 1, x, y)
-            converted = numpyArray.squeeze(0)
-            converted = converted.squeeze(0)
-            converted = np.expand_dims(converted, axis=2)
-            
-            converted = converted*255
-            converted = converted.astype(np.uint8)
-            converted = np.clip(converted, 0, 255)
-            print(f"+++ shape new = {converted.shape}")
-
-            preview = QImage(converted.data, converted.shape[0], converted.shape[1], QImage.Format_Grayscale8)
-
-            #print(f"after that, new is still: {new.shape}")
-            #new = np.expand_dims(new, axis=2)
-            #new[:, :, 1] = new[:, :, 0]
-            #new[:, :, 2] = new[:, :, 0]
-            #new[:, :, 3] = new[:, :, 0]
-
-            #preview = QImage(converted.data, new.shape[0], new.shape[1], QImage.Format_RGB888)
-
-            
-            
-        else:
-            print(f"Number of channels: {channels}, shape = {numpyArray.shape}")
-
-        return preview
 
     def uninvertIfNeeded(self, numpyArray):
         if self.invert:
@@ -509,16 +607,30 @@ class FastSketchCleanup(Extension):
         return numpyArray
     
 
+    
+
     def updatePreviewButtonClicked(self) -> None:
+        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON ~~~~~~~~~~~~~~~~~~~~~")
         self.updatePreviewButton.setVisible(False)
         self.previewProgressBar.setVisible(True)
         QCoreApplication.processEvents()
-
-        sample : QImage = self.getImageSample(self.imageSampleSize)
+        scale = self.resizeInPreSpinBox.value()
+        sample : QImage = self.getImageSample(int(self.imageSampleSize/scale))
         self.beforePictureLabel.setPixmap(QPixmap(sample))
+        self.images = [sample]
+        sample.save("")
+
+        #checkpointNumpy = conv.convertPillowToNumpy(sample)
+        #checkpointPillow = conv.convertNumpyToPillow(checkpointNumpy)
+        #checkpointPillow.save("pre_preprocessing_2.png")
+        
+        
         
         print(f"Sample size before converting: {sample.width()} {sample.height()}")
-        numpyArrayResponse = self.convertQImageToNumpy(sample)
+        numpyArrayResponse = conv.convertQImageToNumpy(sample)
+
+        #checkpoint
+
         numpyArray = numpyArrayResponse[0]
         print(f"Numpy array after everything [updatePreviewButtonClicked]: {numpyArrayResponse[0].shape} {numpyArrayResponse[1]} {numpyArrayResponse[2]}")
         #print(f"Type of numpyArray: {type(numpyArray)}")
@@ -529,10 +641,16 @@ class FastSketchCleanup(Extension):
         self.infer_request_for_preview = model.create_infer_request()
     
         numpyArray = self.applyPreProcessingNumpy(numpyArray)
-        afterPreProcessing = self.convertNumpyToQImage(self.uninvertIfNeeded(numpyArray.copy()))
+        afterPreProcessing = conv.convertNumpyToQImage(self.uninvertIfNeeded(numpyArray.copy()))
+        self.images.append(afterPreProcessing)
         self.preprocessedPictureLabel.setPixmap(QPixmap(afterPreProcessing))
 
+
+        # compiled_model.input().get_shape()
         
+        print(f"Element type = {model.input().get_element_type().to_dtype()}")
+        numpyArray = numpyArray.astype(model.input().get_element_type().to_dtype())
+        numpyArray = conv.clipOrExtendToSize(numpyArray, model.input().get_shape())
 
         input_tensor = ov.Tensor(array=numpyArray)
         self.infer_request_for_preview.set_input_tensor(input_tensor)
@@ -555,17 +673,19 @@ class FastSketchCleanup(Extension):
             outputBuffer = output.data
             print(f"GOT TO THE CALLBACK! (3)", file=sys.stderr)
 
-            afterJustPlugin = self.convertNumpyToQImage(self.uninvertIfNeeded(outputBuffer))
+            afterJustPlugin = conv.convertNumpyToQImage(self.uninvertIfNeeded(outputBuffer))
             self.afterPluginPictureLabel.setPixmap(QPixmap(afterJustPlugin))
+            self.images.append(afterJustPlugin)
 
             outputBuffer = self.applyPostProcessingNumpy(outputBuffer)
             print(f"GOT TO THE CALLBACK! (4)", file=sys.stderr)
             outputBuffer = conv.convertOutputToRGBANumpy(outputBuffer)
             print(f"GOT TO THE CALLBACK! (5)", file=sys.stderr)
-            preview = self.convertNumpyToQImage(outputBuffer)
+            preview = conv.convertNumpyToQImage(outputBuffer)
 
             print(f"The preview image = {preview.width} {preview.height()}", file=sys.stderr)
             self.postprocessedPictureLabel.setPixmap(QPixmap(preview))
+            self.images.append(preview)
             
             
         except Exception as e:
@@ -573,6 +693,8 @@ class FastSketchCleanup(Extension):
         
         self.previewProgressBar.setVisible(False)
         self.updatePreviewButton.setVisible(True)
+
+        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON: END after callback ~~~~~~~~~~~~~~~~~~~~~")
         
 
 
@@ -582,49 +704,20 @@ class FastSketchCleanup(Extension):
 
 
 
-    def _ensureDivisableBy(self, size, disiableBy) -> int:
-        
-        howMany : int = int(size/disiableBy)
-        rest : int = int(size%disiableBy)
-        print(f"#### Sizes: size: {size} howmany: {howMany} rest: {rest}")
-        if rest > 0:
-            howMany += 1
-        print(f"#### End result: {int(howMany*disiableBy)}")
-        return int(howMany*disiableBy)
-        #return int((math.ceil(size - 1)/8)*8)
 
-    def convertQImageToNumpy(self, image):
-        projection = image
-        width = projection.size().width()
-        height = projection.size().height()
-        print(f"projection.size().width(): {projection.size().width()}")
-        print(f"projection.size().height(): {projection.size().height()}")
-        print(f"width = {width}, height = {height}")
-        bitsy1 = projection.bits()
-        bitsy1.setsize(height*width)
-        print(f"first ten bytes in projection: {conv.byteArrayToString(bitsy1, 10)}")
-
-        projection = projection.convertToFormat(QImage.Format_Grayscale8)
-
-        bitsy = projection.bits()
-        bitsy.setsize(height*width)
-        print("First 10 bytes in the source: ")
-
-        response = (conv.convertImageToNumpy(bitsy, width, height, [projection.bytesPerLine(), 1, 1]), width, height)
-        return response
 
     def convertKritaImageToNumpy(self):
         application = Krita.instance()
         currentDoc = application.activeDocument()
         currentDoc.refreshProjection()
 
-        width = self._ensureDivisableBy(currentDoc.width(), self.divisableBy)
-        height = self._ensureDivisableBy(currentDoc.height(), self.divisableBy)
+        width = conv.ensureSizeDivisableBy(currentDoc.width(), self.divisableBy)
+        height = conv.ensureSizeDivisableBy(currentDoc.height(), self.divisableBy)
 
         projection = currentDoc.projection(0, 0, width, height) # that's QImage
         print(currentDoc.name())
 
-        return self.convertQImageToNumpy(projection)
+        return conv.convertQImageToNumpy(projection)
 
         
 
@@ -794,6 +887,8 @@ class FastSketchCleanup(Extension):
         self.currentInference = InferenceRunner(self)
         
         data = self.applyPreProcessingNumpy(data)
+        data = conv.extendToBeDivisable(data, self.divisableBy)
+        
         self.currentInference.startInference(compiled_model, data, partSize, margin=self.margin, divisableBy=self.divisableBy)
         #outputData = interference(compiled_model, data, partSize, margin=self.margin, divisableBy=self.divisableBy)
         
@@ -819,8 +914,11 @@ class FastSketchCleanup(Extension):
 
     def finishInference(self, outputData, width, height):
         print(f"################ Fast Sketch Plugin: FINISH ################")
+        print(f"What is the shape: {outputData.shape}, {width}, {height}")
         outputData = self.applyPostProcessingNumpy(outputData)
-        self.convertOutputToKritaLayer(outputData, width, height)
+        print(f"What is the shape after post-processing: {outputData.shape}, {width}, {height}")
+        self.convertOutputToKritaLayer(outputData, outputData.shape[3], outputData.shape[2])
         self.currentInference = None
         self.dialog.close()
+
 

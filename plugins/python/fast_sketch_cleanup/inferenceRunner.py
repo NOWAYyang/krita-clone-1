@@ -26,13 +26,13 @@ class InferenceRunner:
 
 	
 
-	def startInference(self, model, data, partSize, margin, divisableBy):
+	def startInference(self, model: ov.CompiledModel, data, partSize, margin, divisableBy):
 
 		print(f"################ Inference Runner: START INFERENCE ################")
 		
 
 		# we assume static model, therefore no smaller parts!
-		assert partSize%divisableBy == 0, "Max size of the part must be divisable by the margin"
+		assert partSize%divisableBy == 0, "Max size of the part must be divisable by the divisableBy, but is: {partSize}"
 		
 
 		print(f"Shape of the data = {data}")
@@ -40,8 +40,11 @@ class InferenceRunner:
 		outputData = np.zeros(shape)
 		width = shape[2]
 		height = shape[3]
+		
+		print(f"Element type = {model.input().get_element_type().to_dtype()}")
+		data = data.astype(model.input().get_element_type().to_dtype())
 
-		assert (width % divisableBy == 0 and height % divisableBy == 0), "Size of data must be already divisable by the margin"
+		assert (width % divisableBy == 0 and height % divisableBy == 0), f"Size of data must be already divisable by the divisableBy, but is: {width} {height} (shape: {data.shape})"
 
 		
 		
