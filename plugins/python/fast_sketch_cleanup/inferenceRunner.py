@@ -1,7 +1,7 @@
 '''
     SPDX-FileCopyrightText: 2024 Agata Cacko <cacko.azh@gmail.com>
 
-    This file is part of Fast Sketch Cleanup Plugin
+    This file is part of Fast Sketch Cleanup Plugin  for Krita
 
     SPDX-License-Identifier: GPL-3.0-or-later
 '''
