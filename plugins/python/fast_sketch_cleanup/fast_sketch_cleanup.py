@@ -292,9 +292,30 @@ class FastSketchCleanup(Extension):
         
         mainLayout.addLayout(examplePicturesLayout)
 
+        previewSamplesNumberLayout = QHBoxLayout()
+
+        self.maxSamplesCount = 4
+        self.previewSamplesNumberSlider = QSlider(Qt.Horizontal)
+        self.previewSamplesNumberSlider.setRange(1, self.maxSamplesCount)
+        self.previewSamplesNumberSlider.setMaximumWidth(300)
+
+        self.previewSamplesNumberSpinBox = QSpinBox()
+        self.previewSamplesNumberSpinBox.setRange(1, self.maxSamplesCount)
+
+        previewSamplesNumberLayout.addWidget(QLabel("Number of samples (the higher it is, the bigger the sample image will be)"))
+        previewSamplesNumberLayout.addWidget(self.previewSamplesNumberSlider)
+        previewSamplesNumberLayout.addWidget(self.previewSamplesNumberSpinBox)
+
+        self.previewSamplesNumberSlider.valueChanged.connect(self.previewSamplesSliderChanged)
+        self.previewSamplesNumberSpinBox.valueChanged.connect(self.previewSamplesSpinBoxValueChanged)
+        self.previewSamplesNumberSlider.setTickPosition(QSlider.TicksAbove)
+        
+
 
         mainLayout.addWidget(self.updatePreviewButton)
         mainLayout.addWidget(self.previewProgressBar)
+
+        mainLayout.addLayout(previewSamplesNumberLayout)
 
         sampleImage = self.getImageSample(self.imageSampleSize)
         samplePixmap = QPixmap(sampleImage)
@@ -449,6 +470,19 @@ class FastSketchCleanup(Extension):
         with self.executionMutex:
             self.executionsAllowedCounter = 1
         #pass  # your active code goes here.
+
+    def previewSamplesSliderChanged(self, value):
+        if self.previewSamplesNumberSpinBox.value() != value:
+            self.previewSamplesNumberSpinBox.setValue(value)
+            #self.updatePreviewButtonClicked()
+        
+
+    def previewSamplesSpinBoxValueChanged(self, value):
+        if self.previewSamplesNumberSlider.value() != value:
+            self.previewSamplesNumberSlider.setValue(value)
+            #self.updatePreviewButtonClicked()
+
+
 
     def previewImageLabelClicked(self):
         if (self.images == None):
