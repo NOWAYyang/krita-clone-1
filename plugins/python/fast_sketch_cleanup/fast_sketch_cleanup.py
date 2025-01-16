@@ -182,7 +182,19 @@ class FastSketchCleanup(Extension):
         self.modelCombobox.currentTextChanged.connect(self.modelComboboxTextChanged)
         self.modelCombobox.currentTextChanged.connect(self.updatePreviewButtonClicked)
 
+        self.addModelButton = QPushButton("Import model from file")
+        self.addModelButton.setMaximumWidth(250)
+        self.addModelButton.pressed.connect(self.addModelButtonClicked)
+
+
+        #modelsLayout = QHBoxLayout()
+        #modelsLayout.addWidget(self.modelCombobox)
+        #modelsLayout.addWidget(self.addModelButton)
+
         mainLayout.addWidget(self.modelCombobox)
+        mainLayout.addWidget(self.addModelButton)
+        
+        #mainLayout.addLayout(modelsLayout)
         
         #deviceLabel = QLabel("Device to use:")
         self.device = Krita.readSetting(self.settingGroup, self.deviceSettingName, "CPU")
@@ -489,6 +501,11 @@ class FastSketchCleanup(Extension):
             return
         dialog = PreviewImagesViewer(self.images)
         dialog.exec()
+
+    def addModelButtonClicked(self):
+        #fileDialog = QFileDialog()
+        filenames = QFileDialog.getOpenFileNames(None, "Select model file...", None, "XML model files: (*.xml)")
+        print(f"Filenames = {filenames}")
 
 
 
