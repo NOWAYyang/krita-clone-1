@@ -7,7 +7,6 @@
     SPDX-License-Identifier: GPL-3.0-or-later
 '''
 
-
 from krita import Extension
 
 from PyQt5.QtWidgets import QDialog, QHBoxLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QWidget
@@ -33,7 +32,7 @@ from os.path import isfile, join
 from os import listdir
 
 
-print (sys.path)
+#print (sys.path)
 import sys
 import os
 
@@ -672,6 +671,8 @@ class FastSketchCleanup(Extension):
         
 
     def modelComboboxTextChanged(self, text):
+        print(f"METHOD: modelComboboxTextChanged")
+        print(f"Current combobox text = {text} or {self.modelCombobox.currentText()} and the number of items is {self.modelCombobox.count()}")
         self.modelFilename = join(self.basePath, text)
         Krita.writeSetting(self.settingGroup, self.modelSettingName, self.modelFilename)
         self.readConfigForModel(self.modelFilename)
@@ -704,7 +705,7 @@ class FastSketchCleanup(Extension):
         print(f"~~~~~# numbers = {x} {y} {w} {h}")
 
         sampleImage = currentDoc.projection(x, y, w, h)
-        sampleImage.save("pre-preprocessing_1.png")
+        #sampleImage.save("pre-preprocessing_1.png")
         return sampleImage
 
     def applyLevels(self, numpyInput: np.ndarray, lowerValue: float, upperValue: float) ->  np.ndarray:
@@ -755,11 +756,11 @@ class FastSketchCleanup(Extension):
     def applyPreProcessingNumpy(self, numpyInput: np.ndarray) -> np.ndarray:
         
         print(f"Applying levels in preprocessing")
-        pil1 = conv.convertNumpyToPillow(numpyInput)
-        pil1.save("preprocessing_1.png")
+        #pil1 = conv.convertNumpyToPillow(numpyInput)
+        #pil1.save("preprocessing_1.png")
         numpyInput = self.applyLevels(numpyInput, self.preprocessingLevels.lowerValue, self.preprocessingLevels.upperValue)
-        pil2 = conv.convertNumpyToPillow(numpyInput)
-        pil2.save("preprocessing_2.png")
+        #pil2 = conv.convertNumpyToPillow(numpyInput)
+        #pil2.save("preprocessing_2.png")
 
         print(f"Shape of the data is now: {numpyInput.shape}")
         scale = self.resizeInPreSpinBox.value()
@@ -771,20 +772,22 @@ class FastSketchCleanup(Extension):
             pillowImage = pillowImage.resize(size=(int(pillowWidth*scale), int(pillowHeight*scale)), resample=Image.BICUBIC)
             numpyInput = conv.convertPillowToNumpy(pillowImage)
 
-            pil3 = conv.convertNumpyToPillow(numpyInput)
-            pil3.save("preprocessing_3.png")
+            #pil3 = conv.convertNumpyToPillow(numpyInput)
+            #pil3.save("preprocessing_3.png")
 
 
             #print(f"Image was loaded as: {pillowImage}")
 
+        
 
         if (self.invert):
             numpyInput = conv.invert(numpyInput)
-            pil4 = conv.convertNumpyToPillow(numpyInput)
-            pil4.save("preprocessing_4.png")
+            #pil4 = conv.convertNumpyToPillow(numpyInput)
+            #pil4.save("preprocessing_4.png")
 
-        pil5 = conv.convertNumpyToPillow(numpyInput)
-        pil5.save("preprocessing_5.png")
+            
+        #pil5 = conv.convertNumpyToPillow(numpyInput)
+        #pil5.save("preprocessing_5.png")
 
         return numpyInput
     
@@ -830,6 +833,9 @@ class FastSketchCleanup(Extension):
 
     def updatePreviewButtonClicked(self) -> None:
         print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON ~~~~~~~~~~~~~~~~~~~~~")
+        if (self.modelCombobox.currentText() == ""):
+            return
+
         self.updatePreviewButton.setVisible(False)
         self.previewProgressBar.setVisible(True)
         QCoreApplication.processEvents()
@@ -837,7 +843,7 @@ class FastSketchCleanup(Extension):
         sample : QImage = self.getImageSample(int(self.imageSampleSize/scale))
         self.beforePictureLabel.setPixmap(QPixmap(sample))
         self.images = [sample]
-        sample.save("")
+        #sample.save("")
 
         #checkpointNumpy = conv.convertPillowToNumpy(sample)
         #checkpointPillow = conv.convertNumpyToPillow(checkpointNumpy)

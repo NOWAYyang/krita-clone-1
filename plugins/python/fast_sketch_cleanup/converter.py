@@ -59,7 +59,7 @@ def ensureSizeDivisableBy(size, divisableBy) -> int:
 
 def clipOrExtendToSize(numpyArray: np.ndarray, expectedShape: tuple) -> np.ndarray:
     if not isNormalizedNumpy(numpyArray):
-        assert(False), f"Only use clipOrExtendToSize on normalized arrays, current shape: {numpyArray.shape}, expectedShape was: {expectedShape}"
+        assert(False), f"Only use clipOrExtendToSize on normalized arrays, current shape: {numpyArray.shape}, expectedShape was: {expectedShape}, max = {np.max(numpyArray)}, min = {np.min(numpyArray)}"
         return
     
     if numpyArray.shape != expectedShape:
