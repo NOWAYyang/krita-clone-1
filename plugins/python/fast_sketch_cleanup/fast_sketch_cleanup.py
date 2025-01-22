@@ -467,7 +467,7 @@ class FastSketchCleanup(Extension):
 
 
 
-        self.sharpenCheckbox.stateChanged.connect(self.updatePreviewButtonClicked)
+        #self.sharpenCheckbox.stateChanged.connect(self.updatePreviewButtonClicked)
         self.postprocessingLevels.changedValues.connect(self.updatePreviewButtonClicked)
 
         self.sharpenFactorLayout = QHBoxLayout()
@@ -480,7 +480,9 @@ class FastSketchCleanup(Extension):
         self.sharpenFactorSpinBox.setRange(0.0, self.maxSharpenFactor)
 
         self.sharpenFactorSpinBox.setValue(1.0)
+        self.sharpenFactorSlider.setValue(int(1.0*self.slidersRangeScaler))
         self.sharpenCheckbox.setChecked(False)
+        self.sharpenFactorSlider.setEnabled(False)
 
         self.sharpenFactorSpinBox.valueChanged.connect(self.sharpenFactorSpinBoxValueChanged)
         self.sharpenFactorSlider.valueChanged.connect(self.sharpenFactorSliderValueChanged)
