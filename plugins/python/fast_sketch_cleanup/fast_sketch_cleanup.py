@@ -22,6 +22,7 @@ from os.path import isfile
 import sys
 
 import openvino as ov
+import openvino.runtime.opset13 as ops
 
 import openvino.properties.hint as hints
 from PIL import Image
@@ -360,7 +361,6 @@ class FastSketchCleanup(Extension):
         
         self.postprocessingOptionsGroupBox = QGroupBox("Post-processing:")
         self.postprocessingLevels = LevelsWidget()
-        self.sharpenCheckbox = QCheckBox("Apply Sharpen filter")
         postprocessingOptionsLayout = QVBoxLayout()
 
         
@@ -411,6 +411,15 @@ class FastSketchCleanup(Extension):
         resizeInPreWidget = QWidget()
         resizeInPreWidget.setLayout(resizeInPreLayout)
 
+
+
+        self.sharpenCheckbox = QCheckBox("Apply Sharpen filter")
+        self.sharpenCheckbox.stateChanged.connect(self.sharpenCheckboxStateChanged)
+
+
+
+
+
         preprocessingOptionsLayout.addWidget(resizeInPreWidget)
 
 
@@ -419,11 +428,29 @@ class FastSketchCleanup(Extension):
         postprocessingOptionsLayout.addWidget(self.sharpenCheckbox)
 
 
+
         self.sharpenCheckbox.stateChanged.connect(self.updatePreviewButtonClicked)
         self.postprocessingLevels.changedValues.connect(self.updatePreviewButtonClicked)
-        
+
+        self.sharpenFactorLayout = QHBoxLayout()
+        self.maxSharpenFactor = 2.0
+        self.sharpenFactorSlider = QSlider(Qt.Horizontal)
+        self.sharpenFactorSlider.setRange(0, int(self.slidersRangeScaler*self.maxSharpenFactor))
 
 
+        self.sharpenFactorSpinBox = QDoubleSpinBox()
+        self.sharpenFactorSpinBox.setRange(0.0, self.maxSharpenFactor)
+
+        self.sharpenFactorSpinBox.setValue(1.0)
+        self.sharpenCheckbox.setChecked(False)
+
+        self.sharpenFactorSpinBox.valueChanged.connect(self.sharpenFactorSpinBoxValueChanged)
+        self.sharpenFactorSlider.valueChanged.connect(self.sharpenFactorSliderValueChanged)
+
+        self.sharpenFactorLayout.addWidget(self.sharpenFactorSlider)
+        self.sharpenFactorLayout.addWidget(self.sharpenFactorSpinBox)
+
+        postprocessingOptionsLayout.addLayout(self.sharpenFactorLayout)
         self.postprocessingOptionsGroupBox.setLayout(postprocessingOptionsLayout)
         
         
@@ -494,7 +521,23 @@ class FastSketchCleanup(Extension):
             self.previewSamplesNumberSlider.setValue(value)
             #self.updatePreviewButtonClicked()
 
+    def sharpenCheckboxStateChanged(self, state):
+        if self.sharpenCheckbox.isChecked():
+            #self.sharpenFactorLayout.setEnabled(True)
+            self.sharpenFactorSlider.setEnabled(True)
+            self.sharpenFactorSpinBox.setEnabled(True)
+        else:
+            #self.sharpenFactorLayout.setEnabled(False)
+            self.sharpenFactorSlider.setEnabled(False)
+            self.sharpenFactorSpinBox.setEnabled(False)
 
+    def sharpenFactorSpinBoxValueChanged(self, value):
+        if self.sharpenFactorSlider.value() != value*self.slidersRangeScaler:
+            self.sharpenFactorSlider.setValue(int(value*self.slidersRangeScaler))
+
+    def sharpenFactorSliderValueChanged(self, value):
+        if self.sharpenFactorSpinBox.value()*self.slidersRangeScaler != value:
+            self.sharpenFactorSpinBox.setValue(value/self.slidersRangeScaler)
 
     def previewImageLabelClicked(self):
         if (self.images == None):
@@ -523,7 +566,7 @@ class FastSketchCleanup(Extension):
             trueValue = value
             self.resizeInPostSlider.setValue(int(1/trueValue*self.slidersRangeScaler))
             self.resizeInPostSpinBox.setValue(1/trueValue)
-            
+            #self.updatePreviewButtonClicked()
             
     
     def resizeInPreSliderValueChanged(self, value: int) -> None:
@@ -532,9 +575,12 @@ class FastSketchCleanup(Extension):
             self.resizeInPreSpinBox.setValue(trueValue)
             self.resizeInPostSlider.setValue(int(1/trueValue*self.slidersRangeScaler))
             self.resizeInPostSpinBox.setValue(1/trueValue)
+            #self.updatePreviewButtonClicked()
 
 
     def chooseModelFileButtonClicked(self, value) -> None:
+        return 
+    
         fileDialog = QFileDialog(caption="Choose model file...", filter="*.xml")
         self.modelFilename = fileDialog.getOpenFileName(caption="Choose model file...", filter="*.xml")[0]
         self.modelFileFilenameTextbox.setText(self.modelFilename)
@@ -579,7 +625,7 @@ class FastSketchCleanup(Extension):
         sampleImage.save("pre-preprocessing_1.png")
         return sampleImage
 
-    def applyLevels(seld, numpyInput: np.ndarray, lowerValue: float, upperValue: float) ->  np.ndarray:
+    def applyLevels(self, numpyInput: np.ndarray, lowerValue: float, upperValue: float) ->  np.ndarray:
         print(f"Applying Levels: {lowerValue}, {upperValue}")
         if lowerValue == 0.0 and upperValue == 1.0:
             return numpyInput
@@ -587,7 +633,42 @@ class FastSketchCleanup(Extension):
         #return numpyInput*(upperValue - lowerValue) + lowerValue
         return np.clip((numpyInput - lowerValue)/(upperValue - lowerValue), 0.0, 1.0)
 
+    def applySharpen(self, numpyInput: np.ndarray, factor) -> np.ndarray:
+        try:
+            
+            matrix = [[0.0, -2.0, 0.0], [-2.0, 10.0, -2.0], [0.0, -2.0, 0.0]]
+            identity = [[0.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]]
+            matrixFinal = np.array(matrix)
+            identityFinal = np.array(identity)
+            if (factor < 1.0):
+                matrixFinal = factor*matrixFinal + (1 - factor)*(identityFinal)
+            else:
+                matrixFinal = factor*matrixFinal
+            matrixFinal = matrixFinal.astype(numpyInput.dtype)
+            matrixFinal = matrixFinal.reshape((1, 1, 3, 3))
 
+            data = ops.parameter(numpyInput.shape, ov.Type.f32)
+            filter = ops.parameter(matrixFinal.shape, ov.Type.f32)
+            convolution = ops.convolution(data, filter, [1, 1], [1, 1], [1, 1], [1, 1])
+            
+            result = ops.result(convolution)
+            sharpenModel = ov.Model([result], [data, filter], "Sharpen Filter")
+
+            compiledSharpenModel = ov.compile_model(sharpenModel)
+            resultMatrixDict = compiledSharpenModel([numpyInput, matrixFinal])
+            resultMatrix = resultMatrixDict[0]
+            print(f"@@@@@@@@@@@@@@@@@@ Result matrix = {resultMatrix.shape}")
+            numpyInput = np.clip(resultMatrix, 0.0, 1.0)
+            return numpyInput
+            
+
+            #convolution()
+            
+            #np.convolve2d()
+        except Exception as e:
+            print(f"@@@@@@@@@@@@@@@@@@ Exception during creating sharpen: {e}", file=sys.stderr)
+        
+        return numpyInput
         
     def applyPreProcessingNumpy(self, numpyInput: np.ndarray) -> np.ndarray:
         
@@ -642,11 +723,16 @@ class FastSketchCleanup(Extension):
             pillowImage = pillowImage.resize(size=(int(pillowWidth*scale), int(pillowHeight*scale)), resample=Image.BICUBIC)
             numpyInput = conv.convertPillowToNumpy(pillowImage)
 
-        if self.sharpenCheckbox.isChecked():
-            pass
 
         print(f"Applying levels in postprocessing")
         numpyInput = self.applyLevels(numpyInput, self.postprocessingLevels.lowerValue, self.postprocessingLevels.upperValue)
+
+        
+        if (self.sharpenCheckbox.isChecked()):
+            factor = self.sharpenFactorSpinBox.value()
+            numpyInput = self.applySharpen(numpyInput, factor)
+
+
         
         return numpyInput
 
