@@ -68,6 +68,7 @@ class FastSketchCleanup(Extension):
     doubleRunSettingName = "double_run"
     invertSettingName = "invert"
     deviceSettingName = "device"
+    modelFolderSettingName = "models_folder"
 
     margin = 40
     divisableBy = 16
@@ -118,9 +119,9 @@ class FastSketchCleanup(Extension):
 
 
         print(f"### CWD = {os.getcwd()}")
-        print(f"### file = {os.path.dirname(os.path.realpath(__file__))}")
+        print(f"### file = {self.getDefaultFolderForModels()}")
         
-        self.basePath = os.path.dirname(os.path.realpath(__file__))
+        self.basePath = self.getDefaultFolderForModels()
         
 
         self.executeButton = QPushButton("Run")
@@ -143,8 +144,8 @@ class FastSketchCleanup(Extension):
         
 
 
-        modelFileLabel = QLabel("Choose model file:")
-        mainLayout.addWidget(modelFileLabel)
+        #modelFileLabel = QLabel("Choose model:")
+        #mainLayout.addWidget(modelFileLabel)
 
         #fileButtonLayout = QHBoxLayout()
         
@@ -166,16 +167,6 @@ class FastSketchCleanup(Extension):
         
         self.modelCombobox = QComboBox()
 
-        print(f"### base path = {self.basePath}")
-        for f in sorted(listdir(self.basePath)):
-            print(f"### file to consider: {f}, or {join(self.basePath, f)} ({isfile(join(self.basePath, f))})")
-            if f.endswith(".xml") and isfile(join(self.basePath, f)):
-                self.modelCombobox.addItem(f)
-        
-        lastUsedModel = Krita.readSetting(self.settingGroup, self.modelSettingName, "")
-        lastUsedModelBase = os.path.basename(lastUsedModel)
-        if (isfile(join(self.basePath, lastUsedModel))):
-            self.modelCombobox.setCurrentText(lastUsedModel)
 
         self.modelFilename = join(self.basePath, self.modelCombobox.currentText())
 
@@ -183,17 +174,65 @@ class FastSketchCleanup(Extension):
         self.modelCombobox.currentTextChanged.connect(self.modelComboboxTextChanged)
         self.modelCombobox.currentTextChanged.connect(self.updatePreviewButtonClicked)
 
-        self.addModelButton = QPushButton("Import model from file")
-        self.addModelButton.setMaximumWidth(250)
-        self.addModelButton.pressed.connect(self.addModelButtonClicked)
+        modelFileGroupBox = QGroupBox("Model:")
+        modelFileGroupBoxLayout = QVBoxLayout()
+        modelFileGroupBox.setLayout(modelFileGroupBoxLayout)
+
+        modelFileComboboxLayout = QHBoxLayout()
+        fileComboboxLabel = QLabel("File:")
+        #fileComboboxLabel.setMaximumWidth(80)
+        fileComboboxLabel.setFixedWidth(80)
+        
+        modelFileComboboxLayout.addWidget(fileComboboxLabel)
+        
+        modelFileComboboxLayout.addWidget(self.modelCombobox)
+        modelFileGroupBoxLayout.addLayout(modelFileComboboxLayout)
+
+        
+
+        modelFolderLayout = QHBoxLayout()
+        #modelFolderLayout.addWidget()
+
+
+        self.modelFolderChooserButton = QToolButton()
+        self.modelFolderChooserButton.clicked.connect(self.chooseModelFolderButtonClicked)
+        self.modelFolderChooserButton.setIcon(Krita.icon("folder"))
+
+        self.modelFolderTextbox = QLineEdit()
+        self.modelFolder = Krita.readSetting(self.settingGroup, self.modelFolderSettingName, "")
+        
+        #self.modelFolderTextbox.setMinimumWidth(500)
+        self.modelFolderTextbox.setText(self.modelFilename)
+        self.modelFolderTextbox.setReadOnly(True)
+
+
+        modelFolderLabel = QLabel("From folder:")
+        modelFolderLabel.setFixedWidth(80)
+        modelFolderSetToDefaultButton = QPushButton("Reset to default")
+        modelFolderSetToDefaultButton.clicked.connect(self.folderSetToDefaultButtonClicked)
+        modelFolderLayout.addWidget(modelFolderLabel)
+        modelFolderLayout.addWidget(self.modelFolderTextbox)
+        modelFolderLayout.addWidget(self.modelFolderChooserButton)
+        modelFolderLayout.addWidget(modelFolderSetToDefaultButton)
+
+        modelFileGroupBoxLayout.addLayout(modelFolderLayout)
+
+        mainLayout.addWidget(modelFileGroupBox)
+        #modelFileGroupBoxLayout.addWidget(self.modelCombobox)
+        
+
+
+        #self.addModelButton = QPushButton("Import model from file")
+        #self.addModelButton.setMaximumWidth(250)
+        #self.addModelButton.pressed.connect(self.addModelButtonClicked)
 
 
         #modelsLayout = QHBoxLayout()
         #modelsLayout.addWidget(self.modelCombobox)
         #modelsLayout.addWidget(self.addModelButton)
 
-        mainLayout.addWidget(self.modelCombobox)
-        mainLayout.addWidget(self.addModelButton)
+        #mainLayout.addWidget()
+        #mainLayout.addWidget(self.addModelButton)
         
         #mainLayout.addLayout(modelsLayout)
         
@@ -454,7 +493,6 @@ class FastSketchCleanup(Extension):
         self.postprocessingOptionsGroupBox.setLayout(postprocessingOptionsLayout)
         
         
-        
         mainLayout.addWidget(self.preprocessingOptionsGroupBox)
         mainLayout.addWidget(self.postprocessingOptionsGroupBox)
         
@@ -496,9 +534,15 @@ class FastSketchCleanup(Extension):
         dialog.setLayout(mainLayout)
 
 
+        self.setModelsFolder(self.getDefaultFolderForModels())
+        self.updateModelsCombobox()
+
         self.readConfigForModel(self.modelFilename)
 
+
+
         self.updatePreviewButtonClicked()
+
 
         dialog.exec()
 
@@ -550,11 +594,49 @@ class FastSketchCleanup(Extension):
         filenames = QFileDialog.getOpenFileNames(None, "Select model file...", None, "XML model files: (*.xml)")
         print(f"Filenames = {filenames}")
 
+    def updateModelsCombobox(self) -> None:
+        print(f"METHOD: updateModelsCombobox (based on {self.basePath})")
+        print(f"### base path = {self.basePath}")
+        self.modelCombobox.clear()
+        for f in sorted(listdir(self.basePath)):
+            print(f"### file to consider: {f}, or {join(self.basePath, f)} ({isfile(join(self.basePath, f))})")
+            if f.endswith(".xml") and isfile(join(self.basePath, f)):
+                self.modelCombobox.addItem(f)
+        
+        lastUsedModel = Krita.readSetting(self.settingGroup, self.modelSettingName, "")
+        print(f"LAST USED MODEL: {lastUsedModel} ({join(self.basePath, lastUsedModel)}) ({isfile(join(self.basePath, lastUsedModel))})")
+        #lastUsedModelBase = os.path.basename(lastUsedModel)
+        if (isfile(join(self.basePath, lastUsedModel))):
+            self.modelCombobox.setCurrentText(lastUsedModel)
+        else:
+            self.modelCombobox.setCurrentIndex(0)
 
+
+    def setModelsFolder(self, folderPath) -> None:
+        print(f"METHOD: setModelsFolder")
+        self.modelFolderTextbox.setText(folderPath)
+        self.basePath = folderPath
+        self.updateModelsCombobox()
+
+
+    def chooseModelFolderButtonClicked(self):
+        #filenames = QFileDialog.getOpenFileNames(None, "Select model file...", None, "XML model files: (*.xml)")
+        currentFolder = self.modelFolderTextbox.text()
+        folder = QFileDialog.getExistingDirectory(None, "Open Directory", currentFolder, QFileDialog.ShowDirsOnly | QFileDialog.DontResolveSymlinks)
+        #print(f"Filenames = {filenames}")
+        self.setModelsFolder(folder + "/")
+
+
+    def getDefaultFolderForModels(self) -> str:
+        return os.path.dirname(os.path.realpath(__file__))
+
+    def folderSetToDefaultButtonClicked(self):
+        self.setModelsFolder(self.getDefaultFolderForModels())
 
     def invertCheckboxChanged(self, value) -> None:
         self.invert = self.invertCheckbox.isChecked()
         Krita.writeSetting(self.settingGroup, self.invertSettingName, "true" if self.invert else "false")
+        #self.updatePreviewButtonClicked()
         
     #def doubleRunCheckboxChanged(self, value):
     #    self.doubleRun = value
