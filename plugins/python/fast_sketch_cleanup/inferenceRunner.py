@@ -7,6 +7,7 @@
 '''
 
 
+import time
 import numpy as np
 import sys
 import openvino as ov
@@ -245,5 +246,14 @@ class InferenceRunner:
 		
 		
 
-
+	def cancelAllInference(self):
+		print(f"Cancelling: cancelAllInference")
+		startBefore = time.time()
+		for infer_request in self.infer_queue:
+			infer_request.cancel()
+		print(f"Cancelled all inference requests, hopefully.")
+		start = time.time()
+		self.infer_queue.wait_all()
+		end = time.time()
+		print(f"Time spent after cancellation: {end - start}, and cancellation took: {start - startBefore}")
 

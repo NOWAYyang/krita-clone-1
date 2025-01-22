@@ -543,7 +543,8 @@ class FastSketchCleanup(Extension):
         self.updatePreviewButtonClicked()
 
 
-        dialog.exec()
+        dialog.open()
+        dialog.finished.connect(self.dialogFinished)
 
 
     def action_triggered(self) -> None:
@@ -586,7 +587,7 @@ class FastSketchCleanup(Extension):
         if (self.images == None):
             return
         dialog = PreviewImagesViewer(self.images)
-        dialog.exec()
+        dialog.open()
 
     def addModelButtonClicked(self):
         #fileDialog = QFileDialog()
@@ -1146,4 +1147,10 @@ class FastSketchCleanup(Extension):
         self.currentInference = None
         self.dialog.close()
 
+
+    def dialogFinished(self):
+        print(f"############## CLOSE EVENT ##############")
+        if self.currentInference is not None:
+            self.currentInference.cancelAllInference()
+            self.currentInference = None
 
