@@ -45,6 +45,7 @@ from levels_widget import *
 
 from preview_image_label import *
 from preview_images_viewer import *
+import image_processing as improc
 
 
 
@@ -734,127 +735,13 @@ class FastSketchCleanup(Extension):
         #sampleImage.save("pre-preprocessing_1.png")
         return sampleImage
 
-    def applyLevels(self, numpyInput: np.ndarray, lowerValue: float, upperValue: float) ->  np.ndarray:
-        print(f"Applying Levels: {lowerValue}, {upperValue}")
-        if lowerValue == 0.0 and upperValue == 1.0:
-            return numpyInput
-
-        #return numpyInput*(upperValue - lowerValue) + lowerValue
-        return np.clip((numpyInput - lowerValue)/(upperValue - lowerValue), 0.0, 1.0)
-
-    def applySharpen(self, numpyInput: np.ndarray, factor) -> np.ndarray:
-        try:
-            
-            matrix = [[0.0, -2.0, 0.0], [-2.0, 10.0, -2.0], [0.0, -2.0, 0.0]]
-            identity = [[0.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]]
-            matrixFinal = np.array(matrix)
-            identityFinal = np.array(identity)
-            if (factor < 1.0):
-                matrixFinal = factor*matrixFinal + (1 - factor)*(identityFinal)
-            else:
-                matrixFinal = factor*matrixFinal
-            matrixFinal = matrixFinal.astype(numpyInput.dtype)
-            matrixFinal = matrixFinal.reshape((1, 1, 3, 3))
-
-            data = ops.parameter(numpyInput.shape, ov.Type.f32)
-            filter = ops.parameter(matrixFinal.shape, ov.Type.f32)
-            convolution = ops.convolution(data, filter, [1, 1], [1, 1], [1, 1], [1, 1])
-            
-            result = ops.result(convolution)
-            sharpenModel = ov.Model([result], [data, filter], "Sharpen Filter")
-
-            compiledSharpenModel = ov.compile_model(sharpenModel)
-            resultMatrixDict = compiledSharpenModel([numpyInput, matrixFinal])
-            resultMatrix = resultMatrixDict[0]
-            print(f"@@@@@@@@@@@@@@@@@@ Result matrix = {resultMatrix.shape}")
-            numpyInput = np.clip(resultMatrix, 0.0, 1.0)
-            return numpyInput
-            
-
-            #convolution()
-            
-            #np.convolve2d()
-        except Exception as e:
-            print(f"@@@@@@@@@@@@@@@@@@ Exception during creating sharpen: {e}", file=sys.stderr)
-        
-        return numpyInput
-        
-    def applyPreProcessingNumpy(self, numpyInput: np.ndarray) -> np.ndarray:
-        
-        print(f"Applying levels in preprocessing")
-        #pil1 = conv.convertNumpyToPillow(numpyInput)
-        #pil1.save("preprocessing_1.png")
-        numpyInput = self.applyLevels(numpyInput, self.preprocessingLevels.lowerValue, self.preprocessingLevels.upperValue)
-        #pil2 = conv.convertNumpyToPillow(numpyInput)
-        #pil2.save("preprocessing_2.png")
-
-        print(f"Shape of the data is now: {numpyInput.shape}")
-        scale = self.resizeInPreSpinBox.value()
-        if  scale != 1.0:
-            pillowImage = conv.convertNumpyToPillow(numpyInput)
-            pillowWidth = pillowImage.width
-            pillowHeight = pillowImage.height
-            
-            pillowImage = pillowImage.resize(size=(int(pillowWidth*scale), int(pillowHeight*scale)), resample=Image.BICUBIC)
-            numpyInput = conv.convertPillowToNumpy(pillowImage)
-
-            #pil3 = conv.convertNumpyToPillow(numpyInput)
-            #pil3.save("preprocessing_3.png")
-
-
-            #print(f"Image was loaded as: {pillowImage}")
-
-        
-
-        if (self.invert):
-            numpyInput = conv.invert(numpyInput)
-            #pil4 = conv.convertNumpyToPillow(numpyInput)
-            #pil4.save("preprocessing_4.png")
-
-            
-        #pil5 = conv.convertNumpyToPillow(numpyInput)
-        #pil5.save("preprocessing_5.png")
-
-        return numpyInput
-    
-
-
-    def applyPostProcessingNumpy(self, numpyInput: np.ndarray) -> np.ndarray:
-        if (self.invert):
-            numpyInput = conv.invert(numpyInput)
-
-        scale = self.resizeInPreSpinBox.value() # the other is just for display, let's say
-        if  scale != 1.0:
-            scale = 1/scale
-            pillowImage = conv.convertNumpyToPillow(numpyInput)
-            
-            pillowWidth = pillowImage.width
-            pillowHeight = pillowImage.height
-            
-            pillowImage = pillowImage.resize(size=(int(pillowWidth*scale), int(pillowHeight*scale)), resample=Image.BICUBIC)
-            numpyInput = conv.convertPillowToNumpy(pillowImage)
-
-
-        print(f"Applying levels in postprocessing")
-        numpyInput = self.applyLevels(numpyInput, self.postprocessingLevels.lowerValue, self.postprocessingLevels.upperValue)
-
-        
-        if (self.sharpenCheckbox.isChecked()):
-            factor = self.sharpenFactorSpinBox.value()
-            numpyInput = self.applySharpen(numpyInput, factor)
-
-
-        
-        return numpyInput
-
-
-
-    def uninvertIfNeeded(self, numpyArray):
-        if self.invert:
-            return conv.invert(numpyArray)
-        return numpyArray
-    
-
+    def getPreProcessingInfo(self) -> improc.PreProcessingInfo:
+        preinfo = improc.PreProcessingInfo()
+        preinfo.invert = self.invert
+        preinfo.preprocessingLevelsLowerValue = self.preprocessingLevels.lowerValue
+        preinfo.preprocessingLevelsUpperValue = self.preprocessingLevels.upperValue
+        preinfo.resizeInPreprocessingValue = self.resizeInPreSpinBox.value()
+        return preinfo
     
 
     def updatePreviewButtonClicked(self) -> None:
@@ -892,9 +779,11 @@ class FastSketchCleanup(Extension):
         # get model
         model = self.getModel()
         self.infer_request_for_preview = model.create_infer_request()
-    
-        numpyArray = self.applyPreProcessingNumpy(numpyArray)
-        afterPreProcessing = conv.convertNumpyToQImage(self.uninvertIfNeeded(numpyArray.copy()))
+
+        
+        preinfo = self.getPreProcessingInfo()
+        numpyArray = improc.applyPreProcessingNumpy(numpyArray, preinfo)
+        afterPreProcessing = conv.convertNumpyToQImage(improc.uninvertIfNeeded(self.invert, numpyArray.copy()))
         self.images.append(afterPreProcessing)
         self.imagesInOrder[1] = afterPreProcessing
         print(f"Images count after adding aprep: {len(self.images)}")
@@ -916,6 +805,15 @@ class FastSketchCleanup(Extension):
         self.infer_request_for_preview.start_async()
         print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON (end of the first call) ~~~~~~~~~~~~~~~~~~~~~  {len(self.images)}")
 
+    def getPostProcessingInfo(self) -> improc.PostProcessingInfo:
+        postinfo = improc.PostProcessingInfo()
+        postinfo.invert = self.invert
+        postinfo.isSharpenChecked = self.sharpenCheckbox.isChecked()
+        postinfo.postprocessingLevelsLowerValue = self.postprocessingLevels.lowerValue
+        postinfo.postprocessingLevelsUpperValue = self.postprocessingLevels.upperValue
+        postinfo.sharpenStrength = self.sharpenFactorSpinBox.value()
+        postinfo.resizeInPreprocessingValue = self.resizeInPreSpinBox.value() # note that it says "pre" # TODO: fix that
+        return postinfo
 
     def previewSampleInferRequestCallback(self, infer_request : ov.runtime.InferRequest) -> None:
         print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON CALLBACK ~~~~~~~~~~~~~~~~~~~~~ {len(self.images)}")
@@ -930,13 +828,17 @@ class FastSketchCleanup(Extension):
             outputBuffer = output.data
             print(f"GOT TO THE CALLBACK! (3)", file=sys.stderr)
 
-            afterJustPlugin = conv.convertNumpyToQImage(self.uninvertIfNeeded(outputBuffer))
+
+            afterJustPlugin = conv.convertNumpyToQImage(improc.uninvertIfNeeded(self.invert, outputBuffer))
             self.afterPluginPictureLabel.setPixmap(QPixmap(afterJustPlugin))
             self.images.append(afterJustPlugin)
             self.imagesInOrder[2] = afterJustPlugin
             print(f"Images count after adding ajp: {len(self.images)}")
 
-            outputBuffer = self.applyPostProcessingNumpy(outputBuffer)
+            
+            
+            postinfo = self.getPostProcessingInfo()
+            outputBuffer = improc.applyPostProcessingNumpy(outputBuffer, postinfo)
             print(f"GOT TO THE CALLBACK! (4)", file=sys.stderr)
             outputBuffer = conv.convertOutputToRGBANumpy(outputBuffer)
             print(f"GOT TO THE CALLBACK! (5)", file=sys.stderr)
@@ -1147,7 +1049,8 @@ class FastSketchCleanup(Extension):
 
         self.currentInference = InferenceRunner(self)
         
-        data = self.applyPreProcessingNumpy(data)
+        preinfo = self.getPreProcessingInfo()
+        data = improc.applyPreProcessingNumpy(data, preinfo)
         data = conv.extendToBeDivisable(data, self.divisableBy)
         
         self.currentInference.startInference(compiled_model, data, partSize, margin=self.margin, divisableBy=self.divisableBy)
@@ -1176,7 +1079,8 @@ class FastSketchCleanup(Extension):
     def finishInference(self, outputData, width, height):
         print(f"################ Fast Sketch Plugin: FINISH ################")
         print(f"What is the shape: {outputData.shape}, {width}, {height}")
-        outputData = self.applyPostProcessingNumpy(outputData)
+        postinfo = self.getPostProcessingInfo()
+        outputData = improc.applyPostProcessingNumpy(outputData, postinfo)
         print(f"What is the shape after post-processing: {outputData.shape}, {width}, {height}")
         self.convertOutputToKritaLayer(outputData, outputData.shape[3], outputData.shape[2])
         self.currentInference = None
