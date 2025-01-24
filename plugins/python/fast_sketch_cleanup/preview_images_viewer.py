@@ -10,8 +10,21 @@
 
 from PyQt5.QtWidgets import QDialog, QHBoxLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QWidget
 from PyQt5.QtWidgets import QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox, QProgressBar, QDoubleSpinBox
-from PyQt5.QtGui import QImage, QPixmap
-from PyQt5.QtCore import QBuffer, QByteArray, Qt, pyqtSignal, QCoreApplication
+from PyQt5.QtGui import QImage, QKeyEvent, QPixmap, QCursor
+from PyQt5.QtCore import QBuffer, QByteArray, QObject, Qt, pyqtSignal, QCoreApplication, QEvent
+
+class PreviewImagesViewerEventFilter(QObject):
+
+	keyPressedCaught = pyqtSignal(QEvent)
+
+	def eventFilter(self, object, event):
+		if event.type() == QEvent.KeyPress:
+			if event.key() == Qt.Key_Left or event.key() == Qt.Key_Right:
+				print(f"Event: Key Press: {event.key()}")
+				self.keyPressedCaught.emit(event)
+				return True
+
+		return False
 
 
 class PreviewImagesViewer(QDialog):
@@ -20,6 +33,8 @@ class PreviewImagesViewer(QDialog):
 
 	images = None
 	currentIndex = 0
+
+	eventFilter = None
 
 
 
@@ -59,6 +74,16 @@ class PreviewImagesViewer(QDialog):
 
 		self.titles = ["Original picture", "After pre-processing", "After the plugin", "After post-processing"]
 		self.setPictureIndex(self.currentIndex)
+
+		self.eventFilter = PreviewImagesViewerEventFilter()
+		leftButton.installEventFilter(self.eventFilter)
+		rightButton.installEventFilter(self.eventFilter)
+
+		self.eventFilter.keyPressedCaught.connect(self.keyPressEvent)
+		
+		#mainLayout.installEventFilter(self.eventFilter)
+		#buttonsBelowLayout.installEventFilter(self.eventFilter)
+		
 		
 		
 
@@ -90,15 +115,20 @@ class PreviewImagesViewer(QDialog):
 			return
 		
 		label : QLabel = self.mainPictureLabel
-
+		print(f"Current index: {self.currentIndex}, next = {next}, len: {len(self.images)}")
 		if next:
 			self.currentIndex += 1
+			print(f"Current index (1): {self.currentIndex}")
 			if (self.currentIndex >= len(self.images)):
 				self.currentIndex -= len(self.images)
+				print(f"Current index (2): {self.currentIndex}")
 		else:
 			self.currentIndex -= 1
+
+			print(f"Current index (3): {self.currentIndex}")
 			if (self.currentIndex < 0):
 				self.currentIndex += len(self.images)
+				print(f"Current index (4): {self.currentIndex}")
 
 		self.setPictureIndex(self.currentIndex)
 
@@ -107,3 +137,15 @@ class PreviewImagesViewer(QDialog):
 		self.setPictureIndex(self.currentIndex)
 		return super().resizeEvent(a0)
 	
+
+	def keyPressEvent(self, event) -> None:
+		print(f"Found a key event!")
+		if event.key() == Qt.Key_Left:
+			self.changeThePicture(False)
+			return
+		elif event.key() == Qt.Key_Right:
+			self.changeThePicture(True)
+			return
+		
+		super().keyPressEvent(event)
+

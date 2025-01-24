@@ -84,6 +84,7 @@ class FastSketchCleanup(Extension):
     currentInference = None
 
     images = None
+    imagesInOrder = None
     
     _parent : None
     
@@ -109,6 +110,9 @@ class FastSketchCleanup(Extension):
     def createDialog(self):
         dialog = QDialog()
         self.dialog = dialog
+
+
+        self.imagesInOrder = [None, None, None, None]
         
         # textbox for model file with button to choose the file
         # radiobuttons to whether a new layer or save into a file
@@ -586,10 +590,14 @@ class FastSketchCleanup(Extension):
             self.sharpenFactorSpinBox.setValue(value/self.slidersRangeScaler)
 
     def previewImageLabelClicked(self):
+        print(f"previewImageLabelClicked")
         if (self.images == None):
             return
-        dialog = PreviewImagesViewer(self.images)
-        dialog.open()
+        print(f"Images count: {len(self.images)}")
+        dialog = PreviewImagesViewer(self.imagesInOrder)
+        dialog.exec()
+        print(f"In theory, opened!")
+        
 
     def addModelButtonClicked(self):
         #fileDialog = QFileDialog()
@@ -846,6 +854,8 @@ class FastSketchCleanup(Extension):
         sample : QImage = self.getImageSample(int(self.imageSampleSize/scale))
         self.beforePictureLabel.setPixmap(QPixmap(sample))
         self.images = [sample]
+        self.imagesInOrder[0] = sample
+        print(f"Images count after adding aprep: {len(self.images)}")
         #sample.save("")
 
         #checkpointNumpy = conv.convertPillowToNumpy(sample)
@@ -871,6 +881,8 @@ class FastSketchCleanup(Extension):
         numpyArray = self.applyPreProcessingNumpy(numpyArray)
         afterPreProcessing = conv.convertNumpyToQImage(self.uninvertIfNeeded(numpyArray.copy()))
         self.images.append(afterPreProcessing)
+        self.imagesInOrder[1] = afterPreProcessing
+        print(f"Images count after adding aprep: {len(self.images)}")
         self.preprocessedPictureLabel.setPixmap(QPixmap(afterPreProcessing))
 
 
@@ -887,9 +899,11 @@ class FastSketchCleanup(Extension):
         
         
         self.infer_request_for_preview.start_async()
+        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON (end of the first call) ~~~~~~~~~~~~~~~~~~~~~  {len(self.images)}")
 
 
     def previewSampleInferRequestCallback(self, infer_request : ov.runtime.InferRequest) -> None:
+        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON CALLBACK ~~~~~~~~~~~~~~~~~~~~~ {len(self.images)}")
         try:
             infer_request = self.infer_request_for_preview
             print(f"GOT TO THE CALLBACK!", file=sys.stderr)
@@ -904,6 +918,8 @@ class FastSketchCleanup(Extension):
             afterJustPlugin = conv.convertNumpyToQImage(self.uninvertIfNeeded(outputBuffer))
             self.afterPluginPictureLabel.setPixmap(QPixmap(afterJustPlugin))
             self.images.append(afterJustPlugin)
+            self.imagesInOrder[2] = afterJustPlugin
+            print(f"Images count after adding ajp: {len(self.images)}")
 
             outputBuffer = self.applyPostProcessingNumpy(outputBuffer)
             print(f"GOT TO THE CALLBACK! (4)", file=sys.stderr)
@@ -914,6 +930,8 @@ class FastSketchCleanup(Extension):
             print(f"The preview image = {preview.width} {preview.height()}", file=sys.stderr)
             self.postprocessedPictureLabel.setPixmap(QPixmap(preview))
             self.images.append(preview)
+            self.imagesInOrder[3] = preview
+            print(f"Images count after adding preview: {len(self.images)}")
             
             
         except Exception as e:
@@ -922,7 +940,7 @@ class FastSketchCleanup(Extension):
         self.previewProgressBar.setVisible(False)
         self.updatePreviewButton.setVisible(True)
 
-        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON: END after callback ~~~~~~~~~~~~~~~~~~~~~")
+        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON: END after callback ~~~~~~~~~~~~~~~~~~~~~  {len(self.images)}")
         
 
 
