@@ -10,10 +10,13 @@ def applyLevels(numpyInput: np.ndarray, lowerValue: float, upperValue: float) ->
 	print(f"Applying Levels: {lowerValue}, {upperValue}")
 	if lowerValue == 0.0 and upperValue == 1.0:
 		return numpyInput
-	
-	#return numpyInput*(upperValue - lowerValue) + lowerValue
+	epsilon = 0.000001
+	if (abs(upperValue - lowerValue) < epsilon):
+		numpyType = numpyInput.dtype
+		numpyInput = np.sign(numpyInput - lowerValue).astype(numpyType)
+		numpyInput = (numpyInput + 1.0)/2.0 # can only be 0.0, 0.5, and 1.0
+		return numpyInput
 	return np.clip((numpyInput - lowerValue)/(upperValue - lowerValue), 0.0, 1.0)
-
 
 def applySharpen(numpyInput: np.ndarray, factor) -> np.ndarray:
 	try:
