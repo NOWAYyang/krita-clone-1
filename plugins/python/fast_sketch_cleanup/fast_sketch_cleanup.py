@@ -83,6 +83,8 @@ class FastSketchCleanup(Extension):
     basePath = ""
 
     currentInference = None
+    previewInProgress = False
+    samplesGenerated = 0
 
     images = None
     imagesInOrder = None
@@ -348,20 +350,23 @@ class FastSketchCleanup(Extension):
         self.beforePictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         
         #self.beforePictureLabel.setScaledContents(True)
+        self.beforePictureLabel.setScaledContents(True)
 
         self.preprocessedPictureLabel = PreviewImageLabel()
         self.preprocessedPictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.preprocessedPictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
-        
+        self.preprocessedPictureLabel.setScaledContents(True)
 
 
         self.afterPluginPictureLabel = PreviewImageLabel()
         self.afterPluginPictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.afterPluginPictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
+        self.afterPluginPictureLabel.setScaledContents(True)
 
         self.postprocessedPictureLabel = PreviewImageLabel()
         self.postprocessedPictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.postprocessedPictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
+        self.postprocessedPictureLabel.setScaledContents(True)
 
         
         
@@ -744,7 +749,21 @@ class FastSketchCleanup(Extension):
         return preinfo
     
 
+    def getPostProcessingInfo(self) -> improc.PostProcessingInfo:
+        postinfo = improc.PostProcessingInfo()
+        postinfo.invert = self.invert
+        postinfo.isSharpenChecked = self.sharpenCheckbox.isChecked()
+        postinfo.postprocessingLevelsLowerValue = self.postprocessingLevels.lowerValue
+        postinfo.postprocessingLevelsUpperValue = self.postprocessingLevels.upperValue
+        postinfo.sharpenStrength = self.sharpenFactorSpinBox.value()
+        postinfo.resizeInPreprocessingValue = self.resizeInPreSpinBox.value() # note that it says "pre" # TODO: fix that
+        return postinfo
+
     def updatePreviewButtonClicked(self) -> None:
+        if self.previewInProgress == True:
+            print(f"Stop generating preview because we're already doing that")
+            return
+        self.previewInProgress = True
         print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON ~~~~~~~~~~~~~~~~~~~~~")
         if (self.modelCombobox.currentText() == ""):
             return
@@ -753,7 +772,8 @@ class FastSketchCleanup(Extension):
         self.previewProgressBar.setVisible(True)
         QCoreApplication.processEvents()
         scale = self.resizeInPreSpinBox.value()
-        sample : QImage = self.getImageSample(int(self.imageSampleSize/scale))
+        sampleCount = self.previewSamplesNumberSpinBox.value()
+        sample : QImage = self.getImageSample(int(self.imageSampleSize*sampleCount/scale))
         self.beforePictureLabel.setPixmap(QPixmap(sample))
         self.images = [sample]
         self.imagesInOrder[0] = sample
@@ -793,27 +813,76 @@ class FastSketchCleanup(Extension):
         # compiled_model.input().get_shape()
         
         print(f"Element type = {model.input().get_element_type().to_dtype()}")
-        numpyArray = numpyArray.astype(model.input().get_element_type().to_dtype())
-        numpyArray = conv.clipOrExtendToSize(numpyArray, model.input().get_shape())
 
-        input_tensor = ov.Tensor(array=numpyArray)
-        self.infer_request_for_preview.set_input_tensor(input_tensor)
-        self.infer_request_for_preview.set_callback(self.previewSampleInferRequestCallback, False)
-        #self.infer_request_for_preview.set_callback(callback, None)
+        # -----
+        numpyArray = numpyArray.astype(model.input().get_element_type().to_dtype())
+
+        (samples, fullExpectedShape) = conv.cutToSamples(numpyArray, model.input().get_shape(), sampleCount)
+        self.inferredNumpy = np.zeros(fullExpectedShape)
+        #numpyArray = conv.clipOrExtendToSize(numpyArray, model.input().get_shape())
+
+        self.samplesGenerated = 0
+        self.samplesToGenerate = len(samples)
+        print(f"The amount of samples: {len(samples)}")
+
+        self.infer_queue = ov.AsyncInferQueue(model)
+        self.infer_queue.set_callback(self.previewMultiSampleRequestCallback)
+        
+        for sample in samples:
+            input_tensor = ov.Tensor(array=sample[2])
+            #self.infer_request_for_preview.set_input_tensor(input_tensor)
+            #self.infer_request_for_preview.set_callback(self.previewSampleInferRequestCallback, False)
+            #self.infer_request_for_preview.set_callback(callback, None)
+            #self.infer_request_for_preview.start_async()
+            self.infer_queue.start_async(input_tensor, (sample[0], sample[1]))
         
         
-        self.infer_request_for_preview.start_async()
+
+
         print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON (end of the first call) ~~~~~~~~~~~~~~~~~~~~~  {len(self.images)}")
 
-    def getPostProcessingInfo(self) -> improc.PostProcessingInfo:
-        postinfo = improc.PostProcessingInfo()
-        postinfo.invert = self.invert
-        postinfo.isSharpenChecked = self.sharpenCheckbox.isChecked()
-        postinfo.postprocessingLevelsLowerValue = self.postprocessingLevels.lowerValue
-        postinfo.postprocessingLevelsUpperValue = self.postprocessingLevels.upperValue
-        postinfo.sharpenStrength = self.sharpenFactorSpinBox.value()
-        postinfo.resizeInPreprocessingValue = self.resizeInPreSpinBox.value() # note that it says "pre" # TODO: fix that
-        return postinfo
+    def previewMultiSampleRequestCallback(self, infer_request, userData):
+        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON CALLBACK - NEW ~~~~~~~~~~~~~~~~~~~~~ {len(self.images)}, {self.samplesGenerated}/{self.samplesToGenerate}")
+        output = infer_request.get_output_tensor().data
+        sampleWidth = output.shape[2]
+        sampleHeight = output.shape[3]
+        
+        self.inferredNumpy[:, :, (userData[0]*sampleWidth):((userData[0]+ 1)*sampleWidth), (userData[1]*sampleHeight):((userData[1]+ 1)*sampleHeight)] = output
+        self.samplesGenerated += 1
+        if self.samplesGenerated == self.samplesToGenerate:
+            self.generateLastTwoPreviewsFromNumpy(self.inferredNumpy)
+
+
+
+    def generateLastTwoPreviewsFromNumpy(self, numpyArray = np.ndarray):
+        print(f"generateLastTwoPreviewsFromNumpy!!!")
+        outputBuffer = numpyArray
+        afterJustPlugin = conv.convertNumpyToQImage(improc.uninvertIfNeeded(self.invert, outputBuffer))
+        self.afterPluginPictureLabel.setPixmap(QPixmap(afterJustPlugin))
+        self.images.append(afterJustPlugin)
+        self.imagesInOrder[2] = afterJustPlugin
+        print(f"Images count after adding ajp: {len(self.images)}")
+
+        
+        
+        postinfo = self.getPostProcessingInfo()
+        outputBuffer = improc.applyPostProcessingNumpy(outputBuffer, postinfo)
+        print(f"GOT TO THE CALLBACK! (4)", file=sys.stderr)
+        outputBuffer = conv.convertOutputToRGBANumpy(outputBuffer)
+        print(f"GOT TO THE CALLBACK! (5)", file=sys.stderr)
+        preview = conv.convertNumpyToQImage(outputBuffer)
+
+        print(f"The preview image = {preview.width} {preview.height()}", file=sys.stderr)
+        self.postprocessedPictureLabel.setPixmap(QPixmap(preview))
+        self.images.append(preview)
+        self.imagesInOrder[3] = preview
+        print(f"Images count after adding preview: {len(self.images)}")
+
+        self.previewInProgress = False
+        self.previewProgressBar.setVisible(False)
+        self.updatePreviewButton.setVisible(True)
+
+
 
     def previewSampleInferRequestCallback(self, infer_request : ov.runtime.InferRequest) -> None:
         print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON CALLBACK ~~~~~~~~~~~~~~~~~~~~~ {len(self.images)}")
@@ -827,35 +896,12 @@ class FastSketchCleanup(Extension):
             print(f"GOT TO THE CALLBACK! (2)", file=sys.stderr)
             outputBuffer = output.data
             print(f"GOT TO THE CALLBACK! (3)", file=sys.stderr)
+            self.generateLastTwoPreviewsFromNumpy()
 
-
-            afterJustPlugin = conv.convertNumpyToQImage(improc.uninvertIfNeeded(self.invert, outputBuffer))
-            self.afterPluginPictureLabel.setPixmap(QPixmap(afterJustPlugin))
-            self.images.append(afterJustPlugin)
-            self.imagesInOrder[2] = afterJustPlugin
-            print(f"Images count after adding ajp: {len(self.images)}")
-
-            
-            
-            postinfo = self.getPostProcessingInfo()
-            outputBuffer = improc.applyPostProcessingNumpy(outputBuffer, postinfo)
-            print(f"GOT TO THE CALLBACK! (4)", file=sys.stderr)
-            outputBuffer = conv.convertOutputToRGBANumpy(outputBuffer)
-            print(f"GOT TO THE CALLBACK! (5)", file=sys.stderr)
-            preview = conv.convertNumpyToQImage(outputBuffer)
-
-            print(f"The preview image = {preview.width} {preview.height()}", file=sys.stderr)
-            self.postprocessedPictureLabel.setPixmap(QPixmap(preview))
-            self.images.append(preview)
-            self.imagesInOrder[3] = preview
-            print(f"Images count after adding preview: {len(self.images)}")
-            
             
         except Exception as e:
             print(f"Exception {e}")
         
-        self.previewProgressBar.setVisible(False)
-        self.updatePreviewButton.setVisible(True)
 
         print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON: END after callback ~~~~~~~~~~~~~~~~~~~~~  {len(self.images)}")
         

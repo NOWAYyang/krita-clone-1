@@ -88,6 +88,20 @@ def clipOrExtendToSize(numpyArray: np.ndarray, expectedShape: tuple) -> np.ndarr
 
     return numpyArray
 
+def cutToSamples(numpyArray: np.ndarray, expectedShape: tuple, samplesCount: int):
+    
+    fullExpectedShape = (1, 1, expectedShape[2]*samplesCount, expectedShape[3]*samplesCount)
+    numpyArray = clipOrExtendToSize(numpyArray, fullExpectedShape)
+    response = []
+    width = expectedShape[2]
+    height = expectedShape[3]
+    for i in range(samplesCount):
+        for j in range(samplesCount):
+            response.append((i, j, numpyArray[:, :, (i*width):((i + 1)*width), (j*height):((j+1)*height)]))
+    return (response, fullExpectedShape)
+
+
+
 
 def extendToBeDivisable(numpyArray: np.ndarray, divisableBy: int) -> np.ndarray:
     if len(numpyArray.shape) == 4 and numpyArray.shape[0] == 1 and numpyArray.shape[1] == 1:
