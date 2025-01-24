@@ -80,6 +80,8 @@ class PreviewImagesViewer(QDialog):
 		rightButton.installEventFilter(self.eventFilter)
 
 		self.eventFilter.keyPressedCaught.connect(self.keyPressEvent)
+
+		self.resize(1000, 1000)
 		
 		#mainLayout.installEventFilter(self.eventFilter)
 		#buttonsBelowLayout.installEventFilter(self.eventFilter)
