@@ -21,7 +21,7 @@ from os.path import isfile
 import sys
 
 import openvino as ov
-import openvino.runtime.opset13 as ops
+
 
 import openvino.properties.hint as hints
 from PIL import Image
@@ -1045,9 +1045,6 @@ class FastSketchCleanup(Extension):
 
 
 
-
-            
-
     def run(self):
         print(f"################ Fast Sketch Plugin: RUN ################")
         if (self.currentInference is not None):
@@ -1057,16 +1054,6 @@ class FastSketchCleanup(Extension):
         compiled_model = self.getModel()
         
         compiledModelInputShape = compiled_model.input().get_shape()
-        #print(f"model input shape = {compiledModelInputShape}")
-
-        #if compiledModelInputShape[2] != data.shape[2] or compiledModelInputShape[3] != data.shape[3]:
-        #    QMessageBox.critical(self.dialog, "The input shape doesn't match the expected input shape", f"The input shape: {data.shape} doesn't match the expected input shape: {compiledModelInputShape}.")
-        #    print(f"[{threading.current_thread().ident}] The input shape doesn't match, returning early, releasing the mutex. | executions number = {self.executionsAllowedCounter}", file=sys.stderr)
-        #    
-        #    return
-        #print(ov.__version__)
-        #print(type(model))
-        
         
         partSize = compiledModelInputShape[2]
         assert partSize == compiledModelInputShape[3], "Part size must be equal in both dimensions"
@@ -1081,21 +1068,7 @@ class FastSketchCleanup(Extension):
         data = conv.extendToBeDivisable(data, self.divisableBy)
         
         self.currentInference.startInference(compiled_model, data, partSize, margin=self.margin, divisableBy=self.divisableBy)
-        #outputData = interference(compiled_model, data, partSize, margin=self.margin, divisableBy=self.divisableBy)
-        
-        
-        #print(f"data was: {data.shape}, output is: {outputData.shape}, sums: {np.sum(data)}, {np.sum(outputData)}")
 
-
-        #self.convertOutputToKritaLayer(outputData, width, height, self.invert)
-
-
-
-
-        #print("~~~~~~~~~~~~ THE END ~~~~~~~~~~~~~~~~")
-    #finally:
-    #    self.dialog.close()
-    #    self.executionMutex.release()
 
     def stepInInference(self, currentStep, allSteps):
         self.progressBar.setMaximum(allSteps)

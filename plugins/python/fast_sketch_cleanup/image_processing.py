@@ -3,7 +3,9 @@ import converter as conv
 import numpy as np
 
 from PIL import Image
-
+import openvino.runtime.opset13 as ops
+import openvino as ov
+import sys
 
 
 def applyLevels(numpyInput: np.ndarray, lowerValue: float, upperValue: float) ->  np.ndarray:
@@ -140,7 +142,7 @@ def applyPostProcessingNumpy(numpyInput: np.ndarray, info: PostProcessingInfo) -
 
 
 
-def uninvertIfNeeded(invert, numpyArray):
+def uninvertIfNeeded(invert, numpyArray: np.ndarray) -> np.ndarray:
 	if invert:
 		return conv.invert(numpyArray)
 	return numpyArray
