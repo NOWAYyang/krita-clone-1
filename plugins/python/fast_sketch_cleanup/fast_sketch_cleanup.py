@@ -120,7 +120,36 @@ class FastSketchCleanup(Extension):
 
         mainLayout = QVBoxLayout()
 
+        self.setupModelChooserUi(mainLayout)
+        self.setupDeviceToUseUi(mainLayout)
+        
+        
+        #################
+        self.setupPreviewImagesUi(mainLayout)
 
+        #################
+        self.setupPreAndPostprocessingUi(mainLayout)
+        
+        ##################
+        self.setupAdvancedOptionsUi(mainLayout)
+        self.setupBottomOfUi(mainLayout)
+        
+
+        dialog.setLayout(mainLayout)
+
+
+        self.setModelsFolder(self.getDefaultFolderForModels())
+        self.updateModelsCombobox()
+
+        self.readConfigForModel(self.modelFilename)
+
+        self.updatePreviewButtonClicked()
+
+        dialog.open()
+        dialog.finished.connect(self.dialogFinished)
+
+
+    def setupModelChooserUi(self, mainLayout) -> None:
         print(f"### CWD = {os.getcwd()}")
         print(f"### file = {self.getDefaultFolderForModels()}")
         
@@ -239,6 +268,10 @@ class FastSketchCleanup(Extension):
         
         #mainLayout.addLayout(modelsLayout)
         
+
+    def setupDeviceToUseUi(self, mainLayout) -> None:
+
+        
         #deviceLabel = QLabel("Device to use:")
         self.device = Krita.readSetting(self.settingGroup, self.deviceSettingName, "CPU")
         
@@ -290,9 +323,8 @@ class FastSketchCleanup(Extension):
         self.deviceGroupBox.setLayout(radioButtonLayout)
         mainLayout.addWidget(self.deviceGroupBox)
         #mainLayout.addLayout(radioButtonLayout)
-        
 
-        #################
+    def setupPreviewImagesUi(self, mainLayout) -> None:
 
         self.updatePreviewButton = QPushButton("Update Preview")
         self.updatePreviewButton.clicked.connect(self.updatePreviewButtonClicked)
@@ -384,7 +416,7 @@ class FastSketchCleanup(Extension):
         
 
 
-        #################
+    def setupPreAndPostprocessingUi(self, mainLayout) -> None:
         self.preprocessingOptionsGroupBox = QGroupBox("Pre-processing:")
         preprocessingOptionsLayout = QVBoxLayout()
         
@@ -500,11 +532,8 @@ class FastSketchCleanup(Extension):
         
         mainLayout.addWidget(self.preprocessingOptionsGroupBox)
         mainLayout.addWidget(self.postprocessingOptionsGroupBox)
-        
-        ##################
 
-
-
+    def setupAdvancedOptionsUi(self, mainLayout) -> None:
         self.advancedOptionsGroupBox = QGroupBox("Advanced options:")
         advancedOptionsLayout = QHBoxLayout()
         
@@ -514,7 +543,9 @@ class FastSketchCleanup(Extension):
 
         self.advancedOptionsGroupBox.setLayout(advancedOptionsLayout)
         mainLayout.addWidget(self.advancedOptionsGroupBox)
-        
+
+
+    def setupBottomOfUi(self, mainLayout) -> None:
         
 
         line = QFrame()
@@ -535,22 +566,6 @@ class FastSketchCleanup(Extension):
         mainLayout.addWidget(self.progressBar)
 
         mainLayout.addWidget(self.executeButton)
-
-        dialog.setLayout(mainLayout)
-
-
-        self.setModelsFolder(self.getDefaultFolderForModels())
-        self.updateModelsCombobox()
-
-        self.readConfigForModel(self.modelFilename)
-
-
-
-        self.updatePreviewButtonClicked()
-
-
-        dialog.open()
-        dialog.finished.connect(self.dialogFinished)
 
 
     def action_triggered(self) -> None:
