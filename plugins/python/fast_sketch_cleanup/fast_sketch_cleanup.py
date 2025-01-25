@@ -90,6 +90,11 @@ class FastSketchCleanup(Extension):
     imagesInOrder = None
     
     _parent : None
+
+    cachedPreInfo = None
+    cachedPostInfo = None
+    cachedSampleCount = None
+    cachedModelName = None
     
     
 
@@ -111,6 +116,7 @@ class FastSketchCleanup(Extension):
         action.triggered.connect(self.action_triggered)
 
     def createDialog(self):
+        self.setupFinished = False
         dialog = QDialog()
         self.dialog = dialog
 
@@ -146,10 +152,15 @@ class FastSketchCleanup(Extension):
 
         self.readConfigForModel(self.modelFilename)
 
-        self.updatePreviewButtonClicked()
+        self.setupFinished = True
+        self.previewUpdatesPending = 0
+        print(f"*** Sending an update from createDialog")
+        self.updatePreview()
 
         dialog.open()
         dialog.finished.connect(self.dialogFinished)
+        
+        
 
 
     def setupModelChooserUi(self, mainLayout) -> None:
@@ -167,7 +178,7 @@ class FastSketchCleanup(Extension):
         self.invertCheckbox = QCheckBox("Invert input and output")
         self.invertCheckbox.stateChanged.connect(self.invertCheckboxChanged)
         self.invertCheckbox.setChecked(self.invert)
-        self.invertCheckbox.stateChanged.connect(self.updatePreviewButtonClicked)
+        #self.invertCheckbox.stateChanged.connect(self.updatePreviewButtonClicked)
         
         #self.doubleRun = Krita.readSetting(self.settingGroup, self.doubleRunSettingName, "true") == "true"
         #self.doubleRunCheckbox = QCheckBox("Run twice through the model")
@@ -207,7 +218,7 @@ class FastSketchCleanup(Extension):
 
 
         self.modelCombobox.currentTextChanged.connect(self.modelComboboxTextChanged)
-        self.modelCombobox.currentTextChanged.connect(self.updatePreviewButtonClicked)
+        #self.modelCombobox.currentTextChanged.connect(self.updatePreviewButtonClicked)
 
         modelFileGroupBox = QGroupBox("Model:")
         modelFileGroupBoxLayout = QVBoxLayout()
@@ -330,7 +341,7 @@ class FastSketchCleanup(Extension):
     def setupPreviewImagesUi(self, mainLayout) -> None:
 
         self.updatePreviewButton = QPushButton("Update Preview")
-        self.updatePreviewButton.clicked.connect(self.updatePreviewButtonClicked)
+        #self.updatePreviewButton.clicked.connect(self.updatePreviewButtonClicked)
 
         self.previewProgressBar = QProgressBar()
         self.previewProgressBar.setMaximum(0)
@@ -391,6 +402,8 @@ class FastSketchCleanup(Extension):
         self.previewSamplesNumberSlider = QSlider(Qt.Horizontal)
         self.previewSamplesNumberSlider.setRange(1, self.maxSamplesCount)
         self.previewSamplesNumberSlider.setMaximumWidth(300)
+        self.previewSamplesNumberSlider.setTracking(False)
+        self.previewSamplesNumberSlider.setTickPosition(QSlider.TicksAbove)
 
         self.previewSamplesNumberSpinBox = QSpinBox()
         self.previewSamplesNumberSpinBox.setRange(1, self.maxSamplesCount)
@@ -427,7 +440,7 @@ class FastSketchCleanup(Extension):
         preprocessingOptionsLayout = QVBoxLayout()
         
         self.preprocessingLevels = LevelsWidget()
-        self.preprocessingLevels.changedValues.connect(self.updatePreviewButtonClicked)
+        self.preprocessingLevels.changedValues.connect(self.updatePreview)
         preprocessingOptionsLayout.addWidget(self.preprocessingLevels)
 
         
@@ -458,7 +471,7 @@ class FastSketchCleanup(Extension):
         self.resizeInPreSpinBox.setValue(1.0)
         self.resizeInPreSpinBox.valueChanged.connect(self.resizeInPreSpinBoxValueChanged)
         self.resizeInPreSlider.valueChanged.connect(self.resizeInPreSliderValueChanged)
-        
+        self.resizeInPreSlider.setTracking(False)
         
 
         resizeInPreLayout.addWidget(self.resizeInPreSlider)
@@ -509,8 +522,8 @@ class FastSketchCleanup(Extension):
 
 
 
-        #self.sharpenCheckbox.stateChanged.connect(self.updatePreviewButtonClicked)
-        self.postprocessingLevels.changedValues.connect(self.updatePreviewButtonClicked)
+        self.sharpenCheckbox.stateChanged.connect(self.updatePreview)
+        self.postprocessingLevels.changedValues.connect(self.updatePreview)
 
         self.sharpenFactorLayout = QHBoxLayout()
         self.maxSharpenFactor = 2.0
@@ -523,6 +536,8 @@ class FastSketchCleanup(Extension):
 
         self.sharpenFactorSpinBox.setValue(1.0)
         self.sharpenFactorSlider.setValue(int(1.0*self.slidersRangeScaler))
+        self.sharpenFactorSlider.setTracking(False)
+
         self.sharpenCheckbox.setChecked(False)
         self.sharpenFactorSlider.setEnabled(False)
 
@@ -584,13 +599,15 @@ class FastSketchCleanup(Extension):
     def previewSamplesSliderChanged(self, value):
         if self.previewSamplesNumberSpinBox.value() != value:
             self.previewSamplesNumberSpinBox.setValue(value)
-            #self.updatePreviewButtonClicked()
+            print(f"*** Sending an update from previewSamplesSliderChanged")
+            self.updatePreview()
         
 
     def previewSamplesSpinBoxValueChanged(self, value):
         if self.previewSamplesNumberSlider.value() != value:
             self.previewSamplesNumberSlider.setValue(value)
-            #self.updatePreviewButtonClicked()
+            print(f"*** Sending an update from previewSamplesSpinBoxValueChanged")
+            self.updatePreview()
 
     def sharpenCheckboxStateChanged(self, state):
         if self.sharpenCheckbox.isChecked():
@@ -605,10 +622,14 @@ class FastSketchCleanup(Extension):
     def sharpenFactorSpinBoxValueChanged(self, value):
         if self.sharpenFactorSlider.value() != value*self.slidersRangeScaler:
             self.sharpenFactorSlider.setValue(int(value*self.slidersRangeScaler))
+            print(f"*** Sending an update from sharpenFactorSpinBoxValueChanged")
+            self.updatePreview()
 
     def sharpenFactorSliderValueChanged(self, value):
         if self.sharpenFactorSpinBox.value()*self.slidersRangeScaler != value:
             self.sharpenFactorSpinBox.setValue(value/self.slidersRangeScaler)
+            print(f"*** Sending an update from sharpenFactorSliderValueChanged")
+            self.updatePreview()
 
     def previewImageLabelClicked(self):
         print(f"previewImageLabelClicked")
@@ -667,7 +688,7 @@ class FastSketchCleanup(Extension):
     def invertCheckboxChanged(self, value) -> None:
         self.invert = self.invertCheckbox.isChecked()
         Krita.writeSetting(self.settingGroup, self.invertSettingName, "true" if self.invert else "false")
-        #self.updatePreviewButtonClicked()
+        self.updatePreview()
         
     #def doubleRunCheckboxChanged(self, value):
     #    self.doubleRun = value
@@ -679,7 +700,7 @@ class FastSketchCleanup(Extension):
             trueValue = value
             self.resizeInPostSlider.setValue(int(1/trueValue*self.slidersRangeScaler))
             self.resizeInPostSpinBox.setValue(1/trueValue)
-            #self.updatePreviewButtonClicked()
+            self.updatePreview()
             
     
     def resizeInPreSliderValueChanged(self, value: int) -> None:
@@ -688,7 +709,7 @@ class FastSketchCleanup(Extension):
             self.resizeInPreSpinBox.setValue(trueValue)
             self.resizeInPostSlider.setValue(int(1/trueValue*self.slidersRangeScaler))
             self.resizeInPostSpinBox.setValue(1/trueValue)
-            #self.updatePreviewButtonClicked()
+            self.updatePreview()
 
 
     def chooseModelFileButtonClicked(self, value) -> None:
@@ -709,6 +730,8 @@ class FastSketchCleanup(Extension):
         Krita.writeSetting(self.settingGroup, self.modelSettingName, self.modelFilename)
         self.readConfigForModel(self.modelFilename)
         print(f"### Current model file: {self.modelFilename}")
+        print(f"*** Sending preview update from model combobox text changed")
+        self.updatePreview()
 
 
         
@@ -759,20 +782,37 @@ class FastSketchCleanup(Extension):
         postinfo.resizeInPreprocessingValue = self.resizeInPreSpinBox.value() # note that it says "pre" # TODO: fix that
         return postinfo
 
+    
+
     def updatePreviewButtonClicked(self) -> None:
+        self.updatePreview()
+
+    def updatePreview(self) -> None:
         if self.previewInProgress == True:
             print(f"Stop generating preview because we're already doing that")
+            self.previewUpdatesPending += 1
             return
+        if (not self.setupFinished or self.modelCombobox.currentText() == ""):
+            return
+
+        preinfo = self.getPreProcessingInfo()
+        postinfo = self.getPostProcessingInfo()
+
+        sampleCount = self.previewSamplesNumberSpinBox.value()
+
+        if (preinfo.isEqualTo(self.cachedPreInfo) and postinfo.isEqualTo(self.cachedPostInfo) 
+            and self.cachedSampleCount == sampleCount and self.cachedModelName == self.modelFilename):
+            print(f"*** NOT UPDATING because it's cached already, no need")
+            return
+        
         self.previewInProgress = True
         print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON ~~~~~~~~~~~~~~~~~~~~~")
-        if (self.modelCombobox.currentText() == ""):
-            return
+        
 
         self.updatePreviewButton.setVisible(False)
         self.previewProgressBar.setVisible(True)
         QCoreApplication.processEvents()
         scale = self.resizeInPreSpinBox.value()
-        sampleCount = self.previewSamplesNumberSpinBox.value()
         sample : QImage = self.getImageSample(int(self.imageSampleSize*sampleCount/scale))
         self.beforePictureLabel.setPixmap(QPixmap(sample))
         self.images = [sample]
@@ -801,7 +841,7 @@ class FastSketchCleanup(Extension):
         self.infer_request_for_preview = model.create_infer_request()
 
         
-        preinfo = self.getPreProcessingInfo()
+        self.cachedPreInfo = preinfo
         numpyArray = improc.applyPreProcessingNumpy(numpyArray, preinfo)
         afterPreProcessing = conv.convertNumpyToQImage(improc.uninvertIfNeeded(self.invert, numpyArray.copy()))
         self.images.append(afterPreProcessing)
@@ -866,6 +906,7 @@ class FastSketchCleanup(Extension):
         
         
         postinfo = self.getPostProcessingInfo()
+        self.cachedPostInfo = postinfo
         outputBuffer = improc.applyPostProcessingNumpy(outputBuffer, postinfo)
         print(f"GOT TO THE CALLBACK! (4)", file=sys.stderr)
         outputBuffer = conv.convertOutputToRGBANumpy(outputBuffer)
@@ -881,6 +922,11 @@ class FastSketchCleanup(Extension):
         self.previewInProgress = False
         self.previewProgressBar.setVisible(False)
         self.updatePreviewButton.setVisible(True)
+        print(f"################## => Preview updates pending: {self.previewUpdatesPending}")
+        if self.previewUpdatesPending > 0:
+            self.previewUpdatesPending = 0
+            self.updatePreview()
+
 
 
 

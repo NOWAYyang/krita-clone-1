@@ -1,3 +1,12 @@
+#!/bin/python3
+'''
+    SPDX-FileCopyrightText: 2025 Agata Cacko <cacko.azh@gmail.com>
+
+    This file is part of Fast Sketch Cleanup Plugin for Krita
+
+    SPDX-License-Identifier: GPL-3.0-or-later
+'''
+
 
 import converter as conv
 import numpy as np
@@ -63,6 +72,14 @@ class PreProcessingInfo:
 	resizeInPreprocessingValue: float = 1.0
 	invert: bool = False
 
+	def isEqualTo(self, other) -> bool:
+		if other is None:
+			return False
+		return (self.preprocessingLevelsLowerValue == other.preprocessingLevelsLowerValue
+			and self.preprocessingLevelsUpperValue == other.preprocessingLevelsUpperValue
+			and self.resizeInPreprocessingValue == other.resizeInPreprocessingValue
+			and self.invert == other.invert)
+
 
 def applyPreProcessingNumpy(numpyInput: np.ndarray, info: PreProcessingInfo) -> np.ndarray:
 	
@@ -111,6 +128,15 @@ class PostProcessingInfo:
 	isSharpenChecked: bool = False
 	sharpenStrength: float = 1.0
 
+	def isEqualTo(self, other) -> bool:
+		if other is None:
+			return False
+		return (self.invert == other.invert 
+			and self.resizeInPreprocessingValue == other.resizeInPreprocessingValue
+			and self.postprocessingLevelsLowerValue == other.postprocessingLevelsLowerValue
+			and self.postprocessingLevelsUpperValue  == other.postprocessingLevelsUpperValue
+			and self.isSharpenChecked == other.isSharpenChecked
+			and self.sharpenStrength == other.sharpenStrength)
 
 
 

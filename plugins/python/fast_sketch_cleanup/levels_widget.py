@@ -106,7 +106,7 @@ class LevelsWidget(QAbstractSlider):
 
 			#gradient = QLinearGradient(QPointF(0, 0), QPointF(sliderWidth, 0))
 			#gradient = QLinearGradient(QPointF(0, 0), QPointF(0, sliderWidth))
-			print(f"Slider width is = {sliderWidth}")
+			#print(f"Slider width is = {sliderWidth}")
 			gradient = QLinearGradient(QPointF(0, 0), QPointF(sliderWidth, 0))
 			
 			
@@ -118,7 +118,7 @@ class LevelsWidget(QAbstractSlider):
 			upperGradientRect = sliderRect.adjusted(0, 0, 0, -roundingMargin) 
 			lowerGradientRect = sliderRect.adjusted(0, self.sliderHeight/2, 0, 0)
 
-			print(f"Upper rectangle: {upperGradientRect}, lower rectangle: {lowerGradientRect}, original: {sliderRect}")
+			#print(f"Upper rectangle: {upperGradientRect}, lower rectangle: {lowerGradientRect}, original: {sliderRect}")
 			
 			path.clear()
 			path.addRoundedRect(upperGradientRect, roundingMargin, roundingMargin)
@@ -165,7 +165,7 @@ class LevelsWidget(QAbstractSlider):
 
 
 		except Exception as e:
-			print(f"Exception: {e}")
+			print(f"Exception in Levels Widget: {e}")
 
 		painter.restore()
 			
@@ -175,13 +175,13 @@ class LevelsWidget(QAbstractSlider):
 		def distance(pointF: QPointF):
 			return sqrt(pointF.x()*pointF.x() + pointF.y()*pointF.y())
 		
-		print(f"Looking for the closest handle to location: {mouseLocation}, handles are: {self.lowerValueHandleLocation}, {self.upperValueHandleLocation}")
+		#print(f"Looking for the closest handle to location: {mouseLocation}, handles are: {self.lowerValueHandleLocation}, {self.upperValueHandleLocation}")
 
 		distanceToLowerHandle = distance((mouseLocation - self.lowerValueHandleLocation))
 		distanceToUpperHandle = distance((mouseLocation - self.upperValueHandleLocation))
 
 
-		print(f"Looking for the closest handle to location: {mouseLocation}, distances are: {distanceToLowerHandle}, {distanceToUpperHandle}")
+		#print(f"Looking for the closest handle to location: {mouseLocation}, distances are: {distanceToLowerHandle}, {distanceToUpperHandle}")
 
 		if (distanceToLowerHandle < self.closeToHandleMargin and distanceToUpperHandle < self.closeToHandleMargin):
 			# which is closer
@@ -196,7 +196,7 @@ class LevelsWidget(QAbstractSlider):
 		if (distanceToUpperHandle < self.closeToHandleMargin):
 			return self.upperHandleId
 		
-		print(f"Couldn't find any handle here.")
+		#print(f"Couldn't find any handle here.")
 		return self.noHandleId
 		
 
