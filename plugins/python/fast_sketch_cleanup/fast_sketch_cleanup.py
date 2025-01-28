@@ -267,7 +267,7 @@ class FastSketchCleanup(Extension):
 
         self.setupFinished = True
         self.previewUpdatesPending = 0
-        print(f"*** Sending an update from createDialog")
+        print(f"*** Sending an update from createDialog (Model name = {self.modelCombobox.currentText()}, or {self.modelFilename})")
         self.updatePreview()
 
         dialog.open()
@@ -338,7 +338,8 @@ class FastSketchCleanup(Extension):
             print(f"Potential Filename is: {potentialFilename} because: [{parameters.modelFolder}] [{parameters.modelFile}]")
             if (isfile(potentialFilename)):
                 print(f"&&& Parameters: {parameters.modelFile}, {parameters.modelFolder}, and the file exists")
-                self.modelCombobox.setCurrentText(parameters.modelFile)
+                justFile = os.path.basename(potentialFilename)
+                self.modelCombobox.setCurrentText(justFile)
                 self.modelFilename = potentialFilename
             
 
@@ -850,10 +851,12 @@ class FastSketchCleanup(Extension):
 
 
     def setModelsFolder(self, folderPath) -> None:
-        print(f"METHOD: setModelsFolder")
-        self.modelFolderTextbox.setText(folderPath)
-        self.basePath = folderPath
-        self.updateModelsCombobox()
+        print(f"METHOD: setModelsFolder, from {self.modelFolderTextbox.text()} to {folderPath}")
+        if (self.modelFolderTextbox.text() != folderPath):
+            self.modelFolderTextbox.setText(folderPath)
+            self.basePath = folderPath
+            self.updateModelsCombobox()
+            self.updatePreview()
 
 
     def chooseModelFolderButtonClicked(self):
@@ -861,7 +864,9 @@ class FastSketchCleanup(Extension):
         currentFolder = self.modelFolderTextbox.text()
         folder = QFileDialog.getExistingDirectory(None, "Open Directory", currentFolder, QFileDialog.ShowDirsOnly | QFileDialog.DontResolveSymlinks)
         #print(f"Filenames = {filenames}")
-        self.setModelsFolder(folder + "/")
+        if folder != "" and folder != currentFolder:
+            self.setModelsFolder(folder + "/")
+            
 
 
     def getDefaultFolderForModels(self) -> str:
@@ -962,6 +967,7 @@ class FastSketchCleanup(Extension):
             return
         
         self.previewInProgress = True
+        print(f"Updating, and saving parameters to cache: {parameters}")
         self.cachedLastPreviewUpdateParameters = parameters
         parameters.saveToConfig()
         print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON ~~~~~~~~~~~~~~~~~~~~~")
@@ -995,6 +1001,8 @@ class FastSketchCleanup(Extension):
         
 
         # get model
+        self.modelFilename = join(parameters.modelFolder, parameters.modelFile)
+        print(f"PREVIEW USES MODEL: {self.modelFilename}")
         model = self.getModel()
         if model is None:
             self.cachedLastPreviewUpdateParameters = None
@@ -1238,7 +1246,9 @@ class FastSketchCleanup(Extension):
 
         
     def readConfigForModel(self, modelFile):
+        
         configFile = modelFile.replace(".xml", ".yaml")
+        print(f"READ CONFIG FOR {modelFile} in config file: {configFile}")
         self.readConfig(configFile)
 
     def readConfig(self, configFile):
@@ -1249,8 +1259,9 @@ class FastSketchCleanup(Extension):
                         line = line.replace("invert: ", "")
                         
                         invert = True if ("true" in line) else False
-                        print(f"line = [{line}], so invert = {invert}")
+                        print(f"INVERT CONFIG: line = [{line}], so invert = {invert}")
                         self.invertCheckbox.setChecked(invert)
+                        
             
     def getModel(self):
         #print(f"is file? {isfile(self.modelFilename)}")

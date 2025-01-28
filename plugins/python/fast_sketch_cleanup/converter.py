@@ -340,13 +340,13 @@ def convertQImageToNumpy(image):
     widthActual = projection.sizeInBytes()/height
     
 
-    for i in range(5):
-        color = projection.pixelColor(i, 0)
-        print(f"Pixel {i} = {color.red()}, {color.blue()}, {color.green()}")
+    #for i in range(5):
+    #    color = projection.pixelColor(i, 0)
+        #print(f"Pixel {i} = {color.red()}, {color.blue()}, {color.green()}")
     
-    for i in range(5):
-        color = projection.pixelColor(i, 1)
-        print(f"Pixel {i} = {color.red()}, {color.blue()}, {color.green()}")
+    #for i in range(5):
+    #    color = projection.pixelColor(i, 1)
+        #print(f"Pixel {i} = {color.red()}, {color.blue()}, {color.green()}")
     
     print(f"First 10 bytes in the source: {ord(bitsy[0])} {ord(bitsy[1])} {ord(bitsy[2])} {ord(bitsy[3])}")
     # LET'S SEEE
@@ -370,17 +370,17 @@ def convertNumpyToQImage(numpyArray) -> QImage:
         converted : np.ndarray = numpyArray.squeeze(0)
         converted = converted.squeeze(0)
         print(f"Shape original = {numpyArray.shape}, now: {converted.shape}")
-        for i in range(3):
-            for j in range(5):
-                print(f"Pixel ({i}, {j}) = {int(converted[i][j]*255)}")
+        #for i in range(3):
+        #    for j in range(5):
+                #print(f"Pixel ({i}, {j}) = {int(converted[i][j]*255)}")
         converted = converted.reshape((converted.shape[1], converted.shape[0]))
         
         #converted = converted.transpose()
         print(f"Shape after transpose = {converted.shape}")
 
-        for i in range(5):
-            for j in range(3):
-                print(f"Pixel ({i}, {j}) = {int(converted[i][j]*255)}")
+        #for i in range(5):
+        #    for j in range(3):
+        #        print(f"Pixel ({i}, {j}) = {int(converted[i][j]*255)}")
 
 
         converted = np.expand_dims(converted, axis=2)
