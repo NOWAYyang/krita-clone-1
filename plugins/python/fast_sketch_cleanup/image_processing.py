@@ -17,6 +17,52 @@ import openvino as ov
 import sys
 
 
+class PreProcessingInfo:
+	preprocessingLevelsLowerValue: float = 0.0
+	preprocessingLevelsUpperValue: float = 1.0
+	resizeInPreprocessingValue: float = 1.0
+	invert: bool = False
+
+	def isEqualTo(self, other) -> bool:
+		if other is None:
+			return False
+		return (self.preprocessingLevelsLowerValue == other.preprocessingLevelsLowerValue
+			and self.preprocessingLevelsUpperValue == other.preprocessingLevelsUpperValue
+			and self.resizeInPreprocessingValue == other.resizeInPreprocessingValue
+			and self.invert == other.invert)
+	
+
+	def __str__(self):
+		return f"Preprocessing: levels = ({self.preprocessingLevelsLowerValue}, {self.preprocessingLevelsUpperValue}), resizeIn..."
+
+
+class PostProcessingInfo:
+	resizeInPreprocessingValue: float = 1.0
+	invert: bool = False
+	postprocessingLevelsLowerValue: float = 0.0
+	postprocessingLevelsUpperValue: float = 1.0
+	isSharpenChecked: bool = False
+	sharpenStrength: float = 1.0
+
+	def isEqualTo(self, other) -> bool:
+		if other is None:
+			return False
+		return (self.invert == other.invert 
+			and self.resizeInPreprocessingValue == other.resizeInPreprocessingValue
+			and self.postprocessingLevelsLowerValue == other.postprocessingLevelsLowerValue
+			and self.postprocessingLevelsUpperValue  == other.postprocessingLevelsUpperValue
+			and self.isSharpenChecked == other.isSharpenChecked
+			and self.sharpenStrength == other.sharpenStrength)
+
+
+	def __str__(self):
+		return f"Postprocessing: levels = ({self.postprocessingLevelsLowerValue}, {self.postprocessingLevelsUpperValue}), \
+resize in pre: {self.resizeInPreprocessingValue}, invert = {self.invert}, isSharpenChecked = {self.isSharpenChecked}, sharpenStrength = {self.sharpenStrength}"
+
+
+
+
+
 def applyLevels(numpyInput: np.ndarray, lowerValue: float, upperValue: float) ->  np.ndarray:
 	print(f"Applying Levels: {lowerValue}, {upperValue}")
 	if lowerValue == 0.0 and upperValue == 1.0:
@@ -66,21 +112,6 @@ def applySharpen(numpyInput: np.ndarray, factor) -> np.ndarray:
 	
 	return numpyInput
 
-class PreProcessingInfo:
-	preprocessingLevelsLowerValue: float = 0.0
-	preprocessingLevelsUpperValue: float = 1.0
-	resizeInPreprocessingValue: float = 1.0
-	invert: bool = False
-
-	def isEqualTo(self, other) -> bool:
-		if other is None:
-			return False
-		return (self.preprocessingLevelsLowerValue == other.preprocessingLevelsLowerValue
-			and self.preprocessingLevelsUpperValue == other.preprocessingLevelsUpperValue
-			and self.resizeInPreprocessingValue == other.resizeInPreprocessingValue
-			and self.invert == other.invert)
-
-
 def applyPreProcessingNumpy(numpyInput: np.ndarray, info: PreProcessingInfo) -> np.ndarray:
 	
 	print(f"Applying levels in preprocessing")
@@ -118,26 +149,6 @@ def applyPreProcessingNumpy(numpyInput: np.ndarray, info: PreProcessingInfo) -> 
 	#pil5.save("preprocessing_5.png")
 
 	return numpyInput
-
-
-class PostProcessingInfo:
-	resizeInPreprocessingValue: float = 1.0
-	invert: bool = False
-	postprocessingLevelsLowerValue: float = 0.0
-	postprocessingLevelsUpperValue: float = 1.0
-	isSharpenChecked: bool = False
-	sharpenStrength: float = 1.0
-
-	def isEqualTo(self, other) -> bool:
-		if other is None:
-			return False
-		return (self.invert == other.invert 
-			and self.resizeInPreprocessingValue == other.resizeInPreprocessingValue
-			and self.postprocessingLevelsLowerValue == other.postprocessingLevelsLowerValue
-			and self.postprocessingLevelsUpperValue  == other.postprocessingLevelsUpperValue
-			and self.isSharpenChecked == other.isSharpenChecked
-			and self.sharpenStrength == other.sharpenStrength)
-
 
 
 def applyPostProcessingNumpy(numpyInput: np.ndarray, info: PostProcessingInfo) -> np.ndarray:

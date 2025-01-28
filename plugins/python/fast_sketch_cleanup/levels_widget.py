@@ -245,3 +245,13 @@ class LevelsWidget(QAbstractSlider):
 	
 
 
+	def setValues(self, lower, upper) -> None:
+		if lower < 0.0:
+			lower = 0.0
+		if upper > 1.0:
+			upper = 1.0
+		if lower > upper:
+			lower = upper
+		self.lowerValue = lower
+		self.upperValue = upper
+
