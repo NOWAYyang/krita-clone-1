@@ -997,7 +997,7 @@ class FastSketchCleanup(Extension):
                 response += f"(post: levels = {self.levelsParametersToString(postinfo.postprocessingLevelsLowerValue, postinfo.postprocessingLevelsUpperValue)}, sharpen = {postinfo.sharpenStrength})"
             else:
                 response += f"(post: levels = {self.levelsParametersToString(postinfo.postprocessingLevelsLowerValue, postinfo.postprocessingLevelsUpperValue)}"
-        else:
+        elif postinfo.isSharpenChecked:
             response += f"(post: sharpen = {postinfo.sharpenStrength})"
         return response
         
