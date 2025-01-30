@@ -96,7 +96,6 @@ class Parameters:
         return True if string.lower() == "true" else False
 
     def loadFromConfig(self):
-        print(f"&&&& LOAD FROM CONFIG")
         self.preprocessing = improc.PreProcessingInfo()
         self.postprocessing = improc.PostProcessingInfo()
         
@@ -122,15 +121,12 @@ class Parameters:
         self.modelFolder = self.readSetting(modelFolderSettingName, "")
         self.samplesCount = int(self.readSetting(samplesCountSettingName, "1"))
         
-        print(f"&&&&&& After reading from config, I get: {self}")
-
 
 
     def writeSetting(self, settingName, value):
         Krita.writeSetting(settingGroup, settingName, value)
 
     def saveToConfig(self):
-        print(f"&&&& SAVE TO CONFIG")
         
         # pre processing
         self.writeSetting(invertSettingName, str(self.preprocessing.invert))
@@ -149,7 +145,6 @@ class Parameters:
         self.writeSetting(modelSettingName, self.modelFile)
         self.writeSetting(modelFolderSettingName, self.modelFolder)
         self.writeSetting(samplesCountSettingName, str(self.samplesCount))
-        print(f"&&&&& Saved was: {self.modelFolder}, {self.modelFile}")
 
 
 
@@ -260,7 +255,6 @@ class FastSketchCleanup(Extension):
 
         self.setupFinished = True
         self.previewUpdatesPending = 0
-        print(f"*** Sending an update from createDialog (Model name = {self.modelCombobox.currentText()}, or {self.modelFilename})")
         self.updatePreview(True)
 
         dialog.open()
@@ -280,7 +274,6 @@ class FastSketchCleanup(Extension):
         postinfo = improc.PostProcessingInfo()
         postinfo.invert = self.invert
         postinfo.isSharpenChecked = self.sharpenCheckbox.isChecked()
-        print(f"****** Is Sharpen checked? {postinfo.isSharpenChecked}  {self.sharpenCheckbox.isChecked()}")
         postinfo.postprocessingLevelsLowerValue = self.postprocessingLevels.lowerValue
         postinfo.postprocessingLevelsUpperValue = self.postprocessingLevels.upperValue
         postinfo.sharpenStrength = self.sharpenFactorSpinBox.value()
@@ -296,8 +289,6 @@ class FastSketchCleanup(Extension):
         
         response.modelFile = self.modelCombobox.currentText()
         response.modelFolder = self.modelFolderTextbox.text()
-        print(f"&&& in getparameters: [{response.modelFile}] [{response.modelFolder}]")
-        print(f"&&&&&&& all parameters: {response}")
         return response
         
     def setValuesFromParameters(self, parameters: Parameters):
@@ -317,8 +308,6 @@ class FastSketchCleanup(Extension):
             self.gpuRadioButton.setChecked(True)
         else:
             self.cpuRadioButton.setChecked(True)
-        
-        print(f"&&& Parameters: {parameters.modelFile}, folder = [{parameters.modelFolder}]: {exists(parameters.modelFolder)}")
 
         if (exists(parameters.modelFolder)):
             self.updateFromFolderOrFile(parameters.modelFolder, parameters.modelFile)
@@ -326,8 +315,6 @@ class FastSketchCleanup(Extension):
 
 
     def setupModelChooserUi(self, mainLayout) -> None:
-        print(f"### CWD = {os.getcwd()}")
-        print(f"### file = {self.getDefaultFolderForModels()}")
         
         self.basePath = self.getDefaultFolderForModels()
         
@@ -679,14 +666,12 @@ class FastSketchCleanup(Extension):
     def previewSamplesSliderChanged(self, value):
         if self.previewSamplesNumberSpinBox.value() != value:
             self.previewSamplesNumberSpinBox.setValue(value)
-            print(f"*** Sending an update from previewSamplesSliderChanged")
             self.updatePreview()
         
 
     def previewSamplesSpinBoxValueChanged(self, value):
         if self.previewSamplesNumberSlider.value() != value:
             self.previewSamplesNumberSlider.setValue(value)
-            print(f"*** Sending an update from previewSamplesSpinBoxValueChanged")
             self.updatePreview()
 
     def sharpenCheckboxStateChanged(self, state):
@@ -700,32 +685,21 @@ class FastSketchCleanup(Extension):
     def sharpenFactorSpinBoxValueChanged(self, value):
         if self.sharpenFactorSlider.value() != value*self.slidersRangeScaler:
             self.sharpenFactorSlider.setValue(int(value*self.slidersRangeScaler))
-            print(f"*** Sending an update from sharpenFactorSpinBoxValueChanged")
             self.updatePreview()
 
     def sharpenFactorSliderValueChanged(self, value):
         if self.sharpenFactorSpinBox.value()*self.slidersRangeScaler != value:
             self.sharpenFactorSpinBox.setValue(value/self.slidersRangeScaler)
-            print(f"*** Sending an update from sharpenFactorSliderValueChanged")
             self.updatePreview()
 
     def previewImageLabelClicked(self):
-        print(f"previewImageLabelClicked")
         if (self.images == None):
             return
-        print(f"Images count: {len(self.images)}")
         dialog = PreviewImagesViewer(self.imagesInOrder)
         dialog.exec()
-        print(f"In theory, opened!")
         
 
-    def addModelButtonClicked(self):
-        filenames = QFileDialog.getOpenFileNames(None, "Select model file...", None, "XML model files: (*.xml)")
-        print(f"Filenames = {filenames}")
-
     def updateModelsCombobox(self, guessCurrent=False) -> None:
-        print(f"METHOD: updateModelsCombobox (based on {self.basePath})")
-        print(f"### base path = {self.basePath}")
         self.modelCombobox.blockSignals(True)
         self.modelCombobox.clear()
         for f in sorted(listdir(self.basePath)):
@@ -735,7 +709,6 @@ class FastSketchCleanup(Extension):
         self.modelCombobox.blockSignals(False)
         if guessCurrent:
             lastUsedModel = Krita.readSetting(settingGroup, modelSettingName, "")
-            print(f"LAST USED MODEL: {lastUsedModel} ({join(self.basePath, lastUsedModel)}) ({isfile(join(self.basePath, lastUsedModel))})")
             if (isfile(join(self.basePath, lastUsedModel))):
                 self.modelCombobox.setCurrentText(lastUsedModel)
             else:
@@ -779,9 +752,7 @@ class FastSketchCleanup(Extension):
             self.updatePreview()
 
     def updateFieldsFromModelFileConfig(self, modelFile):
-        print(f"METHOD: updateFieldsFromModelFileConfig")
         config = self.readConfigForModel(modelFile)
-        print(f"METHOD: updateFieldsFromModelFileConfig: config = {config}")
         if config["invert"] is not None:
             self.invertCheckbox.setChecked(config["invert"])
         if config["note"] is not None:
@@ -829,7 +800,6 @@ class FastSketchCleanup(Extension):
 
 
     def modelComboboxTextChanged(self, text):
-        print(f"METHOD: modelComboboxTextChanged")
         self.updateFromFolderOrFile("", text)
         
     def deviceRadioButtonChanged(self, value):
@@ -852,7 +822,6 @@ class FastSketchCleanup(Extension):
         y = int((docHeight-sampleSize)/2)
         w = int(sampleSize)
         h = int(sampleSize)
-        print(f"~~~~~# numbers = {x} {y} {w} {h}")
 
         sampleImage = currentDoc.projection(x, y, w, h)
         return sampleImage
@@ -865,7 +834,6 @@ class FastSketchCleanup(Extension):
 
     def updatePreview(self, forced = False) -> None:
         if self.previewInProgress == True:
-            print(f"Stop generating preview because we're already doing that")
             self.previewUpdatesPending += 1
             return
         if (not self.setupFinished or self.modelCombobox.currentText() == ""):
@@ -877,14 +845,12 @@ class FastSketchCleanup(Extension):
         parameters = self.getParameters()
 
         if (not forced and parameters.isEqualToSamplePreviewWise(self.cachedLastPreviewUpdateParameters)):
-            print(f"*** NOT UPDATING because it's cached already, no need")
             return
         
         self.previewInProgress = True
-        print(f"Updating, and saving parameters to cache: {parameters}")
         self.cachedLastPreviewUpdateParameters = parameters
         parameters.saveToConfig()
-        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON ~~~~~~~~~~~~~~~~~~~~~")
+        #print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON ~~~~~~~~~~~~~~~~~~~~~")
         
 
         self.updatePreviewButton.setVisible(False)
@@ -895,22 +861,17 @@ class FastSketchCleanup(Extension):
         self.beforePictureLabel.setPixmap(QPixmap(sample))
         self.images = [sample]
         self.imagesInOrder[0] = sample
-        print(f"Images count after adding aprep: {len(self.images)}")
-        
-        print(f"Sample size before converting: {sample.width()} {sample.height()}")
+
         numpyArrayResponse = conv.convertQImageToNumpy(sample)
 
         numpyArray = numpyArrayResponse[0]
-        print(f"Numpy array after everything [updatePreviewButtonClicked]: {numpyArrayResponse[0].shape} {numpyArrayResponse[1]} {numpyArrayResponse[2]}")
 
         # get model
         self.modelFilename = join(parameters.modelFolder, parameters.modelFile)
-        print(f"PREVIEW USES MODEL: {self.modelFilename}")
         model = self.getModel()
         if model is None:
             self.cachedLastPreviewUpdateParameters = None
             self.previewInProgress = False
-            print(f"FAILURE at trying to read a model here: {self.modelFilename}")
             return
         
         self.infer_request_for_preview = model.create_infer_request()
@@ -921,10 +882,8 @@ class FastSketchCleanup(Extension):
         afterPreProcessing = conv.convertNumpyToQImage(improc.uninvertIfNeeded(self.invert, numpyArray.copy()))
         self.images.append(afterPreProcessing)
         self.imagesInOrder[1] = afterPreProcessing
-        print(f"Images count after adding aprep: {len(self.images)}")
         self.preprocessedPictureLabel.setPixmap(QPixmap(afterPreProcessing))
         
-        print(f"Element type = {model.input().get_element_type().to_dtype()}")
 
         numpyArray = numpyArray.astype(model.input().get_element_type().to_dtype())
 
@@ -933,7 +892,6 @@ class FastSketchCleanup(Extension):
 
         self.samplesGenerated = 0
         self.samplesToGenerate = len(samples)
-        print(f"The amount of samples: {len(samples)}")
 
         self.infer_queue = ov.AsyncInferQueue(model)
         self.infer_queue.set_callback(self.previewMultiSampleRequestCallback)
@@ -945,10 +903,10 @@ class FastSketchCleanup(Extension):
         
 
 
-        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON (end of the first call) ~~~~~~~~~~~~~~~~~~~~~  {len(self.images)}")
+        #print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON (end of the first call) ~~~~~~~~~~~~~~~~~~~~~  {len(self.images)}")
 
     def previewMultiSampleRequestCallback(self, infer_request, userData):
-        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON CALLBACK - NEW ~~~~~~~~~~~~~~~~~~~~~ {len(self.images)}, {self.samplesGenerated}/{self.samplesToGenerate}")
+        #print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON CALLBACK - NEW ~~~~~~~~~~~~~~~~~~~~~ {len(self.images)}, {self.samplesGenerated}/{self.samplesToGenerate}")
         output = infer_request.get_output_tensor().data
         sampleWidth = output.shape[2]
         sampleHeight = output.shape[3]
@@ -961,67 +919,28 @@ class FastSketchCleanup(Extension):
 
 
     def generateLastTwoPreviewsFromNumpy(self, numpyArray = np.ndarray):
-        print(f"generateLastTwoPreviewsFromNumpy!!!")
         outputBuffer = numpyArray
         afterJustPlugin = conv.convertNumpyToQImage(improc.uninvertIfNeeded(self.invert, outputBuffer))
         self.afterPluginPictureLabel.setPixmap(QPixmap(afterJustPlugin))
         self.images.append(afterJustPlugin)
         self.imagesInOrder[2] = afterJustPlugin
-        print(f"Images count after adding ajp: {len(self.images)}")
         
         postinfo = self.getPostProcessingInfo()
         self.cachedPostInfo = postinfo
         outputBuffer = improc.applyPostProcessingNumpy(outputBuffer, postinfo)
-        print(f"GOT TO THE CALLBACK! (4)", file=sys.stderr)
         outputBuffer = conv.convertOutputToRGBANumpy(outputBuffer)
-        print(f"GOT TO THE CALLBACK! (5)", file=sys.stderr)
         preview = conv.convertNumpyToQImage(outputBuffer)
 
-        print(f"The preview image = {preview.width} {preview.height()}", file=sys.stderr)
         self.postprocessedPictureLabel.setPixmap(QPixmap(preview))
         self.images.append(preview)
         self.imagesInOrder[3] = preview
-        print(f"Images count after adding preview: {len(self.images)}")
 
         self.previewInProgress = False
         self.previewProgressBar.setVisible(False)
         self.updatePreviewButton.setVisible(True)
-        print(f"################## => Preview updates pending: {self.previewUpdatesPending}")
         if self.previewUpdatesPending > 0:
             self.previewUpdatesPending = 0
             self.updatePreview()
-
-
-
-    # to remove later
-    def previewSampleInferRequestCallback(self, infer_request : ov.runtime.InferRequest) -> None:
-        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON CALLBACK ~~~~~~~~~~~~~~~~~~~~~ {len(self.images)}")
-        try:
-            infer_request = self.infer_request_for_preview
-            print(f"GOT TO THE CALLBACK!", file=sys.stderr)
-            state = infer_request.query_state()
-            print(f"GOT TO THE CALLBACK! state = {state}", file=sys.stderr)
-            output = infer_request.get_output_tensor()
-            print(f"GOT TO THE CALLBACK! (2)", file=sys.stderr)
-            outputBuffer = output.data
-            print(f"GOT TO THE CALLBACK! (3)", file=sys.stderr)
-            self.generateLastTwoPreviewsFromNumpy()
-
-            
-        except Exception as e:
-            print(f"Exception {e}")
-        
-
-        print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON: END after callback ~~~~~~~~~~~~~~~~~~~~~  {len(self.images)}")
-        
-
-
-
-
-
-
-
-
 
 
     def convertKritaImageToNumpy(self):
@@ -1078,26 +997,7 @@ class FastSketchCleanup(Extension):
         layerName = f"Generated by {os.path.basename(os.path.realpath(self.modelFilename))}: {self.parametersToStringShort()}"
         result = currentDoc.createNode(layerName, "paintLayer")
         
-
-
-
-        bytes = QByteArray()
-        bytes.append(chr(0))
-        bytes.append(chr(200))
-        bytes.append(chr(0))
-        bytes.append(chr(255))
-
-        def tobytes2(n):
-            return n.to_bytes(1, "big")
-        def tobytearr(n):
-            return QByteArray(1, tobytes2(n))
-        
         result.setColorSpace("RGBA", "U8", "sRGB-elle-V2-srgbtrc.icc")
-
-        print(f"pixels data is: " + f"{bytesArray}"[:30])
-        print(f"size of the pixel data = {bytesArray.count}")
-        print(f"reference pixel data:" + f"{bytes}")
-        print(f"the size of the area is: {width} {height}")
         
         result.setPixelData(bytesArray, 0, 0, width, height)
         
@@ -1106,7 +1006,6 @@ class FastSketchCleanup(Extension):
         
     
     def updateGuiAndRun(self):
-        print(f"updateGuiAndRun ???")
         self.executeButton.setVisible(False)
         self.progressBar.setVisible(True)
 
@@ -1117,7 +1016,6 @@ class FastSketchCleanup(Extension):
     def readConfigForModel(self, modelFile):
         
         configFile = modelFile.replace(".xml", ".yaml")
-        print(f"READ CONFIG FOR {modelFile} in config file: {configFile}")
         config = self.readConfig(configFile)
         return config
 
@@ -1153,7 +1051,6 @@ class FastSketchCleanup(Extension):
         ie = ov.Core()
 
         try:
-            print(f"model file = {self.modelFilename}")
             model = ie.read_model(model=self.modelFilename)
             if model is None:
                 QMessageBox.critical(self.dialog, "The model file cannot be read", f"The model file cannot be read: {self.modelFilename}.")
@@ -1162,7 +1059,6 @@ class FastSketchCleanup(Extension):
             compiled_model = ie.compile_model(model=model, device_name=self.device)
         except Exception as e:
             print(e)
-            print("there was an exception")
         finally:
             pass
 
@@ -1171,13 +1067,7 @@ class FastSketchCleanup(Extension):
             QMessageBox.critical(self.dialog, "The model cannot be compiled", f"The model {self.modelFilename} cannot be compiled to specified device: {self.device}.")
             
             return None
-
-
-
-        compiledModelInputShape = compiled_model.input().get_shape()
-        print(f"model input shape = {compiledModelInputShape}")
-
-
+        
         return compiled_model
 
             
@@ -1186,9 +1076,8 @@ class FastSketchCleanup(Extension):
 
     def run(self):
 
-        print(f"################ Fast Sketch Plugin: RUN ################")
+        #print(f"################ Fast Sketch Plugin: RUN ################")
         if (self.currentInference is not None):
-            print(f"Inference is already running!")
             return
         
         self.getParameters().saveToConfig()
@@ -1219,18 +1108,16 @@ class FastSketchCleanup(Extension):
 
 
     def finishInference(self, outputData, width, height):
-        print(f"################ Fast Sketch Plugin: FINISH ################")
-        print(f"What is the shape: {outputData.shape}, {width}, {height}")
+        #print(f"################ Fast Sketch Plugin: FINISH ################")
         postinfo = self.getPostProcessingInfo()
         outputData = improc.applyPostProcessingNumpy(outputData, postinfo)
-        print(f"What is the shape after post-processing: {outputData.shape}, {width}, {height}")
         self.convertOutputToKritaLayer(outputData, outputData.shape[3], outputData.shape[2])
         self.currentInference = None
         self.dialog.close()
 
 
     def dialogFinished(self):
-        print(f"############## CLOSE EVENT ##############")
+        #print(f"############## CLOSE EVENT ##############")
         if self.currentInference is not None:
             self.currentInference.cancelAllInference()
             self.currentInference = None
