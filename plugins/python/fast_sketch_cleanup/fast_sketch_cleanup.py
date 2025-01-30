@@ -254,8 +254,8 @@ class FastSketchCleanup(Extension):
         dialog.setLayout(mainLayout)
 
 
-        self.setModelsFolder(self.getDefaultFolderForModels())
-        self.updateModelsCombobox()
+        #self.setModelsFolder(self.getDefaultFolderForModels())
+        #self.updateModelsCombobox()
 
         parameters = Parameters()
         parameters.loadFromConfig()
@@ -263,12 +263,14 @@ class FastSketchCleanup(Extension):
         dialog.blockSignals(False)
 
         self.setValuesFromParameters(parameters)
-        self.readConfigForModel(self.modelFilename)
+        #config = self.readConfigForModel(self.modelFilename)
+        #self.updateFieldsFromModelFileConfig(self.modelFilename)
+
 
         self.setupFinished = True
         self.previewUpdatesPending = 0
         print(f"*** Sending an update from createDialog (Model name = {self.modelCombobox.currentText()}, or {self.modelFilename})")
-        self.updatePreview()
+        self.updatePreview(True)
 
         dialog.open()
         dialog.finished.connect(self.dialogFinished)
@@ -328,19 +330,21 @@ class FastSketchCleanup(Extension):
         print(f"&&& Parameters: {parameters.modelFile}, folder = [{parameters.modelFolder}]: {exists(parameters.modelFolder)}")
 
         if (exists(parameters.modelFolder)):
-            path = join(parameters.modelFolder, parameters.modelFile)
-            print(f"&&& Parameters: {parameters.modelFile}, {parameters.modelFolder}, folder exists, also: {isfile(path)} {path}")
-            self.modelFolderTextbox.setText(parameters.modelFolder)
-            self.basePath = parameters.modelFolder
-            self.updateModelsCombobox(False)
-            potentialFilename = join(parameters.modelFolder, parameters.modelFile)
+            self.updateFromFolderOrFile(parameters.modelFolder, parameters.modelFile)
+            # return
+            # path = join(parameters.modelFolder, parameters.modelFile)
+            # print(f"&&& Parameters: {parameters.modelFile}, {parameters.modelFolder}, folder exists, also: {isfile(path)} {path}")
+            # self.modelFolderTextbox.setText(parameters.modelFolder)
+            # self.basePath = parameters.modelFolder
+            # self.updateModelsCombobox(False)
+            # potentialFilename = join(parameters.modelFolder, parameters.modelFile)
             
-            print(f"Potential Filename is: {potentialFilename} because: [{parameters.modelFolder}] [{parameters.modelFile}]")
-            if (isfile(potentialFilename)):
-                print(f"&&& Parameters: {parameters.modelFile}, {parameters.modelFolder}, and the file exists")
-                justFile = os.path.basename(potentialFilename)
-                self.modelCombobox.setCurrentText(justFile)
-                self.modelFilename = potentialFilename
+            # print(f"Potential Filename is: {potentialFilename} because: [{parameters.modelFolder}] [{parameters.modelFile}]")
+            # if (isfile(potentialFilename)):
+            #     print(f"&&& Parameters: {parameters.modelFile}, {parameters.modelFolder}, and the file exists")
+            #     justFile = os.path.basename(potentialFilename)
+            #     self.modelCombobox.setCurrentText(justFile)
+            #     self.modelFilename = potentialFilename
             
 
         
@@ -444,7 +448,17 @@ class FastSketchCleanup(Extension):
         modelFolderLayout.addWidget(self.modelFolderChooserButton)
         modelFolderLayout.addWidget(modelFolderSetToDefaultButton)
 
+
         modelFileGroupBoxLayout.addLayout(modelFolderLayout)
+
+        modelFileGroupBoxLayout.addWidget(QLabel("Note about the model:"))
+        self.modelNoteLabel = QLabel("(no note)")
+        #self.modelNoteLabel.set
+        #self.modelNoteLabel.setMinimumHeight(30)
+        self.modelNoteLabel.setWordWrap(True)
+        
+        modelFileGroupBoxLayout.addWidget(self.modelNoteLabel)
+        
 
         mainLayout.addWidget(modelFileGroupBox)
         #modelFileGroupBoxLayout.addWidget(self.modelCombobox)
@@ -581,7 +595,7 @@ class FastSketchCleanup(Extension):
 
         previewSamplesNumberLayout = QHBoxLayout()
 
-        self.maxSamplesCount = 4
+        self.maxSamplesCount = 8
         self.previewSamplesNumberSlider = QSlider(Qt.Horizontal)
         self.previewSamplesNumberSlider.setRange(1, self.maxSamplesCount)
         self.previewSamplesNumberSlider.setMaximumWidth(300)
@@ -645,12 +659,13 @@ class FastSketchCleanup(Extension):
         self.resizeInPreSlider = QSlider()
         self.resizeInPreSlider.setOrientation(Qt.Horizontal)
         rangeScaler = self.slidersRangeScaler
-        self.resizeInPreSlider.setRange(int(0.1*rangeScaler), int(4*rangeScaler)) # range * 1000
+        maxResize = 8
+        self.resizeInPreSlider.setRange(int(0.1*rangeScaler), int(maxResize*rangeScaler)) # range * 1000
         self.resizeInPreSlider.setTickPosition(QSlider.TicksAbove)
         self.resizeInPreSlider.setTickInterval(int(rangeScaler/10))
         self.resizeInPreSlider.setValue(int(1.0*rangeScaler))
         self.resizeInPreSpinBox = QDoubleSpinBox()
-        self.resizeInPreSpinBox.setRange(0.1, 4)
+        self.resizeInPreSpinBox.setRange(0.1, maxResize)
         self.resizeInPreSpinBox.setValue(1.0)
         self.resizeInPreSpinBox.valueChanged.connect(self.resizeInPreSpinBoxValueChanged)
         self.resizeInPreSlider.valueChanged.connect(self.resizeInPreSliderValueChanged)
@@ -850,13 +865,15 @@ class FastSketchCleanup(Extension):
                 self.modelCombobox.setCurrentIndex(0)
 
 
-    def setModelsFolder(self, folderPath) -> None:
-        print(f"METHOD: setModelsFolder, from {self.modelFolderTextbox.text()} to {folderPath}")
-        if (self.modelFolderTextbox.text() != folderPath):
-            self.modelFolderTextbox.setText(folderPath)
-            self.basePath = folderPath
-            self.updateModelsCombobox()
-            self.updatePreview()
+    # def setModelsFolder(self, folderPath) -> None:
+        # return
+    
+        # print(f"METHOD: setModelsFolder, from {self.modelFolderTextbox.text()} to {folderPath}")
+        # if (self.modelFolderTextbox.text() != folderPath):
+        #     self.modelFolderTextbox.setText(folderPath)
+        #     self.basePath = folderPath
+        #     self.updateModelsCombobox()
+        #     self.updatePreview()
 
 
     def chooseModelFolderButtonClicked(self):
@@ -865,7 +882,7 @@ class FastSketchCleanup(Extension):
         folder = QFileDialog.getExistingDirectory(None, "Open Directory", currentFolder, QFileDialog.ShowDirsOnly | QFileDialog.DontResolveSymlinks)
         #print(f"Filenames = {filenames}")
         if folder != "" and folder != currentFolder:
-            self.setModelsFolder(folder + "/")
+            self.updateFromFolderOrFile(folder + "/", "")
             
 
 
@@ -873,7 +890,7 @@ class FastSketchCleanup(Extension):
         return os.path.dirname(os.path.realpath(__file__))
 
     def folderSetToDefaultButtonClicked(self):
-        self.setModelsFolder(self.getDefaultFolderForModels())
+        self.updateFromFolderOrFile(self.getDefaultFolderForModels(), "")
 
     def invertCheckboxChanged(self, value) -> None:
         self.invert = self.invertCheckbox.isChecked()
@@ -901,16 +918,74 @@ class FastSketchCleanup(Extension):
             self.resizeInPostSpinBox.setValue(1/trueValue)
             self.updatePreview()
 
+    def updateFieldsFromModelFileConfig(self, modelFile):
+        print(f"METHOD: updateFieldsFromModelFileConfig")
+        config = self.readConfigForModel(modelFile)
+        print(f"METHOD: updateFieldsFromModelFileConfig: config = {config}")
+        if config["invert"] is not None:
+            self.invertCheckbox.setChecked(config["invert"])
+        if config["note"] is not None:
+            self.modelNoteLabel.setText(config["note"])
+        else:
+            self.modelNoteLabel.setText("(no note)")
+
+    def updateFromFolderOrFile(self, folder, file):
+        #if (folder != "" and folder == self.modelFolderTextbox.text()):
+        #    folder = "" # no need to update
+        #if (file != "" and file == self.modelCombobox.currentText()):
+        #    file = "" # no need to update
+
+        wasModelChanged = True
+        if folder != "" and file != "":
+            # first fill the combobox
+            # then select the correct model
+            if os.path.exists(folder):
+                self.basePath = folder
+                self.modelFolderTextbox.setText(folder)
+                self.updateModelsCombobox(False)
+                if os.path.exists(os.path.join(folder, file)):
+                    self.modelCombobox.setCurrentText(os.path.basename(file))
+                else:
+                    self.modelCombobox.setCurrentIndex(0)
+                
+        elif folder != "":
+            file = self.modelCombobox.currentText()
+            if os.path.exists(folder):
+                self.basePath = folder
+                self.modelFolderTextbox.setText(folder)
+                self.updateModelsCombobox(False)
+                if os.path.exists(os.path.join(folder, file)):
+                    self.modelCombobox.setCurrentText(os.path.basename(file))
+                else:
+                    self.modelCombobox.setCurrentIndex(0)
+        elif file != "": # file != "", folder == ""
+            folder = self.modelFolderTextbox.text()
+            if os.path.exists(os.path.join(folder, file)):
+                self.modelCombobox.setCurrentText(os.path.basename(file))
+            else:
+                wasModelChanged = False
+                pass # do nothing
+        else:
+            wasModelChanged = False
+        
+        if wasModelChanged:
+            self.modelFilename = os.path.join(self.modelFolderTextbox.text(), self.modelCombobox.currentText())
+            self.updateFieldsFromModelFileConfig(self.modelFilename)
+            self.updatePreview()
+
 
     def modelComboboxTextChanged(self, text):
         print(f"METHOD: modelComboboxTextChanged")
-        print(f"Current combobox text = {text} or {self.modelCombobox.currentText()} and the number of items is {self.modelCombobox.count()}")
-        self.modelFilename = join(self.basePath, text)
-        Krita.writeSetting(settingGroup, modelSettingName, self.modelFilename)
-        self.readConfigForModel(self.modelFilename)
-        print(f"### Current model file: {self.modelFilename}")
-        print(f"*** Sending preview update from model combobox text changed")
-        self.updatePreview()
+        self.updateFromFolderOrFile("", text)
+
+        # print(f"METHOD: modelComboboxTextChanged")
+        # print(f"Current combobox text = {text} or {self.modelCombobox.currentText()} and the number of items is {self.modelCombobox.count()}")
+        # self.modelFilename = join(self.basePath, text)
+        # Krita.writeSetting(settingGroup, modelSettingName, self.modelFilename)
+        # self.readConfigForModel(self.modelFilename)
+        # print(f"### Current model file: {self.modelFilename}")
+        # print(f"*** Sending preview update from model combobox text changed")
+        # self.updatePreview()
 
 
         
@@ -1221,12 +1296,6 @@ class FastSketchCleanup(Extension):
 
         root.addChildNode(result, None)
         
-    signalToRun = pyqtSignal()
-        
-
-
-
-
     
     def updateGuiAndRun(self):
         print(f"updateGuiAndRun ???")
@@ -1249,9 +1318,15 @@ class FastSketchCleanup(Extension):
         
         configFile = modelFile.replace(".xml", ".yaml")
         print(f"READ CONFIG FOR {modelFile} in config file: {configFile}")
-        self.readConfig(configFile)
+        config = self.readConfig(configFile)
+        return config
 
     def readConfig(self, configFile):
+        config = {}
+        config["invert"] = None
+        config["note"] = None
+
+
         if isfile(configFile):
             with open(configFile, "r") as file:
                 for line in file.readlines():
@@ -1259,10 +1334,19 @@ class FastSketchCleanup(Extension):
                         line = line.replace("invert: ", "")
                         
                         invert = True if ("true" in line) else False
-                        print(f"INVERT CONFIG: line = [{line}], so invert = {invert}")
-                        self.invertCheckbox.setChecked(invert)
+                        #print(f"INVERT CONFIG: line = [{line}], so invert = {invert}")
+                        #self.invertCheckbox.setChecked(invert)
+                        config["invert"] = invert
+                    if line.startswith("note: "):
+                        line = line.replace("note: ", "")
+                        line = line.replace("\n", "")
+                        line = line.replace("\r", "")
                         
-            
+                        config["note"] = line
+        
+        return config
+
+
     def getModel(self):
         #print(f"is file? {isfile(self.modelFilename)}")
 
