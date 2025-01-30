@@ -12,7 +12,7 @@ from krita import Extension
 from PyQt5.QtWidgets import QDialog, QHBoxLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QLineEdit, QWidget
 from PyQt5.QtWidgets import QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox, QProgressBar, QDoubleSpinBox
 from PyQt5.QtGui import QImage, QPixmap
-from PyQt5.QtCore import QByteArray, Qt, QCoreApplication
+from PyQt5.QtCore import Qt, QCoreApplication
 
 import threading
 
@@ -23,7 +23,6 @@ import openvino as ov
 
 
 import openvino.properties.hint as hints
-from PIL import Image
 import numpy as np
 import sys
 
@@ -38,7 +37,6 @@ import os
 sys.path.append(os.path.dirname(__file__))
 
 import converter as conv
-from interference import *
 from inferenceRunner import *
 from levels_widget import *
 

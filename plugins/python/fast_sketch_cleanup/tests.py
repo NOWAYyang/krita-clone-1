@@ -7,12 +7,11 @@
     SPDX-License-Identifier: GPL-3.0-or-later
 '''
 
-from doctest import testfile
 import PIL
 import PIL.Image
 import numpy as np
 
-from PyQt5.QtGui import QImage, QPixmap
+from PyQt5.QtGui import QImage
 
 import converter as conv
 

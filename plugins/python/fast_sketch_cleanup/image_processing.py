@@ -64,7 +64,7 @@ resize in pre: {self.resizeInPreprocessingValue}, invert = {self.invert}, isShar
 
 
 def applyLevels(numpyInput: np.ndarray, lowerValue: float, upperValue: float) ->  np.ndarray:
-	print(f"Applying Levels: {lowerValue}, {upperValue}")
+
 	if lowerValue == 0.0 and upperValue == 1.0:
 		return numpyInput
 	epsilon = 0.000001
@@ -99,29 +99,17 @@ def applySharpen(numpyInput: np.ndarray, factor) -> np.ndarray:
 		compiledSharpenModel = ov.compile_model(sharpenModel)
 		resultMatrixDict = compiledSharpenModel([numpyInput, matrixFinal])
 		resultMatrix = resultMatrixDict[0]
-		print(f"@@@@@@@@@@@@@@@@@@ Result matrix = {resultMatrix.shape}")
 		numpyInput = np.clip(resultMatrix, 0.0, 1.0)
 		return numpyInput
 		
-
-		#convolution()
-		
-		#np.convolve2d()
 	except Exception as e:
-		print(f"@@@@@@@@@@@@@@@@@@ Exception during creating sharpen: {e}", file=sys.stderr)
+		print(f"Exception during creating sharpen: {e}", file=sys.stderr)
 	
 	return numpyInput
 
 def applyPreProcessingNumpy(numpyInput: np.ndarray, info: PreProcessingInfo) -> np.ndarray:
 	
-	print(f"Applying levels in preprocessing")
-	#pil1 = conv.convertNumpyToPillow(numpyInput)
-	#pil1.save("preprocessing_1.png")
 	numpyInput = applyLevels(numpyInput, info.preprocessingLevelsLowerValue, info.preprocessingLevelsUpperValue)
-	#pil2 = conv.convertNumpyToPillow(numpyInput)
-	#pil2.save("preprocessing_2.png")
-
-	print(f"Shape of the data is now: {numpyInput.shape}")
 	scale = info.resizeInPreprocessingValue
 	if  scale != 1.0:
 		pillowImage = conv.convertNumpyToPillow(numpyInput)
@@ -131,22 +119,8 @@ def applyPreProcessingNumpy(numpyInput: np.ndarray, info: PreProcessingInfo) -> 
 		pillowImage = pillowImage.resize(size=(int(pillowWidth*scale), int(pillowHeight*scale)), resample=Image.BICUBIC)
 		numpyInput = conv.convertPillowToNumpy(pillowImage)
 
-		#pil3 = conv.convertNumpyToPillow(numpyInput)
-		#pil3.save("preprocessing_3.png")
-
-
-		#print(f"Image was loaded as: {pillowImage}")
-
-	
-
 	if (info.invert):
 		numpyInput = conv.invert(numpyInput)
-		#pil4 = conv.convertNumpyToPillow(numpyInput)
-		#pil4.save("preprocessing_4.png")
-
-		
-	#pil5 = conv.convertNumpyToPillow(numpyInput)
-	#pil5.save("preprocessing_5.png")
 
 	return numpyInput
 
@@ -167,7 +141,6 @@ def applyPostProcessingNumpy(numpyInput: np.ndarray, info: PostProcessingInfo) -
 		numpyInput = conv.convertPillowToNumpy(pillowImage)
 
 
-	print(f"Applying levels in postprocessing")
 	numpyInput = applyLevels(numpyInput, info.postprocessingLevelsLowerValue, info.postprocessingLevelsUpperValue)
 
 	

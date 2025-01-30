@@ -7,11 +7,7 @@
     SPDX-License-Identifier: GPL-3.0-or-later
 '''
 
-
-from PyQt5.QtWidgets import QDialog, QHBoxLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QTextEdit, QLineEdit, QWidget
-from PyQt5.QtWidgets import QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox, QProgressBar, QDoubleSpinBox
-from PyQt5.QtGui import QImage, QKeyEvent, QPixmap, QCursor
-from PyQt5.QtCore import QBuffer, QByteArray, QObject, QTimer, Qt, pyqtSignal, QCoreApplication, QEvent
+from PyQt5.QtCore import QTimer, pyqtSignal
 
 
 class SignalThrottler:
