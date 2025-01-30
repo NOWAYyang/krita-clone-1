@@ -488,7 +488,7 @@ class FastSketchCleanup(Extension):
         self.previewSamplesNumberSpinBox = QSpinBox()
         self.previewSamplesNumberSpinBox.setRange(1, self.maxSamplesCount)
 
-        previewSamplesNumberLayout.addWidget(QLabel("Number of samples (the higher it is, the bigger the sample image will be)"))
+        previewSamplesNumberLayout.addWidget(QLabel("Preview size (more = slower update)"))
         previewSamplesNumberLayout.addWidget(self.previewSamplesNumberSlider)
         previewSamplesNumberLayout.addWidget(self.previewSamplesNumberSpinBox)
 
@@ -545,21 +545,24 @@ class FastSketchCleanup(Extension):
 
         
         resizeInPreLayout = QHBoxLayout()
-        resizeInPreLayout.addWidget(QLabel("Resize pre:"))
+        resizeInPreLayout.addWidget(QLabel("Scale before:"))
         self.resizeInPreSlider = QSlider()
         self.resizeInPreSlider.setOrientation(Qt.Horizontal)
         rangeScaler = self.slidersRangeScaler
         maxResize = 8
-        self.resizeInPreSlider.setRange(int(0.1*rangeScaler), int(maxResize*rangeScaler)) # range * 1000
+        minResize = 0.1
+        self.resizeInPreSlider.setRange(int(minResize*rangeScaler), int(maxResize*rangeScaler)) # range * 1000
         self.resizeInPreSlider.setTickPosition(QSlider.TicksAbove)
         self.resizeInPreSlider.setTickInterval(int(rangeScaler/10))
         self.resizeInPreSlider.setValue(int(1.0*rangeScaler))
         self.resizeInPreSpinBox = QDoubleSpinBox()
-        self.resizeInPreSpinBox.setRange(0.1, maxResize)
+        self.resizeInPreSpinBox.setRange(minResize, maxResize)
         self.resizeInPreSpinBox.setValue(1.0)
         self.resizeInPreSpinBox.valueChanged.connect(self.resizeInPreSpinBoxValueChanged)
         self.resizeInPreSlider.valueChanged.connect(self.resizeInPreSliderValueChanged)
         self.resizeInPreSlider.setTracking(False)
+
+        
         
 
         resizeInPreLayout.addWidget(self.resizeInPreSlider)
@@ -567,16 +570,16 @@ class FastSketchCleanup(Extension):
 
         
         resizeInPostLayout = QHBoxLayout()
-        resizeInPostLayout.addWidget(QLabel("Resize post:"))
+        resizeInPostLayout.addWidget(QLabel("Scale after (based on scale before):"))
         self.resizeInPostSlider = QSlider(Qt.Horizontal)
-        self.resizeInPostSlider.setRange(int(1/4*rangeScaler), int(1/0.1*rangeScaler)) # range * 1000
+        self.resizeInPostSlider.setRange(int(1/maxResize*rangeScaler), int(1/minResize*rangeScaler)) # range * 1000
         self.resizeInPostSlider.setTickPosition(QSlider.TicksAbove)
         self.resizeInPostSlider.setTickInterval(int(rangeScaler/10))
         self.resizeInPostSlider.setValue(int(1.0*rangeScaler))
         self.resizeInPostSlider.setDisabled(True)
 
         self.resizeInPostSpinBox = QDoubleSpinBox()
-        self.resizeInPostSpinBox.setRange(1/4, 1/0.1)
+        self.resizeInPostSpinBox.setRange(1/maxResize, 1/minResize)
         self.resizeInPostSpinBox.setValue(1.0)
         
         resizeInPostLayout.addWidget(self.resizeInPostSlider)
@@ -595,6 +598,8 @@ class FastSketchCleanup(Extension):
         self.sharpenCheckbox.stateChanged.connect(self.sharpenCheckboxStateChanged)
 
         preprocessingOptionsLayout.addWidget(resizeInPreWidget)
+        self.resizeWarningLabel = QLabel("")
+        preprocessingOptionsLayout.addWidget(self.resizeWarningLabel)
 
 
         postprocessingOptionsLayout.addWidget(resizeInPostWidget)
@@ -747,6 +752,10 @@ class FastSketchCleanup(Extension):
 
     def resizeInPreSpinBoxValueChanged(self, value: float) -> None:
         if (value != self.resizeInPreSlider.value()):
+            if value >= 2.0:
+                self.resizeWarningLabel.setText("Warning: it's exponential; don't set the value too big or your device might not be able to handle it.")
+            else:
+                self.resizeWarningLabel.setText("")
             self.resizeInPreSlider.setValue(int(value*self.slidersRangeScaler))
             trueValue = value
             self.resizeInPostSlider.setValue(int(1/trueValue*self.slidersRangeScaler))
