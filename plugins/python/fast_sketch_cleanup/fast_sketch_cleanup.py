@@ -508,11 +508,24 @@ class FastSketchCleanup(Extension):
         self.beforePictureLabel.setPixmap(samplePixmap)
 
 
-        self.beforePictureLabel.labelClicked.connect(self.previewImageLabelClicked)
-        self.preprocessedPictureLabel.labelClicked.connect(self.previewImageLabelClicked)
-        self.afterPluginPictureLabel.labelClicked.connect(self.previewImageLabelClicked)
-        self.postprocessedPictureLabel.labelClicked.connect(self.previewImageLabelClicked)
+        self.beforePictureLabel.labelClicked.connect(self.previewImageLabelClickedBefore)
+        self.preprocessedPictureLabel.labelClicked.connect(self.previewImageLabelClickedPreprocessed)
+        self.afterPluginPictureLabel.labelClicked.connect(self.previewImageLabelClickedAfterPlugin)
+        self.postprocessedPictureLabel.labelClicked.connect(self.previewImageLabelClickedPostprocessed)
         
+    def previewImageLabelClickedBefore(self):
+        self.previewImageLabelClicked(0)
+    
+    def previewImageLabelClickedPreprocessed(self):
+        self.previewImageLabelClicked(1)
+    
+    def previewImageLabelClickedAfterPlugin(self):
+        self.previewImageLabelClicked(2)
+    
+    def previewImageLabelClickedPostprocessed(self):
+        self.previewImageLabelClicked(3)
+    
+    
 
 
     def setupPreAndPostprocessingUi(self, mainLayout) -> None:
@@ -690,10 +703,10 @@ class FastSketchCleanup(Extension):
             self.sharpenFactorSpinBox.setValue(value/self.slidersRangeScaler)
             self.updatePreview()
 
-    def previewImageLabelClicked(self):
+    def previewImageLabelClicked(self, whichImage = 0):
         if (self.images == None):
             return
-        dialog = PreviewImagesViewer(self.imagesInOrder)
+        dialog = PreviewImagesViewer(self.imagesInOrder, whichImage)
         dialog.exec()
         
 

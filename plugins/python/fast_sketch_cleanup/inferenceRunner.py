@@ -111,7 +111,7 @@ class InferenceRunner:
 
 
 	def inferenceCallback(self, i_request, request):
-		print(f"Fast Sketch Cleanup plugin: part {self.inferenceRequestsAllCount - self.inferenceRequestsLeft + 1}/{self.inferenceRequestsAllCount} finished.")
+		#print(f"Fast Sketch Cleanup plugin: part {self.inferenceRequestsAllCount - self.inferenceRequestsLeft + 1}/{self.inferenceRequestsAllCount} finished.")
 		
 		partInfo = request
 		infer_request = i_request

@@ -19,7 +19,6 @@ class PreviewImagesViewerEventFilter(QObject):
 	def eventFilter(self, object, event):
 		if event.type() == QEvent.KeyPress:
 			if event.key() == Qt.Key_Left or event.key() == Qt.Key_Right:
-				print(f"Event: Key Press: {event.key()}")
 				self.keyPressedCaught.emit(event)
 				return True
 
@@ -37,22 +36,23 @@ class PreviewImagesViewer(QDialog):
 
 
 
-	def __init__(self, images, parent = None):
+	def __init__(self, images, whichImage = 0, parent = None):
 		super().__init__(parent)
 		self.images = images
 
 
 		mainLayout = QVBoxLayout()
 		self.setLayout(mainLayout)
-		self.titleLabel = QLabel("Title")
-		mainLayout.addWidget(self.titleLabel)
-		self.titleLabel.setAlignment(Qt.AlignCenter)
-		self.titleLabel.setFixedHeight(40)
 		self.mainPictureLabel = QLabel()
 		self.mainPictureLabel.setMinimumSize(100, 100)
 		self.mainPictureLabel.setAlignment(Qt.AlignCenter)
 
 		mainLayout.addWidget(self.mainPictureLabel)
+
+		self.titleLabel = QLabel("Title")
+		mainLayout.addWidget(self.titleLabel)
+		self.titleLabel.setAlignment(Qt.AlignCenter)
+		self.titleLabel.setFixedHeight(40)
 		
 
 		buttonsBelowLayout = QHBoxLayout()
@@ -68,7 +68,7 @@ class PreviewImagesViewer(QDialog):
 		leftButton.pressed.connect(self.leftButtonPressed)
 		rightButton.pressed.connect(self.rightButtonPressed)
 
-		self.titles = ["Original picture", "After pre-processing", "After the plugin", "After post-processing"]
+		self.titles = ["1. Original picture", "2. After pre-processing", "3. After the plugin", "4. After post-processing"]
 		self.setPictureIndex(self.currentIndex)
 
 		self.eventFilter = PreviewImagesViewerEventFilter()
@@ -79,6 +79,8 @@ class PreviewImagesViewer(QDialog):
 
 		self.resize(1000, 1000)
 
+		self.setPictureIndex(whichImage)
+
 	
 	def leftButtonPressed(self):
 		self.changeThePicture(False)
@@ -87,6 +89,8 @@ class PreviewImagesViewer(QDialog):
 		self.changeThePicture(True)
 
 	def setPictureIndex(self, index: int):
+		index = max(min(len(self.images) - 1, index), 0)
+		self.currentIndex = index
 		image = self.images[index]
 		w = self.mainPictureLabel.width()
 		h = self.mainPictureLabel.height()
