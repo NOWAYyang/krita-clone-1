@@ -1,0 +1,3 @@
+invert: yes
+note: It works only over light sketches, otherwise it gets messy. Best used with high resolution, over a sketch smoothed out/cleaned up with SketchyModel.
+info: 19722. iteration of exp_06, quantized with 'python3 ../source/quantizeModel.py -m quantization/model_19722_ov_256.xml -o model_19722_quant_exp06_0-000001.xml -i data/training/ -d "cpu" -s 300 -r "0.000001"'
