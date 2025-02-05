@@ -54,7 +54,7 @@ struct KisAsyncColorSamplerHelper::Private
     KisCanvas2 *canvas;
 
     int sampleResourceId {0};
-    bool sampleCurrentLayer {true};
+    int sampleSource {0};
     bool updateGlobalColor {true};
 
     bool isActive {false};
@@ -107,7 +107,7 @@ bool KisAsyncColorSamplerHelper::isActive() const
     return m_d->isActive;
 }
 
-void KisAsyncColorSamplerHelper::activate(bool sampleCurrentLayer, bool pickFgColor)
+void KisAsyncColorSamplerHelper::activate(int sampleSource, bool pickFgColor)
 {
     KIS_SAFE_ASSERT_RECOVER_RETURN(!m_d->isActive);
     m_d->isActive = true;
@@ -117,7 +117,7 @@ void KisAsyncColorSamplerHelper::activate(bool sampleCurrentLayer, bool pickFgCo
             KoCanvasResource::ForegroundColor :
             KoCanvasResource::BackgroundColor;
 
-    m_d->sampleCurrentLayer = sampleCurrentLayer;
+    m_d->sampleSource = sampleSource;
     m_d->showComparePlate = false;
 
     m_d->activationDelayTimer.start();
@@ -138,12 +138,12 @@ void KisAsyncColorSamplerHelper::activateDelayedPreview()
     m_d->currentColor = previewColor;
     m_d->baseColor = previewColor;
 
-    updateCursor(m_d->sampleCurrentLayer, m_d->sampleResourceId == KoCanvasResource::ForegroundColor);
+    updateCursor(m_d->sampleSource, m_d->sampleResourceId == KoCanvasResource::ForegroundColor);
 
     Q_EMIT sigRequestUpdateOutline();
 }
 
-void KisAsyncColorSamplerHelper::updateCursor(bool sampleCurrentLayer, bool pickFgColor)
+void KisAsyncColorSamplerHelper::updateCursor(int sampleSource, bool pickFgColor)
 {
     const int sampleResourceId =
             pickFgColor ?
@@ -152,18 +152,29 @@ void KisAsyncColorSamplerHelper::updateCursor(bool sampleCurrentLayer, bool pick
 
     QCursor cursor;
 
-    if (sampleCurrentLayer) {
+    switch (sampleSource) {
+    case 1:
+        if (sampleResourceId == KoCanvasResource::ForegroundColor) {
+            cursor = KisCursor::samplerGroupForegroundCursor();
+        } else {
+            cursor = KisCursor::samplerGroupBackgroundCursor();
+        }
+        break;
+    case 2:
         if (sampleResourceId == KoCanvasResource::ForegroundColor) {
             cursor = KisCursor::samplerLayerForegroundCursor();
         } else {
             cursor = KisCursor::samplerLayerBackgroundCursor();
         }
-    } else {
+        break;
+    case 0:
+    default:
         if (sampleResourceId == KoCanvasResource::ForegroundColor) {
             cursor = KisCursor::samplerImageForegroundCursor();
         } else {
             cursor = KisCursor::samplerImageBackgroundCursor();
         }
+        break;
     }
 
     Q_EMIT sigRequestCursor(cursor);
@@ -265,7 +276,7 @@ void KisAsyncColorSamplerHelper::slotAddSamplingJob(const QPointF &docPoint)
 
     const QPoint imagePoint = image->documentToImagePixelFloored(docPoint);
 
-    if (!m_d->sampleCurrentLayer) {
+    if (m_d->sampleSource == 0) {
         KisSharedPtr<KisReferenceImagesLayer> referencesLayer = m_d->canvas->imageView()->document()->referenceImagesLayer();
         if (referencesLayer && m_d->canvas->referenceImagesDecoration()->visible()) {
             QColor color = referencesLayer->getPixel(imagePoint);
@@ -276,9 +287,20 @@ void KisAsyncColorSamplerHelper::slotAddSamplingJob(const QPointF &docPoint)
         }
     }
 
-    KisPaintDeviceSP device = m_d->sampleCurrentLayer ?
-        m_d->canvas->imageView()->currentNode()->colorSampleSourceDevice() :
-        image->projection();
+    KisPaintDeviceSP device;
+
+    switch (m_d->sampleSource) {
+    case 1:
+         device = m_d->canvas->imageView()->currentNode()->parent()->colorSampleSourceDevice();
+        break;
+    case 2:
+        device = m_d->canvas->imageView()->currentNode()->colorSampleSourceDevice();
+        break;
+    case 0:
+    default:
+        device = image->projection();
+        break;
+    }
 
     if (device) {
         // Used for color sampler blending.
