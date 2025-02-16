@@ -673,6 +673,7 @@ void KoFFWWSConverter::sortIntoWWSFamilies()
 
         QVector<qreal> weights;
         QVector<qreal> widths;
+        QVector<int> fileIndices;
         QVector<KoSvgText::FontFormatType> types;
 
         // This takes all of the current children that aren't inside a wws-node already and puts them into a temp list,
@@ -688,6 +689,7 @@ void KoFFWWSConverter::sortIntoWWSFamilies()
             if (!weights.contains(wght)) weights.append(wght);
             qreal wdth = child->axes.value(WIDTH_TAG, KoSvgText::FontFamilyAxis::widthAxis(100)).value;
             if (!widths.contains(wdth)) widths.append(wdth);
+            if (!fileIndices.contains(child->fileIndex)) fileIndices.append(child->fileIndex);
             types.append(child->type);
             deleteList.append(child);
         }
@@ -701,8 +703,10 @@ void KoFFWWSConverter::sortIntoWWSFamilies()
             KoSvgText::FontFormatType testType = types.contains(KoSvgText::OpenTypeFontType)? KoSvgText::OpenTypeFontType: types.first();
             QVector<QPair<QString, QString>> existing;
             for (auto font = tempList.childBegin(); font != tempList.childEnd(); font++) {
-                qreal testWeight = weights.contains(400)? 400: weights.first();
-                qreal testWidth = widths.contains(100)? 100: widths.first();
+                const qreal testWeight = weights.contains(400)? 400: weights.first();
+                const qreal testWidth = widths.contains(100)? 100: widths.first();
+                // We want to select the first file index if possible.
+                const int testFileIndex = fileIndices.contains(0)? 0: fileIndices.first();
 
                 bool widthTested = !font->axes.keys().contains(WIDTH_TAG);
                 widthTested = widthTested? true: qFuzzyCompare(font->axes.value(WIDTH_TAG).value, testWidth);
@@ -711,6 +715,7 @@ void KoFFWWSConverter::sortIntoWWSFamilies()
                 if (qFuzzyCompare(font->axes.value(WEIGHT_TAG).value, testWeight) && widthTested
                         && !font->isItalic
                         && !font->isOblique
+                        && ( ( fileIndices.size() > 1 && font->fileIndex == testFileIndex ) || ( fileIndices.size()<=1 ))
                         && font->type == testType
                         && !existing.contains(fontStyle)) {
                     FontFamilyNode wwsFamily = FontFamilyNode::createWWSFamilyNode(*font, *typographic, wwsNames);
@@ -801,6 +806,9 @@ void KoFFWWSConverter::sortIntoWWSFamilies()
                     FontFamilyNode wwsFamily = FontFamilyNode::createWWSFamilyNode(*font, *typographic, wwsNames);
                     wwsNames.append(wwsFamily.fontFamily);
                     auto newWWS = d->fontFamilyCollection.insert(childEnd(typographic), wwsFamily);
+                    if (wwsFamily.fontFamily != typographic->fontFamily) {
+                        font->localizedTypographicStyle.clear();
+                    }
                     d->fontFamilyCollection.insert(childEnd(newWWS), *font);
                 }
             }
@@ -809,7 +817,24 @@ void KoFFWWSConverter::sortIntoWWSFamilies()
             if (wwsNames.contains(typographic->fontFamily)  && std::distance(childBegin(typographic), childEnd(typographic)) > 1) {
                 for (auto wws = childBegin(typographic); wws != childEnd(typographic); wws++) {
                     if (wws->fontFamily == typographic->fontFamily) {
+                        if (wwsNames.contains(childBegin(wws)->fontFamily)) {
+                            const QString otherWWSName = childBegin(wws)->fontFamily;
+                            // Also rename any other wwsfamilies that has been using the second style.
+                            for (auto otherwws = childBegin(typographic); otherwws != childEnd(typographic); otherwws++) {
+                                if (otherwws->fontFamily == otherWWSName) {
+                                    otherwws->fontFamily = childBegin(otherwws)->fontFamily + " " + childBegin(otherwws)->fontStyle;
+                                    QHash<QLocale, QString> families;
+                                    const QHash<QLocale, QString> styles = childBegin(otherwws)->localizedFontStyle;
+                                    Q_FOREACH (const QLocale l, otherwws->localizedFontFamilies.keys()) {
+                                        families.insert(l, otherwws->localizedFontFamilies.value(l)+" "+styles.value(l, childBegin(otherwws)->fontStyle));
+                                    }
+                                    otherwws->localizedFontFamilies = families;
+                                    break;
+                                }
+                            }
+                        }
                         wws->fontFamily = childBegin(wws)->fontFamily;
+                        childBegin(wws)->localizedTypographicStyle.clear();
                         break;
                     }
                 }
@@ -960,16 +985,11 @@ std::optional<KoFontFamilyWWSRepresentation> KoFFWWSConverter::representationByF
     return std::nullopt;
 }
 
-QString KoFFWWSConverter::wwsNameByFamilyName(const QString familyName, bool *found) const
+std::optional<QString> KoFFWWSConverter::wwsNameByFamilyName(const QString familyName) const
 {
-    QString name;
-    if (found) {
-        *found = false;
-    }
     auto it = d->fontFamilyCollection.compositionBegin();
     it = searchNodes(it, d->fontFamilyCollection.compositionEnd(), familyName);
     if (it != d->fontFamilyCollection.compositionEnd()) {
-        *found = true;
 
         bool isChild = childBegin(it) == childEnd(it);
         auto wws = siblingCurrent(it);
@@ -983,9 +1003,9 @@ QString KoFFWWSConverter::wwsNameByFamilyName(const QString familyName, bool *fo
         } else if (hierarchy == hierarchyEnd(wws)) {
             wws = childBegin(it);
         }
-        name = wws->fontFamily;
+        return std::make_optional(wws->fontFamily);
     }
-    return name;
+    return std::nullopt;
 }
 #include <KoCssTextUtils.h>
 QVector<FontFamilyNode> findNodesByAxis(const QVector<FontFamilyNode> &nodes, const QString axisTag, const qreal &value, const qreal &defaultValue, const qreal &defaultValueUpper) {
@@ -1032,7 +1052,7 @@ QVector<FontFamilyNode> findNodesByAxis(const QVector<FontFamilyNode> &nodes, co
     return candidates;
 }
 
-QStringList KoFFWWSConverter::candidatesForCssValues(const QStringList &families,
+QVector<QPair<QString, int>> KoFFWWSConverter::candidatesForCssValues(const QStringList &families,
                                                      const QMap<QString, qreal> &axisSettings,
                                                      quint32 xRes, quint32 yRes,
                                                      qreal size,
@@ -1040,8 +1060,7 @@ QStringList KoFFWWSConverter::candidatesForCssValues(const QStringList &families
                                                      int slantMode, int slantValue) const
 {
     Q_UNUSED(axisSettings)
-    Q_UNUSED(slantValue)
-    QStringList candidateFileNames;
+    QVector<QPair<QString, int>> candidateFileNames;
 
     int pixelSize = size * (qMin(xRes, yRes) / 72.0);
 
@@ -1157,12 +1176,11 @@ QStringList KoFFWWSConverter::candidatesForCssValues(const QStringList &families
                 fileNames.append(node.fileName);
                 fileNames = node.pixelSizes.value(pixelSize, fileNames);
                 Q_FOREACH(const QString &fileName, fileNames) {
-                    candidateFileNames.append(fileName);
+                    candidateFileNames.append(QPair<QString, int>(fileName, node.fileIndex));
                 }
             }
         }
     }
-    // TODO: There's something weird about not returning the file index as well, but am somewhat lost how to use it.
     return candidateFileNames;
 }
 
