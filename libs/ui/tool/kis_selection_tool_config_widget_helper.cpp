@@ -279,7 +279,7 @@ void KisSelectionToolConfigWidgetHelper::reloadExactToolConfig()
     const KisSelectionOptions::ReferenceLayers referenceLayers =
         referenceLayersStr == "sampleAllLayers"
         ? KisSelectionOptions::AllLayers
-        : (referenceLayersStr == "ParentLayer"
+        : (referenceLayersStr == "sampleParentLayer"
                ? KisSelectionOptions::ParentLayer
                    : (referenceLayersStr == "sampleCurrentLayer"
                           ? KisSelectionOptions::CurrentLayer
