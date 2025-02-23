@@ -6,6 +6,7 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/libs/flake/svg
     ${CMAKE_SOURCE_DIR}/libs/flake/text
     ${CMAKE_SOURCE_DIR}/libs/flake/xsimd
+    ${CMAKE_SOURCE_DIR}/libs/flake/resources
     ${CMAKE_BINARY_DIR}/libs/flake
 )
 
@@ -234,9 +235,15 @@ set(kritaflake_SRCS
     text/lager/TabSizeModel.cpp
     text/lager/TextTransformModel.cpp
     text/lager/CssFontStyleModel.cpp
+    text/lager/FontVariantLigaturesModel.cpp
+    text/lager/FontVariantNumericModel.cpp
+    text/lager/FontVariantEastAsianModel.cpp
     text/KoFFWWSConverter.cpp
     text/KoFontChangeTracker.cpp
     text/KoWritingSystemUtils.cpp
+    text/KoFontGlyphModel.cpp
+    text/KoOpenTypeFeatureInfoFactory.cpp
+    text/data/KoUnicodeBlockData.cpp
 
     resources/KoSvgSymbolCollectionResource.cpp
     resources/KoGamutMask.cpp
@@ -268,6 +275,7 @@ target_include_directories(kritaflake
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/tools>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/svg>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/text>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/resources>
 )
 
 set_target_properties(libraqm PROPERTIES POSITION_INDEPENDENT_CODE ON)

@@ -14,8 +14,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2025-02-13 02:03+0000\n"
-"PO-Revision-Date: 2025-02-07 22:52+0300\n"
+"POT-Creation-Date: 2025-02-22 01:53+0000\n"
+"PO-Revision-Date: 2025-02-22 13:08+0300\n"
 "Last-Translator: Emir SARI <emir_sari@icloud.com>\n"
 "Language-Team: Turkish <kde-l10n-tr@kde.org>\n"
 "Language: tr\n"
@@ -16466,31 +16466,3764 @@ msgstr ""
 "metin nesnesi Krita 5 biçimine dönüştürülür ve Krita 4.x ile uyumlu olmaktan "
 "çıkar."
 
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:21
+#, kde-format
+msgctxt "@title"
+msgid "Basic Latin"
+msgstr "Temel Latin"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:22
+#, kde-format
+msgctxt "@title"
+msgid "Latin-1 Supplement"
+msgstr "Latin-1 Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:23
+#, kde-format
+msgctxt "@title"
+msgid "Latin Extended-A"
+msgstr "Latin Genişletilmiş A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:24
+#, kde-format
+msgctxt "@title"
+msgid "Latin Extended-B"
+msgstr "Latin Genişletilmiş B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:25
+#, kde-format
+msgctxt "@title"
+msgid "IPA Extensions"
+msgstr "IPA Uzantıları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:26
+#, kde-format
+msgctxt "@title"
+msgid "Spacing Modifier Letters"
+msgstr "Boşluklandırma Niteleyici Harfler"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:27
+#, kde-format
+msgctxt "@title"
+msgid "Combining Diacritical Marks"
+msgstr "Birleştirici Aksan İmleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:28
+#, kde-format
+msgctxt "@title"
+msgid "Greek and Coptic"
+msgstr "Yunanca ve Kıptice"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:29
+#, kde-format
+msgctxt "@title"
+msgid "Cyrillic"
+msgstr "Kiril"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:30
+#, kde-format
+msgctxt "@title"
+msgid "Cyrillic Supplement"
+msgstr "Kiril Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:31
+#, kde-format
+msgctxt "@title"
+msgid "Armenian"
+msgstr "Ermenice"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:32
+#, kde-format
+msgctxt "@title"
+msgid "Hebrew"
+msgstr "İbranice"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:33
+#, kde-format
+msgctxt "@title"
+msgid "Arabic"
+msgstr "Arapça"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:34
+#, kde-format
+msgctxt "@title"
+msgid "Syriac"
+msgstr "Süryanice"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:35
+#, kde-format
+msgctxt "@title"
+msgid "Arabic Supplement"
+msgstr "Arapça Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:36
+#, kde-format
+msgctxt "@title"
+msgid "Thaana"
+msgstr "Thaana"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:37
+#, kde-format
+msgctxt "@title"
+msgid "NKo"
+msgstr "NKo"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:38
+#, kde-format
+msgctxt "@title"
+msgid "Samaritan"
+msgstr "Samirice"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:39
+#, kde-format
+msgctxt "@title"
+msgid "Mandaic"
+msgstr "Mandence"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:40
+#, kde-format
+msgctxt "@title"
+msgid "Syriac Supplement"
+msgstr "Süryanice Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:41
+#, kde-format
+msgctxt "@title"
+msgid "Arabic Extended-B"
+msgstr "Arapça Genişletilmiş B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:42
+#, kde-format
+msgctxt "@title"
+msgid "Arabic Extended-A"
+msgstr "Arapça Genişletilmiş A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:43
+#, kde-format
+msgctxt "@title"
+msgid "Devanagari"
+msgstr "Devanagari"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:44
+#, kde-format
+msgctxt "@title"
+msgid "Bengali"
+msgstr "Bengalce"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:45
+#, kde-format
+msgctxt "@title"
+msgid "Gurmukhi"
+msgstr "Gurmuhi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:46
+#, kde-format
+msgctxt "@title"
+msgid "Gujarati"
+msgstr "Güceratça"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:47
+#, kde-format
+msgctxt "@title"
+msgid "Oriya"
+msgstr "Oriya Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:48
+#, kde-format
+msgctxt "@title"
+msgid "Tamil"
+msgstr "Tamilce"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:49
+#, kde-format
+msgctxt "@title"
+msgid "Telugu"
+msgstr "Teluguca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:50
+#, kde-format
+msgctxt "@title"
+msgid "Kannada"
+msgstr "Kannadaca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:51
+#, kde-format
+msgctxt "@title"
+msgid "Malayalam"
+msgstr "Malayalam Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:52
+#, kde-format
+msgctxt "@title"
+msgid "Sinhala"
+msgstr "Sinhala Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:53
+#, kde-format
+msgctxt "@title"
+msgid "Thai"
+msgstr "Tayca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:54
+#, kde-format
+msgctxt "@title"
+msgid "Lao"
+msgstr "Lao Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:55
+#, kde-format
+msgctxt "@title"
+msgid "Tibetan"
+msgstr "Tibetçe"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:56
+#, kde-format
+msgctxt "@title"
+msgid "Myanmar"
+msgstr "Burmaca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:57
+#, kde-format
+msgctxt "@title"
+msgid "Georgian"
+msgstr "Gürcüce"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:58
+#, kde-format
+msgctxt "@title"
+msgid "Hangul Jamo"
+msgstr "Hangul Jamo"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:59
+#, kde-format
+msgctxt "@title"
+msgid "Ethiopic"
+msgstr "Etiyopyaca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:60
+#, kde-format
+msgctxt "@title"
+msgid "Ethiopic Supplement"
+msgstr "Etiyopyaca Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:61
+#, kde-format
+msgctxt "@title"
+msgid "Cherokee"
+msgstr "Çeroki Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:62
+#, kde-format
+msgctxt "@title"
+msgid "Unified Canadian Aboriginal Syllabics"
+msgstr "Birleşik Kanada Aboriginal Heceleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:63
+#, kde-format
+msgctxt "@title"
+msgid "Ogham"
+msgstr "Eski İrlandaca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:64
+#, kde-format
+msgctxt "@title"
+msgid "Runic"
+msgstr "Runik"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:65
+#, kde-format
+msgctxt "@title"
+msgid "Tagalog"
+msgstr "Tagalog Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:66
+#, kde-format
+msgctxt "@title"
+msgid "Hanunoo"
+msgstr "Hanunoo"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:67
+#, kde-format
+msgctxt "@title"
+msgid "Buhid"
+msgstr "Buhid"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:68
+#, kde-format
+msgctxt "@title"
+msgid "Tagbanwa"
+msgstr "Tagbanva"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:69
+#, kde-format
+msgctxt "@title"
+msgid "Khmer"
+msgstr "Kmerce"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:70
+#, kde-format
+msgctxt "@title"
+msgid "Mongolian"
+msgstr "Moğolca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:71
+#, kde-format
+msgctxt "@title"
+msgid "Unified Canadian Aboriginal Syllabics Extended"
+msgstr "Birleşik Kanada Aborijinal Heceleri Genişletilmiş"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:72
+#, kde-format
+msgctxt "@title"
+msgid "Limbu"
+msgstr "Limbu Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:73
+#, kde-format
+msgctxt "@title"
+msgid "Tai Le"
+msgstr "Tai Le"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:74
+#, kde-format
+msgctxt "@title"
+msgid "New Tai Lue"
+msgstr "Yeni Tai Lue"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:75
+#, kde-format
+msgctxt "@title"
+msgid "Khmer Symbols"
+msgstr "Kmer Sembolleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:76
+#, kde-format
+msgctxt "@title"
+msgid "Buginese"
+msgstr "Bugice"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:77
+#, kde-format
+msgctxt "@title"
+msgid "Tai Tham"
+msgstr "Tai Tham Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:78
+#, kde-format
+msgctxt "@title"
+msgid "Combining Diacritical Marks Extended"
+msgstr "Birleştirici Aksan İmleri Genişletilmiş"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:79
+#, kde-format
+msgctxt "@title"
+msgid "Balinese"
+msgstr "Balice"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:80
+#, kde-format
+msgctxt "@title"
+msgid "Sundanese"
+msgstr "Sundaca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:81
+#, kde-format
+msgctxt "@title"
+msgid "Batak"
+msgstr "Batak"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:82
+#, kde-format
+msgctxt "@title"
+msgid "Lepcha"
+msgstr "Lepça Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:83
+#, kde-format
+msgctxt "@title"
+msgid "Ol Chiki"
+msgstr "Ol Çiki Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:84
+#, kde-format
+msgctxt "@title"
+msgid "Cyrillic Extended-C"
+msgstr "Kiril Genişletilmiş C"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:85
+#, kde-format
+msgctxt "@title"
+msgid "Georgian Extended"
+msgstr "Gürcüce Genişletilmiş"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:86
+#, kde-format
+msgctxt "@title"
+msgid "Sundanese Supplement"
+msgstr "Sundaca Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:87
+#, kde-format
+msgctxt "@title"
+msgid "Vedic Extensions"
+msgstr "Vedik Uzantıları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:88
+#, kde-format
+msgctxt "@title"
+msgid "Phonetic Extensions"
+msgstr "Fonetik Uzantılar"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:89
+#, kde-format
+msgctxt "@title"
+msgid "Phonetic Extensions Supplement"
+msgstr "Fonetik Uzantılar Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:90
+#, kde-format
+msgctxt "@title"
+msgid "Combining Diacritical Marks Supplement"
+msgstr "Birleştirici Aksan İmleri Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:91
+#, kde-format
+msgctxt "@title"
+msgid "Latin Extended Additional"
+msgstr "Latin Genişletilmiş Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:92
+#, kde-format
+msgctxt "@title"
+msgid "Greek Extended"
+msgstr "Yunanca Genişletilmiş"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:93
+#, kde-format
+msgctxt "@title"
+msgid "General Punctuation"
+msgstr "Genel Noktalama"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:94
+#, kde-format
+msgctxt "@title"
+msgid "Superscripts and Subscripts"
+msgstr "Üst ve Alt Simgeler"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:95
+#, kde-format
+msgctxt "@title"
+msgid "Currency Symbols"
+msgstr "Para Birimi Sembolleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:96
+#, kde-format
+msgctxt "@title"
+msgid "Combining Diacritical Marks for Symbols"
+msgstr "Semboller için Birleştirici Aksan İmleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:97
+#, kde-format
+msgctxt "@title"
+msgid "Letterlike Symbols"
+msgstr "Harf Benzeri Semboller"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:98
+#, kde-format
+msgctxt "@title"
+msgid "Number Forms"
+msgstr "Sayı Biçimleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:99
+#, kde-format
+msgctxt "@title"
+msgid "Arrows"
+msgstr "Oklar"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:100
+#, kde-format
+msgctxt "@title"
+msgid "Mathematical Operators"
+msgstr "Matematiksel İşleçler"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:101
+#, kde-format
+msgctxt "@title"
+msgid "Miscellaneous Technical"
+msgstr "Teknik Çeşitli"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:102
+#, kde-format
+msgctxt "@title"
+msgid "Control Pictures"
+msgstr "Denetim Resimleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:103
+#, kde-format
+msgctxt "@title"
+msgid "Optical Character Recognition"
+msgstr "Optik Karakter Tanıma"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:104
+#, kde-format
+msgctxt "@title"
+msgid "Enclosed Alphanumerics"
+msgstr "Kapalı Alfanümerik"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:105
+#, kde-format
+msgctxt "@title"
+msgid "Box Drawing"
+msgstr "Kutu Çizimi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:106
+#, kde-format
+msgctxt "@title"
+msgid "Block Elements"
+msgstr "Blok Ögeler"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:107
+#, kde-format
+msgctxt "@title"
+msgid "Geometric Shapes"
+msgstr "Geometrik Şekiller"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:108
+#, kde-format
+msgctxt "@title"
+msgid "Miscellaneous Symbols"
+msgstr "Çeşitli Semboller"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:109
+#, kde-format
+msgctxt "@title"
+msgid "Dingbats"
+msgstr "Dingbats"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:110
+#, kde-format
+msgctxt "@title"
+msgid "Miscellaneous Mathematical Symbols-A"
+msgstr "Çeşitli Matematiksel Semboller A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:111
+#, kde-format
+msgctxt "@title"
+msgid "Supplemental Arrows-A"
+msgstr "Tamamlayıcı Oklar A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:112
+#, kde-format
+msgctxt "@title"
+msgid "Braille Patterns"
+msgstr "Braille Desenleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:113
+#, kde-format
+msgctxt "@title"
+msgid "Supplemental Arrows-B"
+msgstr "Tamamlayıcı Oklar B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:114
+#, kde-format
+msgctxt "@title"
+msgid "Miscellaneous Mathematical Symbols-B"
+msgstr "Çeşitli Matematiksel Semboller B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:115
+#, kde-format
+msgctxt "@title"
+msgid "Supplemental Mathematical Operators"
+msgstr "Tamamlayıcı Matematiksel İşleçler"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:116
+#, kde-format
+msgctxt "@title"
+msgid "Miscellaneous Symbols and Arrows"
+msgstr "Çeşitli Semboller ve Oklar"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:117
+#, kde-format
+msgctxt "@title"
+msgid "Glagolitic"
+msgstr "Glagolit"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:118
+#, kde-format
+msgctxt "@title"
+msgid "Latin Extended-C"
+msgstr "Latin Genişletilmiş C"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:119
+#, kde-format
+msgctxt "@title"
+msgid "Coptic"
+msgstr "Kıpti"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:120
+#, kde-format
+msgctxt "@title"
+msgid "Georgian Supplement"
+msgstr "Gürcüce Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:121
+#, kde-format
+msgctxt "@title"
+msgid "Tifinagh"
+msgstr "Tifinagh"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:122
+#, kde-format
+msgctxt "@title"
+msgid "Ethiopic Extended"
+msgstr "Etiyopyaca Genişletilmiş"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:123
+#, kde-format
+msgctxt "@title"
+msgid "Cyrillic Extended-A"
+msgstr "Kiril Genişletilmiş A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:124
+#, kde-format
+msgctxt "@title"
+msgid "Supplemental Punctuation"
+msgstr "Tamamlayıcı Noktalama"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:125
+#, kde-format
+msgctxt "@title"
+msgid "CJK Radicals Supplement"
+msgstr "ÇJK Kökleri Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:126
+#, kde-format
+msgctxt "@title"
+msgid "Kangxi Radicals"
+msgstr "Kangşi Kökleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:127
+#, kde-format
+msgctxt "@title"
+msgid "Ideographic Description Characters"
+msgstr "İdeogramsal Tanımlama Karakterleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:128
+#, kde-format
+msgctxt "@title"
+msgid "CJK Symbols and Punctuation"
+msgstr "ÇJK Sembolleri ve Noktalama"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:129
+#, kde-format
+msgctxt "@title"
+msgid "Hiragana"
+msgstr "Hiragana"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:130
+#, kde-format
+msgctxt "@title"
+msgid "Katakana"
+msgstr "Katakana"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:131
+#, kde-format
+msgctxt "@title"
+msgid "Bopomofo"
+msgstr "Bopomofo"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:132
+#, kde-format
+msgctxt "@title"
+msgid "Hangul Compatibility Jamo"
+msgstr "Hangul Uyumluluğu Jamo"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:133
+#, kde-format
+msgctxt "@title"
+msgid "Kanbun"
+msgstr "Kanbun"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:134
+#, kde-format
+msgctxt "@title"
+msgid "Bopomofo Extended"
+msgstr "Bopomofo Genişletilmiş "
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:135
+#, kde-format
+msgctxt "@title"
+msgid "CJK Strokes"
+msgstr "ÇJK Vuruşları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:136
+#, kde-format
+msgctxt "@title"
+msgid "Katakana Phonetic Extensions"
+msgstr "Katakana Fonetik Uzantıları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:137
+#, kde-format
+msgctxt "@title"
+msgid "Enclosed CJK Letters and Months"
+msgstr "Kapalı ÇJK Harfleri ve Ayları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:138
+#, kde-format
+msgctxt "@title"
+msgid "CJK Compatibility"
+msgstr "ÇJK Uyumluluğu"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:139
+#, kde-format
+msgctxt "@title"
+msgid "CJK Unified Ideographs Extension A"
+msgstr "ÇJK Birleşik İdeogramları Uzantısı A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:140
+#, kde-format
+msgctxt "@title"
+msgid "Yijing Hexagram Symbols"
+msgstr "Yijing Altıgen Sembolleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:141
+#, kde-format
+msgctxt "@title"
+msgid "CJK Unified Ideographs"
+msgstr "ÇJK Birleşik İdeogramları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:142
+#, kde-format
+msgctxt "@title"
+msgid "Yi Syllables"
+msgstr "Yi Heceleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:143
+#, kde-format
+msgctxt "@title"
+msgid "Yi Radicals"
+msgstr "Yi Kökleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:144
+#, kde-format
+msgctxt "@title"
+msgid "Lisu"
+msgstr "Lisu"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:145
+#, kde-format
+msgctxt "@title"
+msgid "Vai"
+msgstr "Vai"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:146
+#, kde-format
+msgctxt "@title"
+msgid "Cyrillic Extended-B"
+msgstr "Kiril Genişletilmiş B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:147
+#, kde-format
+msgctxt "@title"
+msgid "Bamum"
+msgstr "Bamum"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:148
+#, kde-format
+msgctxt "@title"
+msgid "Modifier Tone Letters"
+msgstr "Niteleyici Ton Harfleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:149
+#, kde-format
+msgctxt "@title"
+msgid "Latin Extended-D"
+msgstr "Latin Genişletilmiş D"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:150
+#, kde-format
+msgctxt "@title"
+msgid "Syloti Nagri"
+msgstr "Syloti Nagri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:151
+#, kde-format
+msgctxt "@title"
+msgid "Common Indic Number Forms"
+msgstr "Temel Hintçe Rakam Biçimleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:152
+#, kde-format
+msgctxt "@title"
+msgid "Phags-pa"
+msgstr "Phags-pa"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:153
+#, kde-format
+msgctxt "@title"
+msgid "Saurashtra"
+msgstr "Sauraştra"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:154
+#, kde-format
+msgctxt "@title"
+msgid "Devanagari Extended"
+msgstr "Devanagari Genişletilmiş"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:155
+#, kde-format
+msgctxt "@title"
+msgid "Kayah Li"
+msgstr "Kayah Li"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:156
+#, kde-format
+msgctxt "@title"
+msgid "Rejang"
+msgstr "Rejang"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:157
+#, kde-format
+msgctxt "@title"
+msgid "Hangul Jamo Extended-A"
+msgstr "Hangul Jamo Genişletilmiş A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:158
+#, kde-format
+msgctxt "@title"
+msgid "Javanese"
+msgstr "Cavaca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:159
+#, kde-format
+msgctxt "@title"
+msgid "Myanmar Extended-B"
+msgstr "Burmaca Genişletilmiş B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:160
+#, kde-format
+msgctxt "@title"
+msgid "Cham"
+msgstr "Çam Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:161
+#, kde-format
+msgctxt "@title"
+msgid "Myanmar Extended-A"
+msgstr "Burmaca Genişletilmiş A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:162
+#, kde-format
+msgctxt "@title"
+msgid "Tai Viet"
+msgstr "Tai Viet"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:163
+#, kde-format
+msgctxt "@title"
+msgid "Meetei Mayek Extensions"
+msgstr "Meetei Mayek Uzantıları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:164
+#, kde-format
+msgctxt "@title"
+msgid "Ethiopic Extended-A"
+msgstr "Etiyopyaca Genişletilmiş A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:165
+#, kde-format
+msgctxt "@title"
+msgid "Latin Extended-E"
+msgstr "Latin Genişletilmiş E"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:166
+#, kde-format
+msgctxt "@title"
+msgid "Cherokee Supplement"
+msgstr "Çeroki Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:167
+#, kde-format
+msgctxt "@title"
+msgid "Meetei Mayek"
+msgstr "Meetei Mayek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:168
+#, kde-format
+msgctxt "@title"
+msgid "Hangul Syllables"
+msgstr "Hangul Heceleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:169
+#, kde-format
+msgctxt "@title"
+msgid "Hangul Jamo Extended-B"
+msgstr "Hangul Jamo Genişletilmiş B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:170
+#, kde-format
+msgctxt "@title"
+msgid "High Surrogates"
+msgstr "Yüksek Vekiller"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:171
+#, kde-format
+msgctxt "@title"
+msgid "High Private Use Surrogates"
+msgstr "Yüksek Özel Kullanım Vekiller"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:172
+#, kde-format
+msgctxt "@title"
+msgid "Low Surrogates"
+msgstr "Düşük Vekiller"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:173
+#, kde-format
+msgctxt "@title"
+msgid "Private Use Area"
+msgstr "Özel Kullanım Alanı"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:174
+#, kde-format
+msgctxt "@title"
+msgid "CJK Compatibility Ideographs"
+msgstr "ÇJK Uyumluluk İdeogramları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:175
+#, kde-format
+msgctxt "@title"
+msgid "Alphabetic Presentation Forms"
+msgstr "Abecesel Sunum Biçimleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:176
+#, kde-format
+msgctxt "@title"
+msgid "Arabic Presentation Forms-A"
+msgstr "Arapça Sunum Biçimleri A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:177
+#, kde-format
+msgctxt "@title"
+msgid "Variation Selectors"
+msgstr "Varyasyon Seçicileri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:178
+#, kde-format
+msgctxt "@title"
+msgid "Vertical Forms"
+msgstr "Dikey Biçimler"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:179
+#, kde-format
+msgctxt "@title"
+msgid "Combining Half Marks"
+msgstr "Birleştirici Yarım İmler"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:180
+#, kde-format
+msgctxt "@title"
+msgid "CJK Compatibility Forms"
+msgstr "ÇJK Uyumluluk Biçimleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:181
+#, kde-format
+msgctxt "@title"
+msgid "Small Form Variants"
+msgstr "Küçük Biçimli Varyantlar"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:182
+#, kde-format
+msgctxt "@title"
+msgid "Arabic Presentation Forms-B"
+msgstr "Arapça Sunum Biçimleri B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:183
+#, kde-format
+msgctxt "@title"
+msgid "Halfwidth and Fullwidth Forms"
+msgstr "Yarım Genişlik ve Tam Genişlik Biçimleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:184
+#, kde-format
+msgctxt "@title"
+msgid "Specials"
+msgstr "Özeller"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:185
+#, kde-format
+msgctxt "@title"
+msgid "Linear B Syllabary"
+msgstr "Doğrusal Heceler B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:186
+#, kde-format
+msgctxt "@title"
+msgid "Linear B Ideograms"
+msgstr "Doğrusal İdeogramlar B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:187
+#, kde-format
+msgctxt "@title"
+msgid "Aegean Numbers"
+msgstr "Ege Sayıları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:188
+#, kde-format
+msgctxt "@title"
+msgid "Ancient Greek Numbers"
+msgstr "Eski Yunan Sayıları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:189
+#, kde-format
+msgctxt "@title"
+msgid "Ancient Symbols"
+msgstr "Eski Semboller"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:190
+#, kde-format
+msgctxt "@title"
+msgid "Phaistos Disc"
+msgstr "Phaistos Diski"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:191
+#, kde-format
+msgctxt "@title"
+msgid "Lycian"
+msgstr "Likyaca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:192
+#, kde-format
+msgctxt "@title"
+msgid "Carian"
+msgstr "Karca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:193
+#, kde-format
+msgctxt "@title"
+msgid "Coptic Epact Numbers"
+msgstr "Kıpti Epact Numaraları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:194
+#, kde-format
+msgctxt "@title"
+msgid "Old Italic"
+msgstr "Eski İtalyan"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:195
+#, kde-format
+msgctxt "@title"
+msgid "Gothic"
+msgstr "Gotik"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:196
+#, kde-format
+msgctxt "@title"
+msgid "Old Permic"
+msgstr "Eski Permik"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:197
+#, kde-format
+msgctxt "@title"
+msgid "Ugaritic"
+msgstr "Ugaritçe"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:198
+#, kde-format
+msgctxt "@title"
+msgid "Old Persian"
+msgstr "Eski Persçe"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:199
+#, kde-format
+msgctxt "@title"
+msgid "Deseret"
+msgstr "Deseretçe"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:200
+#, kde-format
+msgctxt "@title"
+msgid "Shavian"
+msgstr "Şavyan"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:201
+#, kde-format
+msgctxt "@title"
+msgid "Osmanya"
+msgstr "Osmanya"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:202
+#, kde-format
+msgctxt "@title"
+msgid "Osage"
+msgstr "Osage"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:203
+#, kde-format
+msgctxt "@title"
+msgid "Elbasan"
+msgstr "Elbasan"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:204
+#, kde-format
+msgctxt "@title"
+msgid "Caucasian Albanian"
+msgstr "Kafkas Arnavutçası"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:205
+#, kde-format
+msgctxt "@title"
+msgid "Vithkuqi"
+msgstr "Vithkuqi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:206
+#, kde-format
+msgctxt "@title"
+msgid "Todhri"
+msgstr "Todhri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:207
+#, kde-format
+msgctxt "@title"
+msgid "Linear A"
+msgstr "Doğrusal A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:208
+#, kde-format
+msgctxt "@title"
+msgid "Latin Extended-F"
+msgstr "Latin Genişletilmiş F"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:209
+#, kde-format
+msgctxt "@title"
+msgid "Cypriot Syllabary"
+msgstr "Kıbrıs Hecesi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:210
+#, kde-format
+msgctxt "@title"
+msgid "Imperial Aramaic"
+msgstr "İmparatorluk Aramicesi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:211
+#, kde-format
+msgctxt "@title"
+msgid "Palmyrene"
+msgstr "Palmiraca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:212
+#, kde-format
+msgctxt "@title"
+msgid "Nabataean"
+msgstr "Nabatice"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:213
+#, kde-format
+msgctxt "@title"
+msgid "Hatran"
+msgstr "Hatran Aramicesi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:214
+#, kde-format
+msgctxt "@title"
+msgid "Phoenician"
+msgstr "Fenikece"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:215
+#, kde-format
+msgctxt "@title"
+msgid "Lydian"
+msgstr "Lidyaca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:216
+#, kde-format
+msgctxt "@title"
+msgid "Meroitic Hieroglyphs"
+msgstr "Meroitik Hiyeroglifler"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:217
+#, kde-format
+msgctxt "@title"
+msgid "Meroitic Cursive"
+msgstr "Meroitik El Yazısı"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:218
+#, kde-format
+msgctxt "@title"
+msgid "Kharoshthi"
+msgstr "Gandari"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:219
+#, kde-format
+msgctxt "@title"
+msgid "Old South Arabian"
+msgstr "Eski Güney Arapçası"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:220
+#, kde-format
+msgctxt "@title"
+msgid "Old North Arabian"
+msgstr "Eski Kuzey Arapçası"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:221
+#, kde-format
+msgctxt "@title"
+msgid "Manichaean"
+msgstr "Manice"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:222
+#, kde-format
+msgctxt "@title"
+msgid "Avestan"
+msgstr "Avestaca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:223
+#, kde-format
+msgctxt "@title"
+msgid "Inscriptional Parthian"
+msgstr "Partça Yazıt Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:224
+#, kde-format
+msgctxt "@title"
+msgid "Inscriptional Pahlavi"
+msgstr "Pehlevice Yazıt Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:225
+#, kde-format
+msgctxt "@title"
+msgid "Psalter Pahlavi"
+msgstr "Mezmur Pehlevicesi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:226
+#, kde-format
+msgctxt "@title"
+msgid "Old Turkic"
+msgstr "Eski Türkçe"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:227
+#, kde-format
+msgctxt "@title"
+msgid "Old Hungarian"
+msgstr "Eski Macarca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:228
+#, kde-format
+msgctxt "@title"
+msgid "Hanifi Rohingya"
+msgstr "Hanefi Rohingya"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:229
+#, kde-format
+msgctxt "@title"
+msgid "Garay"
+msgstr "Garay"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:230
+#, kde-format
+msgctxt "@title"
+msgid "Rumi Numeral Symbols"
+msgstr "Rumi Sayı Sembolleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:231
+#, kde-format
+msgctxt "@title"
+msgid "Yezidi"
+msgstr "Yezidice"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:232
+#, kde-format
+msgctxt "@title"
+msgid "Arabic Extended-C"
+msgstr "Arapça Genişletilmiş C"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:233
+#, kde-format
+msgctxt "@title"
+msgid "Old Sogdian"
+msgstr "Eski Soğdça"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:234
+#, kde-format
+msgctxt "@title"
+msgid "Sogdian"
+msgstr "Soğdça"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:235
+#, kde-format
+msgctxt "@title"
+msgid "Old Uyghur"
+msgstr "Eski Uygurca"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:236
+#, kde-format
+msgctxt "@title"
+msgid "Chorasmian"
+msgstr "Harezmce"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:237
+#, kde-format
+msgctxt "@title"
+msgid "Elymaic"
+msgstr "Elima"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:238
+#, kde-format
+msgctxt "@title"
+msgid "Brahmi"
+msgstr "Brahmi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:239
+#, kde-format
+msgctxt "@title"
+msgid "Kaithi"
+msgstr "Kaiti"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:240
+#, kde-format
+msgctxt "@title"
+msgid "Sora Sompeng"
+msgstr "Sora Sompeng"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:241
+#, kde-format
+msgctxt "@title"
+msgid "Chakma"
+msgstr "Çakma"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:242
+#, kde-format
+msgctxt "@title"
+msgid "Mahajani"
+msgstr "Mahajani"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:243
+#, kde-format
+msgctxt "@title"
+msgid "Sharada"
+msgstr "Şarada"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:244
+#, kde-format
+msgctxt "@title"
+msgid "Sinhala Archaic Numbers"
+msgstr "Sinhala Arkaik Sayıları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:245
+#, kde-format
+msgctxt "@title"
+msgid "Khojki"
+msgstr "Hojki"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:246
+#, kde-format
+msgctxt "@title"
+msgid "Multani"
+msgstr "Multani"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:247
+#, kde-format
+msgctxt "@title"
+msgid "Khudawadi"
+msgstr "Hüdavadi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:248
+#, kde-format
+msgctxt "@title"
+msgid "Grantha"
+msgstr "Granta"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:249
+#, kde-format
+msgctxt "@title"
+msgid "Tulu-Tigalari"
+msgstr "Tulu-Tigalari"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:250
+#, kde-format
+msgctxt "@title"
+msgid "Newa"
+msgstr "Neva"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:251
+#, kde-format
+msgctxt "@title"
+msgid "Tirhuta"
+msgstr "Tirhuta"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:252
+#, kde-format
+msgctxt "@title"
+msgid "Siddham"
+msgstr "Siddham"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:253
+#, kde-format
+msgctxt "@title"
+msgid "Modi"
+msgstr "Modi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:254
+#, kde-format
+msgctxt "@title"
+msgid "Mongolian Supplement"
+msgstr "Moğolca Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:255
+#, kde-format
+msgctxt "@title"
+msgid "Takri"
+msgstr "Takri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:256
+#, kde-format
+msgctxt "@title"
+msgid "Myanmar Extended-C"
+msgstr "Burmaca Genişletilmiş C"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:257
+#, kde-format
+msgctxt "@title"
+msgid "Ahom"
+msgstr "Ahom"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:258
+#, kde-format
+msgctxt "@title"
+msgid "Dogra"
+msgstr "Dogra"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:259
+#, kde-format
+msgctxt "@title"
+msgid "Warang Citi"
+msgstr "Varang Kshiti"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:260
+#, kde-format
+msgctxt "@title"
+msgid "Dives Akuru"
+msgstr "Dives Akuru"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:261
+#, kde-format
+msgctxt "@title"
+msgid "Nandinagari"
+msgstr "Nandinagari"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:262
+#, kde-format
+msgctxt "@title"
+msgid "Zanabazar Square"
+msgstr "Zanabazar Kare"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:263
+#, kde-format
+msgctxt "@title"
+msgid "Soyombo"
+msgstr "Soyombo"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:264
+#, kde-format
+msgctxt "@title"
+msgid "Unified Canadian Aboriginal Syllabics Extended-A"
+msgstr "Birleşik Kanada Aborijin Heceleri Genişletilmiş A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:265
+#, kde-format
+msgctxt "@title"
+msgid "Pau Cin Hau"
+msgstr "Pau Cin Hau"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:266
+#, kde-format
+msgctxt "@title"
+msgid "Devanagari Extended-A"
+msgstr "Devanagari Genişletilmiş A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:267
+#, kde-format
+msgctxt "@title"
+msgid "Sunuwar"
+msgstr "Sunuvar"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:268
+#, kde-format
+msgctxt "@title"
+msgid "Bhaiksuki"
+msgstr "Bhaiksuki"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:269
+#, kde-format
+msgctxt "@title"
+msgid "Marchen"
+msgstr "Marchen"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:270
+#, kde-format
+msgctxt "@title"
+msgid "Masaram Gondi"
+msgstr "Masaram Gondi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:271
+#, kde-format
+msgctxt "@title"
+msgid "Gunjala Gondi"
+msgstr "Gunjala Gondi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:272
+#, kde-format
+msgctxt "@title"
+msgid "Makasar"
+msgstr "Makasar"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:273
+#, kde-format
+msgctxt "@title"
+msgid "Kawi"
+msgstr "Kavi"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:274
+#, kde-format
+msgctxt "@title"
+msgid "Lisu Supplement"
+msgstr "Lisu Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:275
+#, kde-format
+msgctxt "@title"
+msgid "Tamil Supplement"
+msgstr "Tamilce Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:276
+#, kde-format
+msgctxt "@title"
+msgid "Cuneiform"
+msgstr "Çivi Yazısı"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:277
+#, kde-format
+msgctxt "@title"
+msgid "Cuneiform Numbers and Punctuation"
+msgstr "Çivi Yazısı Sayılar ve Noktalama"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:278
+#, kde-format
+msgctxt "@title"
+msgid "Early Dynastic Cuneiform"
+msgstr "Erken Hanedanlık Çivi Yazısı"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:279
+#, kde-format
+msgctxt "@title"
+msgid "Cypro-Minoan"
+msgstr "Kıbrıs Minoacası"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:280
+#, kde-format
+msgctxt "@title"
+msgid "Egyptian Hieroglyphs"
+msgstr "Mısır Hiyeroglifleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:281
+#, kde-format
+msgctxt "@title"
+msgid "Egyptian Hieroglyph Format Controls"
+msgstr "Mısır Hiyeroglifleri Biçim Denetimleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:282
+#, kde-format
+msgctxt "@title"
+msgid "Egyptian Hieroglyphs Extended-A"
+msgstr "Mısır Hiyeroglifleri Genişletilmiş A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:283
+#, kde-format
+msgctxt "@title"
+msgid "Anatolian Hieroglyphs"
+msgstr "Anadolu Hiyeroglifleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:284
+#, kde-format
+msgctxt "@title"
+msgid "Gurung Khema"
+msgstr "Kema Yazısı"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:285
+#, kde-format
+msgctxt "@title"
+msgid "Bamum Supplement"
+msgstr "Bamum Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:286
+#, kde-format
+msgctxt "@title"
+msgid "Mro"
+msgstr "Mro"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:287
+#, kde-format
+msgctxt "@title"
+msgid "Tangsa"
+msgstr "Tangsa"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:288
+#, kde-format
+msgctxt "@title"
+msgid "Bassa Vah"
+msgstr "Bassa Vah"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:289
+#, kde-format
+msgctxt "@title"
+msgid "Pahawh Hmong"
+msgstr "Pahavh Hmong"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:290
+#, kde-format
+msgctxt "@title"
+msgid "Kirat Rai"
+msgstr "Kirat Rai"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:291
+#, kde-format
+msgctxt "@title"
+msgid "Medefaidrin"
+msgstr "Medefaidrin"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:292
+#, kde-format
+msgctxt "@title"
+msgid "Miao"
+msgstr "Miao"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:293
+#, kde-format
+msgctxt "@title"
+msgid "Ideographic Symbols and Punctuation"
+msgstr "İdeogramsal Semboller ve Noktalama"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:294
+#, kde-format
+msgctxt "@title"
+msgid "Tangut"
+msgstr "Tangutça"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:295
+#, kde-format
+msgctxt "@title"
+msgid "Tangut Components"
+msgstr "Tangut Bileşenleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:296
+#, kde-format
+msgctxt "@title"
+msgid "Khitan Small Script"
+msgstr "Kitan Küçük Yazısı"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:297
+#, kde-format
+msgctxt "@title"
+msgid "Tangut Supplement"
+msgstr "Tangutça Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:298
+#, kde-format
+msgctxt "@title"
+msgid "Kana Extended-B"
+msgstr "Kana Genişletilmiş B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:299
+#, kde-format
+msgctxt "@title"
+msgid "Kana Supplement"
+msgstr "Kana Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:300
+#, kde-format
+msgctxt "@title"
+msgid "Kana Extended-A"
+msgstr "Kana Genişletilmiş A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:301
+#, kde-format
+msgctxt "@title"
+msgid "Small Kana Extension"
+msgstr "Küçük Kana Uzantısı"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:302
+#, kde-format
+msgctxt "@title"
+msgid "Nushu"
+msgstr "Nuşu"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:303
+#, kde-format
+msgctxt "@title"
+msgid "Duployan"
+msgstr "Duployan"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:304
+#, kde-format
+msgctxt "@title"
+msgid "Shorthand Format Controls"
+msgstr "Kısaltılmış Biçim Denetimleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:305
+#, kde-format
+msgctxt "@title"
+msgid "Symbols for Legacy Computing Supplement"
+msgstr "Eski Tür Bilişim Sembolleri Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:306
+#, kde-format
+msgctxt "@title"
+msgid "Znamenny Musical Notation"
+msgstr "Znamennıy Müzik Notasyonu"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:307
+#, kde-format
+msgctxt "@title"
+msgid "Byzantine Musical Symbols"
+msgstr "Bizans Müzik Notasyonu"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:308
+#, kde-format
+msgctxt "@title"
+msgid "Musical Symbols"
+msgstr "Müzik Notasyonu"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:309
+#, kde-format
+msgctxt "@title"
+msgid "Ancient Greek Musical Notation"
+msgstr "Eski Yunan Müzik Notasyonu"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:310
+#, kde-format
+msgctxt "@title"
+msgid "Kaktovik Numerals"
+msgstr "Kaktovik Rakamları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:311
+#, kde-format
+msgctxt "@title"
+msgid "Mayan Numerals"
+msgstr "Maya Rakamları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:312
+#, kde-format
+msgctxt "@title"
+msgid "Tai Xuan Jing Symbols"
+msgstr "Tai Şuan Jing Sembolleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:313
+#, kde-format
+msgctxt "@title"
+msgid "Counting Rod Numerals"
+msgstr "Sayma Çubuğu Rakamları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:314
+#, kde-format
+msgctxt "@title"
+msgid "Mathematical Alphanumeric Symbols"
+msgstr "Matematiksel Alfanümerik Semboller"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:315
+#, kde-format
+msgctxt "@title"
+msgid "Sutton SignWriting"
+msgstr "Sutton İşaret Dili"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:316
+#, kde-format
+msgctxt "@title"
+msgid "Latin Extended-G"
+msgstr "Latin Genişletilmiş G"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:317
+#, kde-format
+msgctxt "@title"
+msgid "Glagolitic Supplement"
+msgstr "Glagolit Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:318
+#, kde-format
+msgctxt "@title"
+msgid "Cyrillic Extended-D"
+msgstr "Kiril Genişletilmiş D"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:319
+#, kde-format
+msgctxt "@title"
+msgid "Nyiakeng Puachue Hmong"
+msgstr "Nyiakeng Puachue Hmong"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:320
+#, kde-format
+msgctxt "@title"
+msgid "Toto"
+msgstr "Toto"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:321
+#, kde-format
+msgctxt "@title"
+msgid "Wancho"
+msgstr "Vanço"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:322
+#, kde-format
+msgctxt "@title"
+msgid "Nag Mundari"
+msgstr "Nag Mundari"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:323
+#, kde-format
+msgctxt "@title"
+msgid "Ol Onal"
+msgstr "Ol Onal"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:324
+#, kde-format
+msgctxt "@title"
+msgid "Ethiopic Extended-B"
+msgstr "Etiyopyaca Genişletilmiş B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:325
+#, kde-format
+msgctxt "@title"
+msgid "Mende Kikakui"
+msgstr "Mende Kikakui"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:326
+#, kde-format
+msgctxt "@title"
+msgid "Adlam"
+msgstr "Adlam"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:327
+#, kde-format
+msgctxt "@title"
+msgid "Indic Siyaq Numbers"
+msgstr "Hint Siyak Sayıları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:328
+#, kde-format
+msgctxt "@title"
+msgid "Ottoman Siyaq Numbers"
+msgstr "Osmanlı Siyak Sayıları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:329
+#, kde-format
+msgctxt "@title"
+msgid "Arabic Mathematical Alphabetic Symbols"
+msgstr "Arapça Matematiksel Abecesel Semboller"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:330
+#, kde-format
+msgctxt "@title"
+msgid "Mahjong Tiles"
+msgstr "Mahjong Taşları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:331
+#, kde-format
+msgctxt "@title"
+msgid "Domino Tiles"
+msgstr "Domino Taşları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:332
+#, kde-format
+msgctxt "@title"
+msgid "Playing Cards"
+msgstr "İskambil Kâğıtları"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:333
+#, kde-format
+msgctxt "@title"
+msgid "Enclosed Alphanumeric Supplement"
+msgstr "Kapalı Alfanümerik Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:334
+#, kde-format
+msgctxt "@title"
+msgid "Enclosed Ideographic Supplement"
+msgstr "Kapalı İdeogramsal Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:335
+#, kde-format
+msgctxt "@title"
+msgid "Miscellaneous Symbols and Pictographs"
+msgstr "Çeşitli Semboller ve Piktograflar"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:336
+#, kde-format
+msgctxt "@title"
+msgid "Emoticons"
+msgstr "Emojiler"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:337
+#, kde-format
+msgctxt "@title"
+msgid "Ornamental Dingbats"
+msgstr "Süs Simgeleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:338
+#, kde-format
+msgctxt "@title"
+msgid "Transport and Map Symbols"
+msgstr "Ulaşım ve Harita Sembolleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:339
+#, kde-format
+msgctxt "@title"
+msgid "Alchemical Symbols"
+msgstr "Simya Sembolleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:340
+#, kde-format
+msgctxt "@title"
+msgid "Geometric Shapes Extended"
+msgstr "Geometrik Şekiller Genişletilmiş"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:341
+#, kde-format
+msgctxt "@title"
+msgid "Supplemental Arrows-C"
+msgstr "Tamamlayıcı Oklar C"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:342
+#, kde-format
+msgctxt "@title"
+msgid "Supplemental Symbols and Pictographs"
+msgstr "Ek Semboller ve Piktograflar"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:343
+#, kde-format
+msgctxt "@title"
+msgid "Chess Symbols"
+msgstr "Satranç Sembolleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:344
+#, kde-format
+msgctxt "@title"
+msgid "Symbols and Pictographs Extended-A"
+msgstr "Semboller ve Piktograflar Ek A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:345
+#, kde-format
+msgctxt "@title"
+msgid "Symbols for Legacy Computing"
+msgstr "Eski Tür Bilişim Sembolleri"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:346
+#, kde-format
+msgctxt "@title"
+msgid "CJK Unified Ideographs Extension B"
+msgstr "ÇJK Birleşik İdeogramları Uzantısı B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:347
+#, kde-format
+msgctxt "@title"
+msgid "CJK Unified Ideographs Extension C"
+msgstr "ÇJK Birleşik İdeogramları Uzantısı C"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:348
+#, kde-format
+msgctxt "@title"
+msgid "CJK Unified Ideographs Extension D"
+msgstr "ÇJK Birleşik İdeogramları Uzantısı D"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:349
+#, kde-format
+msgctxt "@title"
+msgid "CJK Unified Ideographs Extension E"
+msgstr "ÇJK Birleşik İdeogramları Uzantısı E"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:350
+#, kde-format
+msgctxt "@title"
+msgid "CJK Unified Ideographs Extension F"
+msgstr "ÇJK Birleşik İdeogramları Uzantısı F"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:351
+#, kde-format
+msgctxt "@title"
+msgid "CJK Unified Ideographs Extension I"
+msgstr "ÇJK Birleşik İdeogramları Uzantısı I"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:352
+#, kde-format
+msgctxt "@title"
+msgid "CJK Compatibility Ideographs Supplement"
+msgstr "ÇJK Uyumluluk İdeogramları Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:353
+#, kde-format
+msgctxt "@title"
+msgid "CJK Unified Ideographs Extension G"
+msgstr "ÇJK Birleşik İdeogramları Uzantısı G"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:354
+#, kde-format
+msgctxt "@title"
+msgid "CJK Unified Ideographs Extension H"
+msgstr "ÇJK Birleşik İdeogramları Uzantısı H"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:355
+#, kde-format
+msgctxt "@title"
+msgid "Tags"
+msgstr "Künyeler"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:356
+#, kde-format
+msgctxt "@title"
+msgid "Variation Selectors Supplement"
+msgstr "Varyasyon Seçicileri Ek"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:357
+#, kde-format
+msgctxt "@title"
+msgid "Supplementary Private Use Area-A"
+msgstr "Tamamlayıcı Özel Kullanım Alanı A"
+
+#: libs/flake/text/data/KoUnicodeBlockData.cpp:358
+#, kde-format
+msgctxt "@title"
+msgid "Supplementary Private Use Area-B"
+msgstr "Tamamlayıcı Özel Kullanım Alanı B"
+
+#: libs/flake/text/data/KoUnicodeBlockData.h:47
+#, kde-format
+msgctxt "@title"
+msgid "No Block"
+msgstr "Blok Yok"
+
+#: libs/flake/text/KoFontGlyphModel.cpp:341
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "%1 glyph variants."
+msgstr "%1 glif varyantı"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:24
+#, kde-format
+msgctxt "@title"
+msgid "Access All Alternates"
+msgstr "Tüm Alternatiflere Eriş"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:25
+#, kde-format
+msgctxt "@tooltip"
+msgid "Access any possible substitutions."
+msgstr "Olası ikâmelere erişin."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:29
+#, kde-format
+msgctxt "@title"
+msgid "Contextual Alternates"
+msgstr "Bağlamsal Alternatifler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:30
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs depending on their context within a text."
+msgstr "Metin içindeki bağlamlarına bağlı olarak glifleri değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:33
+#, kde-format
+msgctxt "@title"
+msgid "Contextual Ligatures"
+msgstr "Bağlamsal Bitişik Harfler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:34
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces sequences of glyphs with ligatures depending on their context "
+"within a text."
+msgstr ""
+"Metin içindeki bağlamlarına bağlı olarak glif dizilerini bitişik harflerle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:37
+#, kde-format
+msgctxt "@title"
+msgid "Contextual Swash"
+msgstr "Bağlamsal Süslü Harf"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:38
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces glyphs with swashed glyphs depending on their context within a text."
+msgstr ""
+"Bir metin içindeki bağlamlarına bağlı olarak glifleri dekoratif süslü "
+"gliflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:41
+#, kde-format
+msgctxt "@title"
+msgid "Discretionary Ligatures"
+msgstr "İsteğe Bağlı Bitişik Harfler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:42
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces sequences of glyphs with ligatures intended for typographic effect."
+msgstr "Tipografik etki için glif dizilerini bitişik harflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:45
+#, kde-format
+msgctxt "@title"
+msgid "Final Glyph on Line Alternates"
+msgstr "Satır Sonu Glifleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:46
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with their line-end forms."
+msgstr "Glifleri, satır sonu biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:49
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:53
+#, kde-format
+msgctxt "@title"
+msgid "Historical Forms"
+msgstr "Tarihsel Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:50
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with their historical forms."
+msgstr "Glifleri, tarihsel biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:54
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces sequences glyphs with ligatures that were in use in the past, but "
+"rare today."
+msgstr ""
+"Glif dizilerini geçmişte kullanılan; ancak günümüzde nadir olan bitişik "
+"harflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:57
+#, kde-format
+msgctxt "@title"
+msgid "Justification Alternates"
+msgstr "İki Yana Yaslama Glifleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:58
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with their alternates meant for justification."
+msgstr "Glifleri, iki yana yaslamaya yönelik alternatifleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:61
+#, kde-format
+msgctxt "@title"
+msgid "Standard Ligatures"
+msgstr "Standart Bitişik Harfler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:62
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces sequences glyphs with common ligatures."
+msgstr "Glif dizilerini yaygın kullanılan bitişik harflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:65
+#, kde-format
+msgctxt "@title"
+msgid "Left Bounds"
+msgstr "Sol Sınırlar"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:66
+#, kde-format
+msgctxt "@tooltip"
+msgid "This adjusts glyphs so there is no space at the left side."
+msgstr "Bu, glifleri sol tarafta boşluk kalmayacak şekilde ayarlar."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:69
+#, kde-format
+msgctxt "@title"
+msgid "Localized Forms"
+msgstr "Yerelleştirilmiş Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:70
+#, kde-format
+msgctxt "@tooltip"
+msgid "This replaces glyphs with language specific versions."
+msgstr "Bu, glifleri dile özgü sürümlerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:73
+#, kde-format
+msgctxt "@title"
+msgid "Optical Bounds"
+msgstr "Optik Sınırlar"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:74
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Adjusts glyphs so they align by their optical bounds. Doesn't do anything in "
+"Krita."
+msgstr ""
+"Glifleri, optik sınırlarına göre hizalanacak biçimde ayarlar. Krita’da "
+"hiçbir şey yapmaz."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:77
+#, kde-format
+msgctxt "@title"
+msgid "Ornaments"
+msgstr "Süsler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:78
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with ornaments for decorative purposes."
+msgstr "Glifleri dekoratif amaçlı süslemelerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:81
+#, kde-format
+msgctxt "@title"
+msgid "Randomize"
+msgstr "Rastgeleleştir"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:82
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with random alternates."
+msgstr "Glifleri, rastgele alternatiflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:85
+#, kde-format
+msgctxt "@title"
+msgid "Right Bounds"
+msgstr "Sağ Sınırlar"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:86
+#, kde-format
+msgctxt "@tooltip"
+msgid "This adjusts glyphs so there is no space at the right side."
+msgstr "Bu, glifleri sağ tarafta boşluk kalmayacak şekilde ayarlar."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:89
+#, kde-format
+msgctxt "@title"
+msgid "Stylistic Alternates"
+msgstr "Stilistik Alternatifler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:90
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces glyphs with stylistic alternates that do not fit in other "
+"categories."
+msgstr ""
+"Glifleri, diğer kategorilere uymayan stilistik alternatiflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:93
+#, kde-format
+msgctxt "@title"
+msgid "Swash"
+msgstr "Süslü Harf"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:94
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with swashed alternates."
+msgstr "Glifleri, süslenmiş alternatifleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:99
+#, kde-format
+msgctxt "@title"
+msgid "Glyph Composition/Decomposition"
+msgstr "Glif Oluşturma/Bozma"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:100
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"This composes or decomposes graphemes so that the resulting glyphs can later "
+"be recomposed. Commonly used to handle diacritics."
+msgstr ""
+"Bu, ortaya çıkan gliflerin daha sonra yeniden birleştirilebilmesi için "
+"grafemleri oluşturur veya ayrıştırır. Genellikle aksanları işlemek için "
+"kullanılır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:103
+#, kde-format
+msgctxt "@title"
+msgid "Kerning"
+msgstr "Harf Aralıklandırma"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:104
+#, kde-format
+msgctxt "@tooltip"
+msgid "This controls kerning on the font."
+msgstr "Bu, yazıtipindeki aralıklandırmayı denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:107
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:111
+#, kde-format
+msgctxt "@title"
+msgid "Mark Positioning"
+msgstr "İm Konumlandırması"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:108
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"This controls the positioning of mark glyphs on base glyphs. Commonly used "
+"for diacritics."
+msgstr ""
+"Bu, im gliflerinin temel glifler üzerindeki konumunu denetler. Genellikle "
+"aksanlar için kullanılır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:112
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"This controls the positioning of mark glyphs onto other mark glyphs. "
+"Commonly used for diacritics."
+msgstr ""
+"Bu, im gliflerinin diğer işaret glifleri üzerine konumlandırılmasını "
+"denetler. Genellikle aksanlar için kullanılır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:115
+#, kde-format
+msgctxt "@title"
+msgid "Required Contextual Alternates"
+msgstr "Zorunlu Bağlamsal Alternatifler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:116
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces glyphs contextually with alternates, required to make the font work."
+msgstr ""
+"Yazıtipinin çalışması için gerekli olan glifleri bağlamsal olarak "
+"alternatiflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:119
+#, kde-format
+msgctxt "@title"
+msgid "Required Ligatures"
+msgstr "Zorunlu Bitişik Harfler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:120
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces sequences of glyphs with required ligatures."
+msgstr "Glif dizilerini gerekli bitişik harflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:123
+#, kde-format
+msgctxt "@title"
+msgid "Required Variation Alternates"
+msgstr "Zorunlu Varyasyon Alternatifleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:124
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces glyphs in a variable font with ones suited for the current "
+"variation."
+msgstr ""
+"Değişken bir yazıtipindeki glifleri geçerli varyasyona uygun olanlarla "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:127
+#, kde-format
+msgctxt "@title"
+msgid "Optical size"
+msgstr "Optik Boyut"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:128
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Indicates how much the font is suitable for its current size. Does nothing "
+"in Krita."
+msgstr ""
+"Yazıtipinin geçerli boyutu için ne kadar uygun olduğunu gösterir. Krita’da "
+"hiçbir şey yapmaz."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:131
+#, kde-format
+msgctxt "@title"
+msgid "Vertical Kerning"
+msgstr "Dikey Harf Aralıklandırma"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:132
+#, kde-format
+msgctxt "@tooltip"
+msgid "This controls vertical kerning on the font."
+msgstr "Bu, yazıtipindeki dikey harf aralıklandırmasını denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:137
+#, kde-format
+msgctxt "@title"
+msgid "Alternative Fractions"
+msgstr "Alternatif Kesirler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:138
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces figures separated by a slash with a nut fraction form."
+msgstr "Eğik çizgi ile ayrılmış rakamları somun kesri biçimiyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:141
+#, kde-format
+msgctxt "@title"
+msgid "Denominators"
+msgstr "Paydalar"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:142
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces figures with forms that are suited to represent the denominator in "
+"a fraction."
+msgstr ""
+"Bir kesirdeki paydayı temsil etmeye uygun şekilleri rakamlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:145
+#, kde-format
+msgctxt "@title"
+msgid "Dotless Forms"
+msgstr "Noktasız Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:146
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces dotted letters such as i and j with dotless forms, for use in "
+"mathematical formula."
+msgstr ""
+"Matematiksel formüllerde kullanılmak üzere i ve j gibi noktalı harfleri "
+"noktasız biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:149
+#, kde-format
+msgctxt "@title"
+msgid "Flattened accent forms"
+msgstr "Düzleştirilmiş Aksan Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:150
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces accents on capital letters with flattened forms."
+msgstr "Büyük harflerdeki vurguları düzleştirilmiş biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:153
+#, kde-format
+msgctxt "@title"
+msgid "Fractions"
+msgstr "Kesirler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:154
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces figures separated by a slash with a proper diagonal fraction form. "
+"If a font has the numerator and denominator features, and the numbers are "
+"separated by a 'fraction slash' (U+2044), then this will replace the figures "
+"with numerators before the slash and denominators after the slash."
+msgstr ""
+"Eğik çizgi ile ayrılmış rakamları uygun bir çapraz kesir biçimi ile "
+"değiştirir. Bir yazıtipi pay ve payda özelliklerine sahipse ve sayılar bir "
+"“kesir eğik çizgisi” (U+2044) ile ayrılmışsa bu, rakamları eğik çizgiden "
+"önce paylarla ve eğik çizgiden sonra paydalarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:157
+#, kde-format
+msgctxt "@title"
+msgid "Lining Figures"
+msgstr "Hizalanan Rakamlar"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:158
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces oldstyle figures with lining figures, which harmonize well with "
+"uppercase letters."
+msgstr ""
+"Eski tarz rakamları, hizalamaya uygun rakamlarla değiştirir. Bunlar, BÜYÜK "
+"harflerle daha iyi uyum gösterir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:161
+#, kde-format
+msgctxt "@title"
+msgid "Mathematical Greek"
+msgstr "Matematiksel Yunanca"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:162
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces normal Greek script with glyphs intended for mathematical usage."
+msgstr ""
+"Normal Yunan alfabesini matematiksel kullanım için tasarlanmış gliflerle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:165
+#, kde-format
+msgctxt "@title"
+msgid "Alternate Annotation Forms"
+msgstr "Alternatif Ek Açıklama Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:166
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces figures and letters with notational forms, like encircled."
+msgstr "Şekil ve harfleri, çevrelenmiş gibi notasyonel formlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:169
+#, kde-format
+msgctxt "@title"
+msgid "Numerators"
+msgstr "Paylar"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:170
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces figures with forms that are suited to represent the numerator in a "
+"fraction."
+msgstr ""
+"Rakamları, bir kesirdeki payı temsil etmeye uygun biçimlerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:173
+#, kde-format
+msgctxt "@title"
+msgid "Oldstyle Figures"
+msgstr "Eski Tarz Rakamlar"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:174
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces lining figures with oldstyle figures, which harmonize well with "
+"lowercase letters."
+msgstr ""
+"Hizalanan rakamları, eski tarz rakamlarla değiştirir. Bunlar, küçük "
+"harflerle daha iyi uyum gösterir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:177
+#, kde-format
+msgctxt "@title"
+msgid "Ordinals"
+msgstr "Sıra Sayıları"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:178
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces letters that follow figures with their ordinal forms."
+msgstr "Rakamları takip eden harfleri sıralı biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:181
+#, kde-format
+msgctxt "@title"
+msgid "Proportional Figures"
+msgstr "Orantılı Rakamlar"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:182
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces tabular figures with proportional figures."
+msgstr "Tablo rakamlarını orantılı rakamlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:185
+#, kde-format
+msgctxt "@title"
+msgid "Scientific Inferiors"
+msgstr "Bilimsel Alt Rakamlar"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:186
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces glyphs with forms that are suited for displaying the number in "
+"chemical formulas."
+msgstr ""
+"Glifleri, kimyasal formüllerdeki sayıyı görüntülemek için uygun biçimlerle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:189
+#, kde-format
+msgctxt "@title"
+msgid "Math script style alternates"
+msgstr "Matematik Yazısı Biçem Alternatifleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:190
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with ones more suited for super- and subscripts."
+msgstr "Glifleri üst ve alt simgeler için daha uygun olanlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:193
+#, kde-format
+msgctxt "@title"
+msgid "Subscript"
+msgstr "Alt Simge"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:194
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with ones more suited for subscript."
+msgstr "Glifleri alt simgeler için daha uygun olanlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:197
+#, kde-format
+msgctxt "@title"
+msgid "Superscript"
+msgstr "Üst Simge"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:198
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with ones more suited for superscript."
+msgstr "Glifleri üst simgeler için daha uygun olanlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:201
+#, kde-format
+msgctxt "@title"
+msgid "Tabular Figures"
+msgstr "Tablo Rakamları"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:202
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces proportional figures with tabular figures."
+msgstr "Orantılı rakamları tablo rakamlarıyla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:205
+#, kde-format
+msgctxt "@title"
+msgid "Slashed Zero"
+msgstr "Kesik Sıfır"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:206
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces the number zero with one that has a slash in the middle, which can "
+"help prevent confusion with similar glyphs like the letter 'O'."
+msgstr ""
+"Sıfır rakamını ortasında eğik çizgi olan bir varyantla değiştirir, bu da “O” "
+"harfi gibi benzer gliflerle karışıklığı önlemeye yardımcı olabilir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:211
+#, kde-format
+msgctxt "@title"
+msgid "Case-Sensitive Forms"
+msgstr "BÜYÜK/küçük Harf Duyarlı Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:212
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Adjusts glyphs to work better with text that consists of only capitals or "
+"lining figures."
+msgstr ""
+"Glifleri, yalnızca büyük harflerden veya hizalı rakamlarından oluşan "
+"metinlerle daha iyi çalışacak şekilde ayarlar."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:215
+#, kde-format
+msgctxt "@title"
+msgid "Capital Spacing"
+msgstr "BÜYÜK Harf Boşluklandırması"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:216
+#, kde-format
+msgctxt "@tooltip"
+msgid "Adjusts inter-glyph spacing for all-capital text."
+msgstr "Tümü BÜYÜK harfli metinler için glifler arası aralığı ayarlar."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:219
+#, kde-format
+msgctxt "@title"
+msgid "Petite Capitals From Capitals"
+msgstr "BÜYÜK Harflerden Minik BÜYÜK Harfler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:220
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces uppercase letters with petite capital forms, which are closer to "
+"the x-height of a font than small capital forms."
+msgstr ""
+"BÜYÜK harfleri, yazıtipinin X yüksekliğine küçük BÜYÜK harflerden daha yakın "
+"olan küçük BÜYÜK harflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:223
+#, kde-format
+msgctxt "@title"
+msgid "Small Capitals From Capitals"
+msgstr "BÜYÜK Harflerden Küçük BÜYÜK Harfler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:224
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces uppercase letters with small capital forms."
+msgstr "BÜYÜK harfleri küçük BÜYÜK biçimlerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:227
+#, kde-format
+msgctxt "@title"
+msgid "Petite Capitals"
+msgstr "Minik BÜYÜK Harfler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:228
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces lowercase letters with petite capital forms, which are closer to "
+"the x-height of a font than small capital forms."
+msgstr ""
+"Küçük harfleri, yazıtipinin X yüksekliğine küçük BÜYÜK harflerden daha yakın "
+"olan minik BÜYÜK harflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:231
+#, kde-format
+msgctxt "@title"
+msgid "Small Capitals"
+msgstr "Küçük BÜYÜK Harfler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:232
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces lowercase letters with small capital forms."
+msgstr "Küçük harfleri küçük BÜYÜK biçimlerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:235
+#, kde-format
+msgctxt "@title"
+msgid "Titling"
+msgstr "Başlıklama"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:236
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with alternate forms suited for header text."
+msgstr "Glifleri, başlık metni için uygun alternatif formlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:239
+#, kde-format
+msgctxt "@title"
+msgid "Unicase"
+msgstr "Tek Biçimli"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:240
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces both upper and lowercase glyphs with unicase glyphs."
+msgstr ""
+"Hem BÜYÜK hem de küçük harfli glifleri tek biçimli gliflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:245
+#, kde-format
+msgctxt "@title"
+msgid "Above-base Forms"
+msgstr "Taban Üstü Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:246
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Controls substitution for above base forms in Khmer and other Indic scripts"
+msgstr ""
+"Kmer ve diğer Hint alfabelerinde taban üstü biçimler için ikameyi denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:249
+#, kde-format
+msgctxt "@title"
+msgid "Above-base Mark Positioning"
+msgstr "Taban Üstü İm Konumlandırması"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:250
+#, kde-format
+msgctxt "@tooltip"
+msgid "Controls above-base mark positioning for Indic scripts."
+msgstr "Hint alfabeleri için taban üstü im konumlandırmasını denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:253
+#, kde-format
+msgctxt "@title"
+msgid "Above-base Substitutions"
+msgstr "Taban Üstü İkameler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:254
+#, kde-format
+msgctxt "@tooltip"
+msgid "Controls above-base mark ligatures for Indic scripts."
+msgstr "Hint alfabeleri için taban üstü im bitişik harflerini denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:257
+#, kde-format
+msgctxt "@title"
+msgid "Akhand"
+msgstr "Akhand"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:258
+#, kde-format
+msgctxt "@tooltip"
+msgid "Controls Akhand ligatures for Indic scripts."
+msgstr "Hint alfabeleri için Akhand bitişik harflerini denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:261
+#, kde-format
+msgctxt "@title"
+msgid "Below-base Forms"
+msgstr "Taban Altı Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:262
+#, kde-format
+msgctxt "@tooltip"
+msgid "Controls substitution for below base forms in Indic scripts."
+msgstr ""
+"Kmer ve diğer Hint alfabelerinde taban altı biçimler için ikameyi denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:265
+#, kde-format
+msgctxt "@title"
+msgid "Below-base Mark Positioning"
+msgstr "Taban Altı İm Konumlandırması"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:266
+#, kde-format
+msgctxt "@tooltip"
+msgid "Controls below-base mark positioning for Indic scripts."
+msgstr "Hint alfabeleri için taban altı im konumlandırmasını denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:269
+#, kde-format
+msgctxt "@title"
+msgid "Below-base Substitutions"
+msgstr "Taban Altı İkameler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:270
+#, kde-format
+msgctxt "@tooltip"
+msgid "Controls below-base mark ligatures for Indic scripts."
+msgstr "Hint alfabeleri için taban altı im bitişik harflerini denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:273
+#, kde-format
+msgctxt "@title"
+msgid "Conjunct Form After Ro"
+msgstr "Ro’dan Sonraki Bitişik Biçim"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:274
+#, kde-format
+msgctxt "@tooltip"
+msgid "Controls glyphs following conjoined Ro in Khmer script."
+msgstr "Kmer alfabesinde bitişik Ro’yu takip eden glifleri denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:277
+#, kde-format
+msgctxt "@title"
+msgid "Conjunct Forms"
+msgstr "Bitişik Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:278
+#, kde-format
+msgctxt "@tooltip"
+msgid "Controls conjunct forms in Indic scripts."
+msgstr "Hint alfabelerindeki bitişik biçimleri denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:281
+#, kde-format
+msgctxt "@title"
+msgid "Distances"
+msgstr "Uzaklıklar"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:282
+#, kde-format
+msgctxt "@tooltip"
+msgid "Controls distances in Indic scripts, to avoid collisions."
+msgstr "Çarpışmaları önlemek için Hint alfabelerindeki uzaklıkları denetler."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:285
+#, kde-format
+msgctxt "@title"
+msgid "Half Forms"
+msgstr "Yarım Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:286
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces consonants in Indic scripts with their half forms."
+msgstr "Hint alfabelerindeki ünsüzleri yarım biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:289
+#, kde-format
+msgctxt "@title"
+msgid "Halant Forms"
+msgstr "Halant Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:290
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces consonants in Indic scripts with their halant forms."
+msgstr "Hint alfabelerindeki ünsüzleri Halant biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:293
+#, kde-format
+msgctxt "@title"
+msgid "Nukta Forms"
+msgstr "Nukta Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:294
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces consonants combined with Nukta in Indic scripts with their Nukta "
+"forms."
+msgstr ""
+"Hint alfabelerinde Nukta ile kombine sessiz harfleri Nukta biçimleriyle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:297
+#, kde-format
+msgctxt "@title"
+msgid "Pre-base Forms"
+msgstr "Taban Öncesi Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:298
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces the pre-base form of a consonant in Khmer script, when a 'Coeng Ra' "
+"situation occurs."
+msgstr ""
+"“Coeng Ra” durumu oluştuğunda, Kmer alfabesinde bir ünsüzün taban öncesi "
+"biçiminin yerini alır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:301
+#, kde-format
+msgctxt "@title"
+msgid "Pre-base Substitutions"
+msgstr "Taban Öncesi İkameleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:302
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces consonants with their pre-base forms in Indic scripts."
+msgstr "Hint alfabelerinde ünsüzleri taban öncesi biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:305
+#, kde-format
+msgctxt "@title"
+msgid "Post-base Forms"
+msgstr "Taban Sonrası Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:306
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces consonants with their post-base forms in Gurmukhi, Malayalam, and "
+"Khmer."
+msgstr ""
+"Gurmuhi, Malayalam ve Kmer dillerinde ünsüzleri taban sonrası biçimleriyle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:309
+#, kde-format
+msgctxt "@title"
+msgid "Post-base Substitutions"
+msgstr "Taban Sonrası İkameleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:310
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces base glyphs and post-base glyphs with a ligature in Indic scripts."
+msgstr ""
+"Hint alfabelerinde taban glifleri ve taban sonrası glifleri bir bitişik harf "
+"ile değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:313
+#, kde-format
+msgctxt "@title"
+msgid "Rakar Forms"
+msgstr "Rakar Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:314
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces sequences of glyphs in Indic scripts with their Rakar forms."
+msgstr "Hint alfabelerindeki glif dizilerini Rakar biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:317
+#, kde-format
+msgctxt "@title"
+msgid "Reph Form"
+msgstr "Reph Biçimi"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:318
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces Reph forms in Indic scripts with a consonant and Halant sequence."
+msgstr ""
+"Hint alfabelerindeki Reph biçimlerini bir ünsüz ve Halant dizisiyle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:321
+#, kde-format
+msgctxt "@title"
+msgid "Vattu Variants"
+msgstr "Vattu Varyantları"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:322
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces ligatures in Indic scripts with a base consonant and Vattu form."
+msgstr ""
+"Hint alfabelerindeki bitişik harfleri bir taban ünsüz ve Vattu biçimiyle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:327
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:343
+#, kde-format
+msgctxt "@title"
+msgid "Contextual Half-width Spacing"
+msgstr "Bağlamsal Yarım Genişlikli Boşluklandırma"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:328
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:440
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Respaces full-width glyphs to be half-width depending on the context, common "
+"examples include CJK full-width brackets and other punctuation marks."
+msgstr ""
+"Tam genişlikteki glifleri bağlama bağlı olarak yarım genişlikte olacak "
+"şekilde yeniden düzenler, yaygın örnekler arasında ÇJK tam genişlikteki "
+"parantezler ve diğer noktalama işaretleri bulunur."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:331
+#, kde-format
+msgctxt "@title"
+msgid "Centered CJK Punctuation"
+msgstr "Ortalanmış ÇJK Noktalaması"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:332
+#, kde-format
+msgctxt "@tooltip"
+msgid "Adjusts non-centered punctuation to be centered in CJK scripts."
+msgstr ""
+"ÇJK yazılarında ortalanmamış noktalama işaretlerini ortalanacak şekilde "
+"ayarlar."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:335
+#, kde-format
+msgctxt "@title"
+msgid "Expert Forms"
+msgstr "Uzman Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:336
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces standard forms in Japanese fonts with expert forms."
+msgstr ""
+"Japonca yazıtiplerindeki standart biçimleri uzman biçimlerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:339
+#, kde-format
+msgctxt "@title"
+msgid "Full Widths"
+msgstr "Tam Genişlikler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:340
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces or respaces proportional glyphs with full-width glyphs."
+msgstr ""
+"Orantılı glifleri tam genişlikte gliflerle değiştirir veya yeniden "
+"boşluklandırır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:344
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Respaces full-width glyphs to be half-width, common examples include CJK "
+"full-width brackets and other punctuation marks."
+msgstr ""
+"Tam genişlikteki glifleri yarım genişlikte olacak şekilde yeniden "
+"boşluklandırır, yaygın örnekler arasında ÇJK tam genişlikteki parantezler ve "
+"diğer noktalama işaretleri bulunur."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:347
+#, kde-format
+msgctxt "@title"
+msgid "Horizontal Kana Alternates"
+msgstr "Yatay Kana Alternatifleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:348
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces standard kana in Japanese fonts with ones suited for horizontal "
+"layout."
+msgstr ""
+"Japonca yazıtiplerindeki standart Kana’yı yatay yerleşim için uygun "
+"olanlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:351
+#, kde-format
+msgctxt "@title"
+msgid "Hangul"
+msgstr "Hangul"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:352
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces hanja in Korean with the corresponding hangul. Deprecated."
+msgstr ""
+"Korecedeki Hanja’yı karşılık gelen Hangul ile değiştirir. Kullanımdan "
+"kaldırıldı."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:355
+#, kde-format
+msgctxt "@title"
+msgid "Hojo Kanji Forms"
+msgstr "Hojo Kanji Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:356
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces 'JIS X 0213:2004' form kanji in Japanese fonts with the Hojo ('JIS "
+"X 0212-1990') forms."
+msgstr ""
+"Japonca yazıtiplerindeki “JIS X 0213:2004” formundaki Kanjileri, Hojo (“JIS "
+"X 0212-1990”) biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:359
+#, kde-format
+msgctxt "@title"
+msgid "Half Widths"
+msgstr "Yarım Genişlikler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:360
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces or respaces proportional or full-width glyphs with half-width "
+"glyphs."
+msgstr ""
+"Orantılı veya tam genişlikli glifleri yarım genişlikte gliflerle değiştirir "
+"veya yeniden boşluklandırır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:363
+#, kde-format
+msgctxt "@title"
+msgid "Italics"
+msgstr "Yatık"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:364
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces Latin glyphs in a CJK font with their italic forms."
+msgstr "Bir ÇJK yazıtipindeki Latin gliflerini yatık biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:367
+#, kde-format
+msgctxt "@title"
+msgid "JIS78 Forms"
+msgstr "JIS78 Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:368
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces standard form kanji in Japanese fonts with the JIS78 forms."
+msgstr ""
+"Japonca yazıtiplerindeki standart biçim Kanji’yi JIS78 biçimleriyle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:371
+#, kde-format
+msgctxt "@title"
+msgid "JIS83 Forms"
+msgstr "JIS83 Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:372
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces standard form kanji in Japanese fonts with the JIS83 forms."
+msgstr ""
+"Japonca yazıtiplerindeki standart biçim Kanji’yi JIS83 biçimleriyle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:375
+#, kde-format
+msgctxt "@title"
+msgid "JIS90 Forms"
+msgstr "JIS90 Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:376
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces standard form kanji in Japanese fonts with the JIS90 forms."
+msgstr ""
+"Japonca yazıtiplerindeki standart biçim Kanji’yi JIS90 biçimleriyle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:379
+#, kde-format
+msgctxt "@title"
+msgid "JIS2004 Forms"
+msgstr "JIS2004 Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:380
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces standard form kanji in Japanese fonts with the JIS2004 forms."
+msgstr ""
+"Japonca yazıtiplerindeki standart biçim Kanji’yi JIS2004 biçimleriyle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:383
+#, kde-format
+msgctxt "@title"
+msgid "Leading Jamo Forms"
+msgstr "Baştaki Jamo Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:384
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces sequences of leading class Hangul Jamo with a combined leading form."
+msgstr ""
+"Hangul Jamo baştaki sınıf dizilerini birleşik başlayan biçimiyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:387
+#, kde-format
+msgctxt "@title"
+msgid "NLC Kanji Forms"
+msgstr "NLC Kanji Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:388
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces standard form kanji in Japanese fonts with the NLC forms."
+msgstr ""
+"Japonca yazıtiplerindeki standart biçimdeki Kanji’yi NLC biçimleriyle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:391
+#, kde-format
+msgctxt "@title"
+msgid "Proportional Alternate Widths"
+msgstr "Orantılı Alternatif Genişlikler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:392
+#, kde-format
+msgctxt "@tooltip"
+msgid "Respaces full-width glyphs to fit in a proportional context."
+msgstr ""
+"Tam genişlikteki glifleri orantılı bir bağlama sığacak şekilde yeniden "
+"boşluklandırır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:395
+#, kde-format
+msgctxt "@title"
+msgid "Proportional Kana"
+msgstr "Orantılı Kana"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:396
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces full-width kana in Japanese fonts with proportional kana."
+msgstr ""
+"Japonca yazıtiplerindeki tam genişlikteki Kana’yı orantılı Kana ile "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:399
+#, kde-format
+msgctxt "@title"
+msgid "Proportional Widths"
+msgstr "Orantılı Genişlikler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:400
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces uniform-width glyphs with proportional glyphs."
+msgstr "Tek tip genişlikteki glifleri orantılı gliflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:403
+#, kde-format
+msgctxt "@title"
+msgid "Quarter Widths"
+msgstr "Çeyrek Genişlikler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:404
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with quarter-width glyphs."
+msgstr "Glifleri çeyrek genişlikte gliflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:407
+#, kde-format
+msgctxt "@title"
+msgid "Ruby Notation Forms"
+msgstr "Ruby Notasyonu Formları"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:408
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces glyphs in CJK fonts with ones suited for the small text in ruby "
+"annotations."
+msgstr ""
+"ÇJK yazıtiplerindeki glifleri Ruby ek açıklamalarındaki küçük metinler için "
+"uygun olanlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:411
+#, kde-format
+msgctxt "@title"
+msgid "Simplified Forms"
+msgstr "Basitleştirilmiş Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:412
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs in CJK fonts with 'simplified' forms."
+msgstr ""
+"ÇJK yazıtiplerindeki glifleri “basitleştirilmiş” biçimlerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:415
+#, kde-format
+msgctxt "@title"
+msgid "Trailing Jamo Forms"
+msgstr "Sondaki Jamo Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:416
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces sequences of trailing class Hangul Jamo with a combined trailing "
+"form."
+msgstr ""
+"Hangul Jamo sınıfı sondaki dizileri birleşik sondaki biçimle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:419
+#, kde-format
+msgctxt "@title"
+msgid "Traditional Name Forms"
+msgstr "Geleneksel Ad Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:420
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces standard form Kanji in Japanese fonts with the ones traditionally "
+"used in names."
+msgstr ""
+"Japonca yazıtiplerindeki standart biçim Kanji’yi geleneksel olarak adlarda "
+"kullanılanlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:423
+#, kde-format
+msgctxt "@title"
+msgid "Traditional Forms"
+msgstr "Geleneksel Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:424
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs in CJK fonts with 'traditional' forms."
+msgstr "ÇJK yazıtiplerindeki glifleri “geleneksel” biçimlerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:427
+#, kde-format
+msgctxt "@title"
+msgid "Third Widths"
+msgstr "Üçlü Genişlikler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:428
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with third-width glyphs."
+msgstr "Glifleri üçlü genişlikli gliflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:431
+#, kde-format
+msgctxt "@title"
+msgid "Alternate Vertical Metrics"
+msgstr "Alternatif Dikey Ölçüler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:432
+#, kde-format
+msgctxt "@tooltip"
+msgid "Repositions glyphs so they look more appropriate in vertical layout."
+msgstr ""
+"Glifleri dikey yerleşimde daha uygun görünecek şekilde yeniden konumlandırır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:435
+#, kde-format
+msgctxt "@title"
+msgid "Alternate Half Widths"
+msgstr "Alternatif Yarım Genişlikler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:436
+#, kde-format
+msgctxt "@tooltip"
+msgid "Repositions glyphs so they look more appropriate in horizontal layout."
+msgstr ""
+"Glifleri yatay yerleşimde daha uygun görünecek şekilde yeniden konumlandırır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:439
+#, kde-format
+msgctxt "@title"
+msgid "Vertical Contextual Half-width Spacing"
+msgstr "Dikey Bağlamsal Yarım Genişlikli Boşluklandırma"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:443
+#, kde-format
+msgctxt "@title"
+msgid "Vertical Alternates"
+msgstr "Dikey Alternatifler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:444
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs in CJK fonts with ones suited for vertical writing."
+msgstr ""
+"CJK yazıtiplerindeki glifleri dikey yazı için uygun olanlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:447
+#, kde-format
+msgctxt "@title"
+msgid "Alternate Vertical Half Metrics"
+msgstr "Alternatif Dikey Yarım Genişlikler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:448
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Repositions glyphs so they are half-width in a vertical writing context."
+msgstr ""
+"Glifleri dikey yazı bağlamında yarım genişlikte olacak şekilde yeniden "
+"konumlandırır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:451
+#, kde-format
+msgctxt "@title"
+msgid "Vowel Jamo Forms"
+msgstr "Ünlü Jamo Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:452
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces sequences of vowel class Hangul Jamo with a combined vowel form."
+msgstr "Hangul Jamo ünlü sınıfı dizilerini birleşik ünlü biçimiyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:455
+#, kde-format
+msgctxt "@title"
+msgid "Vertical Kana Alternates"
+msgstr "Dikey Kana Alternatifleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:456
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces standard kana in Japanese fonts with ones suited for vertical "
+"layout."
+msgstr ""
+"Japonca yazıtiplerindeki standart Kana'yı dikey yerleşim için uygun "
+"olanlarla değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:459
+#, kde-format
+msgctxt "@title"
+msgid "Proportional Alternate Vertical Metrics"
+msgstr "Orantılı Alternatif Dikey Ölçüler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:460
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Repositions glyphs so they are proportional in a vertical writing context."
+msgstr ""
+"Glifleri dikey yazı bağlamında orantılı olacak şekilde yeniden konumlandırır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:463
+#, kde-format
+msgctxt "@title"
+msgid "Vertical Alternates for Rotation"
+msgstr "Döndürme için Dikey Alternatifler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:464
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces a subset of glyphs with rotated variants for vertical layout."
+msgstr ""
+"Dikey yerleşim için gliflerin bir alt kümesini döndürülmüş varyantlarla "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:467
+#, kde-format
+msgctxt "@title"
+msgid "Vertical Alternates and Rotation"
+msgstr "Dikey Alternatifler ve Döndürme"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:468
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces all horizontal-script glyphs with rotated variants for vertical "
+"layout."
+msgstr ""
+"Tüm yatay yazı gliflerini dikey yerleşim için döndürülmüş varyantlarla "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:473
+#, kde-format
+msgctxt "@title"
+msgid "Cursive Positioning"
+msgstr "El Yazısı Konumlandırması"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:474
+#, kde-format
+msgctxt "@tooltip"
+msgid "Adjusts the position of glyphs so they cursively connect."
+msgstr "Gliflerin konumunu el yazısı ile bağlanacak şekilde ayarlar."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:477
+#, kde-format
+msgctxt "@title"
+msgid "Terminal Forms"
+msgstr "Bitiş Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:478
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces the final glyph in a sequence of glyphs in a joined script with its "
+"end form."
+msgstr ""
+"Birleştirilmiş bir yazıdaki bir glif dizisindeki son glifi son biçimiyle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:481
+#, kde-format
+msgctxt "@title"
+msgid "Terminal Form #2"
+msgstr "Bitiş Biçimi №2"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:482
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces the Alaph glyph at the end of Syriac words with its appropriate "
+"form."
+msgstr ""
+"Süryanice sözcüklerin sonundaki Elif glifini uygun biçimiyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:485
+#, kde-format
+msgctxt "@title"
+msgid "Terminal Form #3"
+msgstr "Bitiş Biçimi №3"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:486
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces the Alaph glyph at the end of Syriac words with its appropriate "
+"form, when neither Terminal forms or Terminal forms 2 are applicable."
+msgstr ""
+"Süryanice sözcüklerin sonundaki Elif glifini, her iki son biçim de "
+"uygulanabilir olmadığında uygun biçimle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:489
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:493
+#, kde-format
+msgctxt "@title"
+msgid "Initial Forms"
+msgstr "Başlangıç Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:490
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces the first glyph in a sequence of glyphs in a joined script with its "
+"start form."
+msgstr ""
+"Birleştirilmiş bir yazıdaki glif dizisindeki ilk glifi başlangıç biçimiyle "
+"değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:494
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces a glyph in a sequence of glyphs in a joined script with its "
+"isolated form."
+msgstr ""
+"Birleştirilmiş bir yazıdaki glif dizisindeki bir glifi izole edilmiş "
+"biçimiyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:497
+#, kde-format
+msgctxt "@title"
+msgid "Left-to-right glyph alternates"
+msgstr "Soldan Sağa Glif Alternatifleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:498
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with their left-to-right alternates."
+msgstr "Glifleri soldan sağa alternatifleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:501
+#, kde-format
+msgctxt "@title"
+msgid "Left-to-right mirrored forms"
+msgstr "Soldan Sağa Yansıtılmış Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:502
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with their left-to-right mirrored forms."
+msgstr "Glifleri soldan sağa yansıtılmış biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:505
+#, kde-format
+msgctxt "@title"
+msgid "Medial Forms"
+msgstr "Orta Biçimleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:506
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces glyphs in the middle of a sequence of glyphs in a joined script "
+"with their medial forms."
+msgstr ""
+"Birleştirilmiş bir yazıdaki bir glif dizisinin ortasındaki glifleri orta "
+"biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:509
+#, kde-format
+msgctxt "@title"
+msgid "Medial Forms #2"
+msgstr "Orta Biçimleri №2"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:510
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Replaces the Alaph glyph in the middle of Syriac words with its appropriate "
+"form."
+msgstr ""
+"Süryanice sözcüklerin ortasındaki Elif glifini uygun biçimiyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:513
+#, kde-format
+msgctxt "@title"
+msgid "mset"
+msgstr "MSet"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:514
+#, kde-format
+msgctxt "@tooltip"
+msgid ""
+"Positions Arabic combining marks in fonts for Windows 95 using glyph "
+"substitution."
+msgstr ""
+"Glif ikamesi kullanarak Windows 95 için olan yazıtiplerindeki Arapça "
+"birleştirme işaretlerini konumlandırır."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:517
+#, kde-format
+msgctxt "@title"
+msgid "Right-to-left glyph alternates"
+msgstr "Sağdan Sola Glif Alternatifleri"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:518
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with their right-to-left alternates."
+msgstr "Glifleri sağdan sola alternatifleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:521
+#, kde-format
+msgctxt "@title"
+msgid "Right-to-left mirrored forms"
+msgstr "Sağdan Sola Yansıtılmış Biçimler"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:522
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with their right-to-left mirrored forms."
+msgstr "Glifleri sağdan sola yansıtılmış biçimleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:525
+#, kde-format
+msgctxt "@title"
+msgid "Stretching Glyph Decomposition"
+msgstr "Esneme Glif Ayrıştırması"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:526
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs that need to stretch with stretchable glyphs."
+msgstr "Esnemesi gereken glifleri esneyebilen gliflerle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:536
+#, kde-format
+msgctxt "@title"
+msgid "Stylistic Set %1"
+msgstr "Stilistik Küme %1"
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:537
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:550
+#, kde-format
+msgctxt "@tooltip"
+msgid "Replaces glyphs with alternates."
+msgstr "Glifleri alternatifleriyle değiştirir."
+
+#: libs/flake/text/KoOpenTypeFeatureInfoFactory.cpp:549
+#, kde-format
+msgctxt "@title"
+msgid "Character Variant %1"
+msgstr "Karakter Varyantı %1"
+
 #: libs/flake/text/KoSvgTextShape.cpp:109
-#: libs/flake/text/KoSvgTextShape.cpp:1614
+#: libs/flake/text/KoSvgTextShape.cpp:1634
 #, kde-format
 msgctxt "Default text for the text shape"
 msgid "Placeholder Text"
 msgstr "Yer Tutucu Metin"
 
-#: libs/flake/text/KoSvgTextShape.cpp:1593
+#: libs/flake/text/KoSvgTextShape.cpp:1613
 #, kde-format
 msgctxt "Text label in SVG Text Tool"
 msgid "Text"
 msgstr "Metin"
 
-#: libs/flake/text/KoSvgTextShape.cpp:1595
-#: libs/flake/text/KoSvgTextShape.cpp:1603
+#: libs/flake/text/KoSvgTextShape.cpp:1615
+#: libs/flake/text/KoSvgTextShape.cpp:1623
 #, kde-format
 msgid "SVG Text Shape"
 msgstr "SVG Metin Şekli"
 
-#: libs/flake/text/KoSvgTextShape.cpp:1601
+#: libs/flake/text/KoSvgTextShape.cpp:1621
 #, kde-format
 msgid "SVG Text"
 msgstr "SVG Metin"
 
-#: libs/flake/text/KoSvgTextShape.cpp:1624
+#: libs/flake/text/KoSvgTextShape.cpp:1644
 #, kde-format
 msgctxt "Default text for the text shape"
 msgid "<text>Placeholder Text</text>"
@@ -16509,7 +20242,7 @@ msgstr "Bilinmeyen “%1” türü düğümü bulundu!"
 #: libs/flake/text/KoSvgTextShapeMarkupConverter.cpp:163
 #, kde-format
 msgid "No 'text' node found!"
-msgstr "“metin” düğümü bulunamadı!"
+msgstr "Bulunan “metin” düğümü yok!"
 
 #: libs/flake/text/KoSvgTextShapeMarkupConverter.cpp:402
 #: libs/flake/text/KoSvgTextShapeMarkupConverter.cpp:857
@@ -16771,7 +20504,7 @@ msgstr "Krita: İç Hata"
 #: libs/global/kis_dom_utils.cpp:127
 #, kde-format
 msgid "Could not find \"%1\" XML tag in \"%2\""
-msgstr "“%2” içinde “%1” XML künyeyi bulunamadı"
+msgstr "“%2” içinde “%1” XML künyesi bulunamadı"
 
 #: libs/global/kis_dom_utils.cpp:157
 #, kde-format
@@ -16938,7 +20671,7 @@ msgstr "Boyut"
 #: plugins/paintops/spray/KisSprayShapeOptionModel.cpp:88
 #: plugins/paintops/spray/KisSprayShapeOptionWidget.cpp:36
 #: plugins/paintops/spray/KisSprayShapeOptionWidget.cpp:40
-#: plugins/tools/basictools/kis_tool_brush.cc:358
+#: plugins/tools/basictools/kis_tool_brush.cc:493
 #: plugins/tools/basictools/kis_tool_fill.cc:582
 #: plugins/tools/basictools/kis_tool_fill.cc:598
 #: plugins/tools/basictools/kis_tool_fill.cc:610
@@ -17212,7 +20945,7 @@ msgstr "Gauss"
 #: libs/image/kis_clone_layer.cpp:331
 #, kde-format
 msgid "Copy From"
-msgstr "Kopyalanma Yeri"
+msgstr "Şuradan Kopyala"
 
 #: libs/image/kis_filter_strategy.h:60
 #, kde-format
@@ -17314,7 +21047,7 @@ msgstr "İçe Aktarılmış Görsel"
 
 #. i18n.
 #: libs/image/kis_image.cc:723 libs/ui/kis_import_catcher.cc:50
-#: libs/ui/KisDocument.cpp:2636 plugins/impex/psd/psd_loader.cpp:193
+#: libs/ui/KisDocument.cpp:2634 plugins/impex/psd/psd_loader.cpp:193
 #, kde-format
 msgctxt "Name for the bottom-most layer in the layerstack"
 msgid "Background"
@@ -19763,9 +23496,9 @@ msgstr "Yerel Özkaynaklar"
 #: libs/ui/kis_node_manager.cpp:1377 libs/ui/KisApplication.cpp:1069
 #: libs/ui/KisApplication.cpp:1072 libs/ui/KisApplication.cpp:1088
 #: libs/ui/KisApplication.cpp:1120 libs/ui/KisApplication.cpp:1134
-#: libs/ui/KisApplication.cpp:1162 libs/ui/KisDocument.cpp:1004
-#: libs/ui/KisDocument.cpp:1019 libs/ui/KisDocument.cpp:1964
-#: libs/ui/KisDocument.cpp:2007 libs/ui/KisDocument.cpp:2018
+#: libs/ui/KisApplication.cpp:1162 libs/ui/KisDocument.cpp:1003
+#: libs/ui/KisDocument.cpp:1018 libs/ui/KisDocument.cpp:1962
+#: libs/ui/KisDocument.cpp:2005 libs/ui/KisDocument.cpp:2016
 #: libs/ui/KisMainWindow.cpp:974 libs/ui/KisMainWindow.cpp:1044
 #: libs/ui/KisMainWindow.cpp:1173 libs/ui/KisMainWindow.cpp:1270
 #: libs/ui/KisMainWindow.cpp:1993 libs/ui/KisMainWindow.cpp:2002
@@ -19844,7 +23577,7 @@ msgid "Could not add %1 to the database"
 msgstr "%1, veritabanına eklenemedi"
 
 #: libs/resources/KisResourceLocator.cpp:866
-#: libs/resources/KisResourceLocator.cpp:1236
+#: libs/resources/KisResourceLocator.cpp:1239
 #, kde-format
 msgid "Could not remove storage %1 from the database"
 msgstr "%1 depolaması veritabanından kaldırılamadı"
@@ -19886,14 +23619,14 @@ msgstr "Özkaynaklar ilklendiriliyor."
 msgid "Temporary Resources"
 msgstr "Geçici Özkaynaklar"
 
-#: libs/resources/KisResourceLocator.cpp:1079
+#: libs/resources/KisResourceLocator.cpp:1081
 #: libs/resources/KisResourceStorage.h:127
 #, kde-format
 msgid "Font Storage"
 msgstr "Yazıtipi Deposu"
 
-#: libs/resources/KisResourceLocator.cpp:1212
-#: libs/resources/KisResourceLocator.cpp:1218
+#: libs/resources/KisResourceLocator.cpp:1215
+#: libs/resources/KisResourceLocator.cpp:1221
 #, kde-format
 msgid "Could not synchronize %1 with the database"
 msgstr "%1, veritabanıyla eşzamanlanamadı"
@@ -30843,34 +34576,34 @@ msgctxt "(qtundo-format)"
 msgid "Clone Document"
 msgstr "Belgeyi Klonla"
 
-#: libs/ui/KisDocument.cpp:743
+#: libs/ui/KisDocument.cpp:742
 #, kde-format
 msgid "%1 cannot be written to. Please save under a different name."
 msgstr "%1 yazılamadı. Lütfen başka bir adla kaydedin."
 
-#: libs/ui/KisDocument.cpp:793
+#: libs/ui/KisDocument.cpp:792
 #, kde-format
 msgctxt "Saving error message"
 msgid "Failed to create a backup file"
 msgstr "Bir yedek dosyası oluşturulamadı"
 
-#: libs/ui/KisDocument.cpp:810
+#: libs/ui/KisDocument.cpp:809
 #, kde-format
 msgctxt "Saving error message"
 msgid "Failed to create a numbered backup file"
 msgstr "Numaralandırılmış bir yedek dosyası oluşturulamadı"
 
-#: libs/ui/KisDocument.cpp:832
+#: libs/ui/KisDocument.cpp:831
 #, kde-format
 msgid "Exporting Document..."
 msgstr "Belge Dışa Aktarılıyor…"
 
-#: libs/ui/KisDocument.cpp:833
+#: libs/ui/KisDocument.cpp:832
 #, kde-format
 msgid "Saving Document..."
 msgstr "Belge Kaydediliyor…"
 
-#: libs/ui/KisDocument.cpp:848
+#: libs/ui/KisDocument.cpp:847
 #, kde-format
 msgid ""
 "Could not start saving %1. Wait until the current save operation has "
@@ -30879,28 +34612,28 @@ msgstr ""
 "%1 kaydedilmeye başlanamadı. Geçerli kaydetme işlemi bitinceye değin "
 "bekleyin."
 
-#: libs/ui/KisDocument.cpp:853
+#: libs/ui/KisDocument.cpp:852
 #, kde-format
 msgid "Could not start saving %1. Image is busy"
 msgstr "%1 kaydedilmeye başlanamadı. Görsel meşgul."
 
-#: libs/ui/KisDocument.cpp:858
+#: libs/ui/KisDocument.cpp:857
 #, kde-format
 msgid "Could not start saving %1. Unknown failure has happened"
 msgstr "%1 kaydedilmeye başlanamadı. Bilinmeyen bir hata oluştu."
 
-#: libs/ui/KisDocument.cpp:998
+#: libs/ui/KisDocument.cpp:997
 #, kde-format
 msgctxt "%1 --- failing file name, %2 --- error message"
 msgid "Error during saving %1: %2"
 msgstr "%1 dosyası kaydedilirken hata: %2"
 
-#: libs/ui/KisDocument.cpp:1005
+#: libs/ui/KisDocument.cpp:1004
 #, kde-format
 msgid "Could not save %1."
 msgstr "%1 kaydedilemedi."
 
-#: libs/ui/KisDocument.cpp:1022
+#: libs/ui/KisDocument.cpp:1021
 #, kde-format
 msgctxt ""
 "dialog box shown to the user if there were warnings while saving the "
@@ -30908,45 +34641,45 @@ msgctxt ""
 msgid "%1 has been saved but is incomplete."
 msgstr "%1 kaydedildi; ancak tamamlanmamış"
 
-#: libs/ui/KisDocument.cpp:1028
+#: libs/ui/KisDocument.cpp:1027
 #, kde-format
 msgctxt ""
 "dialog box shown to the user if there were warnings while saving the document"
 msgid "Some problems were encountered when saving."
 msgstr "Kaydetme sırasında sorunlarla karşılaşıldı."
 
-#: libs/ui/KisDocument.cpp:1045
+#: libs/ui/KisDocument.cpp:1044
 #, kde-format
 msgid "Finished saving %1"
 msgstr "%1 kaydedildi"
 
-#: libs/ui/KisDocument.cpp:1470
+#: libs/ui/KisDocument.cpp:1468
 #, kde-format
 msgid "Autosaving... %1"
 msgstr "Kendiliğinden kaydediliyor… %1"
 
-#: libs/ui/KisDocument.cpp:1478
+#: libs/ui/KisDocument.cpp:1476
 #, kde-format
 msgid "Autosaving..."
 msgstr "Kendiliğinden kaydediliyor…"
 
-#: libs/ui/KisDocument.cpp:1484
+#: libs/ui/KisDocument.cpp:1482
 #, kde-format
 msgid "Autosaving postponed: document is busy..."
 msgstr "Kendiliğinden kaydetme ertelendi: Belge meşgul…"
 
-#: libs/ui/KisDocument.cpp:1627
+#: libs/ui/KisDocument.cpp:1625
 #, kde-format
 msgctxt "%1 --- failing file name, %2 --- error message"
 msgid "Error during autosaving %1: %2"
 msgstr "%1 kendiliğinden kaydedilirken hata: %2"
 
-#: libs/ui/KisDocument.cpp:1641
+#: libs/ui/KisDocument.cpp:1639
 #, kde-format
 msgid "Finished autosaving %1"
 msgstr "%1 kendiliğinden kaydedildi"
 
-#: libs/ui/KisDocument.cpp:1898
+#: libs/ui/KisDocument.cpp:1896
 #, kde-format
 msgid ""
 "Malformed Path\n"
@@ -30955,38 +34688,38 @@ msgstr ""
 "Hatalı Oluşturulmuş Yol\n"
 "%1"
 
-#: libs/ui/KisDocument.cpp:1964
+#: libs/ui/KisDocument.cpp:1962
 #, kde-format
 msgid "File %1 does not exist."
 msgstr "%1 dosyası yok."
 
-#: libs/ui/KisDocument.cpp:1993
+#: libs/ui/KisDocument.cpp:1991
 #, kde-format
 msgid "Opening document"
 msgstr "Belge açılıyor"
 
-#: libs/ui/KisDocument.cpp:2008
+#: libs/ui/KisDocument.cpp:2006
 #, kde-format
 msgid "Could not open %1."
 msgstr "%1 açılamadı."
 
-#: libs/ui/KisDocument.cpp:2019
+#: libs/ui/KisDocument.cpp:2017
 #, kde-format
 msgid "There were problems opening %1."
 msgstr "%1 açılırken sorunlarla karşılaşıldı."
 
-#: libs/ui/KisDocument.cpp:2157
+#: libs/ui/KisDocument.cpp:2155
 #, kde-format
 msgid "Not Saved"
 msgstr "Kaydedilmemiş"
 
-#: libs/ui/KisDocument.cpp:2643
+#: libs/ui/KisDocument.cpp:2641
 #, kde-format
 msgctxt "Name of automatically created background color fill layer"
 msgid "Background Fill"
 msgstr "Arka Plan Dolgusu"
 
-#: libs/ui/KisDocument.cpp:2705
+#: libs/ui/KisDocument.cpp:2703
 #, kde-format
 msgctxt ""
 "progress dialog message when the user closes the document that is being saved"
@@ -33076,7 +36809,7 @@ msgstr "&Derinlik:"
 msgid "Li&nk with Layer"
 msgstr "&Katman ile Bağlantı"
 
-#: libs/ui/opengl/kis_opengl.cpp:153
+#: libs/ui/opengl/kis_opengl.cpp:159
 #, kde-format
 msgid ""
 "Texture buffers are explicitly disabled on ANGLE renderer due to performance "
@@ -33085,14 +36818,14 @@ msgstr ""
 "Doku arabellekleri, başarım gerekçelerinden dolayı ANGLE sunucusunda "
 "kesinlikle devre dışı bırakılmıştır."
 
-#: libs/ui/opengl/kis_opengl.cpp:649
+#: libs/ui/opengl/kis_opengl.cpp:655
 #, kde-format
 msgid "The Intel graphics driver in use is known to have issues with OpenGL."
 msgstr ""
 "Kullanılan Intel grafik sürücüsünün OpenGL ile ilgili sorunları olduğu "
 "bilinmektedir."
 
-#: libs/ui/opengl/kis_opengl.cpp:651
+#: libs/ui/opengl/kis_opengl.cpp:657
 #, kde-format
 msgid ""
 "Intel graphics drivers tend to have issues with OpenGL so ANGLE will be used "
@@ -33103,7 +36836,7 @@ msgstr ""
 "eğilimindedir, dolayısıyla ANGLE öntanımlı olarak kullanılır. OpenGL’ye elle "
 "geçebilirsiniz, ancak düzgün çalışacağı garanti edilmez."
 
-#: libs/ui/opengl/kis_opengl.cpp:1074
+#: libs/ui/opengl/kis_opengl.cpp:1080
 #, kde-format
 msgid ""
 "Preferred renderer doesn't support requested surface format. Another "
@@ -33112,7 +36845,7 @@ msgstr ""
 "Tercih edilen sunucu istenen yüzey biçimini desteklemiyor. Başka bir sunucu "
 "seçildi."
 
-#: libs/ui/opengl/kis_opengl.cpp:1076
+#: libs/ui/opengl/kis_opengl.cpp:1082
 #, kde-format
 msgid "Preferred output format is not supported by available renderers"
 msgstr ""
@@ -41102,7 +44835,7 @@ msgctxt "@info:label"
 msgid "Optical Size"
 msgstr "Optik boyut"
 
-#: plugins/dockers/textproperties/TextPropertiesDock.cpp:103
+#: plugins/dockers/textproperties/TextPropertiesDock.cpp:109
 #, kde-format
 msgid "Text Properties"
 msgstr "Metin Özellikleri"
@@ -49909,7 +53642,7 @@ msgstr ""
 "<html><head/><body><p><span style=\"font-weight:600;\"> PNG</span> "
 "dosyaları, <span style=\" font-weight:600;\">aRGB</span> bilgisini kaydetmek "
 "için <span style=\" font-style:italic;\">iki</span> seçeneğe sahiptir: künye "
-"olarak veya harici bir profil olarak. Web siteleri ile kullanmak için bu "
+"olarak veya dış bir profil olarak. Web siteleri ile kullanmak için bu "
 "seçeneği <span style=\"font-style:italic;\">devre dışı bırakın</span>. Diğer "
 "uygulamalarla değişim yapmak için bu seçeneği <span style=\"font-style:"
 "italic;\">devreye alın</span>.</p></body></html>"
@@ -55439,7 +59172,7 @@ msgstr "Kalın"
 #: plugins/tools/svgtexttool/WdgSvgTextSettings.ui:162
 #, kde-format
 msgid "Italic"
-msgstr "Eğik"
+msgstr "Yatık"
 
 #: plugins/python/comics_project_management_tools/comics_export_dialog.py:365
 msgid "Text Colors"
@@ -56892,6 +60625,121 @@ msgstr "Karıştırıcı Sürgüsü Paneli"
 msgid "Number of slider lines: "
 msgstr "Sürgü çizgilerinin sayısı: "
 
+#. i18n: context: text @ Actions (Scripts), ActionCollection (Scripts)
+#: plugins/python/mutator/mutator.action:4
+#, kde-format
+msgctxt "action"
+msgid "Mutator"
+msgstr "Mutasyoncu"
+
+#. i18n: context: text @ Action (mutate), Actions (Scripts), ActionCollection (Scripts)
+#: plugins/python/mutator/mutator.action:8
+#, kde-format
+msgctxt "action"
+msgid "Mutate"
+msgstr "Mutasyona Uğrat"
+
+#: plugins/python/mutator/mutator.py:122
+msgid "Settings mutated!"
+msgstr "Ayarlar mutasyona uğratıldı!"
+
+#: plugins/python/mutator/mutator.py:152
+msgid "Mutator"
+msgstr "Mutasyoncu"
+
+#: plugins/python/mutator/mutator.py:166
+msgid ""
+"Controls the degree to which mutation affects Krita's global brush size."
+msgstr ""
+"Mutasyonun, Krita’nın global fırça boyutunu hangi dereceye kadar "
+"etkileyeceğini denetler."
+
+#: plugins/python/mutator/mutator.py:168
+msgid "Size Mutation: "
+msgstr "Boyut mutasyonu: "
+
+#: plugins/python/mutator/mutator.py:175
+msgid ""
+"Controls the degree to which mutation affects Krita's global brush rotation."
+msgstr ""
+"Mutasyonun, Krita’nın global fırça döndürmesini hangi dereceye kadar "
+"etkileyeceğini denetler."
+
+#: plugins/python/mutator/mutator.py:177
+msgid "Rotation Mutation: "
+msgstr "Döndürme mutasyonu: "
+
+#: plugins/python/mutator/mutator.py:184
+msgid ""
+"Controls the degree to which mutation affects Krita's global brush opacity."
+msgstr ""
+"Mutasyonun, Krita’nın global fırça matlığını hangi dereceye kadar "
+"etkileyeceğini denetler."
+
+#: plugins/python/mutator/mutator.py:186
+msgid "Opacity Mutation: "
+msgstr "Matlık mutasyonu: "
+
+#: plugins/python/mutator/mutator.py:193
+msgid ""
+"Controls the degree to which mutation affects Krita's global brush flow."
+msgstr ""
+"Mutasyonun, Krita’nın global fırça akışını hangi dereceye kadar "
+"etkileyeceğini denetler."
+
+#: plugins/python/mutator/mutator.py:195
+msgid "Flow Mutation: "
+msgstr "Akış mutasyonu: "
+
+#: plugins/python/mutator/mutator.py:202
+msgid ""
+"Controls the degree to which mutation affects Krita's global foreground "
+"color hue."
+msgstr ""
+"Mutasyonun, Krita’nın global ön plan renk tonunu hangi dereceye kadar "
+"etkileyeceğini denetler."
+
+#: plugins/python/mutator/mutator.py:204
+msgid "Hue Mutation: "
+msgstr "Ton mutasyonu: "
+
+#: plugins/python/mutator/mutator.py:211
+msgid ""
+"Controls the degree to which mutation affects Krita's global foreground "
+"color saturation."
+msgstr ""
+"Mutasyonun, Krita’nın global ön plan renk doygunluğunu hangi dereceye kadar "
+"etkileyeceğini denetler."
+
+#: plugins/python/mutator/mutator.py:213
+msgid "Saturation Mutation: "
+msgstr "Doygunluk mutasyonu: "
+
+#: plugins/python/mutator/mutator.py:220
+msgid ""
+"Controls the degree to which mutation affects Krita's global foreground "
+"color value."
+msgstr ""
+"Mutasyonun, Krita’nın global ön plan renk değerini hangi dereceye kadar "
+"etkileyeceğini denetler."
+
+#: plugins/python/mutator/mutator.py:222
+msgid "Value Mutation: "
+msgstr "Değer mutasyonu: "
+
+#: plugins/python/mutator/mutator.py:232
+msgid "Mutate"
+msgstr "Mutasyona Uğrat"
+
+#: plugins/python/mutator/mutator.py:233
+msgid ""
+"Invokes the \"Mutate\" action, which randomly mutates various global brush "
+"and color settings based on the mutation settings configured above."
+msgstr ""
+"Yukarıda yapılandırılan mutasyon ayarlarına göre çeşitli global fırça ve "
+"renk ayarlarını rastgele mutasyona uğratan “Mutasyona Uğrat” eylemini "
+"çağırır."
+
 #: plugins/python/palette_docker/palette_docker.py:37
 msgid "Python Palette Docker"
 msgstr "Python Palet Paneli"
@@ -57609,94 +61457,102 @@ msgstr "İş Akışı Düğmeleri"
 msgid "Open workflow buttons settings dialog"
 msgstr "İş akışı düğmeleri ayarları iletişim kutusunu aç"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:57
+#: plugins/tools/basictools/kis_tool_brush.cc:58
 msgctxt "(qtundo-format)"
 msgid "Freehand Brush Stroke"
 msgstr "Serbest Fırça Vuruşu"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:146
+#: plugins/tools/basictools/kis_tool_brush.cc:215
 #, kde-format
-msgid "Sample count:"
-msgstr "Örnek sayısı:"
+msgid "Sample Count at Max Speed:"
+msgstr "En yüksek hızda örneklem sayısı:"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:157
+#: plugins/tools/basictools/kis_tool_brush.cc:225
 #, kde-format
-msgctxt ""
-"Label of Distance value in Freehand brush tool's Weighted Smoothing mode"
-msgid "Distance:"
-msgstr "Uzaklık:"
+msgid "Sample Count at Min Speed:"
+msgstr "En düşük hızda örneklem sayısı:"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:314
+#: plugins/tools/basictools/kis_tool_brush.cc:235
+#, kde-format
+msgid "Distance at Max Speed:"
+msgstr "En yüksek hızdaki uzaklık:"
+
+#: plugins/tools/basictools/kis_tool_brush.cc:245
+#, kde-format
+msgid "Distance at Min Speed:"
+msgstr "En düşük hızdaki uzaklık:"
+
+#: plugins/tools/basictools/kis_tool_brush.cc:414
 #, kde-format
 msgctxt "@item:inlistbox Brush Smoothing"
 msgid "None"
 msgstr "Yok"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:315
+#: plugins/tools/basictools/kis_tool_brush.cc:415
 #, kde-format
 msgctxt "@item:inlistbox Brush Smoothing"
 msgid "Basic"
 msgstr "Temel"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:316
+#: plugins/tools/basictools/kis_tool_brush.cc:416
 #, kde-format
 msgctxt "@item:inlistbox Brush Smoothing"
 msgid "Weighted"
 msgstr "Ağırlıklı"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:317
+#: plugins/tools/basictools/kis_tool_brush.cc:417
 #, kde-format
 msgctxt "@item:inlistbox Brush Smoothing"
 msgid "Stabilizer"
 msgstr "Dengeleyici"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:318
+#: plugins/tools/basictools/kis_tool_brush.cc:418
 #, kde-format
 msgctxt "@item:inlistbox Brush Smoothing"
 msgid "Pixel"
 msgstr "Piksel"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:320
+#: plugins/tools/basictools/kis_tool_brush.cc:420
 #, kde-format
 msgid "Brush Smoothing:"
 msgstr "Fırça pürüzsüzleştirme:"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:346
+#: plugins/tools/basictools/kis_tool_brush.cc:481
 #, kde-format
 msgid "Delay:"
 msgstr "Gecikme:"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:351
+#: plugins/tools/basictools/kis_tool_brush.cc:486
 #, kde-format
 msgid "Delay the brush stroke to make the line smoother"
 msgstr "Çizgiyi pürüzsüzleştirmek için fırça darbesini geciktir"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:355
+#: plugins/tools/basictools/kis_tool_brush.cc:490
 #, kde-format
 msgid "Radius where the brush is blocked"
 msgstr "Fırçanın engellendiği yarıçap"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:362
+#: plugins/tools/basictools/kis_tool_brush.cc:497
 #, kde-format
 msgid "Finish line:"
 msgstr "Bitiş çizgisi:"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:375
+#: plugins/tools/basictools/kis_tool_brush.cc:509
 #, kde-format
 msgid "Stabilize Sensors:"
 msgstr "Algılayıcıları dengele:"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:384
+#: plugins/tools/basictools/kis_tool_brush.cc:517
 #, kde-format
 msgid "Stroke Ending:"
 msgstr "Vuruş sonu:"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:391
+#: plugins/tools/basictools/kis_tool_brush.cc:523
 #, kde-format
 msgid "Smooth Pressure"
 msgstr "Pürüzsüz Basınç"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:398
+#: plugins/tools/basictools/kis_tool_brush.cc:529
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
@@ -57706,38 +61562,38 @@ msgstr ""
 "Ölçeklenebilir uzaklık yakınlaştırma düzeyini dikkate alır ve hangi "
 "yakınlaştırma düzeyi seçili olursa olsun uzaklığı görsel olarak sabit yapar"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:403
+#: plugins/tools/basictools/kis_tool_brush.cc:534
 #, kde-format
 msgid "Scalable Distance"
 msgstr "Ölçeklenebilir Uzaklık"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:419
+#: plugins/tools/basictools/kis_tool_brush.cc:549
 #: plugins/tools/basictools/kis_tool_line.cc:110
 #, kde-format
 msgid "Snap to Assistants"
 msgstr "Yardımcılara tuttur"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:421
+#: plugins/tools/basictools/kis_tool_brush.cc:551
 #, kde-format
 msgid "You need to add Assistants before this tool will work."
 msgstr "Bu aracın çalışmasından önce bir Yardımcı eklemelisiniz."
 
-#: plugins/tools/basictools/kis_tool_brush.cc:426
+#: plugins/tools/basictools/kis_tool_brush.cc:556
 #, kde-format
 msgid "Assistant Magnetism"
 msgstr "Yardımcı Mıknatıslık"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:432
+#: plugins/tools/basictools/kis_tool_brush.cc:562
 #, kde-format
 msgid "Magnetism:"
 msgstr "Mıknatıslık:"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:435
+#: plugins/tools/basictools/kis_tool_brush.cc:565
 #, kde-format
 msgid "Snap to Single Line"
 msgstr "Tek Çizgiye Tuttur"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:438
+#: plugins/tools/basictools/kis_tool_brush.cc:568
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
@@ -57747,19 +61603,19 @@ msgstr ""
 "Onu yalnızca tek bir yardımcı çizgisine tutturulacak biçimde yapmak, sayısız "
 "yardımcılar kullanılırken sığdırma karmaşasını önler."
 
-#: plugins/tools/basictools/kis_tool_brush.cc:443
+#: plugins/tools/basictools/kis_tool_brush.cc:573
 #: plugins/tools/basictools/kis_tool_line.cc:113
 #, kde-format
 msgid "Snap Eraser"
 msgstr "Silgi Tuttur"
 
-#: plugins/tools/basictools/kis_tool_brush.cc:446
+#: plugins/tools/basictools/kis_tool_brush.cc:576
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Enable snapping when using erasers"
 msgstr "Silgiler kullanırken tutturmayı etkinleştir"
 
-#: plugins/tools/basictools/kis_tool_brush.h:137
+#: plugins/tools/basictools/kis_tool_brush.h:146
 #, kde-format
 msgid "Freehand Brush Tool"
 msgstr "Serbest Fırça Aracı"
@@ -58491,7 +62347,7 @@ msgstr "Birim:"
 #: plugins/tools/tool_transform2/wdg_tool_transform.ui:1104
 #, kde-format
 msgid "Horizontal Translation"
-msgstr "Yatay Çeviri"
+msgstr "Yatay Taşıma"
 
 #. i18n: ectx: property (text), widget (QLabel, label_offsetX)
 #. i18n: ectx: property (text), widget (QLabel, label_rotateX)
@@ -58509,7 +62365,7 @@ msgstr "&x:"
 #: plugins/tools/tool_transform2/wdg_tool_transform.ui:1133
 #, kde-format
 msgid "Vertical Translation"
-msgstr "Dikey Çeviri"
+msgstr "Dikey Taşıma"
 
 #. i18n: ectx: property (text), widget (QLabel, label_offsetY)
 #. i18n: ectx: property (text), widget (QLabel, label_rotateY)
@@ -59590,6 +63446,18 @@ msgctxt "action"
 msgid "Similar Color Selection Tool"
 msgstr "Benzer Renk Seçim Aracı"
 
+#: plugins/tools/svgtexttool/glyphpalette/GlyphPaletteDialog.cpp:47
+#, kde-format
+msgctxt "@title:window"
+msgid "Glyph Palette"
+msgstr "Glif Paleti"
+
+#: plugins/tools/svgtexttool/glyphpalette/GlyphPaletteProxyModel.cpp:43
+#, kde-format
+msgctxt "@title"
+msgid "All glyphs"
+msgstr "Tüm Glifler"
+
 #: plugins/tools/svgtexttool/SvgInlineSizeChangeCommand.cpp:44
 msgctxt "(qtundo-format)"
 msgid "Adjust text auto wrap"
@@ -59688,7 +63556,7 @@ msgstr "%​100"
 
 #. i18n: ectx: property (toolTip), widget (QDoubleSpinBox, defLetterSpacing)
 #: plugins/tools/svgtexttool/SvgTextEditor.cpp:1609
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:111
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:150
 #, kde-format
 msgid "Letter Spacing"
 msgstr "Harf Aralığı"
@@ -59800,7 +63668,7 @@ msgstr "Yazıtipi…"
 #, kde-format
 msgctxt "action"
 msgid "Change character size, font, boldface, italics etc."
-msgstr "Karakter boyutu, kalınlığı, eğikliği, yazıtipi vb. değiştir."
+msgstr "Karakter boyutu, kalınlığı, yatıklığı, yazıtipi vb. değiştir."
 
 #. i18n: context: whatsThis @ Action (svg_font), Actions (Text Tool), ActionCollection (SVG Tools)
 #: plugins/tools/svgtexttool/SvgTextTool.action:50
@@ -59972,7 +63840,7 @@ msgstr "Kalın"
 #, kde-format
 msgctxt "action"
 msgid "Italic"
-msgstr "Eğik"
+msgstr "Yatık"
 
 #. i18n: context: iconText @ Action (svg_weight_normal), Actions (Text Tool), ActionCollection (SVG Tools)
 #. i18n: context: toolTip @ Action (svg_weight_normal), Actions (Text Tool), ActionCollection (SVG Tools)
@@ -60155,7 +64023,7 @@ msgstr ""
 "SVG’nin CSS `white-space: pre` mutlak kaydırma kipini, metin genişliğini "
 "tanımlayan `inline-size` ile kullanın."
 
-#: plugins/tools/svgtexttool/SvgTextTool.cpp:301
+#: plugins/tools/svgtexttool/SvgTextTool.cpp:305
 #, kde-format
 msgctxt "@title:window"
 msgid "Krita - Edit Text"
@@ -60210,70 +64078,76 @@ msgid "SVG"
 msgstr "SVG"
 
 #. i18n: ectx: property (text), widget (QPushButton, btnEdit)
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:21
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:47
 #, kde-format
 msgid "Edit Text"
 msgstr "Metni Düzenle"
 
 #. i18n: ectx: property (title), widget (QGroupBox, defsOptions)
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:28
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:67
 #, kde-format
 msgid "Create new texts with..."
 msgstr "Yeni metin oluştur…"
 
 #. i18n: ectx: property (toolTip), widget (QToolButton, alignLeft)
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:42
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:81
 #, kde-format
 msgid "Anchor text to the left."
 msgstr "Metni sola sabitleyin."
 
 #. i18n: ectx: property (toolTip), widget (QToolButton, alignCenter)
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:65
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:104
 #, kde-format
 msgid "Anchor text to the middle."
 msgstr "Metni ortaya sabitleyin."
 
 #. i18n: ectx: property (toolTip), widget (QToolButton, alignRight)
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:88
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:127
 #, kde-format
 msgid "Anchor text to the right."
 msgstr "Metni sağa sabitleyin."
 
 #. i18n: ectx: property (toolTip), widget (QToolButton, modeHorizontalTb)
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:131
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:170
 #, kde-format
 msgid "Text flows horizontal, top to bottom."
 msgstr "Metin, yukarıdan aşağıya yatay olarak akar."
 
 #. i18n: ectx: property (toolTip), widget (QToolButton, modeVerticalRl)
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:157
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:196
 #, kde-format
 msgid "Text flows vertical, right to left."
 msgstr "Metin, sağdan sola dikey olarak akar."
 
 #. i18n: ectx: property (toolTip), widget (QToolButton, modeVerticalLr)
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:183
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:222
 #, kde-format
 msgid "Text flows vertical, left to right."
 msgstr "Metin, soldan sağa dikey olarak akar."
 
 #. i18n: ectx: property (toolTip), widget (QToolButton, directionLtr)
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:216
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:255
 #, kde-format
 msgid "Left to right text direction."
 msgstr "Soldan sağa metin yönü."
 
 #. i18n: ectx: property (toolTip), widget (QToolButton, directionRtl)
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:242
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:281
 #, kde-format
 msgid "Right to left text direction."
 msgstr "Sağdan sola metin yönü."
 
 #. i18n: ectx: property (text), widget (QPushButton, btnEditSvg)
-#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:286
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:325
 #, kde-format
 msgid "Edit SVG Source"
 msgstr "SVG Kaynağını Düzenle"
+
+#. i18n: ectx: property (text), widget (QPushButton, btnGlyphPalette)
+#: plugins/tools/svgtexttool/WdgSvgTextOptionWidget.ui:332
+#, kde-format
+msgid "Glyph Palette"
+msgstr "Glif Paleti"
 
 #. i18n: ectx: property (text), widget (QLabel, label_2)
 #: plugins/tools/svgtexttool/WdgSvgTextSettings.ui:33
@@ -61832,6 +65706,11 @@ msgctxt "action"
 msgid "Reference Images Tool"
 msgstr "Başvurulan Görseller Aracı"
 
+#~ msgctxt ""
+#~ "Label of Distance value in Freehand brush tool's Weighted Smoothing mode"
+#~ msgid "Distance:"
+#~ msgstr "Uzaklık:"
+
 #~ msgctxt "left mouse button"
 #~ msgid "left button"
 #~ msgstr "sol düğme"
@@ -61888,9 +65767,6 @@ msgstr "Başvurulan Görseller Aracı"
 
 #~ msgid "Editor Widget Control:"
 #~ msgstr "Düzenleyici araç takımı denetimi:"
-
-#~ msgid "Fit View"
-#~ msgstr "Görünüme Sığdır"
 
 #~ msgid "Fit View Width"
 #~ msgstr "Görünüm Genişliğine Sığdır"
