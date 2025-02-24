@@ -180,11 +180,9 @@ void KisSelectionToolConfigWidgetHelper::slotReferenceLayersChanged(
         "sampleLayersMode",
         referenceLayers == KisSelectionOptions::AllLayers
             ? "sampleAllLayers"
-            : (referenceLayers == KisSelectionOptions::ParentLayer
-                   ? "sampleParentLayer"
-                   : (referenceLayers == KisSelectionOptions::CurrentLayer
-                          ? "sampleCurrentLayer"
-                          : "sampleColorLabeledLayers")));
+            : (referenceLayers == KisSelectionOptions::ColorLabeledLayers
+                   ? "sampleColorLabeledLayers"
+                   : "sampleCurrentLayer"));
 }
 
 void KisSelectionToolConfigWidgetHelper::slotSelectedColorLabelsChanged()
@@ -279,12 +277,9 @@ void KisSelectionToolConfigWidgetHelper::reloadExactToolConfig()
     const KisSelectionOptions::ReferenceLayers referenceLayers =
         referenceLayersStr == "sampleAllLayers"
         ? KisSelectionOptions::AllLayers
-        : (referenceLayersStr == "ParentLayer"
-               ? KisSelectionOptions::ParentLayer
-                   : (referenceLayersStr == "sampleCurrentLayer"
-                          ? KisSelectionOptions::CurrentLayer
-                          : KisSelectionOptions::ColorLabeledLayers));
-
+        : (referenceLayersStr == "sampleColorLabeledLayers"
+               ? KisSelectionOptions::ColorLabeledLayers
+               : KisSelectionOptions::CurrentLayer);
     QList<int> colorLabels;
     for (const QString &colorLabelStr : colorLabelsStr) {
         bool ok;
