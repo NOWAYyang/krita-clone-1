@@ -807,6 +807,9 @@ if (KRITA_DEVS)
     set(CMAKE_CXX_FLAGS_DEBUG "-O3 -g" CACHE STRING "" FORCE)
 endif()
 
+option(ENABLE_SPLIT_DWARF "For Krita developers. This modifies Debug and RelWitDebInfo builds to split debugging info into separate .dwo files. Enables -gsplit-dwarf for our builds" OFF)
+add_feature_info("Enable split debugging info generation (.dwo)" ENABLE_SPLIT_DWARF "(use -DENABLE_SPLIT_DWARF=on to enable)")
+
 if(UNIX)
     set(CMAKE_REQUIRED_LIBRARIES "${CMAKE_REQUIRED_LIBRARIES};m")
 endif()
@@ -874,6 +877,35 @@ if(MINGW)
     endmacro()
     mingw_use_thin_archive(CXX)
 endif(MINGW)
+
+if (ENABLE_SPLIT_DWARF)
+    set(SPLIT_DWARF_COMPILER_FLAGS "-gsplit-dwarf")
+    set(SPLIT_DWARF_LINKER_FLAGS "-Wl,--gdb-index")
+
+    check_cxx_compiler_flag(${SPLIT_DWARF_COMPILER_FLAGS} COMPILER_SUPPORTS_SPLIT_DWARF)
+    if (NOT COMPILER_SUPPORTS_SPLIT_DWARF)
+        message(FATAL_ERROR "Compiler doesn't support \'${SPLIT_DWARF_COMPILER_FLAGS}\' options. Splitting DWARF info is not possible.")
+    endif()
+
+    set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} ${SPLIT_DWARF_COMPILER_FLAGS}")
+    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} ${SPLIT_DWARF_COMPILER_FLAGS}")
+    set(CMAKE_C_FLAGS_RELWITHDEBINFO "${CMAKE_C_FLAGS_RELWITHDEBINFO} ${SPLIT_DWARF_COMPILER_FLAGS}")
+    set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO} ${SPLIT_DWARF_COMPILER_FLAGS}")
+
+    include(CheckLinkerFlag)
+    check_linker_flag(CXX ${SPLIT_DWARF_LINKER_FLAGS} LINKER_SUPPORTS_GDB_INDEX)
+    if (LINKER_SUPPORTS_GDB_INDEX)
+        set(CMAKE_EXE_LINKER_FLAGS_DEBUG "${CMAKE_EXE_LINKER_FLAGS_DEBUG} ${SPLIT_DWARF_LINKER_FLAGS}")
+        set(CMAKE_SHARED_LINKER_FLAGS_DEBUG "${CMAKE_SHARED_LINKER_FLAGS_DEBUG} ${SPLIT_DWARF_LINKER_FLAGS}")
+        set(CMAKE_MODULE_LINKER_FLAGS_DEBUG "${CMAKE_MODULE_LINKER_FLAGS_DEBUG} ${SPLIT_DWARF_LINKER_FLAGS}")
+
+        set(CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO "${CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO} ${SPLIT_DWARF_LINKER_FLAGS}")
+        set(CMAKE_SHARED_LINKER_FLAGS_RELWITHDEBINFO "${CMAKE_SHARED_LINKER_FLAGS_RELWITHDEBINFO} ${SPLIT_DWARF_LINKER_FLAGS}")
+        set(CMAKE_MODULE_LINKER_FLAGS_RELWITHDEBINFO "${CMAKE_MODULE_LINKER_FLAGS_RELWITHDEBINFO} ${SPLIT_DWARF_LINKER_FLAGS}")
+    else()
+        message(WARNING "The used linker doesn't support \'${SPLIT_DWARF_LINKER_FLAGS}\'. Please try to pass -DCMAKE_LINKER_TYPE=GOLD")
+    endif()
+endif()
 
 # enable exceptions globally
 # WARNING: in MSVC this will NOT catch exceptions thrown through C code
