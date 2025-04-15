@@ -414,7 +414,7 @@ class FastSketchCleanup(Extension):
                 self.npuRadioButton.setEnabled(True)
             
         
-        radioButtonLayout = QVBoxLayout()
+        radioButtonLayout = QHBoxLayout()
 
         
         
