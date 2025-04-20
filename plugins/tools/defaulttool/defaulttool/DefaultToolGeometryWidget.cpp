@@ -31,7 +31,6 @@
 #include <QAction>
 #include <QSize>
 #include <QRadioButton>
-#include <QLabel>
 #include <QCheckBox>
 #include <QDoubleSpinBox>
 #include <QList>

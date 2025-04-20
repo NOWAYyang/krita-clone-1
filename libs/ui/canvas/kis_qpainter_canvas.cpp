@@ -17,7 +17,6 @@
 #include <QColor>
 #include <QString>
 #include <QTime>
-#include <QTimer>
 #include <QApplication>
 #include <QMenu>
 
