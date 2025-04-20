@@ -13,7 +13,6 @@
 
 
 #include <QCheckBox>
-#include <QComboBox>
 #include <QObject>
 #include <QPainter>
 #include <QPen>

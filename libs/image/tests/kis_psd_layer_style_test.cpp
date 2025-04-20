@@ -9,7 +9,6 @@
 
 #include <QString>
 #include <QFile>
-#include <QByteArray>
 #include <QBuffer>
 
 #include <simpletest.h>

@@ -11,7 +11,6 @@
 #include <sstream>
 
 #include <QLayout>
-#include <QLabel>
 #include <QPixmap>
 #include <QPainter>
 #include <QImage>
@@ -19,7 +18,6 @@
 #include <QCheckBox>
 #include <QApplication>
 #include <QScreen>
-#include <QToolButton>
 #include <QDir>
 
 

@@ -16,7 +16,6 @@
 #include <QApplication>
 #include <QLayout>
 #include <QTabWidget>
-#include <QFrame>
 #include <QWidget>
 #include <QEvent>
 #include <QHBoxLayout>

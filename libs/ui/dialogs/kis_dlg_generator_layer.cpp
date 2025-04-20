@@ -8,7 +8,6 @@
 #include "kis_dlg_generator_layer.h"
 
 #include <QGroupBox>
-#include <QLabel>
 #include <QLayout>
 #include <QGridLayout>
 #include <QPushButton>
