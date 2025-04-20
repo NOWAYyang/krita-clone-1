@@ -8,7 +8,6 @@
 
 #include "kis_clipboard_brush_widget.h"
 
-#include <QLabel>
 #include <QImage>
 #include <QPixmap>
 #include <QShowEvent>

@@ -8,7 +8,6 @@
 
 #include "kis_wdg_lens_blur.h"
 #include <QLayout>
-#include <QToolButton>
 #include <QIcon>
 
 #include <filter/kis_filter.h>

@@ -11,7 +11,6 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QBuffer>
-#include <QComboBox>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QFontComboBox>

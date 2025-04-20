@@ -11,7 +11,6 @@
 #include <QMimeData>
 #include <QPushButton>
 #include <QSlider>
-#include <QComboBox>
 #include <QRect>
 #include <QApplication>
 #include <QScreen>

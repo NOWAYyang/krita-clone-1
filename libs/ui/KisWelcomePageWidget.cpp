@@ -15,7 +15,6 @@
 #include <QImage>
 #include <QMessageBox>
 #include <QTemporaryFile>
-#include <QByteArray>
 #include <QBuffer>
 #include <QNetworkAccessManager>
 #include <QEventLoop>
