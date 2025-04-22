@@ -8,7 +8,6 @@
 
 #include <simpletest.h>
 #include "kis_brush_hud_properties_config.h"
-#include <QDomDocument>
 
 #include "kis_debug.h"
 

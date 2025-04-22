@@ -18,7 +18,6 @@
 #include <QAction>
 #include <QMouseEvent>
 #include <QMenu>
-#include <QPair>
 #include <QApplication>
 #include <QInputDialog>
 #include <QPainterPath>

@@ -16,7 +16,6 @@
 // Qt includes
  
 #include <QWidget>
-#include <QColor>
 #include <QPaintEvent>
  
 // KDE includes

@@ -12,7 +12,6 @@
 
 #include "kritaflake_export.h"
 
-#include <QDomDocument>
 class KoFilterEffectLoadingContext;
 class KoFilterEffect;
 

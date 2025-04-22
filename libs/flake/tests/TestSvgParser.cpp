@@ -20,7 +20,6 @@
 #ifdef USE_ROUND_TRIP
 #include "SvgWriter.h"
 #include <QBuffer>
-#include <QDomDocument>
 #endif
 
 

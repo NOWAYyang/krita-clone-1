@@ -14,7 +14,6 @@
 #include <QHBoxLayout>
 #include <QComboBox>
 
-#include <QDomDocument>
 #include "kis_brush.h"
 #include "kis_image.h"
 #include "kis_image_config.h"

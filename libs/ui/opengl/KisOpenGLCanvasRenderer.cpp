@@ -22,10 +22,8 @@
 #include "kis_debug.h"
 
 #include <QPainter>
-#include <QPainterPath>
 #include <QOpenGLPaintDevice>
 #include <QPointF>
-#include <QPointer>
 #include <QTransform>
 #include <QThread>
 #include <QFile>

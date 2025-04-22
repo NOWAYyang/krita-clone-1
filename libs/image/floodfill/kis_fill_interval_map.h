@@ -7,7 +7,6 @@
 #ifndef __KIS_FILL_INTERVAL_MAP_H
 #define __KIS_FILL_INTERVAL_MAP_H
 
-#include <QMap>
 #include <QStack>
 #include <QScopedPointer>
 #include "kritaimage_export.h"

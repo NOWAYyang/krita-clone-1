@@ -7,7 +7,7 @@
 #ifndef __KIS_ASL_PARSER_TEST_H
 #define __KIS_ASL_PARSER_TEST_H
 
-#include <QtTest/QtTest>
+#include <QtTest/QTest>
 
 class KisAslParserTest : public QObject
 {

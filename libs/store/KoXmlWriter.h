@@ -10,7 +10,6 @@
 #define XMLWRITER_H
 
 #include <QDebug>
-#include <QMap>
 #include <QIODevice>
 
 #include "kritastore_export.h"

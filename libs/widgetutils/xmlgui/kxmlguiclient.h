@@ -9,7 +9,6 @@
 
 #include <kritawidgetutils_export.h>
 
-#include <QMap>
 #include <QStringList>
 
 class QDomDocument;

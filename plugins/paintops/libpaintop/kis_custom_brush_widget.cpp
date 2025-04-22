@@ -8,10 +8,8 @@
 #include "kis_custom_brush_widget.h"
 
 #include <kis_debug.h>
-#include <QLabel>
 #include <QImage>
 #include <QPushButton>
-#include <QComboBox>
 #include <QCheckBox>
 #include <QUuid>
 

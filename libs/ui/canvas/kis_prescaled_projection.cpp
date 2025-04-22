@@ -10,7 +10,6 @@
 #include <math.h>
 
 #include <QImage>
-#include <QColor>
 #include <QRect>
 #include <QPoint>
 #include <QSize>

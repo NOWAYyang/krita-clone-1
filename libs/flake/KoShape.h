@@ -15,11 +15,9 @@
 
 #include <QSharedPointer>
 #include <QSet>
-#include <QMap>
 #include <QMetaType>
 #include <QSharedDataPointer>
 
-#include <QDomDocument>
 
 #include "kritaflake_export.h"
 

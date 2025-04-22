@@ -5,7 +5,6 @@
 */
 #include "TestPathTool.h"
 
-#include <QPainterPath>
 #include "../KoPathShape.h"
 #include "../tools/KoPathTool.h"
 #include "../tools/KoPathToolSelection.h"

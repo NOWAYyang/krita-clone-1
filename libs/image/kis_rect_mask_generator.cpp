@@ -9,7 +9,6 @@
 #include <cmath>
 
 
-#include <QDomDocument>
 
 #include "KoMultiArchBuildSupport.h"
 #include "kis_base_mask_generator.h"
