@@ -48,9 +48,7 @@
 #include <kconfiggroup.h>
 #include <QKeySequence>
 
-#include <QDialog>
 #include <QApplication>
-#include <QDomDocument>
 #include <QDomElement>
 #include <QGlobalStatic>
 #include <KisMimeDatabase.h>

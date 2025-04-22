@@ -14,7 +14,6 @@
 #include "KoInteractionStrategy.h"
 
 #include <QList>
-#include <QRect>
 
 class KoPathTool;
 class KoParameterShape;

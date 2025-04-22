@@ -13,7 +13,6 @@
 #include <QList>
 #include <QStackedWidget>
 #include <QVBoxLayout>
-#include <QPainter>
 #include <QStyleOptionViewItem>
 #include <QMenu>
 #include <QAction>

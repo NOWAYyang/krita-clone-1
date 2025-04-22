@@ -24,7 +24,6 @@
 #include <QString>
 #include <QHash>
 #include <QMultiMap>
-#include <QPainter>
 #include <QGlobalStatic>
 
 #include <FlakeDebug.h>

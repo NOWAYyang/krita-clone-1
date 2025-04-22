@@ -13,7 +13,6 @@
 #include <math.h>
 
 #include <QImage>
-#include <QPainter>
 #include <QSize>
 #include <QDateTime>
 #include <QRect>

@@ -11,10 +11,6 @@
 #include <Qt>
 #include <QLayout>
 #include <QPixmap>
-#include <QPainter>
-#include <QLabel>
-#include <QComboBox>
-#include <QDomDocument>
 #include <QHBoxLayout>
 
 #include "KoChannelInfo.h"

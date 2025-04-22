@@ -13,7 +13,6 @@
 #include "kritaflake_export.h"
 #include <KoFlake.h>
 
-#include <QDomDocument>
 
 class KoShapeLoadingContext;
 class KoShapeSavingContext;

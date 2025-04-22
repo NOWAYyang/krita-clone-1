@@ -7,7 +7,6 @@
 #ifndef __TIMELINE_COLOR_SCHEME_H
 #define __TIMELINE_COLOR_SCHEME_H
 
-#include <QScopedPointer>
 
 class QColor;
 class QBrush;

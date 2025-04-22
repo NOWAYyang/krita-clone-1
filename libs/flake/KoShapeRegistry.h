@@ -10,7 +10,6 @@
 
 #include <KoGenericRegistry.h>
 #include <KoShapeFactoryBase.h>
-#include <QDomDocument>
 
 #include "kritaflake_export.h"
 

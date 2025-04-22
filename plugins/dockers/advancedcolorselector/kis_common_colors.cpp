@@ -8,7 +8,6 @@
 #include <QImage>
 #include <QList>
 #include <QToolButton>
-#include <QColor>
 #include <QRunnable>
 #include <QThreadPool>
 #include <QApplication>

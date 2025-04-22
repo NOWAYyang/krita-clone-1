@@ -12,7 +12,6 @@
 #include "KoShapeUserData.h"
 
 class KoTextShapeDataBasePrivate;
-#include <QDomDocument>
 class KoShapeLoadingContext;
 class KoShapeSavingContext;
 struct KoInsets;

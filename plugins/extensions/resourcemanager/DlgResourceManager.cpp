@@ -10,7 +10,6 @@
 #include "ui_WdgDlgResourceManager.h"
 
 #include <QItemSelection>
-#include <QPainter>
 
 #include <kis_action.h>
 #include <kis_action_manager.h>

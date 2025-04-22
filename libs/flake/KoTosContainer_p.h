@@ -10,7 +10,6 @@
 
 #include "KoTosContainer.h"
 #include <QSharedData>
-#include <QRect>
 
 class KoTosContainer::Private : public QSharedData
 {

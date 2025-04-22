@@ -10,7 +10,6 @@
 #include <QScreen>
 #include <QGraphicsDropShadowEffect>
 #include <QPixmap>
-#include <QPainter>
 #include <QCheckBox>
 #include <kis_debug.h>
 #include <QFile>
@@ -27,7 +26,6 @@
 #include <kconfig.h>
 #include <ksharedconfig.h>
 #include <kconfiggroup.h>
-#include <QIcon>
 
 #ifdef Q_OS_MACOS
 #include "libs/macosutils/KisMacosEntitlements.h"

@@ -10,7 +10,6 @@
 #include "wdg_resource_preview.h"
 #include "ResourceListViewModes.h"
 
-#include <QPainter>
 #include <QWizardPage>
 
 #include <KoResourceBundle.h>

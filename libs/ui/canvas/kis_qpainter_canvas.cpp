@@ -14,10 +14,7 @@
 #include <QPainter>
 #include <QImage>
 #include <QBrush>
-#include <QColor>
-#include <QString>
 #include <QTime>
-#include <QTimer>
 #include <QApplication>
 #include <QMenu>
 

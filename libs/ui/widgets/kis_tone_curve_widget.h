@@ -14,7 +14,6 @@
 #define KIS_TONECURVEWIDGET_H
  
 #include <QWidget>
-#include <QColor>
 #include <QPaintEvent>
 
 #include <kritaui_export.h>

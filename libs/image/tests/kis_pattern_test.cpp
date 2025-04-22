@@ -6,7 +6,6 @@
 
 #include "kis_pattern_test.h"
 
-#include <QColorSpace>
 
 #include <simpletest.h>
 #include <resources/KoPattern.h>

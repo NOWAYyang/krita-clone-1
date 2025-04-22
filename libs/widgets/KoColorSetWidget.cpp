@@ -9,7 +9,6 @@
 
 #include <QApplication>
 #include <QSize>
-#include <QToolButton>
 #include <QHBoxLayout>
 #include <QCheckBox>
 #include <QFrame>

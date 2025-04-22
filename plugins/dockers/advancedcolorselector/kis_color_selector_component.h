@@ -8,7 +8,6 @@
 #define KIS_COLOR_SELECTOR_COMPONENT_H
 
 #include <QObject>
-#include <QColor>
 
 #include <resources/KoGamutMask.h>
 
