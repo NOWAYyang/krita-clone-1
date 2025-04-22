@@ -10,7 +10,6 @@
 #include "KoPathShape.h"
 
 #include <FlakeDebug.h>
-#include <QPainter>
 #include <QPointF>
 #include <KisHandlePainterHelper.h>
 

@@ -6,7 +6,6 @@
 #define KIS_COMMON_COLORS_RECALCULATION_RUNNER_H
 
 #include <QRunnable>
-#include <QColor>
 #include <QImage>
 
 class KoColor;

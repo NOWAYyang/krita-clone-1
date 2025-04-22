@@ -8,7 +8,6 @@
 #include <KoSvgTextShape.h>
 #include <KoColorBackground.h>
 #include <SvgWriter.h>
-#include <QPainter>
 #include <QBuffer>
 #include <KoShapePainter.h>
 

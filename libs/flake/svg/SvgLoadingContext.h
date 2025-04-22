@@ -9,7 +9,6 @@
 
 #include <functional>
 #include <QStringList>
-#include <QDomDocument>
 #include <QScopedPointer>
 #include <KoSvgTextProperties.h>
 

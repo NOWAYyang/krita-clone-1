@@ -8,7 +8,6 @@
 #include <QAction>
 #include <QCoreApplication>
 #include <QFile>
-#include <QDomDocument>
 #include <QStandardPaths>
 
 #include <QDir>

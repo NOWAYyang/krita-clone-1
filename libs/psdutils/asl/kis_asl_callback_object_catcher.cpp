@@ -8,7 +8,6 @@
 
 #include <QHash>
 
-#include <QColor>
 #include <QPointF>
 #include <QString>
 

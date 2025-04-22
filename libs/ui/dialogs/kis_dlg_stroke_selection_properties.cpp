@@ -9,7 +9,6 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QLayout>
-#include <QLabel>
 #include <QSpinBox>
 #include <QSlider>
 #include <QCheckBox>

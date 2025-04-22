@@ -9,10 +9,8 @@
 #include <QScreen>
 #include <QWindow>
 #include <QBitmap>
-#include <QImage>
 #include <qmath.h>
 #include <QDebug>
-#include <QPainter>
 #include <QApplication>
 
 #include "KoResourcePaths.h"

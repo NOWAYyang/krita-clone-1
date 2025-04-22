@@ -8,11 +8,9 @@
 #define KOSVGSYMBOLCOLLECTIONRESOURCE
 
 #include <QObject>
-#include <QColor>
 #include <QVector>
 #include <QScopedPointer>
 #include <QImage>
-#include <QPainter>
 
 #include <KoResource.h>
 

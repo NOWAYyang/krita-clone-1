@@ -9,7 +9,6 @@
 
 typedef unsigned int QRgb;
 
-#include <QColor>
 #include <QImage>
 
 #include "KoColor.h"

@@ -10,7 +10,6 @@
 #include <QSlider>
 #include <QColor>
 #include <QString>
-#include <QStringList>
 #include <QApplication>
 #include <QFileInfo>
 #include <QScopedPointer>

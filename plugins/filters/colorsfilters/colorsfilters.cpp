@@ -16,7 +16,6 @@
 
 #include <QSlider>
 #include <QPoint>
-#include <QColor>
 
 #include <klocalizedstring.h>
 

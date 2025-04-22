@@ -6,7 +6,6 @@
 #include "KoAspectButton.h"
 
 #include <QPixmap>
-#include <QPainter>
 #include <QMouseEvent>
 
 #include <kis_icon_utils.h>

@@ -14,7 +14,6 @@
 #include <QStandardPaths>
 #include <QGridLayout>
 #include <QTableWidget>
-#include <QPainter>
 #include <QListWidget>
 
 #include <KisImportExportManager.h>

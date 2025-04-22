@@ -12,7 +12,6 @@
 #include "KoPathShape.h"
 
 #include <QPainter>
-#include <QPainterPath>
 
 class KoMarkerSelector::Private
 {

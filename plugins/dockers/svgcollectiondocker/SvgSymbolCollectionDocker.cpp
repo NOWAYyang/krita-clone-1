@@ -11,7 +11,6 @@
 #include <QDebug>
 #include <QAbstractListModel>
 #include <QMimeData>
-#include <QDomDocument>
 #include <QDomElement>
 #include <KisSqueezedComboBox.h>
 #include <QWidgetAction>

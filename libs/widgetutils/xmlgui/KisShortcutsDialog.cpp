@@ -22,7 +22,6 @@
 
 #include <QApplication>
 #include <QDialogButtonBox>
-#include <QDomDocument>
 #include <QVBoxLayout>
 #include <QDebug>
 

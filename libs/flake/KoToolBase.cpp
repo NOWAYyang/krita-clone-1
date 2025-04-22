@@ -30,7 +30,6 @@
 #include <kactioncollection.h>
 #include <QWidget>
 #include <QFile>
-#include <QDomDocument>
 #include <QDomElement>
 #include <QApplication>
 

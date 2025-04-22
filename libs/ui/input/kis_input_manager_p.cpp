@@ -6,7 +6,6 @@
 
 #include "kis_input_manager_p.h"
 
-#include <QMap>
 #include <QApplication>
 #include <QScopedPointer>
 #include <QtGlobal>

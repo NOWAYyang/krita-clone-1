@@ -12,7 +12,6 @@
 
 
 class KoShape;
-#include <QDomDocument>
 class KoShapeLoadingContext;
 class KoShapeSavingContext;
 class KoShapeAnchorPrivate;

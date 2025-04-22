@@ -9,7 +9,6 @@
 #include <QVariant>
 #include <gif_lib.h>
 #include <string.h>		// memset
-#include <QPainter>
 
 extern int _GifError;
 
