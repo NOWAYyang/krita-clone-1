@@ -28,7 +28,6 @@
 #include <QTemporaryFile>
 #include <QApplication>
 #include <QScreen>
-#include <QDockWidget>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QImage>
