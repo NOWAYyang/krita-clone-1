@@ -17,7 +17,6 @@
 #include <QVector>
 #include <QList>
 #include <QMap>
-#include <QScopedPointer>
 
 #include <KisPropagateConstWrapper.h>
 
