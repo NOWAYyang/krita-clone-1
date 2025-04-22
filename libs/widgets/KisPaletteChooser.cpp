@@ -6,7 +6,6 @@
  */
 
 #include <QPointer>
-#include <QScopedPointer>
 #include <QGridLayout>
 #include <QSet>
 #include <QStringList>

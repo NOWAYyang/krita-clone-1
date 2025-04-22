@@ -10,7 +10,6 @@
 #include "kritawidgets_export.h"
 
 #include <QPointer>
-#include <QScopedPointer>
 #include <QPixmap>
 #include <QPair>
 #include <QHash>
