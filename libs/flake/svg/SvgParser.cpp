@@ -19,7 +19,6 @@
 #include <QColor>
 #include <QDir>
 #include <QPainter>
-#include <QPainterPath>
 #include <QRandomGenerator>
 
 #include <KoShape.h>

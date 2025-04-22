@@ -10,12 +10,11 @@
 #include <float.h>
 
 #include <QPointF>
-#include <QVector3D>
-#include <QVector>
 #include <QDomElement>
 #include <QLocale>
 #include <QColor>
 #include <QIODevice>
+#include <QVector3D>
 
 #include "kis_global.h"
 #include <klocalizedstring.h>

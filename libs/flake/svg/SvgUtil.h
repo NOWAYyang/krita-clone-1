@@ -17,7 +17,6 @@ class QTransform;
 class KoXmlWriter;
 class KoSvgTextProperties;
 
-#include <QDomDocument>
 
 class SvgGraphicsContext;
 

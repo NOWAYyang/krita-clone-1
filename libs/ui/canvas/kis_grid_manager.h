@@ -9,7 +9,6 @@
 #ifndef KIS_GRID_MANAGER_H
 #define KIS_GRID_MANAGER_H
 
-#include <QPainter>
 
 #include "kis_types.h"
 #include <kritaui_export.h>

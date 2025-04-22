@@ -5,7 +5,6 @@
  */
 #include "KisTagModelProvider.h"
 
-#include <QMap>
 #include <QString>
 #include <memory>
 

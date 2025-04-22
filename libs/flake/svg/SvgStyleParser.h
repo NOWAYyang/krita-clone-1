@@ -13,7 +13,6 @@
 #include <QMap>
 #include <QGradient>
 
-#include <QDomDocument>
 
 typedef QMap<QString, QString> SvgStyles;
 

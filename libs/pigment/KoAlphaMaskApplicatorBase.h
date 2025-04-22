@@ -10,7 +10,6 @@
 
 #include "kritapigment_export.h"
 #include <QtGlobal>
-#include <QColor>
 
 
 class KRITAPIGMENT_EXPORT KoAlphaMaskApplicatorBase

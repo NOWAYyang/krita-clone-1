@@ -14,7 +14,6 @@
 
 #include <QDebug>
 #include <QRect>
-#include <QColor>
 
 struct VertexDescriptor {
     long x, y;

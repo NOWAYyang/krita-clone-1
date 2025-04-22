@@ -9,7 +9,6 @@
 
 #include <QApplication>
 #include <QLayout>
-#include <QPainter>
 #include <QWheelEvent>
 #include <QMouseEvent>
 #include <QDrag>

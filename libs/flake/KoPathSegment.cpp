@@ -7,7 +7,6 @@
 #include "KoPathSegment.h"
 #include "KoPathPoint.h"
 #include <FlakeDebug.h>
-#include <QPainterPath>
 #include <QTransform>
 #include <math.h>
 

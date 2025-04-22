@@ -6,7 +6,6 @@
 #define KISRESOURCEQUERYMAPPER_H
 
 #include <QSqlQuery>
-#include <QMap>
 
 class QImage;
 

@@ -13,13 +13,11 @@
 #include <QStandardPaths>
 #include <QGridLayout>
 #include <QTableWidget>
-#include <QPainter>
 #include <QListWidget>
 #include <QAction>
 #include <QMouseEvent>
 #include <QMenu>
 #include <QPair>
-#include <QTimer>
 
 #include <KisImportExportManager.h>
 #include <KoDocumentInfo.h>

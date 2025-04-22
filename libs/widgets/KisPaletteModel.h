@@ -8,14 +8,12 @@
 
 #include <QPointer>
 #include <QModelIndex>
-#include <QMap>
 
 #include <KoColorDisplayRendererInterface.h>
 
 #include "kritawidgets_export.h"
 #include <KoColorSet.h>
 #include <KisSwatchGroup.h>
-#include <QScopedPointer>
 
 class KisPaletteView;
 

@@ -6,9 +6,10 @@
 
 #include "ktoolbarhandler_p.h"
 #include "config-xmlgui.h"
-#include <QDomDocument>
 #include <QAction>
 #include <QMenu>
+#include <QDomDocument>
+#include <QPointer>
 
 #include <kactionmenu.h>
 #include <klocalizedstring.h>

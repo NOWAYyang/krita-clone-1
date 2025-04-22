@@ -12,8 +12,6 @@
 #define KIS_MY_PAINT_SHADE_SELECTOR_H
 
 #include "kis_color_selector_base.h"
-#include <QColor>
-#include <QImage>
 #include <KoColor.h>
 
 class KoColorSpace;

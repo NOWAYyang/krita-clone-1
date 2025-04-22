@@ -9,7 +9,6 @@
 #include <QWheelEvent>
 #include <QHeaderView>
 #include <QFormLayout>
-#include <QLabel>
 #include <QLineEdit>
 #include <QCheckBox>
 #include <QComboBox>

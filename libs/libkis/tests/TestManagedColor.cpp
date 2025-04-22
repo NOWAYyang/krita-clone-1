@@ -4,7 +4,6 @@
 */
 #include "TestManagedColor.h"
 #include <simpletest.h>
-#include <QColor>
 #include <QVector>
 
 #include <KritaVersionWrapper.h>

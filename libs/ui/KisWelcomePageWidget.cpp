@@ -12,14 +12,11 @@
 #include <QFileInfo>
 #include <QMimeData>
 #include <QPixmap>
-#include <QImage>
 #include <QMessageBox>
 #include <QTemporaryFile>
-#include <QByteArray>
 #include <QBuffer>
 #include <QNetworkAccessManager>
 #include <QEventLoop>
-#include <QDomDocument>
 
 #include "KisRemoteFileFetcher.h"
 #include "kactioncollection.h"
