@@ -10,7 +10,6 @@
  */
 
 #include "kis_tool_freehand.h"
-#include <QPainter>
 #include <QRect>
 #include <QThreadPool>
 #include <QApplication>

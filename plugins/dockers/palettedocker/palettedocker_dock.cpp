@@ -7,13 +7,11 @@
 
 #include "palettedocker_dock.h"
 
-#include <QPainter>
 #include <QGridLayout>
 #include <QTableView>
 #include <QHeaderView>
 #include <QWheelEvent>
 #include <QCompleter>
-#include <QComboBox>
 #include <QAction>
 #include <QMenu>
 #include <QCheckBox>

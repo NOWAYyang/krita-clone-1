@@ -8,7 +8,6 @@
 #include "KisShortcutsDialog_p.h"
 #include "kshortcutschemeshelper_p.h"
 #include "kxmlguiclient.h"
-#include <QDomDocument>
 #include "kactioncollection.h"
 #include "kxmlguifactory.h"
 #include <QAction>

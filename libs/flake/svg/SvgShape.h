@@ -11,7 +11,6 @@
 
 class SvgSavingContext;
 class SvgLoadingContext;
-#include <QDomDocument>
 
 /// An interface providing svg loading and saving routines
 class KRITAFLAKE_EXPORT SvgShape

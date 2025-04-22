@@ -8,11 +8,8 @@
 #define KOSVGTEXT_H
 
 #include <QFont>
-#include <QList>
-#include <QPainterPath>
 #include <QTextCharFormat>
 #include <QVariant>
-#include <QVector>
 #include <QLocale>
 #include <array>
 #include <boost/operators.hpp>
@@ -22,7 +19,6 @@
 #include <KoShapeBackground.h>
 #include <KoShapeStrokeModel.h>
 
-#include <QDomDocument>
 
 #include <kritaflake_export.h>
 

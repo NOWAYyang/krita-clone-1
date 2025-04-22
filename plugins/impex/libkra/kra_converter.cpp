@@ -8,7 +8,6 @@
 
 #include <QApplication>
 #include <QFileInfo>
-#include <QScopedPointer>
 #include <QUrl>
 #include <QVersionNumber>
 

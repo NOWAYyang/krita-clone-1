@@ -14,7 +14,6 @@
 #include <cstdlib>
 
 #include <QImage>
-#include <QColor>
 #include <QPainter>
 #include <QMouseEvent>
 #include <QApplication>

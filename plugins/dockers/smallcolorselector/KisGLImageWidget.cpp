@@ -6,7 +6,6 @@
 
 #include "KisGLImageWidget.h"
 
-#include <QPainter>
 #include <QFile>
 #include <QResizeEvent>
 #include "kis_debug.h"

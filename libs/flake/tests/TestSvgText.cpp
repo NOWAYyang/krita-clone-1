@@ -725,7 +725,6 @@ void TestSvgText::testVerticalText()
 
 #include <QTextLayout>
 #include <QPainter>
-#include <QPainterPath>
 
 void TestSvgText::testQtBidi()
 {

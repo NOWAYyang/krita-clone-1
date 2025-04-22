@@ -9,7 +9,6 @@
 
 #include <QVariant>
 #include <QSpinBox>
-#include <QPainter>
 
 #include <KisImportExportFilter.h>
 #include <kis_config_widget.h>

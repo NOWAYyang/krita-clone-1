@@ -18,8 +18,6 @@
 #define TGA_H
 
 #include <QDataStream>
-#include <QImage>
-#include <QColor>
 
 // Header format of saved files.
 const uchar targaMagic[12] = { 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

@@ -10,13 +10,11 @@
 #include "kis_shape_layer.h"
 
 #include <QPainter>
-#include <QPainterPath>
 #include <QRect>
 #include <QDomElement>
 #include <QDomDocument>
 #include <QString>
 #include <QList>
-#include <QMap>
 #include <kis_debug.h>
 #include <kundo2command.h>
 #include <commands_new/kis_node_move_command2.h>

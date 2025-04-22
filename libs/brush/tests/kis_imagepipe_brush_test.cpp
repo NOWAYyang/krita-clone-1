@@ -7,7 +7,6 @@
 #include "kis_imagepipe_brush_test.h"
 
 #include <QPainter>
-#include <QPainterPath>
 #include <simpletest.h>
 #include <testbrush.h>
 

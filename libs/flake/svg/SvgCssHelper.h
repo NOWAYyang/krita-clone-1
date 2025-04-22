@@ -9,7 +9,6 @@
 
 #include <QStringList>
 
-#include <QDomDocument>
 
 class SvgCssHelper
 {

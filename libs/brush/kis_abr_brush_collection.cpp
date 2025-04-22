@@ -14,7 +14,6 @@
 #include <QFile>
 #include <QImage>
 #include <QPoint>
-#include <QColor>
 #include <QByteArray>
 #include <kis_debug.h>
 #include <QString>

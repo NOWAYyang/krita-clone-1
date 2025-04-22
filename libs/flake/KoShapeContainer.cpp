@@ -11,9 +11,7 @@
 #include "SimpleShapeContainerModel.h"
 #include "KoShapeSavingContext.h"
 
-#include <QPointF>
 #include <QPainter>
-#include <QPainterPath>
 
 #include "kis_painting_tweaks.h"
 #include "kis_assert.h"

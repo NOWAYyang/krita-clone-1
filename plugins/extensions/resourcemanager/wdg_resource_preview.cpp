@@ -12,10 +12,8 @@
 #include <QItemSelection>
 #include <QMenu>
 #include <QMenuBar>
-#include <QPainter>
 #include <QLabel>
 #include <QCompleter>
-#include <QToolButton>
 #include <QLineEdit>
 
 #include <kis_action.h>

@@ -16,7 +16,6 @@
 #include <QSpinBox>
 #include <QMessageBox>
 #include <QEvent>
-#include <QPainter>
 #include <QCheckBox>
 
 #include <KoBasicHistogramProducers.h>

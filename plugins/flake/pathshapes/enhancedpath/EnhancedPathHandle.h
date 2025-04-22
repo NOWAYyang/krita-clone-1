@@ -8,7 +8,6 @@
 #define KOENHANCEDPATHHANDLE_H
 
 #include <QPointF>
-#include <QDomDocument>
 
 class EnhancedPathShape;
 class EnhancedPathParameter;

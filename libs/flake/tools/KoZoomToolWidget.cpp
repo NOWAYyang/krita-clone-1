@@ -5,7 +5,6 @@
  */
 
 #include "KoZoomToolWidget.h"
-#include <QPainter>
 #include <QMouseEvent>
 #include <KoIcon.h>
 #include "KoZoomTool.h"

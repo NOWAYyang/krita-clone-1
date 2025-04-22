@@ -17,7 +17,6 @@
 #include <QStyle>
 #include <QApplication>
 #include <QStyleOptionToolButton>
-#include <QPainterPath>
 #include <QColorDialog>
 
 #include <KisGradientWidgetsUtils.h>

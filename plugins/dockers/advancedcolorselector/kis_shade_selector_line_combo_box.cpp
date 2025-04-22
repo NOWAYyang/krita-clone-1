@@ -11,7 +11,6 @@
 #include <QScreen>
 #include <QResizeEvent>
 #include <QGridLayout>
-#include <QPainter>
 
 #include <klocalizedstring.h>
 #include <qnamespace.h>

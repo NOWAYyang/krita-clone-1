@@ -8,7 +8,6 @@
 #include "KisPaletteModel.h"
 
 #include <QBrush>
-#include <QDomDocument>
 #include <QDomElement>
 #include <QMimeData>
 

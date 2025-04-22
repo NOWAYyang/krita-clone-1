@@ -7,11 +7,9 @@
 #include <QAction>
 #include <QFileInfo>
 #include <QSpinBox>
-#include <QLabel>
 #include <QVBoxLayout>
 #include <QLineEdit>
 #include <QMessageBox>
-#include <QComboBox>
 #include <QInputDialog>
 #include <QFormLayout>
 #include <QPicture>

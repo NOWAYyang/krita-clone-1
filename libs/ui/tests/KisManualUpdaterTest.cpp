@@ -7,7 +7,7 @@
 
 #include "KisManualUpdaterTest.h"
 
-#include <QtTest>
+#include <QTest>
 #include <QString>
 #include <QScopedPointer>
 #include <KisManualUpdater.h>
