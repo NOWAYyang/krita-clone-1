@@ -7,7 +7,6 @@
 #include <klocalizedstring.h>
 #include "kis_debug.h"
 #include <QPainter>
-#include <QPainterPath>
 #include <QLinearGradient>
 #include <QTransform>
 

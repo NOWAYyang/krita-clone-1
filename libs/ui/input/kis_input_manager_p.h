@@ -7,7 +7,6 @@
 
 #include <QList>
 #include <QPointer>
-#include <QSet>
 #include <QEvent>
 #include <QTouchEvent>
 #include <QScopedPointer>

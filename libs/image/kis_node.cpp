@@ -10,7 +10,6 @@
 #include <QReadWriteLock>
 #include <QReadLocker>
 #include <QWriteLocker>
-#include <QPainterPath>
 #include <QRect>
 #include <QCoreApplication>
 

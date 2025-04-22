@@ -10,7 +10,6 @@
 
 #include <QVariant>
 #include <QSpinBox>
-#include <QPainter>
 
 #include <KisImportExportFilter.h>
 #include <ui_wdg_export_gih.h>

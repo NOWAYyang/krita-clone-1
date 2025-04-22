@@ -11,11 +11,9 @@
 
 #include <QObject>
 #include <QList>
-#include <QHash>
 #include <QMetaType>
 
 class KoMarker;
-#include <QDomDocument>
 class KoShapeLoadingContext;
 
 class KRITAFLAKE_EXPORT KoMarkerCollection : public QObject

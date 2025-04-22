@@ -6,8 +6,6 @@
  *  SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include <QPainter>
-#include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QAction>
 #include <QDialog>

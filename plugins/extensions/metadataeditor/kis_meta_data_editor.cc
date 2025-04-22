@@ -7,7 +7,6 @@
 
 #include "kis_meta_data_editor.h"
 
-#include <QDomDocument>
 #include <QFile>
 #include <QHeaderView>
 #include <QTableView>

@@ -10,7 +10,6 @@
 
 #include <KisHandlePainterHelper.h>
 
-#include <QPainter>
 #include <FlakeDebug.h>
 
 KoParameterShape::Private::Private()

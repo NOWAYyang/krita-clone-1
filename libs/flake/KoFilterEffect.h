@@ -15,7 +15,6 @@ class KoXmlWriter;
 class KoFilterEffectRenderContext;
 class KoFilterEffectLoadingContext;
 
-#include <QDomDocument>
 
 #include "kritaflake_export.h"
 #include <QList>

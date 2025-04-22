@@ -7,7 +7,6 @@
 #include "ResourceImporter.h"
 
 #include <QItemSelection>
-#include <QPainter>
 #include <QStandardPaths>
 #include <QMessageBox>
 

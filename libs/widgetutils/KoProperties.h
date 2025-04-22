@@ -8,7 +8,6 @@
 #define _KO_PROPERTIES_H
 
 #include <QString>
-#include <QMap>
 #include <QVariant>
 #include "kritawidgetutils_export.h"
 
