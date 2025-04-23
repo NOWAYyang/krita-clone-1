@@ -8,7 +8,6 @@
 
 #include <QString>
 #include <QStringList>
-#include <QList>
 
 #include <KoResourceServer.h>
 

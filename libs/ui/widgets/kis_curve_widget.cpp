@@ -25,7 +25,6 @@
 #include <QMouseEvent>
 #include <QKeyEvent>
 #include <QPaintEvent>
-#include <QList>
 #include <QApplication>
 
 #include <QSpinBox>

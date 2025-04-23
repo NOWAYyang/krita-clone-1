@@ -6,6 +6,7 @@
 
 #include "inplace_transform_stroke_strategy.h"
 
+#include <QMutex>
 #include <QMutexLocker>
 #include "kundo2commandextradata.h"
 
