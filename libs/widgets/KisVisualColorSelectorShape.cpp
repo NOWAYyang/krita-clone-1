@@ -18,7 +18,6 @@
 #include "KoColorDisplayRendererInterface.h"
 #include "KoChannelInfo.h"
 #include <KoColorModelStandardIds.h>
-#include <QPointer>
 
 #include "kis_debug.h"
 
