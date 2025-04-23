@@ -8,7 +8,6 @@
 #define KIS_UNDO_STORE_H_
 
 #include <QObject>
-#include <QString>
 
 #include <kritacommand_export.h>
 
