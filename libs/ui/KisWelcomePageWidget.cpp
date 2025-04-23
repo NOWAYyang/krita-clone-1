@@ -11,7 +11,6 @@
 #include <QDesktopServices>
 #include <QMimeData>
 #include <QPixmap>
-#include <QImage>
 #include <QMessageBox>
 #include <QTemporaryFile>
 #include <QBuffer>

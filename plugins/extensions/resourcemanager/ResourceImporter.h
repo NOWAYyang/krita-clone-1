@@ -9,7 +9,6 @@
 
 #include <KoDialog.h>
 #include <QSortFilterProxyModel>
-#include <QSharedPointer>
 #include <QItemSelection>
 #include <KisResourceThumbnailPainter.h>
 

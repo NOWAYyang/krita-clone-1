@@ -14,7 +14,6 @@
 #include "RulerAssistant.h"
 
 #include <QObject>
-#include <QPolygonF>
 #include <QLineF>
 
 

@@ -11,7 +11,6 @@
 #include <QScopedPointer>
 #include <QTableView>
 #include <QPixmap>
-#include <QIcon>
 
 #include <KoColorSet.h>
 #include "kritawidgets_export.h"

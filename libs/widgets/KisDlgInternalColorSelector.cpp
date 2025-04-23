@@ -7,7 +7,6 @@
 #include <QAbstractSpinBox>
 #include <QSpinBox>
 #include <QDoubleSpinBox>
-#include <QPointer>
 #include <QCompleter>
 
 #include <functional>
