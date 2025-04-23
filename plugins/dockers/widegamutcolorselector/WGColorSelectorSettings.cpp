@@ -17,6 +17,7 @@
 #include <QVBoxLayout>
 #include <QScreen>
 #include <QDialogButtonBox>
+#include <QPushButton>
 #include <QToolButton>
 
 WGColorSelectorSettings::WGColorSelectorSettings(QWidget *parent)
