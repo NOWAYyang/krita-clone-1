@@ -16,6 +16,7 @@
 #include <QListWidget>
 #include <QAction>
 #include <QMouseEvent>
+#include <QMenu>
 #include <QApplication>
 #include <QInputDialog>
 #include <QPainterPath>
