@@ -6,7 +6,6 @@
 
 #include "waveletdecompose.h"
 
-#include <QMap>
 #include <QPointer>
 
 #include <klocalizedstring.h>

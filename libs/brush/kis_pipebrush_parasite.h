@@ -12,7 +12,6 @@
 #include <limits.h>
 
 #include <QFile>
-#include <QImage>
 #include <QPoint>
 
 #include <kis_debug.h>

@@ -8,7 +8,6 @@
 
 #include <QPointer>
 #include <QModelIndex>
-#include <QMap>
 
 #include <KoColorDisplayRendererInterface.h>
 

@@ -6,7 +6,6 @@
 
 #include "layersplit.h"
 
-#include <QMap>
 #include <QPointer>
 
 #include <klocalizedstring.h>

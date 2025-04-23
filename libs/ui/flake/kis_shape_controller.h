@@ -6,7 +6,6 @@
 #ifndef KIS_SHAPE_CONTROLLER
 #define KIS_SHAPE_CONTROLLER
 
-#include <QMap>
 
 #include "kis_dummies_facade_base.h"
 #include <KoShapeControllerBase.h>
