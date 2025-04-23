@@ -6,6 +6,7 @@
 
 #include "kis_algebra_2d_test.h"
 
+#include <QtMath>
 #include <simpletest.h>
 
 #include "kis_algebra_2d.h"
