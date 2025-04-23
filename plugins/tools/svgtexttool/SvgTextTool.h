@@ -12,7 +12,6 @@
 
 #include <KConfigGroup>
 #include <KoToolBase.h>
-#include <QPushButton>
 #include <QFontComboBox>
 #include <QPointer>
 #include <QDoubleSpinBox>

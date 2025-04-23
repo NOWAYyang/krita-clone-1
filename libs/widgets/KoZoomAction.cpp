@@ -19,7 +19,6 @@
 #include <QSlider>
 #include <QLineEdit>
 #include <QGridLayout>
-#include <QMenu>
 #include <QStatusBar>
 #include <QButtonGroup>
 

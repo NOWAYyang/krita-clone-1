@@ -8,7 +8,6 @@
 #include "ui_manager.h"
 
 #include <QVBoxLayout>
-#include <QPushButton>
 #include <QSortFilterProxyModel>
 #include <kconfiggroup.h>
 #include <QTreeView>

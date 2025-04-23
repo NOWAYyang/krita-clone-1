@@ -10,7 +10,6 @@
 #include <QRegExp>
 #include <QTime>
 #include <QVariant>
-#include <QStringList>
 
 #include <klocalizedstring.h>
 

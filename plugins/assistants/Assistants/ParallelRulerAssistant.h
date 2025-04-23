@@ -14,7 +14,6 @@
 #include <QObject>
 #include <QPolygonF>
 #include <QLineF>
-#include <QTransform>
 /* Design:
  */
 class ParallelRuler;

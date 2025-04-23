@@ -5,7 +5,6 @@
  */
 
 #include <QAction>
-#include <QFileInfo>
 #include <QSpinBox>
 #include <QVBoxLayout>
 #include <QLineEdit>
@@ -13,7 +12,6 @@
 #include <QInputDialog>
 #include <QFormLayout>
 #include <QPicture>
-#include <QPushButton>
 #include <QSignalBlocker>
 
 #include <KoResourceServerProvider.h>
