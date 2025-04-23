@@ -6,7 +6,6 @@
 
 #include "kis_image_animation_interface.h"
 
-#include <QFileInfo>
 #include <QMutex>
 
 #include "kis_global.h"

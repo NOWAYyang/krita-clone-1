@@ -6,7 +6,6 @@
 
 #include "kis_dlg_paste_format.h"
 
-#include <QPushButton>
 
 KisDlgPasteFormat::KisDlgPasteFormat(QWidget *parent)
     : KoDialog(parent)

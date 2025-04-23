@@ -9,7 +9,6 @@
 
 #include <QFontMetrics>
 #include <QToolButton>
-#include <QPushButton>
 #include <QAction>
 #include <QToolTip>
 #include <QStatusBar>

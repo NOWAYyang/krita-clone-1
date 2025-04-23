@@ -20,7 +20,6 @@
 
 #include "KisPlaybackEngineQT.h"
 
-#include <QFileInfo>
 
 namespace {
 

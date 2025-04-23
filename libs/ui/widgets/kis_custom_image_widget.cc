@@ -9,7 +9,6 @@
 #include "widgets/kis_custom_image_widget.h"
 
 #include <QMimeData>
-#include <QPushButton>
 #include <QSlider>
 #include <QRect>
 #include <QApplication>

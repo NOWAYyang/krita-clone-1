@@ -22,7 +22,6 @@
 #include <kselectaction.h>
 #include <kconfiggroup.h>
 
-#include <QMenu>
 #include <QMessageBox>
 #include <QUrl>
 #include <QTemporaryFile>

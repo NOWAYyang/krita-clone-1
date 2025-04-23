@@ -9,7 +9,6 @@
 #ifndef KISENCLOSEANDFILLPAINTER_H
 #define KISENCLOSEANDFILLPAINTER_H
 
-#include <QVector>
 #include <QPoint>
 #include <QRect>
 #include <QScopedPointer>

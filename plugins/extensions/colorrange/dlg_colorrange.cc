@@ -8,7 +8,6 @@
 
 #include "dlg_colorrange.h"
 #include <QApplication>
-#include <QPushButton>
 #include <QCheckBox>
 #include <QSlider>
 #include <QImage>

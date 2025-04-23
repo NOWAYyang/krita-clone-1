@@ -17,9 +17,7 @@
 #include <QVBoxLayout>
 #include <QScreen>
 #include <QDialogButtonBox>
-#include <QStringList>
 #include <QToolButton>
-#include <QPushButton>
 
 WGColorSelectorSettings::WGColorSelectorSettings(QWidget *parent)
     : KisPreferenceSet(parent)

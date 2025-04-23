@@ -16,7 +16,6 @@
 #include <KoShapeLoadingContext.h>
 
 #include <QRectF>
-#include <QTransform>
 #include <FlakeDebug.h>
 
 class Q_DECL_HIDDEN KoShapeAnchor::Private

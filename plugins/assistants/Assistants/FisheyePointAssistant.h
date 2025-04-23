@@ -15,7 +15,6 @@
 #include <QObject>
 #include <QPolygonF>
 #include <QLineF>
-#include <QTransform>
 //class FisheyePoint;
 
 class FisheyePointAssistant : public KisPaintingAssistant

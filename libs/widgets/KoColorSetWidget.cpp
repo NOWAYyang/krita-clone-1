@@ -14,7 +14,6 @@
 #include <QFrame>
 #include <QLabel>
 #include <QMouseEvent>
-#include <QMenu>
 #include <QWidgetAction>
 #include <QDir>
 #include <QScrollArea>

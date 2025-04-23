@@ -28,7 +28,6 @@
 #include <QPixmap>
 #include <QBitmap>
 #include <QList>
-#include <QVector>
 #include <QMenu>
 #include <QWidgetAction>
 #include <QProxyStyle>

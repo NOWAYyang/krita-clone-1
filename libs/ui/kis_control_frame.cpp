@@ -19,7 +19,6 @@
 #include <QWidget>
 #include <QEvent>
 #include <QHBoxLayout>
-#include <QMenu>
 #include <QWidgetAction>
 #include <QFontDatabase>
 

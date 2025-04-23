@@ -11,7 +11,6 @@
 #include <QImage>
 #include <QPixmap>
 #include <QShowEvent>
-#include <QPushButton>
 #include <QDialogButtonBox>
 #include <QUuid>
 

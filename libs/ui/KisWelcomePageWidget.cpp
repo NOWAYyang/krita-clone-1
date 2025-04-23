@@ -9,7 +9,6 @@
 #include "KisWelcomePageWidget.h"
 #include "KisRecentDocumentsModelWrapper.h"
 #include <QDesktopServices>
-#include <QFileInfo>
 #include <QMimeData>
 #include <QPixmap>
 #include <QImage>

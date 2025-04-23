@@ -14,7 +14,6 @@
 #include <QScreen>
 #include <QFile>
 #include <QMimeData>
-#include <QPushButton>
 #include <QRect>
 #include <QSlider>
 
