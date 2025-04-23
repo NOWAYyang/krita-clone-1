@@ -6,7 +6,7 @@
  */
 #include "KisTagModel.h"
 
-#include <QtSql>
+#include <QSqlQuery>
 
 #include <klocalizedstring.h>
 

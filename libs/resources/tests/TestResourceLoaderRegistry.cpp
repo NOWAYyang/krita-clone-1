@@ -6,7 +6,6 @@
 
 #include "TestResourceLoaderRegistry.h"
 #include <simpletest.h>
-#include <QtSql>
 #include <QStandardPaths>
 #include <QDir>
 

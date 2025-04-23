@@ -6,7 +6,7 @@
  */
 #include "KisStorageModel.h"
 
-#include <QtSql>
+#include <QSqlQuery>
 #include <KisResourceLocator.h>
 #include <KoResourcePaths.h>
 #include <KisResourceModelProvider.h>
