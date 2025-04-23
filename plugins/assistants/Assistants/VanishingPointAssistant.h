@@ -12,7 +12,6 @@
 
 #include "kis_painting_assistant.h"
 #include <QObject>
-#include <QPolygonF>
 #include <QLineF>
 /* Design:
  *The idea behind the vanishing point ruler is that in a perspective deformed landscape, a set of parallel

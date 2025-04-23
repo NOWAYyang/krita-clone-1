@@ -7,7 +7,6 @@
 
 #include "kis_statusbar.h"
 
-#include <QFontMetrics>
 #include <QToolButton>
 #include <QAction>
 #include <QToolTip>
