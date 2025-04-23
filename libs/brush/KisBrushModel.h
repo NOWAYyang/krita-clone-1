@@ -8,9 +8,9 @@
 #define KISBRUSHMODEL_H
 
 #include <QtGlobal>
+#include <QFont>
 #include <QSize>
 #include <QGuiApplication>
-#include <QFont>
 #include <KoResourceSignature.h>
 #include <lager/cursor.hpp>
 #include <lager/extra/qt.hpp>

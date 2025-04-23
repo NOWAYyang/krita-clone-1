@@ -9,10 +9,8 @@
 #include <KoResourceServerProvider.h>
 #include <resources/KoPattern.h>
 
-#include <QImage>
 #include <QPixmap>
 #include <QShowEvent>
-#include <QSharedPointer>
 #include <QFileInfo>
 #include <KoFileDialog.h>
 #include <QMessageBox>

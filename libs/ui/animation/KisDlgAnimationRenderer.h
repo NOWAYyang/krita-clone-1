@@ -11,7 +11,6 @@
 
 #include "ui_wdg_animationrenderer.h"
 
-#include <QSharedPointer>
 #include <kis_types.h>
 
 

@@ -7,7 +7,6 @@
 #include "KisResourceModel.h"
 
 #include <QBuffer>
-#include <QImage>
 #include <QtSql>
 
 #include <KisResourceLocator.h>
