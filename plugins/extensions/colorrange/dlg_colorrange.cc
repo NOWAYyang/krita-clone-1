@@ -10,7 +10,6 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QSlider>
-#include <QImage>
 #include <QColor>
 #include <QRadioButton>
 
