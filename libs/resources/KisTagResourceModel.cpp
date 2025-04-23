@@ -6,7 +6,9 @@
  */
 #include "KisTagResourceModel.h"
 
-#include <QtSql>
+#include <QSqlError>
+#include <QSqlQuery>
+#include <QSqlDatabase>
 #include <QMap>
 
 #include <KisResourceLocator.h>
