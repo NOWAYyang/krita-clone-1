@@ -9,7 +9,6 @@
 
 #include <QVector3D>
 #include <QTime>
-#include <QImage>
 #include <QColor>
 #include <QList>
 #include <QMap>
