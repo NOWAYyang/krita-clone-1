@@ -8,7 +8,6 @@
 #include <cmath>
 
 #include <QDomDocument>
-#include <QPointF>
 
 #include <KoColorSpaceConstants.h>
 

@@ -7,7 +7,6 @@
 #include <cmath>
 
 #include <QDomDocument>
-#include <QPointF>
 
 #include <kis_fast_math.h>
 #include "kis_antialiasing_fade_maker.h"

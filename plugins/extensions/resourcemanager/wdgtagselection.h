@@ -7,7 +7,6 @@
 #ifndef WDG_TAG_SELECTION_H
 #define WDG_TAG_SELECTION_H
 
-#include <QWidget>
 #include <QString>
 #include <QHBoxLayout>
 

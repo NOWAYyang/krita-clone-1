@@ -7,7 +7,6 @@
  */
 #include "kis_texture_option.h"
 
-#include <QWidget>
 #include <QString>
 #include <QCheckBox>
 #include <QBuffer>

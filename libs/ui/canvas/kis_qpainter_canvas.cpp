@@ -15,7 +15,6 @@
 #include <QImage>
 #include <QBrush>
 #include <QColor>
-#include <QString>
 #include <QTime>
 #include <QApplication>
 
