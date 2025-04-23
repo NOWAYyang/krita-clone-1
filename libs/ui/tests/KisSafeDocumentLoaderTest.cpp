@@ -1,5 +1,6 @@
 #include "KisSafeDocumentLoaderTest.h"
 
+#include <QSignalSpy>
 #include <testui.h>
 
 #include "config-limit-long-tests.h"
