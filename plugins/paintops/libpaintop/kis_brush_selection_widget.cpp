@@ -7,7 +7,6 @@
 #include "kis_brush_selection_widget.h"
 #include <QLayout>
 #include <QTabWidget>
-#include <QImage>
 #include <QPainter>
 #include <QBrush>
 #include <QColor>

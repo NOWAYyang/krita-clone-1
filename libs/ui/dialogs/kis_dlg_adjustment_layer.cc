@@ -12,8 +12,6 @@
 #include <QGroupBox>
 #include <QLayout>
 #include <QGridLayout>
-#include <QIcon>
-#include <QImage>
 #include <QPixmap>
 #include <QDialogButtonBox>
 

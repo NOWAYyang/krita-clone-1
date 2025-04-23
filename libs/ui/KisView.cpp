@@ -29,7 +29,6 @@
 #include <QScreen>
 #include <QDragEnterEvent>
 #include <QDropEvent>
-#include <QImage>
 #include <QList>
 #include <QPrintDialog>
 #include <QToolBar>
