@@ -12,6 +12,7 @@
 
 #include <QList>
 #include <QObject>
+#include <QWidget>
 
 class KisKKeySequenceWidgetPrivate;
 class QAction;
