@@ -16,7 +16,6 @@
 #include <QMap>
 #include <QPainter>
 #include <QRect>
-#include <QString>
 
 #include <kis_debug.h>
 #include <klocalizedstring.h>

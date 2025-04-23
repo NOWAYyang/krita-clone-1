@@ -10,7 +10,6 @@
 
 #include <QMimeData>
 #include <QSlider>
-#include <QRect>
 #include <QApplication>
 #include <QScreen>
 #include <QDialogButtonBox>

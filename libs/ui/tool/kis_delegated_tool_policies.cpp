@@ -6,7 +6,6 @@
 
 #include "kis_delegated_tool_policies.h"
 
-#include <QWidget>
 
 
 #include <KoCanvasBase.h>

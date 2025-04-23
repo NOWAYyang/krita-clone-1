@@ -14,7 +14,6 @@
 #include <string.h>
 
 #include <QRect>
-#include <QWidget>
 #include <QLayout>
 #include <QCheckBox>
 #include <QDomElement>
