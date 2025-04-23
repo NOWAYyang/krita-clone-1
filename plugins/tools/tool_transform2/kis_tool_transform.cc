@@ -17,7 +17,6 @@
 
 #include <QPainter>
 #include <QPen>
-#include <QPushButton>
 #include <QObject>
 #include <QApplication>
 #include <QMatrix4x4>

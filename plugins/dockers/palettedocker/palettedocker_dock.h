@@ -11,7 +11,6 @@
 #include <QDockWidget>
 #include <QModelIndex>
 #include <QScopedPointer>
-#include <QVector>
 #include <QPointer>
 #include <QAction>
 #include <QMenu>

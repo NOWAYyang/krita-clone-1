@@ -8,7 +8,6 @@
 #include "KisTagSelectionWidget.h"
 
 #include <QProcessEnvironment>
-#include <QFileInfo>
 #include <QMessageBox>
 #include <QStandardPaths>
 #include <QGridLayout>

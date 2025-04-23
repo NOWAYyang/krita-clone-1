@@ -35,6 +35,7 @@
 #include <QOpenGLFramebufferObject>
 #include <QOpenGLFramebufferObjectFormat>
 #include <QMessageBox>
+#include <QVector3D>
 #include <KoCompositeOpRegistry.h>
 #include <KoColorModelStandardIds.h>
 #include "KisOpenGLBufferCircularStorage.h"

@@ -9,11 +9,11 @@
 
 #include <kis_debug.h>
 #include <QImage>
-#include <QPushButton>
 #include <QCheckBox>
 #include <QUuid>
 
 #include <QPixmap>
+#include <QPushButton>
 #include <QShowEvent>
 
 #include <KoResourcePaths.h>

@@ -15,7 +15,6 @@
 #define KORESOURCESERVER_H
 
 #include <QString>
-#include <QStringList>
 #include <QList>
 #include <QFileInfo>
 #include <QApplication>

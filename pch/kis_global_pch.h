@@ -1,6 +1,5 @@
 #include <QObject>
 #include <QThread>
-#include <QVector>
 #include <QVariant>
 #include <QPainter>
 #include <kis_debug.h>

@@ -7,7 +7,6 @@
 #define KIS_BRUSH_SERVER_PROVIDER_H
 
 #include <QString>
-#include <QStringList>
 
 #include <KoResourceServer.h>
 

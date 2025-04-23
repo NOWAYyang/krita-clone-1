@@ -28,7 +28,6 @@
 #include <QGroupBox>
 #include <QFontDatabase>
 #include <QButtonGroup>
-#include <QMenuBar>
 
 #include <klocalizedstring.h>
 

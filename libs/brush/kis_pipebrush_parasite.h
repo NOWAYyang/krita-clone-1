@@ -14,8 +14,6 @@
 #include <QFile>
 #include <QImage>
 #include <QPoint>
-#include <QStringList>
-#include <QVector>
 
 #include <kis_debug.h>
 #include <klocalizedstring.h>

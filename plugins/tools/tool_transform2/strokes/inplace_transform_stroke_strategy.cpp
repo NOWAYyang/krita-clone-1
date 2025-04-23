@@ -8,6 +8,7 @@
 
 #include <QMutex>
 #include <QMutexLocker>
+#include <QElapsedTimer>
 #include "kundo2commandextradata.h"
 
 #include "kis_node_progress_proxy.h"

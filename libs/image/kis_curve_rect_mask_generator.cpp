@@ -7,7 +7,6 @@
 #include <cmath>
 
 #include <QDomDocument>
-#include <QVector>
 #include <QPointF>
 
 #include <kis_fast_math.h>

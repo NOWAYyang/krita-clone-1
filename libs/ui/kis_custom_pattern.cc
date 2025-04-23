@@ -10,7 +10,6 @@
 #include <resources/KoPattern.h>
 
 #include <QImage>
-#include <QPushButton>
 #include <QPixmap>
 #include <QShowEvent>
 #include <QSharedPointer>
