@@ -10,7 +10,6 @@
 #include <QGroupBox>
 #include <QLayout>
 #include <QGridLayout>
-#include <QPushButton>
 
 #include <klocalizedstring.h>
 #include <kstandardguiitem.h>

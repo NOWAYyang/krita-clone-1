@@ -9,7 +9,6 @@
 
 #include <kis_debug.h>
 #include <QImage>
-#include <QPushButton>
 #include <QCheckBox>
 #include <QUuid>
 

@@ -1,7 +1,6 @@
 #include <QtMath>
 #include <QObject>
 #include <QThread>
-#include <QVector>
 #include <QVariant>
 #include <QPainter>
 #include <kis_types.h>

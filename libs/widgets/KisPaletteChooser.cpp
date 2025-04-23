@@ -7,7 +7,6 @@
 
 #include <QPointer>
 #include <QGridLayout>
-#include <QStringList>
 #include <QFile>
 #include <QMessageBox>
 #include <QInputDialog>

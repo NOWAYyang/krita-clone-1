@@ -18,7 +18,6 @@
 #include <QPainter>
 #include <QRect>
 #include <QString>
-#include <QVector>
 
 #include <kis_debug.h>
 #include <klocalizedstring.h>

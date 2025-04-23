@@ -12,7 +12,6 @@
 #include <QCheckBox>
 #include <QBuffer>
 #include <QFormLayout>
-#include <QTransform>
 #include <QPainter>
 #include <QBoxLayout>
 

@@ -10,8 +10,6 @@
 #include <float.h>
 
 #include <QPointF>
-#include <QVector3D>
-#include <QVector>
 #include <QDomElement>
 #include <QLocale>
 #include <QColor>

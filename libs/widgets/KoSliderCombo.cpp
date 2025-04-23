@@ -15,7 +15,6 @@
 #include <QLineEdit>
 #include <QValidator>
 #include <QHBoxLayout>
-#include <QMenu>
 #include <QMouseEvent>
 #include <QDoubleSpinBox>
 #include <QScreen>

@@ -18,7 +18,6 @@
 #include <QString>
 #include <QTime>
 #include <QApplication>
-#include <QMenu>
 
 #include <kis_debug.h>
 #include <kis_config.h>

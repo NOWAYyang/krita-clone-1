@@ -14,7 +14,6 @@
 #include <QWheelEvent>
 #include <QCompleter>
 #include <QAction>
-#include <QMenu>
 #include <QCheckBox>
 #include <QFormLayout>
 #include <QLineEdit>

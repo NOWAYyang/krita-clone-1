@@ -15,7 +15,6 @@
 #include <QIcon>
 #include <QImage>
 #include <QPixmap>
-#include <QPushButton>
 #include <QDialogButtonBox>
 
 #include "filter/kis_filter.h"

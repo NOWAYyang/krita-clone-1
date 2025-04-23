@@ -15,7 +15,6 @@
 #include <QHBoxLayout>
 #include <QCheckBox>
 #include <QMouseEvent>
-#include <QMenu>
 #include <QWidgetAction>
 #include <QDir>
 #include <QScrollArea>

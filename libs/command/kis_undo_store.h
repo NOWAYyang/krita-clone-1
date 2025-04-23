@@ -9,7 +9,6 @@
 
 #include <QObject>
 #include <QString>
-#include <QVector>
 
 #include <kritacommand_export.h>
 

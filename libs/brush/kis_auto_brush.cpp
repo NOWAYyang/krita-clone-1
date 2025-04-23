@@ -16,7 +16,6 @@
 #include <QDomElement>
 #include <QBuffer>
 #include <QFile>
-#include <QFileInfo>
 
 #include <KoColor.h>
 #include <KoColorSpace.h>

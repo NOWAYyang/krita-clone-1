@@ -7,7 +7,6 @@
 #include "KisRecoverNamedAutosaveDialog.h"
 #include "ui_KisRecoverNamedAutosaveDialog.h"
 
-#include <QElapsedTimer>
 #include <QThread>
 
 #include "kis_debug.h"

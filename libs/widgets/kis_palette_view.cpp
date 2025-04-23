@@ -12,7 +12,6 @@
 #include <QLineEdit>
 #include <QCheckBox>
 #include <QComboBox>
-#include <QMenu>
 
 #include <KConfigGroup>
 #include <KSharedConfig>
