@@ -10,10 +10,8 @@
 #include <QDir>
 #include <QVersionNumber>
 #include <QDirIterator>
-#include <QSqlError>
 #include <QSqlQuery>
 #include <QTemporaryFile>
-#include <QtSql>
 
 #include <kconfig.h>
 #include <kconfiggroup.h>
