@@ -11,6 +11,7 @@
 #include <kritawidgetutils_export.h>
 
 #include <QList>
+#include <QObject>
 
 class KisKKeySequenceWidgetPrivate;
 class QAction;
