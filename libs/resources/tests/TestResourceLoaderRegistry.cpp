@@ -8,6 +8,7 @@
 #include <simpletest.h>
 #include <QStandardPaths>
 #include <QDir>
+#include <QBuffer>
 
 #include <KisResourceLoaderRegistry.h>
 #include <KisResourceLoader.h>
