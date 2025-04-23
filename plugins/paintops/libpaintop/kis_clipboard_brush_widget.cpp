@@ -10,6 +10,7 @@
 
 #include <QImage>
 #include <QPixmap>
+#include <QPushButton>
 #include <QShowEvent>
 #include <QDialogButtonBox>
 #include <QUuid>

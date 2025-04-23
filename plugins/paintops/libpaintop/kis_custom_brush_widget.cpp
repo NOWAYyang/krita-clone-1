@@ -13,6 +13,7 @@
 #include <QUuid>
 
 #include <QPixmap>
+#include <QPushButton>
 #include <QShowEvent>
 
 #include <KoResourcePaths.h>
