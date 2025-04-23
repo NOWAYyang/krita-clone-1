@@ -6,7 +6,6 @@
 #include "wdg_layersplit.h"
 
 #include <QPainter>
-#include <QImage>
 #include <kis_debug.h>
 
 #include "kis_config.h"

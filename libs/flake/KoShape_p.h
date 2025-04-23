@@ -9,6 +9,7 @@
 
 #include "KoShape.h"
 
+#include <QMap>
 #include <QPoint>
 #include <QPaintDevice>
 #include <QTransform>

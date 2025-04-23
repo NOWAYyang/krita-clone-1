@@ -12,7 +12,6 @@
 
 #include <QWidget>
 #include <QButtonGroup>
-#include <QMap>
 #include <QString>
 
 #include <kpagedialog.h>

@@ -45,7 +45,6 @@
 #include <QVariant>
 #include <QPainterPath>
 #include <QList>
-#include <QMap>
 #include <FlakeDebug.h>
 
 #include "kis_assert.h"

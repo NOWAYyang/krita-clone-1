@@ -9,6 +9,7 @@
 #include "KoPathShape.h"
 #include "KoMarker.h"
 
+#include <QMap>
 #include <QSharedData>
 
 class KoPathShape::Private

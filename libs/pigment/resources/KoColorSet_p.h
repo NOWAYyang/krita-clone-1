@@ -7,7 +7,6 @@
 
 #include <QXmlStreamReader>
 #include <QDomElement>
-#include <QPointer>
 #include <kundo2stack.h>
 
 #include <KisSwatch.h>

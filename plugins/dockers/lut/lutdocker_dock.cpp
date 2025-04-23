@@ -13,7 +13,6 @@
 #include <QLayout>
 #include <QPixmap>
 #include <QPainter>
-#include <QImage>
 #include <QFormLayout>
 #include <QCheckBox>
 #include <QApplication>

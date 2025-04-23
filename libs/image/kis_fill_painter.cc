@@ -17,7 +17,6 @@
 #include <QFontMetrics>
 #include <QPen>
 #include <QImage>
-#include <QMap>
 #include <QPainter>
 #include <QRect>
 #include <QString>
