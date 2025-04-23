@@ -10,7 +10,6 @@
 #define KISENCLOSEANDFILLPAINTER_H
 
 #include <QPoint>
-#include <QRect>
 #include <QScopedPointer>
 
 #include <kis_pixel_selection.h>

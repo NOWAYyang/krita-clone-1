@@ -8,7 +8,6 @@
 #include <QColor>
 #include <QImage>
 #include <QPainter>
-#include <QRect>
 #include <QVector>
 #include <QVector4D>
 #include <QtMath>

@@ -6,7 +6,6 @@
  */
 
 #include "kis_image_commands.h"
-#include <QString>
 
 #include <klocalizedstring.h>
 
