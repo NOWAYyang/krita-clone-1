@@ -9,6 +9,7 @@
 
 #include <QMap>
 
+#include <QMutexLocker>
 #include <QElapsedTimer>
 #include <QWaitCondition>
 

@@ -14,6 +14,7 @@
 #include <QTableWidget>
 #include <QPainter>
 #include <QListWidget>
+#include <QListWidgetItem>
 
 #include <KisImportExportManager.h>
 #include <KoDocumentInfo.h>

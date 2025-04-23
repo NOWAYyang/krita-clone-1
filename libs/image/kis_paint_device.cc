@@ -13,6 +13,7 @@
 #include <QImage>
 #include <QList>
 #include <QHash>
+#include <QMutexLocker>
 #include <QIODevice>
 #include <qmath.h>
 #include <KisRegion.h>

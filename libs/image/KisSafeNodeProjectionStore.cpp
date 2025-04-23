@@ -7,6 +7,7 @@
 #include "KisSafeNodeProjectionStore.h"
 
 #include <QCoreApplication>
+#include <QMutexLocker>
 #include <QVector>
 #include <KoColorSpace.h>
 

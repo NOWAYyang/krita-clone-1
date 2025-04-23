@@ -20,8 +20,6 @@
 #include <QFileInfo>
 #include <QApplication>
 #include <QThread>
-#include <QMutex>
-#include <QMutexLocker>
 #include <QDir>
 #include <QTemporaryFile>
 

@@ -10,7 +10,6 @@
 
 #include <QRadioButton>
 #include <QCheckBox>
-#include <QList>
 
 #include <klocalizedstring.h>
 #include <kis_debug.h>
