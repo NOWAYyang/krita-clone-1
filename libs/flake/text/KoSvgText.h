@@ -8,7 +8,6 @@
 #define KOSVGTEXT_H
 
 #include <QFont>
-#include <QList>
 #include <QPainterPath>
 #include <QTextCharFormat>
 #include <QVariant>

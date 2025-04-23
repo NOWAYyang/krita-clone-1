@@ -11,7 +11,6 @@
 #include <QRect>
 #include <QVector>
 #include <QVector4D>
-#include <QList>
 #include <QtMath>
 
 #include "KoColorConversions.h"
