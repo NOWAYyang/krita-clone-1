@@ -11,7 +11,6 @@
 #include <QColor>
 #include <QPointF>
 #include <QVector>
-#include <QMap>
 #include <QPainterPath>
 
 #include <KoPathShape.h>

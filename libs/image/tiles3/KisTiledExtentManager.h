@@ -9,7 +9,6 @@
 #define KISTILEDEXTENTMANAGER_H
 
 #include <QReadWriteLock>
-#include <QMap>
 #include <QRect>
 #include "kritaimage_export.h"
 

@@ -8,7 +8,6 @@
 #define KIS_IMPORT_EXPORT_MANAGER_H
 
 #include <QObject>
-#include <QMap>
 #include <QByteArray>
 #include <QUrl>
 

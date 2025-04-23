@@ -7,7 +7,6 @@
 #ifndef KIS_IMAGEPIPE_BRUSH_
 #define KIS_IMAGEPIPE_BRUSH_
 
-#include <QMap>
 #include <QString>
 
 #include <KoResource.h>

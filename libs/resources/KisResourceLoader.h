@@ -9,7 +9,6 @@
 
 #include <QString>
 #include <QStringList>
-#include <QImage>
 #include <QSharedPointer>
 #include <QIODevice>
 

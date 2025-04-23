@@ -15,7 +15,6 @@
 
 #include <QSharedPointer>
 #include <QList>
-#include <QMap>
 
 #include <KisPropagateConstWrapper.h>
 

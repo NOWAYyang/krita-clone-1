@@ -27,7 +27,6 @@
 #include <QScrollBar>
 #include <QEvent>
 #include <QTimer>
-#include <QPointer>
 
 #include <QOpenGLWidget>
 

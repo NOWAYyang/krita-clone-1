@@ -15,7 +15,6 @@
 
 #include <QSharedPointer>
 #include <QSet>
-#include <QMap>
 #include <QMetaType>
 #include <QSharedDataPointer>
 

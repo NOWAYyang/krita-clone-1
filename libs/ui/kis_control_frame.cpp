@@ -20,7 +20,6 @@
 #include <QEvent>
 #include <QHBoxLayout>
 #include <QWidgetAction>
-#include <QFontDatabase>
 
 #include <klocalizedstring.h>
 #include <QAction>

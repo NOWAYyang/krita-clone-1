@@ -4,7 +4,6 @@
 
 #include <QString>
 #include <QVariant>
-#include <QMap>
 #include <QAction>
 
 class Canvas;

@@ -19,7 +19,6 @@
 #include <QPoint>
 #include <QSize>
 #include <QImage>
-#include <QMap>
 #include <QFile>
 #include <QBuffer>
 #include <QFileInfo>

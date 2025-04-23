@@ -10,7 +10,6 @@
 #include <limits.h>
 #include <stdlib.h>
 
-#include <QImage>
 
 #include <klocalizedstring.h>
 
