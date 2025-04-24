@@ -32,6 +32,7 @@
 #include <QObject>
 #include <QPoint>
 #include <QPrintDialog>
+#include <QPushButton>
 #include <QScreen>
 #include <QScrollBar>
 #include <QStatusBar>
