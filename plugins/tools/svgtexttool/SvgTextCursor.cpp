@@ -37,6 +37,7 @@
 #include <kis_assert.h>
 #include <QInputMethodEvent>
 #include <QBuffer>
+#include <QWidget>
 
 
 struct IMEDecorationInfo {
