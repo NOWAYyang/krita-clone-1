@@ -6,6 +6,7 @@
 
 #include "KisRunnableStrokeJobsInterface.h"
 
+#include <QVector>
 
 KisRunnableStrokeJobsInterface::~KisRunnableStrokeJobsInterface()
 {
