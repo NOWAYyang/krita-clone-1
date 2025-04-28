@@ -338,6 +338,11 @@ private Q_SLOTS:
     void slotFileQuit();
 
     /**
+     *  Restarts the application.
+     */
+    void restartApplication();
+
+    /**
      *  Configure toolbars.
      */
     void slotConfigureToolbars();

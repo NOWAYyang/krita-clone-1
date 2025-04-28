@@ -29,6 +29,7 @@
 #include <QMutex>
 #include <QMutexLocker>
 #include <QPointer>
+#include <QProcess>
 #include <QToolButton>
 #include <KisSignalMapper.h>
 #include <QTabBar>
@@ -242,6 +243,7 @@ public:
     KisAction *renderAnimation {nullptr};
     KisAction *renderAnimationAgain {nullptr};
     KisAction *closeAll {nullptr};
+    QAction *restartAction {nullptr};
     KisAction *importFile {nullptr};
     KisAction *exportFile {nullptr};
     KisAction *exportFileAdvance {nullptr};
@@ -2112,6 +2114,33 @@ void KisMainWindow::slotFileQuit()
     KisPart::instance()->closeSession();
 }
 
+void KisMainWindow::restartApplication()
+{
+    if (hackIsSaving()) {
+        return;
+    }
+
+    KisView *view = activeView();
+    if (view && view->document()) {
+        if (view->document()->isModified()) {
+            if (!slotFileCloseAll()) {
+                return;
+            }
+        }
+    }
+
+    saveWindowState();
+
+    QString program = QCoreApplication::applicationFilePath();
+    QStringList args = QCoreApplication::arguments();
+    args.removeFirst();  // Prevents the application to try opening itself as an image.
+
+    QCoreApplication::quit();
+    fclose(stdout);
+    fclose(stderr);
+    QProcess::startDetached(program, args);
+}
+
 void KisMainWindow::importAnimation()
 {
     if (!activeView()) return;
@@ -2974,6 +3003,11 @@ void KisMainWindow::createActions()
 
     d->closeAll = actionManager->createAction("file_close_all");
     connect(d->closeAll, SIGNAL(triggered()), this, SLOT(slotFileCloseAll()));
+
+    d->restartAction = actionManager->createAction("file_restart");
+    d->restartAction->setText(i18n("Restart"));
+    d->restartAction->setEnabled(true);
+    connect(d->restartAction, SIGNAL(triggered()), this, SLOT(restartApplication()));
 
     d->importFile  = actionManager->createAction("file_import_file");
     d->importFile->setActivationFlags(KisAction::IMAGE_IS_WRITABLE);
