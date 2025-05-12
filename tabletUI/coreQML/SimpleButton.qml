@@ -12,12 +12,13 @@ AbstractButton {
     id: simpleButton
     height: SharedProps.buttonSize
     width: SharedProps.buttonSize
+
     background: Rectangle {
         width: simpleButton.width
         height: simpleButton.height
         radius: SharedProps.defaultRadius
         opacity: enabled ? 1 : 0.3
-        color: simpleButton.down ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
+        color: simpleButton.down || simpleButton.checked ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
     }
     contentItem: Image {
         source: simpleButton.icon.source

@@ -10,7 +10,7 @@ import QtQuick
 
 QtObject {
 
-    // Set default screen values, but they are actually set on application start.
+    // Set default screen size and density values, but they are actually fetched on application start.
     property int screenWidth: 1920
     property int screenHeight: 1080
     property real pixelDensity: 5 // per mm
@@ -34,11 +34,22 @@ QtObject {
     readonly property int mediumMargins: baseButtonSize * 0.5
     readonly property int bigMargins: baseButtonSize
 
-    readonly property int labelSize: buttonSize * 0.5
+    readonly property int labelHeight: buttonSize * 0.5
     readonly property int defaultRadius: baseButtonSize * 0.125
     readonly property int defaultBorderWidth: Math.ceil(baseButtonSize * 0.03)
 
-    property bool panelLeftSide: true
+    readonly property int panelWidth: screenWidth > buttonSize * 11 ? buttonSize * 10 : screenWidth
+
+    property bool panelLeftSide: false
+
+    // TODO: replace with color managed colors, and update colorsPanelButton...
+    property color foregroundColor: "#42a7ff"
+    property color backgroundColor: "#000000"
+
+    property string selectedBrushPreset: "../images/presetIcons/c)_Pencil-1_Hard.kpp"
+
+    property string selectedTool: "krita_tool_freehand"
+    readonly property url selectedToolIconPath: "../images/tools/" + SharedProps.themePrefix + selectedTool + ".svg"
 
     readonly property Palette kritaDark: Palette {
         accent: "#4a4a4a"
@@ -58,5 +69,364 @@ QtObject {
         highlightedText: "#232323"
         highlight: "#3daee9"
         window: "#7f7f7f"
+    }
+
+    property QtObject paintingTools: QtObject {
+        property string selectedTool : "krita_tool_freehand"
+        readonly property list<string> toolList : [
+            "krita_tool_freehand",
+            "krita_tool_dyna",
+            "krita_tool_multihand"
+        ]
+    }
+
+    property QtObject geometryTools: QtObject {
+        property string selectedTool : "krita_tool_line"
+        readonly property list<string> toolList : [
+            "krita_tool_line",
+            "krita_tool_rectangle",
+            "krita_tool_ellipse",
+            "krita_tool_polygon",
+            "polyline",
+            "krita_draw_path",
+            "krita_tool_freehandvector"
+        ]
+    }
+
+    property QtObject vectorTools: QtObject {
+        property string selectedTool : "draw-text"
+        readonly property list<string> toolList : [
+            "select",
+            "draw-text",
+            "shape_handling",
+            "calligraphy"
+        ]
+    }
+
+    property QtObject manipulationTools: QtObject {
+        property string selectedTool : "krita_tool_transform"
+        readonly property list<string> toolList : [
+            "krita_tool_transform",
+            "krita_tool_move",
+            "tool_crop"
+        ]
+    }
+
+    property QtObject colorTools: QtObject {
+        property string selectedTool : "krita_tool_color_sampler"
+        readonly property list<string> toolList : [
+            "krita_tool_gradient",
+            "krita_tool_color_sampler",
+            "krita_tool_lazybrush",
+            "krita_tool_smart_patch",
+            "krita_tool_color_fill",
+            "krita_tool_enclose_and_fill"
+        ]
+    }
+
+    property QtObject helpTools: QtObject {
+        property string selectedTool : "krita_tool_assistant"
+        readonly property list<string> toolList : [
+            "krita_tool_assistant",
+            "krita_tool_measure",
+            "krita_tool_reference_images"
+        ]
+    }
+
+    property QtObject selectionTools: QtObject {
+        property string selectedTool : "tool_outline_selection"
+        readonly property list<string> toolList : [
+            "tool_rect_selection",
+            "tool_elliptical_selection",
+            "tool_polygonal_selection",
+            "tool_outline_selection",
+            "tool_contiguous_selection",
+            "tool_similar_selection",
+            "tool_path_selection",
+            "tool_magnetic_selection"
+        ]
+    }
+
+    property QtObject viewTools: QtObject {
+        property string selectedTool : "tool_pan"
+        readonly property list<string> toolList : [
+            "tool_zoom",
+            "tool_pan"
+        ]
+    }
+
+    property ListModel barButtonsModel: ListModel {
+        ListElement {
+            buttonSource: "barButtons/FileButton.qml";
+            selected: true;
+            checkable: false;
+            iconName: "document-new.svg";
+            iconFolder: "copies";
+            text: qsTr("File menu")
+        }
+        ListElement { buttonSource: "barButtons/PopUpPaletteButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "popUpPalette.svg";
+            iconFolder: "newIcons";
+            text: qsTr("Pop-up palette")
+        }
+        ListElement { buttonSource: "barButtons/UndoButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "edit-undo.svg";
+            iconFolder: "copies";
+            text: qsTr("Undo")
+        }
+        ListElement { buttonSource: "barButtons/RedoButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "edit-redo.svg";
+            iconFolder: "copies";
+            text: qsTr("Redo")
+        }
+        ListElement { buttonSource: "barButtons/ViewCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "tool_pan.svg";
+            iconFolder: "tools";
+            text: qsTr("View tools")
+        }
+        ListElement { buttonSource: "barButtons/EraserModeButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "draw-eraser.svg";
+            iconFolder: "copies";
+            text: qsTr("Eraser mode")
+        }
+        ListElement { buttonSource: "barButtons/LockAlphaButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "bar-transparency-locked.svg";
+            iconFolder: "copies";
+            text: qsTr("Global transparency lock")
+        }
+        ListElement { buttonSource: "barButtons/ReloadPresetButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "reload-preset.svg";
+            iconFolder: "copies";
+            text: qsTr("Reload brush preset")
+        }
+        ListElement { buttonSource: "barButtons/PaintingCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "krita_tool_freehand.svg";
+            iconFolder: "tools";
+            text: qsTr("Painting tools")
+        }
+        ListElement { buttonSource: "barButtons/ColorCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "krita_tool_color_sampler.svg";
+            iconFolder: "tools";
+            text: qsTr("Color tools")
+        }
+        ListElement { buttonSource: "barButtons/SelectionCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "tool_outline_selection.svg";
+            iconFolder: "tools";
+            text: qsTr("Selection tools")
+        }
+        ListElement { buttonSource: "barButtons/GeometryCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "krita_tool_line.svg";
+            iconFolder: "tools";
+            text: qsTr("Geometry tools")
+        }
+        ListElement { buttonSource: "barButtons/ManipulationCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "krita_tool_transform.svg";
+            iconFolder: "tools";
+            text: qsTr("Manipulation tools")
+        }
+        ListElement { buttonSource: "barButtons/HelpCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "krita_tool_assistant.svg";
+            iconFolder: "tools";
+            text: qsTr("Help tools")
+        }
+        ListElement { buttonSource: "barButtons/VectorCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "draw-text.svg";
+            iconFolder: "tools";
+            text: qsTr("Vector tools")
+        }
+        ListElement { buttonSource: "barButtons/MirrorViewButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "mirror-view.svg";
+            iconFolder: "copies";
+            text: qsTr("Mirror view")
+        }
+        ListElement { buttonSource: "barButtons/HorizontalMirrorButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "symmetry-horizontal.svg";
+            iconFolder: "copies";
+            text: qsTr("Horizontal mirror painting")
+        }
+        ListElement { buttonSource: "barButtons/VerticalMirrorButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "symmetry-vertical.svg";
+            iconFolder: "copies";
+            text: qsTr("Vertical mirror painting")
+        }
+        ListElement { buttonSource: "barButtons/WraparoundButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "wraparound.svg";
+            iconFolder: "copies";
+            text: qsTr("Wraparound mode")
+        }
+    }
+
+    // copy of default model used to reset it
+    property ListModel defaultBarButtonsModel: ListModel {
+        ListElement {
+            buttonSource: "barButtons/FileButton.qml";
+            selected: true;
+            checkable: false;
+            iconName: "document-new.svg";
+            iconFolder: "copies";
+            text: qsTr("File menu")
+        }
+        ListElement { buttonSource: "barButtons/PopUpPaletteButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "popUpPalette.svg";
+            iconFolder: "newIcons";
+            text: qsTr("Pop-up palette")
+        }
+        ListElement { buttonSource: "barButtons/UndoButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "edit-undo.svg";
+            iconFolder: "copies";
+            text: qsTr("Undo")
+        }
+        ListElement { buttonSource: "barButtons/RedoButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "edit-redo.svg";
+            iconFolder: "copies";
+            text: qsTr("Redo")
+        }
+        ListElement { buttonSource: "barButtons/ViewCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "tool_pan.svg";
+            iconFolder: "tools";
+            text: qsTr("View tools")
+        }
+        ListElement { buttonSource: "barButtons/EraserModeButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "draw-eraser.svg";
+            iconFolder: "copies";
+            text: qsTr("Eraser mode")
+        }
+        ListElement { buttonSource: "barButtons/LockAlphaButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "bar-transparency-locked.svg";
+            iconFolder: "copies";
+            text: qsTr("Global transparency lock")
+        }
+        ListElement { buttonSource: "barButtons/ReloadPresetButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "reload-preset.svg";
+            iconFolder: "copies";
+            text: qsTr("Reload brush preset")
+        }
+        ListElement { buttonSource: "barButtons/PaintingCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "krita_tool_freehand.svg";
+            iconFolder: "tools";
+            text: qsTr("Painting tools")
+        }
+        ListElement { buttonSource: "barButtons/ColorCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "krita_tool_color_sampler.svg";
+            iconFolder: "tools";
+            text: qsTr("Color tools")
+        }
+        ListElement { buttonSource: "barButtons/SelectionCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "tool_outline_selection.svg";
+            iconFolder: "tools";
+            text: qsTr("Selection tools")
+        }
+        ListElement { buttonSource: "barButtons/GeometryCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "krita_tool_line.svg";
+            iconFolder: "tools";
+            text: qsTr("Geometry tools")
+        }
+        ListElement { buttonSource: "barButtons/ManipulationCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "krita_tool_transform.svg";
+            iconFolder: "tools";
+            text: qsTr("Manipulation tools")
+        }
+        ListElement { buttonSource: "barButtons/HelpCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "krita_tool_assistant.svg";
+            iconFolder: "tools";
+            text: qsTr("Help tools")
+        }
+        ListElement { buttonSource: "barButtons/VectorCategoryButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "draw-text.svg";
+            iconFolder: "tools";
+            text: qsTr("Vector tools")
+        }
+        ListElement { buttonSource: "barButtons/MirrorViewButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "mirror-view.svg";
+            iconFolder: "copies";
+            text: qsTr("Mirror view")
+        }
+        ListElement { buttonSource: "barButtons/HorizontalMirrorButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "symmetry-horizontal.svg";
+            iconFolder: "copies";
+            text: qsTr("Horizontal mirror painting")
+        }
+        ListElement { buttonSource: "barButtons/VerticalMirrorButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "symmetry-vertical.svg";
+            iconFolder: "copies";
+            text: qsTr("Vertical mirror painting")
+        }
+        ListElement { buttonSource: "barButtons/WraparoundButton.qml";
+            selected: true;
+            checkable: true;
+            iconName: "wraparound.svg";
+            iconFolder: "copies";
+            text: qsTr("Wraparound mode")
+        }
     }
 }

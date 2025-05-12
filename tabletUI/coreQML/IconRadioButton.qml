@@ -51,21 +51,16 @@ Item {
         }
     }
 
-    Text {
+    DefaultLabel {
         anchors {
             left: iconArea.right
             right: parent.right
             margins: SharedProps.smallMargins
             verticalCenter: parent.verticalCenter
         }
-        height: SharedProps.labelSize
-        font.pixelSize: height
         text: control.text
         color: control.checked ? SharedProps.selectedPalette.highlightedText : SharedProps.selectedPalette.text
         horizontalAlignment: Text.AlignLeft
-        verticalAlignment: Text.AlignVCenter
-        fontSizeMode: Text.Fit
-        elide: Text.ElideRight
     }
 }
 

@@ -18,6 +18,12 @@ Window {
     color: SharedProps.selectedPalette.window
 
     HomeScreen {
+        id: homeScreen
+    }
+
+    CanvasScreen {
+        id: canvasScreen
+        // visible: false
     }
 
 }

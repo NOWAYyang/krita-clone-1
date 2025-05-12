@@ -79,7 +79,7 @@ Rectangle {
                     anchors.right: parent.horizontalCenter
                     anchors.rightMargin: SharedProps.margins * 0.5
                     onClicked: {
-                        createDialog.visible = true;
+                        dialogCreate.visible = true;
                     }
                 }
 
@@ -90,7 +90,8 @@ Rectangle {
                     anchors.left: parent.horizontalCenter
                     anchors.leftMargin: newButton.anchors.rightMargin
                     onClicked: {
-                        console.log("Open document") // TODO open file selector
+                        console.log("Open document"); // TODO open file selector
+                        canvasScreen.visible = true;
                     }
                 }
             }
@@ -106,22 +107,15 @@ Rectangle {
                 opacity: 0.2
             }
 
-            Text {
+            DefaultLabel {
                 id: historyText
                 text: qsTr("Recent documents")
-                color: SharedProps.selectedPalette.text
                 anchors {
                     top: buttonsRow.bottom
                     left: parent.left
                     right: parent.right
                     topMargin: SharedProps.margins
                 }
-                height: SharedProps.labelSize
-                font.pixelSize: height
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                fontSizeMode: Text.Fit
-                elide: Text.ElideRight
 
                 Rectangle {
                     z: -1
@@ -182,6 +176,7 @@ Rectangle {
                         anchors.fill: parent
                         onClicked: {
                             console.log("Open document") // TODO: open document
+                            canvasScreen.visible = true;
                         }
                     }
 
@@ -198,7 +193,7 @@ Rectangle {
                         mipmap: true // If it gets too heavy with lots of files, maybe disable mipmap.
                     }
 
-                    Text {
+                    DefaultLabel {
                         id: documentName
                         text: documentButton.fileName
                         color: buttonMouse.pressed ? SharedProps.selectedPalette.highlightedText : SharedProps.selectedPalette.text
@@ -208,12 +203,6 @@ Rectangle {
                             right: buttonBg.right
                             margins: SharedProps.smallMargins
                         }
-                        height: SharedProps.labelSize
-                        font.pixelSize: height
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        fontSizeMode: Text.Fit
-                        elide: Text.ElideRight
                     }
                 }
             }
@@ -226,22 +215,15 @@ Rectangle {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
 
-            Text {
+            DefaultLabel {
                 id: setupText
                 text: qsTr("Interface Setup")
-                color: SharedProps.selectedPalette.text
                 anchors {
                     top: parent.top
                     left: parent.left
                     right: parent.right
                     margins: SharedProps.smallMargins
                 }
-                height: SharedProps.labelSize
-                font.pixelSize: height
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                fontSizeMode: Text.Fit
-                elide: Text.ElideRight
             }
 
             Item {
@@ -258,16 +240,11 @@ Rectangle {
                     id: sideChoice
                     width: parent.width
                     spacing: SharedProps.smallMargins
-                    Text {
+
+                    DefaultLabel {
                         text: qsTr("Panels side")
-                        color: SharedProps.selectedPalette.text
-                        height: SharedProps.labelSize
                         width: parent.width
-                        font.pixelSize: height
                         horizontalAlignment: Text.AlignLeft
-                        verticalAlignment: Text.AlignVCenter
-                        fontSizeMode: Text.Fit
-                        elide: Text.ElideRight
                     }
 
                     Flow {
@@ -275,16 +252,17 @@ Rectangle {
 
                         IconRadioButton {
                             width: parent.width * 0.5
-                            checked: true
+                            checked: false
                             icon: "../images/newIcons/" + SharedProps.themePrefix + "panelSide.svg"
                             text: qsTr("Left")
                             onCheckedChanged: {
-                                SharedProps.panelLeftside = checked;
+                                SharedProps.panelLeftSide = checked;
                             }
                         }
 
                         IconRadioButton {
                             width: parent.width * 0.5
+                            checked: true
                             icon: "../images/newIcons/" + SharedProps.themePrefix + "panelSide.svg"
                             mirrorIcon: true
                             text: qsTr("Right")
@@ -297,16 +275,10 @@ Rectangle {
                         width: parent.width
                     }
 
-                    Text {
+                    DefaultLabel {
                         text: qsTr("Theme")
-                        color: SharedProps.selectedPalette.text
-                        height: SharedProps.labelSize
                         width: parent.width
-                        font.pixelSize: height
                         horizontalAlignment: Text.AlignLeft
-                        verticalAlignment: Text.AlignVCenter
-                        fontSizeMode: Text.Fit
-                        elide: Text.ElideRight
                     }
 
                     Flow {
@@ -365,17 +337,17 @@ Rectangle {
         anchors.fill: parent
         color: SharedProps.selectedPalette.highlight
         opacity: 0.3
-        visible: createDialog.visible
+        visible: dialogCreate.visible
         MouseArea {
             anchors.fill: parent
             onClicked: {
-                createDialog.visible = false;
+                dialogCreate.visible = false;
             }
         }
     }
 
     DialogCreate {
-        id: createDialog
+        id: dialogCreate
         visible: false
     }
 

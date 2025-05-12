@@ -7,25 +7,15 @@
 
 import QtQuick
 
-Rectangle {
-    id: dialogCreate
-    color: SharedProps.selectedPalette.base
-    width: Math.min(20 * SharedProps.buttonSize, parent.width)
-    height: Math.min(20 * SharedProps.buttonSize, parent.height)
-    anchors.centerIn: parent
+PopUpPanel {
+    title: qsTr("Create new document")
+    height: parent.height
+    centeredPanel: true
+    sourceComponent: createDocComponent
 
-    MouseArea {
-        anchors.fill: parent
-    }
-
-    SimpleButton {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.margins: SharedProps.mediumMargins
-        icon.source: "../images/newIcons/" + SharedProps.themePrefix + "back.svg"
-
-        onClicked: {
-            dialogCreate.visible = false
+    Component {
+        id: createDocComponent
+        Item {
         }
     }
 }
