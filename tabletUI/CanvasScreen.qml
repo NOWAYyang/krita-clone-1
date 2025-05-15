@@ -216,8 +216,16 @@ Rectangle {
         }
         SidePanelButton {
             id: presetsPanelButton
-            icon.source: SharedProps.selectedBrushPreset
-            isSVG: false
+            Rectangle {
+                anchors.fill: presetsPanelButton.contentItem
+                anchors.margins: -SharedProps.defaultBorderWidth
+                color: SharedProps.selectedPalette.accent
+            }
+            Image {
+                anchors.fill: presetsPanelButton.contentItem
+                source: SharedProps.selectedBrushPreset.toString().slice(3)
+                fillMode: Image.PreserveAspectFit
+            }
             onClicked: {
                 canvasScreen.openPanel(brushPresetsPanel);
             }

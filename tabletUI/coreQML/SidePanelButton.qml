@@ -15,9 +15,6 @@ AbstractButton {
 
     property Item linkedPanel: null
 
-    // needed to avoid setting sourceSize on brush preset icon for better rendering
-    property bool isSVG: true
-
     onClicked: {
         if(linkedPanel) {
             linkedPanel.visible = true;
@@ -40,6 +37,6 @@ AbstractButton {
         anchors.margins: SharedProps.margins
         anchors.leftMargin: SharedProps.panelLeftSide ? SharedProps.defaultRadius +  SharedProps.margins :  SharedProps.margins
         anchors.rightMargin: SharedProps.panelLeftSide ?  SharedProps.margins : SharedProps.defaultRadius +  SharedProps.margins
-        sourceSize.width: sidePanelButton.isSVG ? width : 200 // 200 is default size of preset thumbnails
+        sourceSize.width: width
     }
 }
