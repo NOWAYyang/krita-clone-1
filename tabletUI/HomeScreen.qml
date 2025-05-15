@@ -251,7 +251,8 @@ Rectangle {
                         width: parent.width
 
                         IconRadioButton {
-                            width: parent.width * 0.5
+                            id: leftPanelsButton
+                            width: Math.floor(parent.width * 0.5)
                             checked: false
                             icon: "../images/newIcons/" + SharedProps.themePrefix + "panelSide.svg"
                             text: qsTr("Left")
@@ -261,7 +262,7 @@ Rectangle {
                         }
 
                         IconRadioButton {
-                            width: parent.width * 0.5
+                            width: leftPanelsButton.width
                             checked: true
                             icon: "../images/newIcons/" + SharedProps.themePrefix + "panelSide.svg"
                             mirrorIcon: true
@@ -285,7 +286,7 @@ Rectangle {
                         width: parent.width
 
                         IconRadioButton {
-                            width: parent.width * 0.5
+                            width: leftPanelsButton.width
                             checked: true
                             icon: "../images/newIcons/darkMode.svg"
                             text: qsTr("Dark")
@@ -295,7 +296,7 @@ Rectangle {
                         }
 
                         IconRadioButton {
-                            width: parent.width * 0.5
+                            width: leftPanelsButton.width
                             icon: "../images/newIcons/lightMode.svg"
                             text: qsTr("Light")
                         }
@@ -367,7 +368,7 @@ Rectangle {
                     height: menuArea.height
                 }
                 setupBackground {
-                    width: (menuArea.width - SharedProps.margins) * 0.33
+                    width: Math.round((menuArea.width - SharedProps.margins) * 0.33)
                     height: Math.max(menuArea.height,
                         SharedProps.baseButtonSize + 5 * SharedProps.buttonSize)
                 }
