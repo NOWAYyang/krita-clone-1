@@ -46,7 +46,9 @@ QtObject {
     property color foregroundColor: "#42a7ff"
     property color backgroundColor: "#000000"
 
-    property string selectedBrushPreset: "../images/presetIcons/c)_Pencil-1_Hard.kpp"
+    property string selectedBrushPresetUid: ""
+    property string selectedBrushPresetName: ""
+    property bool selectedBrushPresetDirty: false
 
     property string selectedTool: "krita_tool_freehand"
     readonly property url selectedToolIconPath: "../images/tools/" + SharedProps.themePrefix + selectedTool + ".svg"

@@ -26,4 +26,7 @@ Window {
         // visible: false
     }
 
+    MobileTextField {
+        id: mobileTextField
+    }
 }

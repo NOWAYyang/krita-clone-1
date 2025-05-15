@@ -78,7 +78,7 @@ PopUpPanel {
             ListView {
                 id: settingsList
                 anchors.top: buttonRow.bottom
-                anchors.topMargin: SharedProps.margin
+                anchors.topMargin: SharedProps.margins
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -149,9 +149,5 @@ PopUpPanel {
                 }
             }
         }
-    }
-
-    onClosed: {
-        canvasScreen.closeOpenedPanel();
     }
 }

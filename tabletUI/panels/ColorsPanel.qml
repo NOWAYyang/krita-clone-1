@@ -15,10 +15,6 @@ PopUpPanel {
     title: qsTr("Colors")
     sourceComponent: colorsPanelComponent
 
-    onClosed: {
-        canvasScreen.closeOpenedPanel();
-    }
-
     Component {
         id: colorsPanelComponent
 

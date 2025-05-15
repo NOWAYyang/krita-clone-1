@@ -13,6 +13,10 @@ PopUpPanel {
     centeredPanel: true
     sourceComponent: createDocComponent
 
+    onClosed: {
+        popUpPanel.visible = false;
+    }
+
     Component {
         id: createDocComponent
         Item {

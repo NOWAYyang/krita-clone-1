@@ -15,6 +15,54 @@ Rectangle {
 
     property bool centeredPanel: false
 
+    property string title: ""
+    property alias sourceComponent: panelLoader.sourceComponent
+
+    // set to true for child/page panels
+    property bool isChildPanel: false
+    // source to load child panel
+    property alias childPanelSource: childPanelLoader.source
+    // can be useful to acces those in some cases
+    property alias childPanel: childPanelLoader.item
+    property alias childPanelLoader: childPanelLoader
+
+    signal previous()
+    signal closed()
+    signal closeChild()
+    signal closeParent()
+
+    // Previous button is only visible for child panels
+    onPrevious: {
+        parent.parent.childPanelSource = "";
+    }
+
+    // Default close panel
+    onClosed: {
+        if(childPanelSource != "") {
+            closeChild();
+        } else if(isChildPanel) {
+            closeParent();
+        } else if(visible) {
+            canvasScreen.closeOpenedPanel();
+        }
+    }
+
+    onVisibleChanged: {
+        if(!visible) {
+            closed();
+        }
+    }
+
+    onCloseChild: {
+        childPanelLoader.item.closed();
+    }
+
+    onCloseParent: {
+        var parentPanel = parent.parent;
+        parentPanel.childPanelSource = "";
+        parentPanel.closed();
+    }
+
     states: [
         State {
             name: "leftPanel"
@@ -48,36 +96,22 @@ Rectangle {
         }
     ]
 
-    property string title: ""
-    property alias sourceComponent: panelLoader.sourceComponent
-
-    signal previous(Item popUpPanel)
-    signal closed()
-
-    // Default to close on previous
-    onPrevious: (popUpPanel) => {
-        popUpPanel.closed();
-    }
-
-    // Default close panel
-    onClosed: {
-        popUpPanel.visible = false;
-    }
-
     // click on panel
     MouseArea {
         anchors.fill: parent
+        onClicked: parent.forceActiveFocus();
     }
 
     SimpleButton {
         id: previousButton
+        visible: popUpPanel.isChildPanel
         anchors {
             top: parent.top
             left: parent.left
             margins: SharedProps.margins
         }
         icon.source: "../images/newIcons/" + SharedProps.themePrefix + "back.svg"
-        onClicked: popUpPanel.previous(popUpPanel)
+        onClicked: popUpPanel.previous()
     }
 
     DefaultLabel {
@@ -110,6 +144,10 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.margins: SharedProps.margins
         anchors.topMargin: SharedProps.smallMargins
-        sourceComponent: popUpPanel.sourceComponent
+    }
+
+    Loader {
+        id: childPanelLoader
+        anchors.fill: parent
     }
 }

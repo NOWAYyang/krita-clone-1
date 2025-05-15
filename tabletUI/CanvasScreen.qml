@@ -223,8 +223,19 @@ Rectangle {
             }
             Image {
                 anchors.fill: presetsPanelButton.contentItem
-                source: SharedProps.selectedBrushPreset.toString().slice(3)
+                source: SharedProps.selectedBrushPresetName ? "images/presetIcons/" + SharedProps.selectedBrushPresetName : ""
                 fillMode: Image.PreserveAspectFit
+
+                // Modified preset icon
+                Image {
+                    z: 10
+                    sourceSize.width: Math.floor(parent.width * 0.3)
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.margins: Math.floor(parent.width * 0.1)
+                    source: "images/copies/dirty-preset.svg"
+                    visible: SharedProps.selectedBrushPresetDirty
+                }
             }
             onClicked: {
                 canvasScreen.openPanel(brushPresetsPanel);

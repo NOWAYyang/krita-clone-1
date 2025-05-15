@@ -15,10 +15,6 @@ PopUpPanel {
     title: qsTr("Tools")
     sourceComponent: toolsPanelComponent
 
-    onClosed: {
-        canvasScreen.closeOpenedPanel();
-    }
-
     Component {
         id: toolsPanelComponent
         Item {

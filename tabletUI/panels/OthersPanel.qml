@@ -15,10 +15,6 @@ PopUpPanel {
     title: qsTr("Others")
     sourceComponent: othersPanelComponent
 
-    onClosed: {
-        canvasScreen.closeOpenedPanel();
-    }
-
     Component {
         id: othersPanelComponent
 

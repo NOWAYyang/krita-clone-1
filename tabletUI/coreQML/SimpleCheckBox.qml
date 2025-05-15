@@ -15,6 +15,11 @@ MouseArea {
 
     property bool checked: false
 
+    // default switch
+    onClicked: {
+        checked = !checked;
+    }
+
     Rectangle {
         id: outlineRect
         anchors.fill: parent

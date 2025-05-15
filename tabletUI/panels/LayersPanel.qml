@@ -15,10 +15,6 @@ PopUpPanel {
     title: qsTr("Layers")
     sourceComponent: layersPanelComponent
 
-    onClosed: {
-        canvasScreen.closeOpenedPanel();
-    }
-
     Component {
         id: layersPanelComponent
 
