@@ -168,7 +168,7 @@ Rectangle {
                         id: buttonBg
                         anchors.fill: parent
                         anchors.margins: SharedProps.smallMargins
-                        color: buttonMouse.pressed ? SharedProps.selectedPalette.light : SharedProps.selectedPalette.base
+                        color: buttonMouse.pressed ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
                     }
 
                     MouseArea {

@@ -62,12 +62,12 @@ QtObject {
     }
 
     readonly property Palette kritaBright: Palette {
-        accent: "#dadada"
-        base: "#f4f4f4"
-        light: "#ffffff"
-        text: "#343434"
-        highlightedText: "#232323"
-        highlight: "#3daee9"
+        accent: "#979797"
+        base: "#d4d4d4"
+        light: "#f2f2f2"
+        text: "#282828"
+        highlightedText: "#121212"
+        highlight: "#55a1ef"
         window: "#7f7f7f"
     }
 
