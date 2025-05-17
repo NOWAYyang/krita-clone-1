@@ -1,0 +1,270 @@
+cmake_minimum_required(VERSION 3.16)
+
+project(KritaTablet VERSION 0.1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt6 REQUIRED COMPONENTS Gui Quick QuickControls2Basic)
+
+qt_standard_project_setup(REQUIRES 6.6)
+
+qt_add_executable(kritaTablet
+    main.cpp
+)
+
+set_source_files_properties(coreQML/SharedProps.qml PROPERTIES
+    QT_QML_SINGLETON_TYPE TRUE
+)
+
+qt_add_qml_module(kritaTablet
+    URI kritaTabletModule
+    VERSION 1.0
+    QML_FILES
+        CanvasScreen.qml
+        HomeScreen.qml
+        TabletUI.qml
+        barButtons/ColorCategoryButton.qml
+        barButtons/EraserModeButton.qml
+        barButtons/FileButton.qml
+        barButtons/GeometryCategoryButton.qml
+        barButtons/HelpCategoryButton.qml
+        barButtons/HorizontalMirrorButton.qml
+        barButtons/LockAlphaButton.qml
+        barButtons/ManipulationCategoryButton.qml
+        barButtons/MirrorViewButton.qml
+        barButtons/PaintingCategoryButton.qml
+        barButtons/PopUpPaletteButton.qml
+        barButtons/RedoButton.qml
+        barButtons/ReloadPresetButton.qml
+        barButtons/SelectionCategoryButton.qml
+        barButtons/UndoButton.qml
+        barButtons/VectorCategoryButton.qml
+        barButtons/VerticalMirrorButton.qml
+        barButtons/ViewCategoryButton.qml
+        barButtons/WraparoundButton.qml
+        coreQML/BrushPresetButton.qml
+        coreQML/CheckableButton.qml
+        coreQML/DefaultLabel.qml
+        coreQML/DialogCreate.qml
+        coreQML/IconRadioButton.qml
+        coreQML/LineSpacer.qml
+        coreQML/MobileTextField.qml
+        coreQML/PopUpPanel.qml
+        coreQML/SharedProps.qml
+        coreQML/SidePanelButton.qml
+        coreQML/SimpleButton.qml
+        coreQML/SimpleCheckBox.qml
+        coreQML/SimpleDropDownMenu.qml
+        coreQML/TabIconBar.qml
+        coreQML/TabIconButton.qml
+        coreQML/TabPanelContainer.qml
+        coreQML/TextButton.qml
+        coreQML/TextSlider.qml
+        coreQML/ToolButton.qml
+        coreQML/ToolCategoryButton.qml
+        panels/BarSettingsPanel.qml
+        panels/BrushPresetsPanel.qml
+        panels/BrushPresetTagsPanel.qml
+        panels/BundlesManagerPanel.qml
+        panels/ColorsPanel.qml
+        panels/FileMenuPanel.qml
+        panels/LayersPanel.qml
+        panels/OthersPanel.qml
+        panels/TagsManagerPanel.qml
+        panels/ToolCategoryPanel.qml
+        panels/ToolsPanel.qml
+    RESOURCES
+        images/home-pattern.svg
+        images/home-title.png
+        images/home-title.svg
+        images/krita-3-bundle-preview.png
+        images/krita-4-bundle-preview.png
+        images/placeholder.png
+        images/copies/dark_arrowdown.svg
+        images/copies/dark_arrowup.svg
+        images/copies/dark_bar-transparency-locked.svg
+        images/copies/dark_bar-transparency-unlocked.svg
+        images/copies/dark_bookmarks.svg
+        images/copies/dark_bundle_archive.svg
+        images/copies/dark_document-edit.svg
+        images/copies/dark_document-new.svg
+        images/copies/dark_draw-eraser.svg
+        images/copies/dark_edit-redo.svg
+        images/copies/dark_edit-undo.svg
+        images/copies/dark_go-home.svg
+        images/copies/dark_mirror-view.svg
+        images/copies/dark_paintop_settings_02.svg
+        images/copies/dark_reload-preset.svg
+        images/copies/dark_symmetry-horizontal.svg
+        images/copies/dark_symmetry-vertical.svg
+        images/copies/dark_wraparound.svg
+        images/copies/dirty-preset.svg
+        images/copies/light_arrowdown.svg
+        images/copies/light_arrowup.svg
+        images/copies/light_bar-transparency-locked.svg
+        images/copies/light_bar-transparency-unlocked.svg
+        images/copies/light_bookmarks.svg
+        images/copies/light_bundle_archive.svg
+        images/copies/light_document-edit.svg
+        images/copies/light_document-new.svg
+        images/copies/light_draw-eraser.svg
+        images/copies/light_edit-redo.svg
+        images/copies/light_edit-undo.svg
+        images/copies/light_go-home.svg
+        images/copies/light_mirror-view.svg
+        images/copies/light_paintop_settings_02.svg
+        images/copies/light_reload-preset.svg
+        images/copies/light_symmetry-horizontal.svg
+        images/copies/light_symmetry-vertical.svg
+        images/copies/light_wraparound.svg
+        images/layerbox/dark_addlayer.svg
+        images/layerbox/dark_arrowdown.svg
+        images/layerbox/dark_arrowup.svg
+        images/layerbox/dark_deletelayer.svg
+        images/layerbox/dark_duplicatelayer.svg
+        images/layerbox/dark_properties.svg
+        images/layerbox/dark_selectlayer.png
+        images/layerbox/light_addlayer.svg
+        images/layerbox/light_arrowdown.svg
+        images/layerbox/light_arrowup.svg
+        images/layerbox/light_deletelayer.svg
+        images/layerbox/light_duplicatelayer.svg
+        images/layerbox/light_properties.svg
+        images/layerbox/light_selectlayer.png
+        images/newIcons/dark_back.svg
+        images/newIcons/dark_closePanel.svg
+        images/newIcons/dark_dropdownArrow.svg
+        images/newIcons/dark_kebabMenu.svg
+        images/newIcons/dark_layersPanel.svg
+        images/newIcons/dark_ok.svg
+        images/newIcons/dark_panelSide.svg
+        images/newIcons/dark_popUpPalette.svg
+        images/newIcons/dark_search.svg
+        images/newIcons/dark_scrollArrow.svg
+        images/newIcons/darkMode.svg
+        images/newIcons/light_back.svg
+        images/newIcons/light_closePanel.svg
+        images/newIcons/light_dropdownArrow.svg
+        images/newIcons/light_kebabMenu.svg
+        images/newIcons/light_layersPanel.svg
+        images/newIcons/light_ok.svg
+        images/newIcons/light_panelSide.svg
+        images/newIcons/light_popUpPalette.svg
+        images/newIcons/light_search.svg
+        images/newIcons/light_scrollArrow.svg
+        images/newIcons/lightMode.svg
+        "images/presetIcons/a)_Eraser_Circle.kpp"
+        "images/presetIcons/a)_Eraser_Small.kpp"
+        "images/presetIcons/a)_Eraser_Soft.kpp"
+        "images/presetIcons/b)_Airbrush_Soft.kpp"
+        "images/presetIcons/b)_Basic-3_Flow.kpp"
+        "images/presetIcons/b)_Basic-4_Flow_Opacity.kpp"
+        "images/presetIcons/b)_Basic-5_Size_default.kpp"
+        "images/presetIcons/b)_Basic-5_Size_Opacity.kpp"
+        "images/presetIcons/b)_Basic-6_Details.kpp"
+        "images/presetIcons/c)_Pencil-1_Hard.kpp"
+        "images/presetIcons/c)_Pencil-2.kpp"
+        "images/presetIcons/c)_Pencil-3_Large_4B.kpp"
+        "images/presetIcons/d)_Ink-2_Fineliner.kpp"
+        "images/presetIcons/d)_Ink-3_Gpen.kpp"
+        "images/presetIcons/d)_Ink-4_Pen_Rough.kpp"
+        "images/presetIcons/k)_Blender_Basic.kpp"
+        "images/presetIcons/k)_Blender_Blur.kpp"
+        "images/presetIcons/k)_Blender_Knife_Edge.kpp"
+        "images/presetIcons/k)_Blender_Pixelize.kpp"
+        "images/presetIcons/k)_Blender_Rake.kpp"
+        images/tools/dark_artistic_text.svg
+        images/tools/dark_calligraphy.svg
+        images/tools/dark_draw-text.svg
+        images/tools/dark_format-fill-color.svg
+        images/tools/dark_krita_draw_path.svg
+        images/tools/dark_krita_tool_assistant.svg
+        images/tools/dark_krita_tool_color_fill.svg
+        images/tools/dark_krita_tool_color_sampler.svg
+        images/tools/dark_krita_tool_dyna.svg
+        images/tools/dark_krita_tool_ellipse.svg
+        images/tools/dark_krita_tool_enclose_and_fill.svg
+        images/tools/dark_krita_tool_freehand.svg
+        images/tools/dark_krita_tool_freehandvector.svg
+        images/tools/dark_krita_tool_gradient.svg
+        images/tools/dark_krita_tool_grid.svg
+        images/tools/dark_krita_tool_lazybrush.svg
+        images/tools/dark_krita_tool_line.svg
+        images/tools/dark_krita_tool_measure.svg
+        images/tools/dark_krita_tool_move.svg
+        images/tools/dark_krita_tool_multihand.svg
+        images/tools/dark_krita_tool_polygon.svg
+        images/tools/dark_krita_tool_rectangle.svg
+        images/tools/dark_krita_tool_reference_images.svg
+        images/tools/dark_krita_tool_smart_patch.svg
+        images/tools/dark_krita_tool_transform.svg
+        images/tools/dark_pattern.svg
+        images/tools/dark_polyline.svg
+        images/tools/dark_select.svg
+        images/tools/dark_shape_handling.svg
+        images/tools/dark_tool_contiguous_selection.svg
+        images/tools/dark_tool_crop.svg
+        images/tools/dark_tool_elliptical_selection.svg
+        images/tools/dark_tool_magnetic_selection.svg
+        images/tools/dark_tool_outline_selection.svg
+        images/tools/dark_tool_pan.svg
+        images/tools/dark_tool_path_selection.svg
+        images/tools/dark_tool_perspectivegrid.svg
+        images/tools/dark_tool_polygonal_selection.svg
+        images/tools/dark_tool_rect_selection.svg
+        images/tools/dark_tool_similar_selection.svg
+        images/tools/dark_tool_zoom.svg
+        images/tools/light_artistic_text.svg
+        images/tools/light_calligraphy.svg
+        images/tools/light_draw-text.svg
+        images/tools/light_format-fill-color.svg
+        images/tools/light_krita_draw_path.svg
+        images/tools/light_krita_tool_assistant.svg
+        images/tools/light_krita_tool_color_fill.svg
+        images/tools/light_krita_tool_color_sampler.svg
+        images/tools/light_krita_tool_dyna.svg
+        images/tools/light_krita_tool_ellipse.svg
+        images/tools/light_krita_tool_enclose_and_fill.svg
+        images/tools/light_krita_tool_freehand.svg
+        images/tools/light_krita_tool_freehandvector.svg
+        images/tools/light_krita_tool_gradient.svg
+        images/tools/light_krita_tool_grid.svg
+        images/tools/light_krita_tool_lazybrush.svg
+        images/tools/light_krita_tool_line.svg
+        images/tools/light_krita_tool_measure.svg
+        images/tools/light_krita_tool_move.svg
+        images/tools/light_krita_tool_multihand.svg
+        images/tools/light_krita_tool_polygon.svg
+        images/tools/light_krita_tool_rectangle.svg
+        images/tools/light_krita_tool_reference_images.svg
+        images/tools/light_krita_tool_smart_patch.svg
+        images/tools/light_krita_tool_transform.svg
+        images/tools/light_pattern.svg
+        images/tools/light_polyline.svg
+        images/tools/light_select.svg
+        images/tools/light_shape_handling.svg
+        images/tools/light_tool_contiguous_selection.svg
+        images/tools/light_tool_crop.svg
+        images/tools/light_tool_elliptical_selection.svg
+        images/tools/light_tool_magnetic_selection.svg
+        images/tools/light_tool_outline_selection.svg
+        images/tools/light_tool_pan.svg
+        images/tools/light_tool_path_selection.svg
+        images/tools/light_tool_perspectivegrid.svg
+        images/tools/light_tool_polygonal_selection.svg
+        images/tools/light_tool_rect_selection.svg
+        images/tools/light_tool_similar_selection.svg
+        images/tools/light_tool_zoom.svg
+        images/tools/tools-svg-16-icons.qrc
+)
+
+target_link_libraries(kritaTablet PRIVATE Qt6::Gui Qt6::Quick Qt6::QuickControls2Basic)
+
+if(CMAKE_SYSTEM_NAME STREQUAL Android)
+  set(ANDROID 1)
+  # Require ndk minimum version to 25
+  if(ANDROID_NDK_REVISION VERSION_LESS "25.0.0")
+    message(FATAL_ERROR "android ndk 25 minimal required, actually using ${ANDROID_NDK_REVISION}")
+  endif()
+endif()
+

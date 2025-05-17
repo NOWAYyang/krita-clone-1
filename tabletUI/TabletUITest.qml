@@ -1,0 +1,35 @@
+/* Krita - TabletUITest.qml
+ *
+ * SPDX-FileCopyrightText: 2025 Timothée Giet <animtim@gmail.com>
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+// Same file as TabletUI.qml, but without the "import kritaTabletModule"
+// to be able to test with qml tool without building.
+
+import QtQuick
+import "coreQML"
+
+Window {
+    id: rootWindow
+    visible: true
+    width: 1280
+    height: 800
+    minimumWidth: 320
+    minimumHeight: 320
+    color: SharedProps.selectedPalette.window
+
+    HomeScreen {
+        id: homeScreen
+    }
+
+    CanvasScreen {
+        id: canvasScreen
+        // visible: false
+    }
+
+    MobileTextField {
+        id: mobileTextField
+    }
+}

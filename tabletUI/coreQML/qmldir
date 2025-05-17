@@ -1,1 +1,2 @@
+module kritaTabletModule
 singleton SharedProps 1.0 SharedProps.qml
