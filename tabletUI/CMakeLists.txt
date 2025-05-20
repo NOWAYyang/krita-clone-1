@@ -260,11 +260,37 @@ qt_add_qml_module(kritaTablet
 
 target_link_libraries(kritaTablet PRIVATE Qt6::Gui Qt6::Quick Qt6::QuickControls2Basic)
 
+# For Android
+
 if(CMAKE_SYSTEM_NAME STREQUAL Android)
   set(ANDROID 1)
   # Require ndk minimum version to 25
   if(ANDROID_NDK_REVISION VERSION_LESS "25.0.0")
     message(FATAL_ERROR "android ndk 25 minimal required, actually using ${ANDROID_NDK_REVISION}")
   endif()
+
+  list(APPEND JAVA_SRCS "android/src/KritaTabletActivity.java")
+
+  foreach(JavaSource ${JAVA_SRCS})
+    add_custom_command(
+      OUTPUT ${CMAKE_BINARY_DIR}/android-build/${JavaSource}
+      COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/${JavaSource} ${CMAKE_BINARY_DIR}/android-build/${JavaSource}
+      DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${JavaSource}
+      )
+    list(APPEND TARGET_JAVA_FILES ${CMAKE_BINARY_DIR}/android-build/${JavaSource})
+  endforeach()
+
+  add_custom_target(java_src ALL DEPENDS ${TARGET_JAVA_FILES})
+
+  set_property(TARGET kritaTablet APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/android)
+
+  find_program(ANDROID_DEPLOY_QT NAMES androiddeployqt PATHS ${QT_HOST_PATH}/${QT6_HOST_INFO_BINDIR})
+
+  # Look for androiddeployqt program
+  if(NOT ANDROID_DEPLOY_QT)
+    message(FATAL_ERROR "Could not find androiddeployqt. Make sure you set all the Qt6_* paths to the Qt for android compiled version.")
+  endif()
+
 endif()
+
 
