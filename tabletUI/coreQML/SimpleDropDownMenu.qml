@@ -12,17 +12,20 @@ AbstractButton {
     id: dropDownButton
     height: SharedProps.buttonSize
     text: menuContent[menuIndex]
+    opacity: enabled ? 1 : 0.3
 
     property int maxHeight: SharedProps.screenHeight - SharedProps.bigMargins
     property list<string> menuContent: []
     property alias menuIndex: menuList.currentIndex
 
     function hideMenu() {
-        menuContainer.y = 0;
         checked = false;
+        menuContainer.y = 0;
+        z = 0;
     }
 
     function showMenu() {
+        z = 100;
         var buttonGlobalPosition = dropDownButton.mapToGlobal(0, 0);
         var minY = SharedProps.mediumMargins;
         var maxY = Screen.height - SharedProps.mediumMargins - menuList.height;
@@ -39,7 +42,6 @@ AbstractButton {
         radius: SharedProps.defaultRadius
         border.color: SharedProps.selectedPalette.accent
         border.width: SharedProps.defaultBorderWidth
-        opacity: enabled ? 1 : 0.3
         color: dropDownButton.down || dropDownButton.checked ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
     }
     Text {

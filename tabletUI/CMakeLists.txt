@@ -47,8 +47,11 @@ qt_add_qml_module(kritaTablet
         coreQML/DefaultLabel.qml
         coreQML/DialogCreate.qml
         coreQML/IconRadioButton.qml
+        coreQML/LayerItemButton.qml
         coreQML/LineSpacer.qml
+        coreQML/LongPressButton.qml
         coreQML/MobileTextField.qml
+        coreQML/PopUpMenuPanel.qml
         coreQML/PopUpPanel.qml
         coreQML/SharedProps.qml
         coreQML/SidePanelButton.qml
@@ -62,12 +65,15 @@ qt_add_qml_module(kritaTablet
         coreQML/TextSlider.qml
         coreQML/ToolButton.qml
         coreQML/ToolCategoryButton.qml
+        layerItems/BaseLayerItem.qml
+        layerItems/ColorOverlayMaskItem.qml
+        layerItems/GroupLayerItem.qml
+        layerItems/LayerItem.qml
         panels/BarSettingsPanel.qml
         panels/BrushPresetsPanel.qml
         panels/BrushPresetTagsPanel.qml
         panels/BundlesManagerPanel.qml
         panels/ColorsPanel.qml
-        panels/FileMenuPanel.qml
         panels/LayersPanel.qml
         panels/OthersPanel.qml
         panels/TagsManagerPanel.qml
@@ -92,11 +98,21 @@ qt_add_qml_module(kritaTablet
         images/copies/dark_edit-redo.svg
         images/copies/dark_edit-undo.svg
         images/copies/dark_go-home.svg
+        images/copies/dark_layer-locked.svg
+        images/copies/dark_layer-style-disabled.svg
+        images/copies/dark_layer-style-enabled.svg
+        images/copies/dark_layer-unlocked.svg
         images/copies/dark_mirror-view.svg
+        images/copies/dark_novisible.svg
         images/copies/dark_paintop_settings_02.svg
+        images/copies/dark_passthrough-disabled.svg
+        images/copies/dark_passthrough-enabled.svg
         images/copies/dark_reload-preset.svg
         images/copies/dark_symmetry-horizontal.svg
         images/copies/dark_symmetry-vertical.svg
+        images/copies/dark_transparency-disabled.svg
+        images/copies/dark_transparency-enabled.svg
+        images/copies/dark_visible.svg
         images/copies/dark_wraparound.svg
         images/copies/dirty-preset.svg
         images/copies/light_arrowdown.svg
@@ -111,11 +127,21 @@ qt_add_qml_module(kritaTablet
         images/copies/light_edit-redo.svg
         images/copies/light_edit-undo.svg
         images/copies/light_go-home.svg
+        images/copies/light_layer-locked.svg
+        images/copies/light_layer-style-disabled.svg
+        images/copies/light_layer-style-enabled.svg
+        images/copies/light_layer-unlocked.svg
         images/copies/light_mirror-view.svg
+        images/copies/light_novisible.svg
         images/copies/light_paintop_settings_02.svg
+        images/copies/light_passthrough-disabled.svg
+        images/copies/light_passthrough-enabled.svg
         images/copies/light_reload-preset.svg
         images/copies/light_symmetry-horizontal.svg
         images/copies/light_symmetry-vertical.svg
+        images/copies/light_transparency-disabled.svg
+        images/copies/light_transparency-enabled.svg
+        images/copies/light_visible.svg
         images/copies/light_wraparound.svg
         images/layerbox/dark_addlayer.svg
         images/layerbox/dark_arrowdown.svg
@@ -131,6 +157,36 @@ qt_add_qml_module(kritaTablet
         images/layerbox/light_duplicatelayer.svg
         images/layerbox/light_properties.svg
         images/layerbox/light_selectlayer.png
+        images/layers/dark_cloneLayer.svg
+        images/layers/dark_colorizeMask.svg
+        images/layers/dark_color-overlay.svg
+        images/layers/dark_fileLayer.svg
+        images/layers/dark_fillLayer.svg
+        images/layers/dark_filterLayer.svg
+        images/layers/dark_filterMask.svg
+        images/layers/dark_groupClosed.svg
+        images/layers/dark_groupLayer.svg
+        images/layers/dark_groupOpened.svg
+        images/layers/dark_paintLayer.svg
+        images/layers/dark_selectionMask.svg
+        images/layers/dark_transformMask.svg
+        images/layers/dark_transparencyMask.svg
+        images/layers/dark_vectorLayer.svg
+        images/layers/light_cloneLayer.svg
+        images/layers/light_colorizeMask.svg
+        images/layers/light_color-overlay.svg
+        images/layers/light_fileLayer.svg
+        images/layers/light_fillLayer.svg
+        images/layers/light_filterLayer.svg
+        images/layers/light_filterMask.svg
+        images/layers/light_groupClosed.svg
+        images/layers/light_groupLayer.svg
+        images/layers/light_groupOpened.svg
+        images/layers/light_paintLayer.svg
+        images/layers/light_selectionMask.svg
+        images/layers/light_transformMask.svg
+        images/layers/light_transparencyMask.svg
+        images/layers/light_vectorLayer.svg
         images/newIcons/dark_back.svg
         images/newIcons/dark_closePanel.svg
         images/newIcons/dark_dropdownArrow.svg

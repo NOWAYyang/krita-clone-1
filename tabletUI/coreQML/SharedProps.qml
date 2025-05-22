@@ -55,6 +55,7 @@ QtObject {
 
     readonly property Palette kritaDark: Palette {
         accent: "#4a4a4a"
+        alternateBase: "#292929"
         base: "#383838"
         light: "#4a4a4a"
         text: "#C0C0C0"
@@ -65,6 +66,7 @@ QtObject {
 
     readonly property Palette kritaBright: Palette {
         accent: "#979797"
+        alternateBase: "#f4f4f4"
         base: "#d4d4d4"
         light: "#f2f2f2"
         text: "#282828"
@@ -72,6 +74,28 @@ QtObject {
         highlight: "#55a1ef"
         window: "#7f7f7f"
     }
+
+    // layers are category 0
+    readonly property list<string> layerTypes: [
+        "Paint Layer", "Group Layer", "Clone Layer", "Vector Layer", "Filter Layer",
+        "Fill Layer", "File Layer"
+    ]
+    // order kept in sync with layerTypes list for now, until better way to link them...
+    readonly property list<string> layerTypeIcons: [
+        "paintLayer.svg", "groupLayer.svg", "cloneLayer.svg", "vectorLayer.svg", "filterLayer.svg",
+        "fillLayer.svg", "fileLayer.svg"
+    ]
+
+    // masks are category 1
+    readonly property list<string> maskTypes: [
+        "Transparency Mask", "Filter Mask", "Color Overlay Mask", "Colorize Mask",
+        "Transform Mask", "Local Selection"
+    ]
+    // order kept in sync with maskTypes list for now, until better way to link them...
+    readonly property list<string> maskTypeIcons: [
+        "transparencyMask.svg", "filterMask.svg", "color-overlay.svg", "colorizeMask.svg",
+        "transformMask.svg", "selectionMask.svg"
+    ]
 
     property QtObject paintingTools: QtObject {
         property string selectedTool : "krita_tool_freehand"

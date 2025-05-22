@@ -167,7 +167,7 @@ PopUpPanel {
                             left: parent.left
                             right: parent.right
                         }
-                        color: SharedProps.selectedPalette.accent
+                        color: SharedProps.selectedPalette.alternateBase
 
                         Flickable {
                             id: brushPresetList

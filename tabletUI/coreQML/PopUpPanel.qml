@@ -17,6 +17,7 @@ Rectangle {
 
     property string title: ""
     property alias sourceComponent: panelLoader.sourceComponent
+    property alias panelItem: panelLoader.item
 
     // set to true for child/page panels
     property bool isChildPanel: false
@@ -99,6 +100,7 @@ Rectangle {
     // click on panel
     MouseArea {
         anchors.fill: parent
+        onWheel: (wheel)=> wheel.accepted = true;
         onClicked: parent.forceActiveFocus();
     }
 

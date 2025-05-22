@@ -10,30 +10,32 @@ import QtQuick.Controls.Basic
 
 Slider {
     id: control
+    z: pressed ? 100 : 0
     focusPolicy: Qt.NoFocus
     stepSize: 1
     height: SharedProps.buttonSize
+    opacity: enabled ? 1 : 0.3
 
     property string text: control.value
     property int margins: availableHeight * 0.1
 
     handle: Item {
-        x: control.visualPosition * (control.availableWidth - width)
+        x: control.visualPosition * (control.width - width)
         y: control.topPadding + control.availableHeight * 0.5 - height * 0.5
         width: 0
     }
 
     background: Rectangle {
-        x: control.leftPadding
         anchors.verticalCenter: parent.verticalCenter
-        width: control.availableWidth
+        width: control.width
         height: control.height
         color: SharedProps.selectedPalette.base
 
         Text {
             id: bottomText
+            visible: !control.pressed
             text: control.text
-            width: control.availableWidth - control.margins * 4
+            width: control.width - control.margins * 4
             height: control.height - control.margins * 2
             x: control.margins * 2
             y: control.margins
@@ -52,6 +54,7 @@ Slider {
             clip: true
 
             Text {
+                visible: !control.pressed
                 text: control.text
                 width: bottomText.width
                 height: bottomText.height
@@ -72,5 +75,23 @@ Slider {
         border.width: SharedProps.defaultBorderWidth
         border.color: SharedProps.selectedPalette.accent
         color: "#00000000"
+    }
+
+    // pop-up to show the value, useful when sliding with finger hiding the label
+    Rectangle {
+        id: valuePopUp
+        anchors.bottom: background.top
+        width: parent.width
+        height: SharedProps.buttonSize
+        color: SharedProps.selectedPalette.accent
+        visible: control.pressed
+
+        DefaultLabel {
+            width: bottomText.width
+            height: bottomText.height
+            font.pixelSize: height * 0.5
+            anchors.centerIn: parent
+            text: control.text
+        }
     }
 }

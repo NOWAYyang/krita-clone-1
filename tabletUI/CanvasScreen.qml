@@ -314,8 +314,80 @@ Rectangle {
         id: toolCategoryPanel
     }
 
-    FileMenuPanel {
+    PopUpMenuPanel {
         id: fileMenuPanel
+        anchors.top: topBar.bottom
+        anchors.topMargin: - SharedProps.defaultBorderWidth
+        maxHeight: rootWindow.height - 2 * SharedProps.buttonSize
+        menuFunctions: {
+            "newFile": function() {
+                canvasScreen.closeOpenedPanel();
+                canvasScreen.openPanel(dialogCreate);
+            },
+            "openFile": function() {
+                canvasScreen.closeOpenedPanel();
+                console.log("Open file selector");
+            },
+            "saveFile": function() {
+                canvasScreen.closeOpenedPanel();
+                console.log("Save file");
+            },
+            "saveAsFile": function() {
+                canvasScreen.closeOpenedPanel();
+                console.log("Open save file dialog");
+            },
+            "saveIncremental": function() {
+                canvasScreen.closeOpenedPanel();
+                console.log("Save incremental");
+            },
+            "closeFile": function() {
+                canvasScreen.closeOpenedPanel();
+                canvasScreen.closeFile();
+            }
+        }
+
+        menuModel: ListModel {
+            ListElement {
+                isSpacer: false
+                text: qsTr("New...")
+                trigger: "newFile"
+            }
+            ListElement {
+                isSpacer: false
+                text: qsTr("Open...")
+                trigger: "openFile"
+            }
+            ListElement {
+                isSpacer: true
+                text: ""
+                trigger: ""
+            }
+            ListElement {
+                isSpacer: false
+                text: qsTr("Save")
+                trigger: "saveFile"
+            }
+            ListElement {
+                isSpacer: false
+                text: qsTr("Save as...")
+                trigger: "saveAsFile"
+            }
+            ListElement {
+                isSpacer: false
+                text: qsTr("Save incremental")
+                trigger: "saveIncremental"
+            }
+            ListElement {
+                isSpacer: true
+                text: ""
+                trigger: ""
+            }
+            ListElement {
+                isSpacer: false
+                text: "Close"
+                trigger: "closeFile"
+            }
+        }
     }
 
 

@@ -8,6 +8,7 @@
 import QtQuick
 
 PopUpPanel {
+    id: popUpPanel
     title: qsTr("Create new document")
     height: parent.height
     centeredPanel: true
