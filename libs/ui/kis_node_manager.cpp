@@ -421,6 +421,12 @@ void KisNodeManager::setup(KisKActionCollection * actionCollection, KisActionMan
     action = actionManager->createAction("toggle_layer_inherit_alpha");
     connect(action, SIGNAL(triggered()), this, SLOT(toggleInheritAlpha()));
 
+    action = actionManager->createAction("toggle_layer_clipping");
+    connect(action, SIGNAL(triggered()), this, SLOT(toggleClipping()));
+
+    action = actionManager->createAction("toggle_alpha_clipping");
+    connect(action, SIGNAL(triggered()), this, SLOT(toggleAlphaClipping()));
+
     action = actionManager->createAction("toggle_layer_alpha_lock");
     connect(action, SIGNAL(triggered()), this, SLOT(toggleAlphaLock()));
 
@@ -1515,6 +1521,62 @@ void KisNodeManager::toggleAlphaLock()
             KisLayerPropertiesIcons::setNodePropertyAutoUndo(node, KisLayerPropertiesIcons::alphaLocked, !isAlphaLocked, m_d->view->image());
         }
     }
+}
+
+void KisNodeManager::toggleClipping()
+{
+    KisNodeList nodes = this->selectedNodes();
+    KisNodeSP active = activeNode();
+    if (nodes.isEmpty() || !active) return;
+
+    auto layer = qobject_cast<KisPaintLayer*>(active.data());
+    if (!layer) {
+        return;
+    }
+
+    bool isClipping = layer->clippingEnabled();
+    for (auto &node : nodes) {
+        auto layer = qobject_cast<KisPaintLayer*>(node.data());
+        if (layer) {
+            KisLayerPropertiesIcons::setNodePropertyAutoUndo(node, KisLayerPropertiesIcons::clippingLayer, !isClipping, m_d->view->image());
+        }
+    }
+}
+
+void KisNodeManager::toggleAlphaClipping()
+{
+    KisNodeList nodes = this->selectedNodes();
+    KisNodeSP active = activeNode();
+    if (nodes.isEmpty() || !active) return;
+
+    KisImageSP img = m_d->view->image();
+    img->undoAdapter()->beginMacro(kundo2_i18n("Cycle Inherit-Alpha / Clipping"));
+
+    for (auto &node : nodes) {
+        auto layer = qobject_cast<KisLayer*>(node.data());
+        if (!layer) continue;
+
+        bool clipNow  = layer->clippingEnabled();
+        bool inhNow   = layer->alphaChannelDisabled();
+
+        bool clipNext = false;
+        bool inhNext  = false;
+        if (!clipNow && !inhNow){
+            inhNext  = true;
+        } else if (!clipNow && inhNow){
+            clipNext = true;
+        }
+        if (clipNow) {
+            layer->ignoreNextUiClippingEnable();
+        }
+
+        KisLayerPropertiesIcons::setNodePropertyAutoUndo(
+            node, KisLayerPropertiesIcons::inheritAlpha, inhNext, img);
+
+        KisLayerPropertiesIcons::setNodePropertyAutoUndo(
+            node, KisLayerPropertiesIcons::clippingLayer, clipNext, img);
+    }
+    img->undoAdapter()->endMacro();
 }
 
 void KisNodeManager::toggleInheritAlpha()

@@ -1027,6 +1027,13 @@ KisNodeSP KisKraLoader::loadNode(const QDomElement& element, KisImageSP image)
         QBitArray channelFlags    = stringToFlags(element.attribute(CHANNEL_FLAGS, ""), colorSpace->channelCount());
         layer->setChannelFlags(channelFlags);
 
+        bool clipped = false;
+        if (element.hasAttribute(CLIPPED)){
+            clipped = element.attribute(CLIPPED, "1") == "0" ? false : true;
+        }
+
+        layer->enableClippingLayer(clipped);
+
         if (element.hasAttribute(LAYER_STYLE_UUID)) {
             QString uuidString = element.attribute(LAYER_STYLE_UUID);
             QUuid uuid(uuidString);
