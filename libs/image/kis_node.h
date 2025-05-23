@@ -306,6 +306,27 @@ public: // Graph methods
     KisNodeSP nextSibling() const;
 
     /**
+     * Returns true if previous layer have Clipping ON
+     */
+    bool isClippingPrevSibling() const;
+
+    /**
+     * Returns true if next layer have Clipping ON
+     */
+    bool isClippingNextSibling() const;
+
+    /**
+     * Returns list of nodes clipped to current node
+     */
+    QList<KisNodeSP> gatherClippingLayers() const;
+
+    /**
+     * Returns node the current layer clipped to or return
+     * itself if clipping is disabled
+     */
+    KisNodeSP findClippingBase() const;
+
+    /**
      * Returns how many direct child nodes this node has (not
      * recursive).
      */

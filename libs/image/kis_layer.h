@@ -125,11 +125,21 @@ public:
     void disableAlphaChannel(bool disable);
 
     /**
+     * set/unset layer properties flag for the clipping of this layer
+     */
+    void enableClippingLayer(bool disable);
+
+    /**
      * returns true if the channel flag for the alpha channel
      * of this layer is not set.
      * returns false otherwise.
      */
     bool alphaChannelDisabled() const;
+
+    /**
+     * returns true if clipping is eabled for this layer
+     */
+    bool clippingEnabled() const;
 
     /**
      * set the channelflags for this layer to the specified bit array.

@@ -42,6 +42,8 @@
         <file>dark_chain-broken-icon.svg</file>
         <file>dark_chain-icon.svg</file>
         <file>dark_close-tab.svg</file>
+        <file>dark_clipping-disabled.svg</file>
+        <file>dark_clipping-enabled.svg</file>
         <file>dark_deletekeyframe.svg</file>
         <file>dark_dialog-cancel.svg</file>
         <file>dark_dialog-cancel-16.svg</file>
@@ -165,6 +167,8 @@
         <file>light_chain-broken-icon.svg</file>
         <file>light_chain-icon.svg</file>
         <file>light_close-tab.svg</file>
+        <file>light_clipping-disabled.svg</file>
+        <file>light_clipping-enabled.svg</file>
         <file>light_deletekeyframe.svg</file>
         <file>light_dialog-cancel.svg</file>
         <file>light_dialog-cancel-16.svg</file>

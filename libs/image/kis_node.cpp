@@ -411,6 +411,73 @@ KisNodeSP KisNode::nextSibling() const
     return parentNode ? parentNode->nextChildImpl(const_cast<KisNode*>(this)) : 0;
 }
 
+
+bool KisNode::isClippingPrevSibling() const
+{
+    if (KisNodeSP prev = prevSibling()) {
+        if (!prev->inherits("KisGroupLayer")) {
+            if (KisLayer *layer = qobject_cast<KisLayer*>(prev.data())) {
+                return layer->clippingEnabled();
+            }
+        }
+    }
+    return false;
+}
+
+bool KisNode::isClippingNextSibling() const
+{
+    if (KisNodeSP next = nextSibling()) {
+        if (!next->inherits("KisGroupLayer")) {
+            if (KisLayer *layer = qobject_cast<KisLayer*>(next.data())) {
+                return layer->clippingEnabled();
+            }
+        }
+    }
+    return false;
+}
+
+
+QList<KisNodeSP> KisNode::gatherClippingLayers() const
+{
+    QList<KisNodeSP> clippedNodes;
+    KisNodeSP current = nextSibling();
+
+    while(current){
+        if (current->inherits("KisGroupLayer")) break;
+
+        KisLayer* currentLayer = qobject_cast<KisLayer*>(current.data());
+        if (!currentLayer) break;
+
+        if (!currentLayer->clippingEnabled()) break;
+
+        //skips disabled layer but check next layers
+        if (current->visible())  {
+            clippedNodes.append(current);
+        }
+        current = current->nextSibling();
+    }
+    return clippedNodes;
+}
+
+KisNodeSP KisNode::findClippingBase() const
+{
+    const KisLayer* selfLayer = qobject_cast<const KisLayer*>(this);
+    if (!selfLayer || !selfLayer->clippingEnabled()) {
+        return nullptr; // Only makes sense to call on clipped layers
+    }
+
+    KisNodeSP current = prevSibling();
+
+    while (current) {
+        KisLayer* layer = qobject_cast<KisLayer*>(current.data());
+        if (layer && !layer->clippingEnabled()) {
+            return current;
+        }
+        current = current->prevSibling();
+    }
+    return nullptr;
+}
+
 quint32 KisNode::childCount() const
 {
     QReadLocker l(&m_d->nodeSubgraphLock);

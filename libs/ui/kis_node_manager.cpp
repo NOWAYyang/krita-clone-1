@@ -421,6 +421,9 @@ void KisNodeManager::setup(KisKActionCollection * actionCollection, KisActionMan
     action = actionManager->createAction("toggle_layer_inherit_alpha");
     connect(action, SIGNAL(triggered()), this, SLOT(toggleInheritAlpha()));
 
+    action = actionManager->createAction("toggle_layer_clipping");
+    connect(action, SIGNAL(triggered()), this, SLOT(toggleClipping()));
+
     action = actionManager->createAction("toggle_layer_alpha_lock");
     connect(action, SIGNAL(triggered()), this, SLOT(toggleAlphaLock()));
 
@@ -1513,6 +1516,26 @@ void KisNodeManager::toggleAlphaLock()
         auto layer = qobject_cast<KisPaintLayer*>(node.data());
         if (layer) {
             KisLayerPropertiesIcons::setNodePropertyAutoUndo(node, KisLayerPropertiesIcons::alphaLocked, !isAlphaLocked, m_d->view->image());
+        }
+    }
+}
+
+void KisNodeManager::toggleClipping()
+{
+    KisNodeList nodes = this->selectedNodes();
+    KisNodeSP active = activeNode();
+    if (nodes.isEmpty() || !active) return;
+
+    auto layer = qobject_cast<KisPaintLayer*>(active.data());
+    if (!layer) {
+        return;
+    }
+
+    bool isClipping = layer->clippingEnabled();
+    for (auto &node : nodes) {
+        auto layer = qobject_cast<KisPaintLayer*>(node.data());
+        if (layer) {
+            KisLayerPropertiesIcons::setNodePropertyAutoUndo(node, KisLayerPropertiesIcons::clippingLayer, !isClipping, m_d->view->image());
         }
     }
 }

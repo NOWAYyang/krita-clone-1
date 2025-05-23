@@ -13,6 +13,7 @@
 #include "kis_canvas_resource_provider.h"
 #include <brushengine/kis_paintop_preset.h>
 #include <brushengine/kis_paintop_settings.h>
+#include "kis_layer.h"
 #include "kis_painter.h"
 #include "kis_paintop.h"
 
@@ -313,9 +314,13 @@ void FreehandStrokeStrategy::issueSetDirtySignals()
 
         QVector<KisRunnableStrokeJobData*> jobs = doMaskingBrushUpdates(dirtyRects);
 
-        KritaUtils::addJobSequential(jobs,
-            [this, dirtyRects] () {
+        KritaUtils::addJobSequential(jobs,[this, dirtyRects] () {
                 this->targetNode()->setDirty(dirtyRects);
+
+                if (KisNodeSP base = this->targetNode()->findClippingBase()){
+                    base->setDirty(dirtyRects);
+                }
+                return;
             }
         );
 
@@ -323,6 +328,11 @@ void FreehandStrokeStrategy::issueSetDirtySignals()
 
     } else {
         targetNode()->setDirty(dirtyRects);
+
+        if (KisNodeSP base = this->targetNode()->findClippingBase()){
+            base->setDirty(dirtyRects);
+        }
+        return;
     }
 
     //KisUpdateTimeMonitor::instance()->reportJobFinished(data, dirtyRects);
