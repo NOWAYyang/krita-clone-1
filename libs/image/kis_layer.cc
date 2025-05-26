@@ -168,6 +168,7 @@ struct Q_DECL_HIDDEN KisLayer::Private
     KisMetaData::Store* metaDataStore {nullptr};
     KisCloneLayersList clonesList;
     bool clipping {false};
+    bool ignoreNextClippingEnable {false};
 
     KisPSDLayerStyleSP layerStyle;
     KisLayerStyleProjectionPlaneSP layerStyleProjectionPlane;
@@ -304,11 +305,14 @@ void KisLayer::setSectionModelProperties(const KisBaseNode::PropertyList &proper
 
     Q_FOREACH (const KisBaseNode::Property &property, properties) {
         if (property.id == KisLayerPropertiesIcons::inheritAlpha.id()) {
+            //hack for second call of clipping, for mutual exclude
+            if (property.state.toBool() && clippingEnabled())
+                m_d->ignoreNextClippingEnable = true;
             disableAlphaChannel(property.state.toBool());
         }
 
         if (property.id == KisLayerPropertiesIcons::clippingLayer.id()) {
-                enableClippingLayer(property.state.toBool());
+            enableClippingLayer(property.state.toBool());
         }
 
         if (property.id == KisLayerPropertiesIcons::layerStyle.id()) {
@@ -324,6 +328,11 @@ void KisLayer::setSectionModelProperties(const KisBaseNode::PropertyList &proper
     }
 }
 
+void KisLayer::ignoreNextUiClippingEnable()
+{
+    m_d->ignoreNextClippingEnable = true;
+}
+
 bool KisLayer::clippingEnabled() const
 {
     return m_d->clipping;
@@ -332,8 +341,31 @@ bool KisLayer::clippingEnabled() const
 
 void KisLayer::enableClippingLayer(bool enable)
 {
+    if (enable && m_d->ignoreNextClippingEnable) {
+        m_d->ignoreNextClippingEnable = false;
+        return;
+    }
+
+    if (m_d->clipping == enable) return;
+
+    if (enable && alphaChannelDisabled()){
+        disableAlphaChannel(false);
+    }
+
+    KisNodeSP base;
+    if (!enable){
+        base = findClippingBase();
+    }
 
     m_d->clipping = enable;
+
+    if (enable){
+        base = findClippingBase();
+    }
+
+    if (base){
+        base->setDirty();
+    }
 
     baseNodeChangedCallback();
     baseNodeInvalidateAllFramesCallback();
@@ -341,6 +373,12 @@ void KisLayer::enableClippingLayer(bool enable)
 
 void KisLayer::disableAlphaChannel(bool disable)
 {
+    if (alphaChannelDisabled() == disable) return;
+
+    if (disable && clippingEnabled()){
+        enableClippingLayer(false);
+    }
+
     QBitArray newChannelFlags = m_d->channelFlags;
 
     if(newChannelFlags.isEmpty())
@@ -526,6 +564,10 @@ void KisLayer::updateClones(const QRect &rect, bool dontInvalidateFrames)
 void KisLayer::notifyChildMaskChanged()
 {
     m_d->masksCache.setDirty();
+
+    if (clippingEnabled()) {
+        image()->requestProjectionUpdate(this, QVector<QRect>{ extent()}, 0);
+    }
 }
 
 KisSelectionMaskSP KisLayer::selectionMask() const

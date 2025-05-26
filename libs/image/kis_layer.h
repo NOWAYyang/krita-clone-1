@@ -142,6 +142,12 @@ public:
     bool clippingEnabled() const;
 
     /**
+     * stops endableClppingLayer() from running, for cases when it's called
+     * with old or wrong value
+     */
+    void ignoreNextUiClippingEnable();
+
+    /**
      * set the channelflags for this layer to the specified bit array.
      * The bit array must have exactly the same number of channels as
      * the colorspace this layer is in, or be empty, in which case all
