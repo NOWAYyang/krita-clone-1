@@ -16,6 +16,7 @@
 #include "kis_sequential_iterator.h"
 #include "kis_paint_layer.h"
 #include "kis_layer_style_projection_plane.h"
+#include "kis_group_layer.h"
 
 
 
@@ -111,17 +112,15 @@ void KisLayerProjectionPlane::applyImpl(KisPainter *painter, const QRect &rect, 
     painter->setCompositeOpId(m_d->layer->compositeOpId());
     painter->setOpacityU8(m_d->layer->projectionLeaf()->opacity());
 
-    // check if layer above current have clipping enabled
-    bool nextClipping =m_d->layer->isClippingNextSibling();
+    // check many layers with clipping above
+    QList<KisNodeSP> clippedNodes = m_d->layer->gatherClippingLayers();
 
-    if (!nextClipping){
+    if (clippedNodes.isEmpty()){
         //if no clipping layers use regular bitblt
     painter->bitBlt(needRect.topLeft(), device, needRect);
     } else {
 
-        //if clipping we gather all layer with clipping on
-        QList<KisNodeSP> clippedNodes = m_d->layer->gatherClippingLayers();
-
+        //create temporally copy
         KisPaintDeviceSP deviceClone = new KisPaintDevice(dstCS);
         deviceClone->makeCloneFrom(device, needRect);
 
@@ -131,14 +130,19 @@ void KisLayerProjectionPlane::applyImpl(KisPainter *painter, const QRect &rect, 
         KisPainter clipPainter(deviceClone);
         clipPainter.setChannelFlags(newChannelFlags);
 
-        // and merge them to temporal copy of this layer
+        // merge all clipping layers with copy of this layer
         foreach (KisNodeSP node, clippedNodes) {
-            KisPaintLayerSP clipLayer = qobject_cast<KisPaintLayer*>(node.data());
-            if (!clipLayer) continue;
 
-            clipPainter.setCompositeOpId(clipLayer->compositeOpId());
-            clipPainter.setOpacityU8(clipLayer->projectionLeaf()->opacity());
-            clipPainter.bitBlt(needRect.topLeft(), clipLayer->projection(), needRect);
+            if (KisPaintLayerSP clipLayer = qobject_cast<KisPaintLayer*>(node.data())){
+                clipPainter.setCompositeOpId(clipLayer->compositeOpId());
+                clipPainter.setOpacityU8(clipLayer->projectionLeaf()->opacity());
+                clipPainter.bitBlt(needRect.topLeft(), clipLayer->original(), needRect);
+
+            } else if (KisGroupLayerSP clipLayer = qobject_cast<KisGroupLayer*>(node.data())){
+                clipPainter.setCompositeOpId(clipLayer->compositeOpId());
+                clipPainter.setOpacityU8(clipLayer->projectionLeaf()->opacity());
+                clipPainter.bitBlt(needRect.topLeft(), clipLayer->original(), needRect);
+            }
         }
         clipPainter.end();
         painter->bitBlt(needRect.topLeft(), deviceClone, needRect);

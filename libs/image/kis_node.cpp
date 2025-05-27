@@ -25,6 +25,7 @@
 #include "KisFrameChangeUpdateRecipe.h"
 
 #include "kis_clone_layer.h"
+#include "kis_group_layer.h"
 
 #include "kis_time_span.h"
 
@@ -427,10 +428,8 @@ bool KisNode::isClippingPrevSibling() const
 bool KisNode::isClippingNextSibling() const
 {
     if (KisNodeSP next = nextSibling()) {
-        if (!next->inherits("KisGroupLayer")) {
-            if (KisLayer *layer = qobject_cast<KisLayer*>(next.data())) {
-                return layer->clippingEnabled();
-            }
+        if (KisLayer *layer = qobject_cast<KisLayer*>(next.data())) {
+            return layer->clippingEnabled();
         }
     }
     return false;
@@ -443,20 +442,46 @@ QList<KisNodeSP> KisNode::gatherClippingLayers() const
     KisNodeSP current = nextSibling();
 
     while(current){
-        if (current->inherits("KisGroupLayer")) break;
+        if (current == parent()) break;
 
         KisLayer* currentLayer = qobject_cast<KisLayer*>(current.data());
         if (!currentLayer) break;
 
+        //skips disabled layer but check next layers
+        if (!current->visible())  {
+            current = current->nextSibling();
+            continue;
+        }
+
+        KisGroupLayerSP group = qobject_cast<KisGroupLayer*>(currentLayer);
+        if (group && group->passThroughMode()){
+            for (KisNodeSP child = group->firstChild();
+                 child;
+                 child = child->nextSibling())
+            {
+                KisLayer* chLay = qobject_cast<KisLayer*>(child.data());
+                if (!chLay)
+                    break;
+
+                if (!child->visible())
+                    continue;
+
+                if (!chLay->clippingEnabled())
+                    break;
+                clippedNodes.append(child);
+            }
+
+            current = group->nextSibling();
+            continue;
+        }
+
         if (!currentLayer->clippingEnabled()) break;
 
-        //skips disabled layer but check next layers
-        if (current->visible())  {
-            clippedNodes.append(current);
-        }
+        clippedNodes.append(current);
         current = current->nextSibling();
     }
     return clippedNodes;
+
 }
 
 KisNodeSP KisNode::findClippingBase() const
