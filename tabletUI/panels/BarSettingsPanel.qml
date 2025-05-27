@@ -120,8 +120,8 @@ PopUpPanel {
                         checked: listItem.selected
                         anchors.left: parent.left
                         anchors.bottom: parent.bottom
-                        onClicked: {
-                            SharedProps.barButtonsModel.setProperty(listItem.index, "selected", !checked);
+                        onCheckedChanged: {
+                            SharedProps.barButtonsModel.setProperty(listItem.index, "selected", checked);
                         }
                     }
 
