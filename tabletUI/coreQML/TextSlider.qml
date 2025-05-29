@@ -10,11 +10,26 @@ import QtQuick.Controls.Basic
 
 Slider {
     id: control
-    z: pressed ? 100 : 0
     focusPolicy: Qt.NoFocus
     stepSize: 1
     height: SharedProps.buttonSize
     opacity: enabled ? 1 : 0.3
+
+    property point controlPosition: [0, 0]
+    property Item mainItem: canvasScreen // set the main screen Item here
+
+    onPressedChanged: {
+        if(pressed) {
+            control.forceActiveFocus();
+            controlPosition = control.mapToItem(mainItem, 0, 0);
+            valuePopUp.parent = mainItem;
+            valuePopUp.z = 1000;
+        } else {
+            valuePopUp.parent = control;
+            controlPosition = [0, 0];
+            valuePopUp.z = 0;
+        }
+    }
 
     property string text: control.value
     property int margins: availableHeight * 0.1
@@ -80,8 +95,9 @@ Slider {
     // pop-up to show the value, useful when sliding with finger hiding the label
     Rectangle {
         id: valuePopUp
-        anchors.bottom: background.top
-        width: parent.width
+        x: control.controlPosition.x
+        y: control.controlPosition.y - height
+        width: control.width
         height: SharedProps.buttonSize
         color: SharedProps.selectedPalette.accent
         visible: control.pressed

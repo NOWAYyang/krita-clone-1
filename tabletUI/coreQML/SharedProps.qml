@@ -46,6 +46,11 @@ QtObject {
     property color foregroundColor: "#42a7ff"
     property color backgroundColor: "#000000"
 
+    property real brushPresetOpacity: 100
+    property real brushPresetFlow: 100
+    property real brushPresetSize: 10
+    property string brushPresetBlendingMode: "Normal"
+
     property string selectedBrushPresetUid: ""
     property string selectedBrushPresetName: ""
     property bool selectedBrushPresetDirty: false

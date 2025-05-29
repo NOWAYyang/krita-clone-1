@@ -65,6 +65,13 @@ Rectangle {
         }
     }
 
+    // Tool specific controls
+    ToolControls {
+        id: toolControls
+        anchors.top: topBar.bottom
+        anchors.topMargin: -SharedProps.defaultRadius
+    }
+
 
     // Top Quick-Access bar
     Rectangle {
@@ -184,7 +191,8 @@ Rectangle {
         width: toolsPanelButton.width
         spacing: 0
         anchors.margins: -SharedProps.defaultRadius
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.top: toolControls.bottom
+        anchors.topMargin: 0
 
         states: [
             State {
@@ -195,12 +203,22 @@ Rectangle {
                     anchors.left: canvasScreen.left
                     anchors.right: undefined
                 }
+                AnchorChanges {
+                    target: toolControls
+                    anchors.left: canvasScreen.left
+                    anchors.right: undefined
+                }
             },
             State {
                 name: "rightPanel"
                 when: !SharedProps.panelLeftSide
                 AnchorChanges {
                     target: panelButtonsColumn
+                    anchors.left: undefined
+                    anchors.right: canvasScreen.right
+                }
+                AnchorChanges {
+                    target: toolControls
                     anchors.left: undefined
                     anchors.right: canvasScreen.right
                 }

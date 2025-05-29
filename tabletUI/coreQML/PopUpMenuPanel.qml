@@ -19,7 +19,7 @@ Rectangle {
     height: Math.min(menuListView.childrenRect.height + SharedProps.margins * 2,
                      maxHeight)
 
-    property int maxHeight: 320 // default value, override as needed
+    property int maxHeight: 640 // default value, override as needed
 
     onActiveFocusChanged: {
         if(activeFocus) {

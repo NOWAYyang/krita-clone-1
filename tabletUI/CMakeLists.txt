@@ -44,6 +44,10 @@ qt_add_qml_module(kritaTablet
         barButtons/WraparoundButton.qml
         coreQML/BrushPresetButton.qml
         coreQML/CheckableButton.qml
+        coreQML/ControlBlendingMode.qml
+        coreQML/ControlFlow.qml
+        coreQML/ControlOpacity.qml
+        coreQML/ControlSize.qml
         coreQML/DefaultLabel.qml
         coreQML/DialogCreate.qml
         coreQML/IconRadioButton.qml
@@ -51,6 +55,7 @@ qt_add_qml_module(kritaTablet
         coreQML/LineSpacer.qml
         coreQML/LongPressButton.qml
         coreQML/MobileTextField.qml
+        coreQML/PaintToolControls.qml
         coreQML/PopUpMenuPanel.qml
         coreQML/PopUpPanel.qml
         coreQML/SharedProps.qml
@@ -65,6 +70,7 @@ qt_add_qml_module(kritaTablet
         coreQML/TextSlider.qml
         coreQML/ToolButton.qml
         coreQML/ToolCategoryButton.qml
+        coreQML/ToolControls.qml
         layerItems/BaseLayerItem.qml
         layerItems/ColorOverlayMaskItem.qml
         layerItems/GroupLayerItem.qml
@@ -193,10 +199,12 @@ qt_add_qml_module(kritaTablet
         images/newIcons/dark_kebabMenu.svg
         images/newIcons/dark_layersPanel.svg
         images/newIcons/dark_ok.svg
+        images/newIcons/dark_opacityGrid.svg
         images/newIcons/dark_panelSide.svg
         images/newIcons/dark_popUpPalette.svg
         images/newIcons/dark_search.svg
         images/newIcons/dark_scrollArrow.svg
+        images/newIcons/dark_sizeGrid.svg
         images/newIcons/darkMode.svg
         images/newIcons/light_back.svg
         images/newIcons/light_closePanel.svg
@@ -204,10 +212,12 @@ qt_add_qml_module(kritaTablet
         images/newIcons/light_kebabMenu.svg
         images/newIcons/light_layersPanel.svg
         images/newIcons/light_ok.svg
+        images/newIcons/light_opacityGrid.svg
         images/newIcons/light_panelSide.svg
         images/newIcons/light_popUpPalette.svg
         images/newIcons/light_search.svg
         images/newIcons/light_scrollArrow.svg
+        images/newIcons/light_sizeGrid.svg
         images/newIcons/lightMode.svg
         "images/presetIcons/a)_Eraser_Circle.kpp"
         "images/presetIcons/a)_Eraser_Small.kpp"
