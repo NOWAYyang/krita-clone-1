@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import "coreQML"
@@ -15,6 +16,7 @@ Rectangle {
     color: SharedProps.isDarkTheme ? "#5d5d5d" : "#808080"
 
     readonly property bool isHorizontal: width >= height
+    property Item canvasScreen
 
     onWidthChanged: {
         SharedProps.screenWidth = width;
@@ -91,7 +93,7 @@ Rectangle {
                     anchors.leftMargin: newButton.anchors.rightMargin
                     onClicked: {
                         console.log("Open document"); // TODO open file selector
-                        canvasScreen.visible = true;
+                        homeScreen.canvasScreen.visible = true;
                     }
                 }
             }
@@ -176,7 +178,7 @@ Rectangle {
                         anchors.fill: parent
                         onClicked: {
                             console.log("Open document") // TODO: open document
-                            canvasScreen.visible = true;
+                            homeScreen.canvasScreen.visible = true;
                         }
                     }
 

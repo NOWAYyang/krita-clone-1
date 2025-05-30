@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
@@ -51,7 +52,7 @@ Rectangle {
             required property string text
             required property string trigger
 
-            width: parent.width
+            width: menuListView.width
             height: isSpacer ? SharedProps.defaultBorderWidth : SharedProps.buttonSize
             color: isSpacer || menuClick.pressed ? SharedProps.selectedPalette.accent :
                 "transparent"

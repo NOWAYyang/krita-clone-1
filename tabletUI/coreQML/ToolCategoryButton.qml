@@ -11,6 +11,7 @@ ToolButton {
     id: toolCategoryButton
     toolName: toolCategory.selectedTool
 
+    // qmllint disable unqualified
     onPressed: {
         toolCategoryPanel.pressedButton = this;
         toolCategoryPanel.panelTimer.restart();
@@ -24,6 +25,7 @@ ToolButton {
     onReleased: {
         toolCategoryPanel.panelTimer.stop();
     }
+     // qmllint enable unqualified
 
     Rectangle {
         z: 1
@@ -33,7 +35,7 @@ ToolButton {
         width: SharedProps.margins + 2
         height: width
         radius: width
-        color: toolCategoryButton.background.color
+        color: toolCategoryButton.background.color //qmllint disable missing-property
 
         Image {
             source: "../images/newIcons/" + SharedProps.themePrefix + "dropdownArrow.svg"

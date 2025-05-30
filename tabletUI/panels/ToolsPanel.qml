@@ -5,12 +5,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
 PopUpPanel {
     id: toolsPanel
-    anchors.top: topBar.bottom
+    anchors.top: topBar.bottom // qmllint disable unqualified
     anchors.bottom: parent.bottom
     title: qsTr("Tools")
     sourceComponent: toolsPanelComponent
@@ -47,6 +48,7 @@ PopUpPanel {
                             id: paintingToolsRepeater
                             model: SharedProps.paintingTools.toolList
                             delegate: ToolButton {
+                                required property string modelData
                                 toolName: modelData
                                 toolCategory: SharedProps.paintingTools
                             }
@@ -58,6 +60,7 @@ PopUpPanel {
                             id: geometryToolsRepeater
                             model: SharedProps.geometryTools.toolList
                             delegate: ToolButton {
+                                required property string modelData
                                 toolName: modelData
                                 toolCategory: SharedProps.geometryTools
                             }
@@ -69,6 +72,7 @@ PopUpPanel {
                             id: vectorToolsRepeater
                             model: SharedProps.vectorTools.toolList
                             delegate: ToolButton {
+                                required property string modelData
                                 toolName: modelData
                                 toolCategory: SharedProps.vectorTools
                             }
@@ -80,6 +84,7 @@ PopUpPanel {
                             id: manipulationToolsRepeater
                             model: SharedProps.manipulationTools.toolList
                             delegate: ToolButton {
+                                required property string modelData
                                 toolName: modelData
                                 toolCategory: SharedProps.manipulationTools
                             }
@@ -91,6 +96,7 @@ PopUpPanel {
                             id: colorToolsRepeater
                             model: SharedProps.colorTools.toolList
                             delegate: ToolButton {
+                                required property string modelData
                                 toolName: modelData
                                 toolCategory: SharedProps.colorTools
                             }
@@ -102,6 +108,7 @@ PopUpPanel {
                             id: helpToolsRepeater
                             model: SharedProps.helpTools.toolList
                             delegate: ToolButton {
+                                required property string modelData
                                 toolName: modelData
                                 toolCategory: SharedProps.helpTools
                             }
@@ -113,6 +120,7 @@ PopUpPanel {
                             id: selectionToolsRepeater
                             model: SharedProps.selectionTools.toolList
                             delegate: ToolButton {
+                                required property string modelData
                                 toolName: modelData
                                 toolCategory: SharedProps.selectionTools
                             }
@@ -124,6 +132,7 @@ PopUpPanel {
                             id: viewToolsRepeater
                             model: SharedProps.viewTools.toolList
                             delegate: ToolButton {
+                                required property string modelData
                                 toolName: modelData
                                 toolCategory: SharedProps.viewTools
                             }

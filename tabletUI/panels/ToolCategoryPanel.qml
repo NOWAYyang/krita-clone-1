@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
@@ -12,14 +13,16 @@ Rectangle {
     id: toolCategoryPanel
     visible: false
     color: SharedProps.selectedPalette.base
-    anchors.top: topBar.bottom
+    border.color: SharedProps.selectedPalette.accent
+    border.width: SharedProps.defaultBorderWidth
+    anchors.top: topBar.bottom // qmllint disable unqualified
     width: toolsFlow.width + 2 * SharedProps.margins
     height: toolsFlow.height + 2 * SharedProps.margins
 
-    property QtObject toolCategory: SharedProps.paintingTools // default init
+    property ToolCategoryObject toolCategory: SharedProps.paintingTools // default init
     readonly property list<string> toolList: toolCategory.toolList
 
-    property Item pressedButton
+    property ToolButton pressedButton
     property alias panelTimer: panelTimer
 
     Flow {
@@ -34,12 +37,13 @@ Rectangle {
         Repeater {
             model: toolCategoryPanel.toolList
             delegate: ToolButton {
+                required property string modelData
                 toolName: modelData
                 toolCategory: toolCategoryPanel.toolCategory
                 onClicked: {
                     SharedProps.selectedTool = toolName;
                     toolCategory.selectedTool = toolName;
-                    canvasScreen.closeOpenedPanel();
+                    canvasScreen.closeOpenedPanel(); // qmllint disable unqualified
                 }
             }
         }
@@ -50,13 +54,13 @@ Rectangle {
         interval: 500
         onTriggered: {
             console.log("Show tool category pop-up");
-            canvasScreen.closeOpenedPanel();
+            canvasScreen.closeOpenedPanel(); // qmllint disable unqualified
             toolCategoryPanel.toolCategory = pressedButton.toolCategory;
             var buttonPosition = pressedButton.mapToItem(canvasScreen, 0, 0);
             toolCategoryPanel.x = Math.max(0,
                 Math.min(canvasScreen.width - toolCategoryPanel.width,
                 buttonPosition.x - (toolCategoryPanel.width - pressedButton.width) * 0.5));
-            canvasScreen.openPanel(toolCategoryPanel);
+            canvasScreen.openPanel(toolCategoryPanel); // qmllint disable unqualified
         }
     }
 }

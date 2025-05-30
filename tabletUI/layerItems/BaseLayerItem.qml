@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
@@ -34,6 +35,8 @@ Rectangle {
     property bool selected: false
     // set to true when parent group/layer has "showChildren: false""
     property bool isHiddenChild: false
+    property bool hasChildren: false
+    property bool showChildren: false
     // use a bool to avoid needing 4 states with 2 mostly duplicates...
     property int layerItemHeight: 0
 
@@ -55,7 +58,7 @@ Rectangle {
         selected = true;
         selectedCheckBox.checked = true;
         // add layer index to selectedLayers list
-        layerList.selectedLayers.push(this);
+        layerList.selectedLayers.push(this); // qmllint disable missing-property
     }
 
     signal deselectLayer()
@@ -64,7 +67,7 @@ Rectangle {
         selected = false;
         selectedCheckBox.checked = false;
         // remove layer index from selectedLayers list
-        var layerIndexInList = layerList.selectedLayers.indexOf(this);
+        var layerIndexInList = layerList.selectedLayers.indexOf(this); // qmllint disable missing-property
         if(layerIndexInList > -1) {
             layerList.selectedLayers.splice(layerIndexInList, 1);
         }
@@ -94,11 +97,11 @@ Rectangle {
             AnchorChanges {
                 target: layerNameLabel
                 anchors.top: undefined
-                anchors.verticalCenter: leftButtons.verticalCenter
+                anchors.verticalCenter: leftButtons.verticalCenter // qmllint disable incompatible-type
             }
             AnchorChanges {
                 target: layerPropsButtonsArea
-                anchors.left: parent.left
+                anchors.left: layerPropsButtonsArea.parent.left // qmllint disable incompatible-type
             }
         },
         State {
@@ -123,12 +126,12 @@ Rectangle {
             }
             AnchorChanges {
                 target: layerNameLabel
-                anchors.top: layerItem.top
+                anchors.top: layerItem.top // qmllint disable incompatible-type
                 anchors.verticalCenter: undefined
             }
             AnchorChanges {
                 target: layerPropsButtonsArea
-                anchors.left: layerNameLabel.left
+                anchors.left: layerNameLabel.left // qmllint disable incompatible-type
             }
         }
     ]
@@ -136,7 +139,7 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         onClicked: {
-            layerList.selectCurrentLayer(layerItem.ObjectModel.index);
+            layerItem.layerList.selectCurrentLayer(layerItem.ObjectModel.index); // qmllint disable missing-property
         }
     }
 
@@ -180,12 +183,13 @@ Rectangle {
                 id: branchItem
                 width: treeBranchesRepeater.branchWidth
                 height: SharedProps.buttonSize
+                required property int index
 
                 property bool fullVerticalLine: {
                     // Check in next layers if there is one with same treeLevel before lower treeLevel
                     if(layerItem.layerList) {
                         for(var i = layerItem.ObjectModel.index + 1; i < layerItem.layerList.count; i++) {
-                            if(layerItem.layerList.get(i).treeLevel < branchItem.index + 1) {
+                            if(layerItem.layerList.get(i).treeLevel < branchItem.index + 1) { // qmllint disable missing-property
                                 return false;
                             } else if(layerItem.layerList.get(i).treeLevel === branchItem.index + 1) {
                                 return true;
@@ -206,7 +210,7 @@ Rectangle {
                     anchors.top: parent.top
                     anchors.topMargin: -SharedProps.smallMargins
                     anchors.horizontalCenter: parent.horizontalCenter
-                    visible: index === layerItem.treeLevel - 1 || branchItem.fullVerticalLine
+                    visible: branchItem.index === layerItem.treeLevel - 1 || branchItem.fullVerticalLine
                 }
                 Rectangle {
                     id: horizontalLine
@@ -215,7 +219,7 @@ Rectangle {
                     width: parent.width * 0.5
                     anchors.left: verticalLine.left
                     y: SharedProps.buttonSize * 0.5
-                    visible: index === layerItem.treeLevel - 1
+                    visible: branchItem.index === layerItem.treeLevel - 1
                 }
             }
         }
@@ -236,7 +240,7 @@ Rectangle {
             checked: layerItem.isLayer ? layerItem.showChildren : false
             onClicked: {
                 layerItem.showChildren = !layerItem.showChildren;
-                layerList.setFoldedLayers(layerItem.ObjectModel.index);
+                layerItem.layerList.setFoldedLayers(layerItem.ObjectModel.index); // qmllint disable missing-property
             }
 
             Image {

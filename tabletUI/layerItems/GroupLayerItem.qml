@@ -5,14 +5,12 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
 BaseLayerItem {
     id: layerItem
-
-    property bool hasChildren: false
-    property bool showChildren: false
 
     property bool alphaDisabled: false
     property bool passThrough: false
@@ -83,7 +81,7 @@ BaseLayerItem {
                 id: colorOverlayButton
                 visible: (layerItem.colorOverlayMaskIndex > -1 &&
                     layerItem.layerList.count > layerItem.colorOverlayMaskIndex) ?
-                        layerItem.layerList.get(layerItem.colorOverlayMaskIndex).layerVisible :
+                        layerItem.layerList.get(layerItem.colorOverlayMaskIndex).layerVisible : // qmllint disable missing-property
                         false
                 height: parent.height
                 width: SharedProps.buttonSize
@@ -95,7 +93,7 @@ BaseLayerItem {
                     border.width: SharedProps.defaultBorderWidth
                     border.color: SharedProps.selectedPalette.text
                     color: colorOverlayButton.visible ?
-                        layerItem.layerList.get(layerItem.colorOverlayMaskIndex).maskColor :
+                        layerItem.layerList.get(layerItem.colorOverlayMaskIndex).maskColor : // qmllint disable missing-property
                         "transparent"
                 }
 

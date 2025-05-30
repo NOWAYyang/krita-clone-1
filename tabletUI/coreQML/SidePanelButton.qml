@@ -13,7 +13,7 @@ AbstractButton {
     height: SharedProps.buttonSize + SharedProps.margins
     width: height + SharedProps.defaultRadius
 
-    property Item linkedPanel: null
+    property PopUpPanel linkedPanel: null
 
     onClicked: {
         if(linkedPanel) {
@@ -27,9 +27,8 @@ AbstractButton {
         radius: SharedProps.defaultRadius
         border.width: SharedProps.defaultBorderWidth
         border.color: SharedProps.selectedPalette.accent
-        color: sidePanelButton.selected ? SharedProps.selectedPalette.highlight :
-            (sidePanelButton.down ? SharedProps.selectedPalette.accent :
-            SharedProps.selectedPalette.base)
+        color: sidePanelButton.down ? SharedProps.selectedPalette.accent :
+            SharedProps.selectedPalette.base
     }
     contentItem: Image {
         source: sidePanelButton.icon.source

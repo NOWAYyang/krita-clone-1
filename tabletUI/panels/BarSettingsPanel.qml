@@ -5,13 +5,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
 PopUpPanel {
     id: barSettingsPanel
     title: qsTr("Quick Access Bar Settings")
-    anchors.top: topBar.bottom
+    anchors.top: topBar.bottom // qmllint disable unqualified
     anchors.bottom: parent.bottom
     sourceComponent: barSettingsComponent
 

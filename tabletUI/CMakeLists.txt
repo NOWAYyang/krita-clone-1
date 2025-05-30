@@ -43,7 +43,6 @@ qt_add_qml_module(kritaTablet
         barButtons/ViewCategoryButton.qml
         barButtons/WraparoundButton.qml
         coreQML/BrushPresetButton.qml
-        coreQML/CheckableButton.qml
         coreQML/ControlBlendingMode.qml
         coreQML/ControlFlow.qml
         coreQML/ControlOpacity.qml
@@ -70,6 +69,7 @@ qt_add_qml_module(kritaTablet
         coreQML/TextSlider.qml
         coreQML/ToolButton.qml
         coreQML/ToolCategoryButton.qml
+        coreQML/ToolCategoryObject.qml
         coreQML/ToolControls.qml
         layerItems/BaseLayerItem.qml
         layerItems/ColorOverlayMaskItem.qml
@@ -86,6 +86,7 @@ qt_add_qml_module(kritaTablet
         panels/ToolCategoryPanel.qml
         panels/ToolsPanel.qml
     RESOURCES
+        coreQML/qmldir
         images/home-pattern.svg
         images/home-title.png
         images/home-title.svg

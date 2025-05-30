@@ -5,8 +5,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls.Basic
 import "coreQML"
 import "panels"
 
@@ -200,12 +200,12 @@ Rectangle {
                 when: SharedProps.panelLeftSide
                 AnchorChanges {
                     target: panelButtonsColumn
-                    anchors.left: canvasScreen.left
+                    anchors.left: canvasScreen.left // qmllint disable incompatible-type
                     anchors.right: undefined
                 }
                 AnchorChanges {
                     target: toolControls
-                    anchors.left: canvasScreen.left
+                    anchors.left: canvasScreen.left // qmllint disable incompatible-type
                     anchors.right: undefined
                 }
             },
@@ -215,12 +215,12 @@ Rectangle {
                 AnchorChanges {
                     target: panelButtonsColumn
                     anchors.left: undefined
-                    anchors.right: canvasScreen.right
+                    anchors.right: canvasScreen.right // qmllint disable incompatible-type
                 }
                 AnchorChanges {
                     target: toolControls
                     anchors.left: undefined
-                    anchors.right: canvasScreen.right
+                    anchors.right: canvasScreen.right // qmllint disable incompatible-type
                 }
             }
         ]
@@ -335,8 +335,8 @@ Rectangle {
     PopUpMenuPanel {
         id: fileMenuPanel
         anchors.top: topBar.bottom
-        anchors.topMargin: - SharedProps.defaultBorderWidth
-        maxHeight: rootWindow.height - 2 * SharedProps.buttonSize
+        anchors.topMargin: -SharedProps.defaultBorderWidth
+        maxHeight: SharedProps.screenHeight - 2 * SharedProps.buttonSize
         menuFunctions: {
             "newFile": function() {
                 canvasScreen.closeOpenedPanel();
@@ -407,7 +407,6 @@ Rectangle {
             }
         }
     }
-
 
     Rectangle {
         anchors.fill: parent

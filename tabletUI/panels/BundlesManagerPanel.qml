@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
@@ -48,7 +49,7 @@ PopUpPanel {
                         icon.source: "../images/layerbox/" + SharedProps.themePrefix + "deletelayer.svg"
                         enabled: bundleList.currentIndex != -1
                         onClicked: {
-                            deleteConfirmation.bundleToDelete = bundleList.currentItem.name;
+                            deleteConfirmation.bundleToDelete = bundleList.currentItem.name; // qmllint disable missing-property
                             deleteConfirmation.visible = true;
                             console.log("Delete bundle " + deleteConfirmation.bundleToDelete + "?");
                         }

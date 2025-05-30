@@ -21,7 +21,7 @@ Item {
         id: controlMouse
         anchors.fill: parent
         onClicked: {
-            checked = true;
+            control.checked = true;
             var parentItem = control.parent
             for(var i = 0; i < parentItem.children.length; i++) {
                 var child = parentItem.children[i];

@@ -7,7 +7,6 @@
 
 // Same file as TabletUI.qml, but without the "import kritaTabletModule"
 // to be able to test with qml tool without building.
-
 import QtQuick
 import "coreQML"
 
@@ -22,6 +21,7 @@ Window {
 
     HomeScreen {
         id: homeScreen
+        canvasScreen: canvasScreen
     }
 
     CanvasScreen {

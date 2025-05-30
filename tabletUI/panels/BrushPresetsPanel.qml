@@ -5,12 +5,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
 PopUpPanel {
     id: brushPresetsPanel
-    anchors.top: topBar.bottom
+    anchors.top: topBar.bottom // qmllint disable unqualified
     anchors.bottom: parent.bottom
     title: qsTr("Brush Presets")
     sourceComponent: brushPresetsPanelComponent
@@ -75,7 +76,9 @@ PopUpPanel {
                             id: searchButton
                             icon.source: "../images/newIcons/" + SharedProps.themePrefix + "search.svg"
                             onClicked: {
+                                // qmllint disable unqualified
                                 mobileTextField.open(qsTr("Search Brush Preset"), searchFilter.text, qsTr("Search"), "", searchPresetList, searchFilter)
+                                // qmllint enable unqualified
                             }
                         }
                         SimpleButton {
@@ -186,14 +189,14 @@ PopUpPanel {
                                     delegate: BrushPresetButton {
                                         width: Math.floor(brushPresetsFlow.width / Math.floor(brushPresetsFlow.width / (1.5 * SharedProps.buttonSize)))
                                         onPressed: {
-                                            presetTagPanelTimer.presetUid = this.uid;
+                                            presetTagPanelTimer.presetUid = this.uid; // qmllint disable missing-property
                                             presetTagPanelTimer.restart();
                                         }
                                         onCanceled: presetTagPanelTimer.stop();
                                         onReleased: presetTagPanelTimer.stop();
                                     }
                                     Component.onCompleted: {
-                                        brushPresetsRepeater.itemAt(12).clicked();
+                                        brushPresetsRepeater.itemAt(12).clicked(); // qmllint disable missing-property
                                     }
                                 }
 
@@ -203,7 +206,7 @@ PopUpPanel {
                                     interval: 500
                                     onTriggered: {
                                         brushPresetsPanel.childPanelSource = "../panels/BrushPresetTagsPanel.qml";
-                                        brushPresetsPanel.childPanel.presetUid = this.presetUid;
+                                        brushPresetsPanel.childPanel.presetUid = this.presetUid; // qmllint disable missing-property
                                         var preset
                                         for(var presetIndex in presetArray) {
                                             if(presetArray[presetIndex].uid === presetUid) {
@@ -243,14 +246,16 @@ PopUpPanel {
 
             // Hide close button of mobileTextField, as it doesn't make sense here as the filter acts anyway.
             Component.onCompleted: {
-                mobileTextField.closeButton.visible = false;
+                mobileTextField.closeButton.visible = false; // qmllint disable unqualified
             }
 
             Connections {
+                // qmllint disable unqualified
                 target: mobileTextField
                 function onTextChanged() {
                      mobileTextField.sourceItem.text = mobileTextField.text.toLowerCase();
                 }
+                // qmllint enable unqualified
                 enabled: brushListBackground.visible
             }
 

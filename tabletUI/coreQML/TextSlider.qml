@@ -15,8 +15,9 @@ Slider {
     height: SharedProps.buttonSize
     opacity: enabled ? 1 : 0.3
 
-    property point controlPosition: [0, 0]
-    property Item mainItem: canvasScreen // set the main screen Item here
+    property point controlPosition: Qt.point(0, 0)
+    // set the main screen Item here if not part of canvasScreen
+    property Item mainItem: canvasScreen // qmllint disable unqualified
 
     onPressedChanged: {
         if(pressed) {
@@ -26,7 +27,7 @@ Slider {
             valuePopUp.z = 1000;
         } else {
             valuePopUp.parent = control;
-            controlPosition = [0, 0];
+            controlPosition = Qt.point(0, 0);
             valuePopUp.z = 0;
         }
     }
@@ -63,7 +64,7 @@ Slider {
         }
 
         Rectangle {
-            width: handle.x
+            width: control.handle.x
             height: parent.height
             color: SharedProps.selectedPalette.highlight
             clip: true
@@ -86,7 +87,7 @@ Slider {
     }
 
     Rectangle {
-        anchors.fill: background
+        anchors.fill: control.background
         border.width: SharedProps.defaultBorderWidth
         border.color: SharedProps.selectedPalette.accent
         color: "#00000000"

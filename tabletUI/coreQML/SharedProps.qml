@@ -102,18 +102,18 @@ QtObject {
         "transformMask.svg", "selectionMask.svg"
     ]
 
-    property QtObject paintingTools: QtObject {
-        property string selectedTool : "krita_tool_freehand"
-        readonly property list<string> toolList : [
+    property ToolCategoryObject paintingTools: ToolCategoryObject {
+        selectedTool : "krita_tool_freehand"
+        toolList : [
             "krita_tool_freehand",
             "krita_tool_dyna",
             "krita_tool_multihand"
         ]
     }
 
-    property QtObject geometryTools: QtObject {
-        property string selectedTool : "krita_tool_line"
-        readonly property list<string> toolList : [
+    property ToolCategoryObject geometryTools: ToolCategoryObject {
+        selectedTool: "krita_tool_line"
+        toolList: [
             "krita_tool_line",
             "krita_tool_rectangle",
             "krita_tool_ellipse",
@@ -124,9 +124,9 @@ QtObject {
         ]
     }
 
-    property QtObject vectorTools: QtObject {
-        property string selectedTool : "draw-text"
-        readonly property list<string> toolList : [
+    property ToolCategoryObject vectorTools: ToolCategoryObject {
+        selectedTool: "draw-text"
+        toolList: [
             "select",
             "draw-text",
             "shape_handling",
@@ -134,18 +134,18 @@ QtObject {
         ]
     }
 
-    property QtObject manipulationTools: QtObject {
-        property string selectedTool : "krita_tool_transform"
-        readonly property list<string> toolList : [
+    property ToolCategoryObject manipulationTools: ToolCategoryObject {
+        selectedTool: "krita_tool_transform"
+        toolList: [
             "krita_tool_transform",
             "krita_tool_move",
             "tool_crop"
         ]
     }
 
-    property QtObject colorTools: QtObject {
-        property string selectedTool : "krita_tool_color_sampler"
-        readonly property list<string> toolList : [
+    property ToolCategoryObject colorTools: ToolCategoryObject {
+        selectedTool: "krita_tool_color_sampler"
+        toolList: [
             "krita_tool_gradient",
             "krita_tool_color_sampler",
             "krita_tool_lazybrush",
@@ -155,18 +155,18 @@ QtObject {
         ]
     }
 
-    property QtObject helpTools: QtObject {
-        property string selectedTool : "krita_tool_assistant"
-        readonly property list<string> toolList : [
+    property ToolCategoryObject helpTools: ToolCategoryObject {
+        selectedTool: "krita_tool_assistant"
+        toolList: [
             "krita_tool_assistant",
             "krita_tool_measure",
             "krita_tool_reference_images"
         ]
     }
 
-    property QtObject selectionTools: QtObject {
-        property string selectedTool : "tool_outline_selection"
-        readonly property list<string> toolList : [
+    property ToolCategoryObject selectionTools: ToolCategoryObject {
+        selectedTool: "tool_outline_selection"
+        toolList: [
             "tool_rect_selection",
             "tool_elliptical_selection",
             "tool_polygonal_selection",
@@ -178,9 +178,9 @@ QtObject {
         ]
     }
 
-    property QtObject viewTools: QtObject {
-        property string selectedTool : "tool_pan"
-        readonly property list<string> toolList : [
+    property ToolCategoryObject viewTools: ToolCategoryObject {
+        selectedTool: "tool_pan"
+        toolList: [
             "tool_zoom",
             "tool_pan"
         ]

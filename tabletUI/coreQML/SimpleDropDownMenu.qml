@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 
@@ -100,10 +101,13 @@ AbstractButton {
             clip: true
             model: dropDownButton.menuContent
             delegate: Rectangle {
+                id: menuItem
                 width: menuList.width
                 height: SharedProps.buttonSize
-                color: index === menuList.currentIndex || listItemClick.pressed ?
+                color: menuItem.index === menuList.currentIndex || listItemClick.pressed ?
                     SharedProps.selectedPalette.highlight : "transparent"
+
+                required property int index
 
                 DefaultLabel {
                     anchors {
@@ -115,8 +119,8 @@ AbstractButton {
                         rightMargin: SharedProps.margins
                     }
                     horizontalAlignment: Text.AlignLeft
-                    text: dropDownButton.menuContent[index]
-                    color: index === menuList.currentIndex || listItemClick.pressed ?
+                    text: dropDownButton.menuContent[menuItem.index]
+                    color: menuItem.index === menuList.currentIndex || listItemClick.pressed ?
                         SharedProps.selectedPalette.highlightedText :
                         SharedProps.selectedPalette.text
                 }
@@ -125,7 +129,7 @@ AbstractButton {
                     id: listItemClick
                     anchors.fill: parent
                     onClicked: {
-                        menuList.currentIndex = index;
+                        menuList.currentIndex = menuItem.index;
                         dropDownButton.checked = false;
                     }
                 }

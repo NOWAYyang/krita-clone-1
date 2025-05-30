@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
@@ -26,6 +27,7 @@ PopUpPanel {
 
     function refreshList() {
         // Update tag list of preset in presetArray
+        // qmllint disable unqualified
         for(var presetIndex in brushPresetsPanel.presetArray) {
             if(brushPresetsPanel.presetArray[presetIndex].uid === brushPresetTagsPanel.presetUid) {
                 brushPresetsPanel.presetArray[presetIndex].tags = brushPresetTagsPanel.presetTags;
@@ -33,6 +35,7 @@ PopUpPanel {
         }
         // Update list in preset selector
         brushPresetsPanel.refreshPresetList();
+        // qmllint enable unqualified
     }
 
     Component {
@@ -64,7 +67,7 @@ PopUpPanel {
                 anchors.right: parent.right
                 clip: true
                 currentIndex: -1
-                model: brushPresetsPanel.tagList.filter((tag) => tag != "All")
+                model: brushPresetsPanel.tagList.filter((tag) => tag != "All") // qmllint disable unqualified
                 delegate: Rectangle {
                     id: listItem
                     required property int index

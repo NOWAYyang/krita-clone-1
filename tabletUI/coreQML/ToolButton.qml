@@ -16,7 +16,7 @@ AbstractButton {
     property bool selected: SharedProps.selectedToolIconPath === icon.source
 
     property string toolName: ""
-    property QtObject toolCategory: null
+    property ToolCategoryObject toolCategory: null
 
     icon.source: "../images/tools/" + SharedProps.themePrefix + toolName + ".svg"
 

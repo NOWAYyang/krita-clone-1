@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 
 Row {
@@ -18,9 +19,9 @@ Row {
     property list<string> tabIconList: undefined
 
     Repeater {
-        model: tabIconList
+        model: tabIconBar.tabIconList
         delegate: TabIconButton {
-            width: (tabIconBar.width + SharedProps.margins) / tabIconList.length - SharedProps.margins
+            width: (tabIconBar.width + SharedProps.margins) / tabIconBar.tabIconList.length - SharedProps.margins
             checked: index === tabIconBar.currentIndex
             onClicked: {
                 tabIconBar.currentIndex = index;

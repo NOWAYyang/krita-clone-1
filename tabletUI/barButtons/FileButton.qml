@@ -5,22 +5,19 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import QtQuick
+pragma ComponentBehavior: Bound
 import "../coreQML"
 
 SimpleButton {
     icon.source: "../images/copies/" + SharedProps.themePrefix + "document-new.svg"
-    checked: fileMenuPanel.visible
 
     onClicked: {
-        if(checked) {
-            canvasScreen.closeOpenedPanel();
-        } else {
-            var buttonPosition = this.mapToItem(canvasScreen, 0, 0);
-            fileMenuPanel.x = Math.max(0,
-                Math.min(canvasScreen.width - fileMenuPanel.width,
-                buttonPosition.x - (fileMenuPanel.width - this.width) * 0.5));
-            canvasScreen.openPanel(fileMenuPanel);
-        }
+        // qmllint disable unqualified
+        var buttonPosition = this.mapToItem(canvasScreen, 0, 0);
+        fileMenuPanel.x = Math.max(0,
+            Math.min(canvasScreen.width - fileMenuPanel.width,
+            buttonPosition.x - (fileMenuPanel.width - this.width) * 0.5));
+        canvasScreen.openPanel(fileMenuPanel);
+        // qmllint enable unqualified
     }
 }

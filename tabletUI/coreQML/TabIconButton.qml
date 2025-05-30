@@ -6,7 +6,6 @@
  */
 
 import QtQuick
-import QtQuick.Controls.Basic
 
 Rectangle {
     id: tabIconButton

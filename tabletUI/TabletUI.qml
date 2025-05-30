@@ -20,6 +20,7 @@ Window {
 
     HomeScreen {
         id: homeScreen
+        canvasScreen: canvasScreen
     }
 
     CanvasScreen {

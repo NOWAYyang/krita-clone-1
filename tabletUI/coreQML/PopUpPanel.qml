@@ -13,6 +13,8 @@ Rectangle {
     width: SharedProps.panelWidth
     visible: false
 
+
+
     property bool centeredPanel: false
 
     property string title: ""
@@ -44,7 +46,7 @@ Rectangle {
         } else if(isChildPanel) {
             closeParent();
         } else if(visible) {
-            canvasScreen.closeOpenedPanel();
+            canvasScreen.closeOpenedPanel(); // qmllint disable unqualified
         }
     }
 
@@ -55,7 +57,7 @@ Rectangle {
     }
 
     onCloseChild: {
-        childPanelLoader.item.closed();
+        childPanelLoader.item.closed(); // qmllint disable missing-property
     }
 
     onCloseParent: {
@@ -70,7 +72,7 @@ Rectangle {
             when: SharedProps.panelLeftSide && !popUpPanel.centeredPanel
             AnchorChanges {
                 target: popUpPanel
-                anchors.left: popUpPanel.parent.left
+                anchors.left: popUpPanel.parent.left // qmllint disable incompatible-type
                 anchors.right: undefined
                 anchors.horizontalCenter: undefined
             }
@@ -81,7 +83,7 @@ Rectangle {
             AnchorChanges {
                 target: popUpPanel
                 anchors.left: undefined
-                anchors.right: popUpPanel.parent.right
+                anchors.right: popUpPanel.parent.right // qmllint disable incompatible-type
                 anchors.horizontalCenter: undefined
             }
         },
@@ -92,7 +94,7 @@ Rectangle {
                 target: popUpPanel
                 anchors.left: undefined
                 anchors.right: undefined
-                anchors.horizontalCenter: popUpPanel.parent.horizontalCenter
+                anchors.horizontalCenter: popUpPanel.parent.horizontalCenter // qmllint disable incompatible-type
             }
         }
     ]

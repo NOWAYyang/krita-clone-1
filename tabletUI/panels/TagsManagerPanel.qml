@@ -5,6 +5,7 @@
 * SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
@@ -36,7 +37,7 @@ PopUpPanel {
                         onClicked: {
                             console.log("Add tag dialog");
                             // RegExp: any non-whitespace character first (^\\S) and any other character after (.*)
-                            mobileTextField.open(qsTr("Add tag"), "", qsTr("New tag"), "^\\S.*", null, addTagRecipient)
+                            mobileTextField.open(qsTr("Add tag"), "", qsTr("New tag"), "^\\S.*", null, addTagRecipient) // qmllint disable unqualified
                         }
 
                         Item {
@@ -45,11 +46,13 @@ PopUpPanel {
                             onTextChanged: {
                                 if(text != "") {
                                     console.log("create new tag " + text);
+                                    // qmllint disable unqualified
                                     if(brushPresetsPanel.tagList.includes(text)) {
                                         console.log("Tag already exists, skipping."); // TODO visual feedback
                                     } else {
                                         brushPresetsPanel.tagList.push(text);
                                     }
+                                    // qmllint enable unqualified
                                     text = "";
                                 }
                             }
@@ -67,7 +70,7 @@ PopUpPanel {
                         enabled: tagList.currentIndex != -1
                         onClicked: {
                             console.log("Edit tag dialog");
-                            editTagRecipient.initialTag = brushPresetsPanel.tagList[tagList.currentIndex + 1];
+                            editTagRecipient.initialTag = brushPresetsPanel.tagList[tagList.currentIndex + 1]; // qmllint disable unqualified
                             // Same RegExp as in addButton
                             mobileTextField.open(qsTr("Edit tag"), editTagRecipient.initialTag, "", "^\\S.*", null, editTagRecipient)
                         }
@@ -79,8 +82,8 @@ PopUpPanel {
                             onTextChanged: {
                                 if(text != "") {
                                     console.log("Edit tag " + initialTag + " to " + text);
-                                    if(brushPresetsPanel.tagList.includes(text)) {
-                                        console.log("Tag already exists, skipping."); // TODO visual feedback
+                                    if(brushPresetsPanel.tagList.includes(text)) {  // qmllint disable unqualified
+                                        console.log("Tag already exists, skipping.");                                          // TODO visual feedback
                                     } else {
                                         // Edit tag in tag list
                                         var initialTagIndex = brushPresetsPanel.tagList.indexOf(initialTag);
@@ -109,7 +112,7 @@ PopUpPanel {
                         icon.source: "../images/layerbox/" + SharedProps.themePrefix + "deletelayer.svg"
                         enabled: tagList.currentIndex != -1
                         onClicked: {
-                            deleteTagConfirmation.tagToDelete = tagList.currentItem.modelData;
+                            deleteTagConfirmation.tagToDelete = tagList.currentItem.modelData; // qmllint disable missing-property
                             deleteTagConfirmation.visible = true;
                             console.log("Delete tag " + deleteTagConfirmation.tagToDelete + "?");
                         }
@@ -126,7 +129,7 @@ PopUpPanel {
                 anchors.right: parent.right
                 clip: true
                 currentIndex: -1
-                model: brushPresetsPanel.tagList.filter((tag) => tag != "All")
+                model: brushPresetsPanel.tagList.filter((tag) => tag != "All") // qmllint disable unqualified
                 delegate: Rectangle {
                     id: listItem
                     required property int index
@@ -176,7 +179,7 @@ PopUpPanel {
 
                 function deleteTag() {
                     // delete tag from tag list
-                    var tagIndex = brushPresetsPanel.tagList.indexOf(tagToDelete);
+                    var tagIndex = brushPresetsPanel.tagList.indexOf(tagToDelete); // qmllint disable unqualified
                     if(tagIndex != -1) {
                         brushPresetsPanel.tagList.splice(tagIndex, 1);
                     }

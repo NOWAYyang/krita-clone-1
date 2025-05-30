@@ -39,7 +39,7 @@ SimpleButton {
         width: SharedProps.margins + 2
         height: width
         radius: width
-        color: longPressButton.background.color
+        color: longPressButton.background.color // qmllint disable missing-property
 
         Image {
             source: "../images/newIcons/" + SharedProps.themePrefix + "dropdownArrow.svg"

@@ -5,12 +5,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
 PopUpPanel {
     id: layersPanel
-    anchors.top: topBar.bottom
+    anchors.top: topBar.bottom // qmllint disable unqualified
     anchors.bottom: parent.bottom
     title: qsTr("Layers")
     sourceComponent: layersPanelComponent
@@ -21,13 +22,14 @@ PopUpPanel {
     property Component colorOverlayMaskComponent: Qt.createComponent("../layerItems/ColorOverlayMaskItem.qml")
 
     Component.onCompleted: {
-        panelItem.layerList.clearLayers();
+        panelItem.layerList.clearLayers(); // qmllint disable missing-property
         populateLayers();
-        panelItem.layerList.selectCurrentLayer(layerListArray.length - 2); // TODO select first Paint layer for now
+        // TODO select first Paint layer for now
+        panelItem.layerList.selectCurrentLayer(layerListArray.length - 2); // qmllint disable missing-property
     }
 
     function populateLayers() {
-        panelItem.layerRepeater.model = undefined;
+        panelItem.layerRepeater.model = undefined; // qmllint disable missing-property
         for(var layerIndex in layerListArray) {
             var layerModel = layerListArray[layerIndex];
             var layer;
@@ -221,7 +223,7 @@ PopUpPanel {
                             function setFoldedLayers(layerIndex) {
                                 for(var i = layerIndex + 1; i < layerList.count; i++) {
                                     var layer = layerList.get(i);
-                                    var parentLayer = layerList.get(layer.parentLayerIndex);
+                                    var parentLayer = layerList.get(layer.parentLayerIndex); // qmllint disable missing-property
                                     if(parentLayer &&
                                       (!parentLayer.showChildren || parentLayer.isHiddenChild)) {
                                         layer.isHiddenChild = true;
@@ -246,7 +248,7 @@ PopUpPanel {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.bottomMargin: -SharedProps.margins
-                maxHeight: rootWindow.height
+                maxHeight: SharedProps.screenHeight
                 menuFunctions: {
                     "paintLayer": function() {
                         layerList.currentItem.forceActiveFocus();
