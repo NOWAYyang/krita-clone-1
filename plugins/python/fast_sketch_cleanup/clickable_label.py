@@ -15,7 +15,11 @@ from PyQt5.QtCore import QBuffer, QByteArray, Qt, pyqtSignal, QCoreApplication
 
 
 
-class PreviewImageLabel(QLabel):
+
+
+
+
+class ClickableLabel(QLabel):
 
 	labelClicked : pyqtSignal = pyqtSignal()
 

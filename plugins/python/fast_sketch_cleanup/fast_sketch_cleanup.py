@@ -9,7 +9,7 @@
 
 from krita import Extension
 
-from PyQt5.QtWidgets import QDialog, QHBoxLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QLineEdit, QWidget
+from PyQt5.QtWidgets import QDialog, QHBoxLayout, QLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QLineEdit, QWidget
 from PyQt5.QtWidgets import QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox, QProgressBar, QDoubleSpinBox
 from PyQt5.QtGui import QImage, QPixmap
 from PyQt5.QtCore import Qt, QCoreApplication
@@ -40,9 +40,10 @@ import converter as conv
 from inferenceRunner import *
 from levels_widget import *
 
-from preview_image_label import *
+from clickable_label import *
 from preview_images_viewer import *
 import image_processing as improc
+from foldable_widget import *
 
 
 
@@ -242,7 +243,10 @@ class FastSketchCleanup(Extension):
         self.setupBottomOfUi(mainLayout)
         
 
+        
         dialog.setLayout(mainLayout)
+        dialog.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        mainLayout.setSizeConstraint(QLayout.SetFixedSize)
 
         parameters = Parameters()
         parameters.loadFromConfig()
@@ -330,9 +334,11 @@ class FastSketchCleanup(Extension):
 
         self.modelCombobox.currentTextChanged.connect(self.modelComboboxTextChanged)
 
-        modelFileGroupBox = QGroupBox("Model:")
+        #modelFileGroupBox = QGroupBox("Model:")
+        modelFileFoldableGroupBox = FoldableWidget()
+        modelFileFoldableGroupBox.setTitle("Model:")
         modelFileGroupBoxLayout = QVBoxLayout()
-        modelFileGroupBox.setLayout(modelFileGroupBoxLayout)
+        #modelFileGroupBox.setLayout(modelFileGroupBoxLayout)
 
         modelFileComboboxLayout = QHBoxLayout()
         fileComboboxLabel = QLabel("File:")
@@ -366,7 +372,9 @@ class FastSketchCleanup(Extension):
         modelFolderLayout.addWidget(modelFolderSetToDefaultButton)
 
 
+
         modelFileGroupBoxLayout.addLayout(modelFolderLayout)
+
 
         modelFileGroupBoxLayout.addWidget(QLabel("Note about the model:"))
         self.modelNoteLabel = QLabel("(no note)")
@@ -375,7 +383,9 @@ class FastSketchCleanup(Extension):
         modelFileGroupBoxLayout.addWidget(self.modelNoteLabel)
         
 
-        mainLayout.addWidget(modelFileGroupBox)
+        modelFileFoldableGroupBox.setContentLayout(modelFileGroupBoxLayout)
+        mainLayout.addWidget(modelFileFoldableGroupBox)
+
         
 
     def setupDeviceToUseUi(self, mainLayout) -> None:
@@ -383,7 +393,8 @@ class FastSketchCleanup(Extension):
         self.device = Krita.readSetting(settingGroup, deviceSettingName, "CPU")
         
         
-        self.deviceGroupBox = QGroupBox("Device to use:")
+        self.deviceGroupBox = FoldableWidget()
+        self.deviceGroupBox.setTitle("Device to use:")
 
         self.cpuRadioButton = QRadioButton("CPU")
         self.npuRadioButton = QRadioButton("NPU")
@@ -422,7 +433,7 @@ class FastSketchCleanup(Extension):
         radioButtonLayout.addWidget(self.gpuRadioButton)
         radioButtonLayout.addWidget(self.npuRadioButton)
         
-        self.deviceGroupBox.setLayout(radioButtonLayout)
+        self.deviceGroupBox.setContentLayout(radioButtonLayout)
         mainLayout.addWidget(self.deviceGroupBox)
 
     def setupPreviewImagesUi(self, mainLayout) -> None:
@@ -441,25 +452,25 @@ class FastSketchCleanup(Extension):
 
 
 
-        self.beforePictureLabel = PreviewImageLabel()
+        self.beforePictureLabel = ClickableLabel()
         imageSamplePreviewLabelSize = 200
         self.beforePictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.beforePictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         
         self.beforePictureLabel.setScaledContents(True)
 
-        self.preprocessedPictureLabel = PreviewImageLabel()
+        self.preprocessedPictureLabel = ClickableLabel()
         self.preprocessedPictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.preprocessedPictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.preprocessedPictureLabel.setScaledContents(True)
 
 
-        self.afterPluginPictureLabel = PreviewImageLabel()
+        self.afterPluginPictureLabel = ClickableLabel()
         self.afterPluginPictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.afterPluginPictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.afterPluginPictureLabel.setScaledContents(True)
 
-        self.postprocessedPictureLabel = PreviewImageLabel()
+        self.postprocessedPictureLabel = ClickableLabel()
         self.postprocessedPictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.postprocessedPictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.postprocessedPictureLabel.setScaledContents(True)
@@ -529,7 +540,7 @@ class FastSketchCleanup(Extension):
 
 
     def setupPreAndPostprocessingUi(self, mainLayout) -> None:
-        self.preprocessingOptionsGroupBox = QGroupBox("Pre-processing:")
+        self.preprocessingOptionsGroupBox = FoldableWidget("Pre-processing:")
         preprocessingOptionsLayout = QVBoxLayout()
         
         self.preprocessingLevels = LevelsWidget()
@@ -537,9 +548,9 @@ class FastSketchCleanup(Extension):
         preprocessingOptionsLayout.addWidget(self.preprocessingLevels)
 
         
-        self.preprocessingOptionsGroupBox.setLayout(preprocessingOptionsLayout)
+        self.preprocessingOptionsGroupBox.setContentLayout(preprocessingOptionsLayout)
         
-        self.postprocessingOptionsGroupBox = QGroupBox("Post-processing:")
+        self.postprocessingOptionsGroupBox = FoldableWidget("Post-processing:")
         self.postprocessingLevels = LevelsWidget()
         postprocessingOptionsLayout = QVBoxLayout()
 
@@ -634,19 +645,19 @@ class FastSketchCleanup(Extension):
         self.sharpenFactorLayout.addWidget(self.sharpenFactorSpinBox)
 
         postprocessingOptionsLayout.addLayout(self.sharpenFactorLayout)
-        self.postprocessingOptionsGroupBox.setLayout(postprocessingOptionsLayout)
+        self.postprocessingOptionsGroupBox.setContentLayout(postprocessingOptionsLayout)
         
         
         mainLayout.addWidget(self.preprocessingOptionsGroupBox)
         mainLayout.addWidget(self.postprocessingOptionsGroupBox)
 
     def setupAdvancedOptionsUi(self, mainLayout) -> None:
-        self.advancedOptionsGroupBox = QGroupBox("Advanced options:")
+        self.advancedOptionsGroupBox = FoldableWidget("Advanced options:")
         advancedOptionsLayout = QHBoxLayout()
         
         advancedOptionsLayout.addWidget(self.invertCheckbox)
 
-        self.advancedOptionsGroupBox.setLayout(advancedOptionsLayout)
+        self.advancedOptionsGroupBox.setContentLayout(advancedOptionsLayout)
         mainLayout.addWidget(self.advancedOptionsGroupBox)
 
 
@@ -663,6 +674,7 @@ class FastSketchCleanup(Extension):
 
         infoLabel = QLabel("(The dialog will close after converting the image)")
         infoLabel.setAlignment(Qt.AlignCenter)
+        infoLabel.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         mainLayout.addWidget(infoLabel)
 
 
