@@ -60,6 +60,8 @@ class PostProcessingInfo:
 resize in pre: {self.resizeInPreprocessingValue}, invert = {self.invert}, isSharpenChecked = {self.isSharpenChecked}, sharpenStrength = {self.sharpenStrength}"
 
 
+def applyPreprocessingSizeChanges(info: PreProcessingInfo, width, height):
+	return (int(width*info.resizeInPreprocessingValue), int(height*info.resizeInPreprocessingValue))
 
 
 
