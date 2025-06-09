@@ -11,6 +11,36 @@ import numpy as np
 import openvino as ov
 
 
+from converter import ensureSizeDivisableBy
+
+
+def countPartsOneDim(sizeOneDim, partSize, margin, divisableBy):
+	sizeOneDim = ensureSizeDivisableBy(sizeOneDim, divisableBy)
+
+	startMargin = 0
+	trueDataPartSize = partSize - 2*margin
+
+	# copied and simplified from startInference, make sure it's in sync
+	# there is a quick check inside startInference just in case
+	count = 0
+	while True:
+		endMargin = startMargin + partSize
+		count += 1
+		if endMargin >= sizeOneDim + 2*margin:
+			break
+			
+		startMargin += trueDataPartSize
+
+	return count
+
+
+def countParts(width, height, partSize, margin, divisableBy):
+	w = countPartsOneDim(width, partSize, margin, divisableBy)
+	h = countPartsOneDim(height, partSize, margin, divisableBy)
+	return w*h
+	
+
+
 class InferenceRunner:
 
 	requests = []
@@ -20,7 +50,8 @@ class InferenceRunner:
 		self.owner = owner
 
 
-	
+
+
 
 	def startInference(self, model: ov.CompiledModel, data, partSize, margin, divisableBy):
 
@@ -83,9 +114,15 @@ class InferenceRunner:
 			
 			startWMargin += trueDataPartSize
 		
+		if (countParts(width, height, partSize, margin, divisableBy) != len(partsList)):
+			raise ValueError("Mismatch between two calculations of parts", len(partsList), self.countParts(width, height, partSize, margin, divisableBy))
+			
 
 		self.inferenceRequestsLeft = len(partsList)
 		self.inferenceRequestsAllCount = len(partsList)
+		#print(f"Count parts in inference: {countParts(width, height, partSize, margin, divisableBy)} because args: {width} {height} {partSize} {margin} {divisableBy}")
+		#print(f"Count parts in inference (real): {len(partsList)}")
+		
 
 		self.width = width
 		self.height = height

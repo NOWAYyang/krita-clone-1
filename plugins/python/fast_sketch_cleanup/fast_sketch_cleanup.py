@@ -7,6 +7,7 @@
     SPDX-License-Identifier: GPL-3.0-or-later
 '''
 
+import time
 from krita import Extension
 
 from PyQt5.QtWidgets import QDialog, QHBoxLayout, QLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QLineEdit, QWidget
@@ -154,8 +155,9 @@ class Parameters:
                 and self.postprocessing.isEqualTo(cached.postprocessing)
                 and self.modelFile == cached.modelFile
                 and self.modelFolder == cached.modelFolder
-                and self.samplesCount == cached.samplesCount)
-        # ignore device to use
+                and self.samplesCount == cached.samplesCount
+                and self.deviceToUse == cached.deviceToUse)
+        # DON'T ignore device to use because it means different estimated processing time
                 
 
     def __str__(self):
@@ -178,7 +180,7 @@ class FastSketchCleanup(Extension):
 
     slidersRangeScaler = 1000
 
-    executionMutex = threading.Lock()
+    executionMutex = None
     executionsAllowedCounter = 1
 
     basePath = ""
@@ -197,8 +199,12 @@ class FastSketchCleanup(Extension):
     cachedSampleCount = None
     cachedModelName = None
     cachedLastPreviewUpdateParameters = None
-    
-    
+
+    speedRecords = None
+    currentSpeedRecordStartTime = None
+    currentSpeedRecordInfo = None # (size, amount)
+
+
 
     def __init__(self, parent):
         # Always initialise the superclass.
@@ -206,6 +212,7 @@ class FastSketchCleanup(Extension):
         super().__init__(parent)
         self._parent = parent
         self.executionMutex = threading.Lock()
+        self.speedRecords = {} # device -> (size, amount, time)
 
     def setup(self):
         pass
@@ -675,6 +682,7 @@ class FastSketchCleanup(Extension):
         infoLabel = QLabel("(The dialog will close after converting the image)")
         infoLabel.setAlignment(Qt.AlignCenter)
         infoLabel.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.infoLabel = infoLabel
         mainLayout.addWidget(infoLabel)
 
 
@@ -842,6 +850,7 @@ class FastSketchCleanup(Extension):
         else:
             self.device = "NPU"
         Krita.writeSetting(settingGroup, deviceSettingName, self.device)
+        self.updatePreview()
     
     def getImageSample(self, sampleSize) -> QImage:
         application = Krita.instance()
@@ -879,9 +888,14 @@ class FastSketchCleanup(Extension):
         if (not forced and parameters.isEqualToSamplePreviewWise(self.cachedLastPreviewUpdateParameters)):
             return
         
+        
         self.previewInProgress = True
         self.cachedLastPreviewUpdateParameters = parameters
         parameters.saveToConfig()
+
+        self.currentSpeedRecordStartTime = time.time()
+        self.currentSpeedRecordInfo = (self.device, self.imageSampleSize, sampleCount*sampleCount)
+
         #print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON ~~~~~~~~~~~~~~~~~~~~~")
         
 
@@ -947,6 +961,13 @@ class FastSketchCleanup(Extension):
         self.samplesGenerated += 1
         if self.samplesGenerated == self.samplesToGenerate:
             self.generateLastTwoPreviewsFromNumpy(self.inferredNumpy)
+            dev = self.currentSpeedRecordInfo[0]
+            if self.device not in self.speedRecords:
+                self.speedRecords[dev] = []
+            self.speedRecords[dev].append((self.currentSpeedRecordInfo[1], self.currentSpeedRecordInfo[2], time.time() - self.currentSpeedRecordStartTime))
+            self.currentSpeedRecordInfo = None
+            self.currentSpeedRecordStartTime = None
+            self.updateEstimatedTimeFromSettings()
 
 
 
@@ -973,6 +994,57 @@ class FastSketchCleanup(Extension):
         if self.previewUpdatesPending > 0:
             self.previewUpdatesPending = 0
             self.updatePreview()
+
+    def updateEstimatedTimeFromSettings(self):
+        # calculate the number of samples from settings
+        application = Krita.instance()
+        currentDoc = application.activeDocument()
+
+        docWidth = currentDoc.width()
+        docHeight = currentDoc.height()
+
+        (docWidth, docHeight) = improc.applyPreprocessingSizeChanges(self.getPreProcessingInfo(), docWidth, docHeight)
+
+        partsCount = countParts(docWidth, docHeight, self.imageSampleSize, self.margin, self.divisableBy)
+        #print(f"Parts count in estimated time = {partsCount} because of args: {docWidth} {docHeight} {self.imageSampleSize}, {self.margin}, {self.divisableBy}")
+        self.updateEstimatedTime(self.device, self.imageSampleSize, partsCount)
+
+
+    def prettyTime(self, time):
+        seconds = int(time%60)
+        minutes = (int(time/60))%60
+        hours = int(time/60/60)
+        if (hours > 0):
+            return f"{hours}h {minutes}min {seconds}s"
+        if (minutes > 0):
+            return f"{minutes}min {seconds}s"
+        return f"{seconds}s"
+    
+    def getEstimatedTime(self, device, size, samplesLeft) -> float:
+        
+        if (device not in self.speedRecords):
+            return 0
+        
+        estimationSum = 0
+        estimationNumber = 0
+        for record in (self.speedRecords[device]):
+            #print(f"Time record for {device}: {record} ({record[2]} => {self.prettyTime(record[2])}")
+            if (record[0] == size):
+                avgTime = record[2]/record[1]
+                estimationSum += samplesLeft*avgTime
+                estimationNumber += 1
+        
+        estimatedTime = estimationSum/estimationNumber
+        #print(f"Estimated time for: {samplesLeft}: {self.prettyTime(estimatedTime)}")
+        return estimatedTime
+
+
+    def updateEstimatedTime(self, device, size, samplesLeft):
+        estimatedTime = self.getEstimatedTime(device, size, samplesLeft)
+        timeText = self.prettyTime(estimatedTime)
+        self.executeButton.setText(f"Run ({timeText})")
+
+
 
 
     def convertKritaImageToNumpy(self):
@@ -1136,6 +1208,8 @@ class FastSketchCleanup(Extension):
     def stepInInference(self, currentStep, allSteps):
         self.progressBar.setMaximum(allSteps)
         self.progressBar.setValue(currentStep)
+        #print(f"Step in inference: {currentStep} / {allSteps}")
+        self.infoLabel.setText(self.prettyTime(self.getEstimatedTime(self.device, self.imageSampleSize, allSteps - currentStep)))
         QCoreApplication.processEvents()
 
 

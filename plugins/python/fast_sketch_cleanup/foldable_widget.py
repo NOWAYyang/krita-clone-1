@@ -78,14 +78,14 @@ class FoldableWidget(QWidget):
 	def fold(self):
 		self.contentWidget.setVisible(False)
 		self.folded = True
-		print(f"fold")
+		#print(f"fold")
 		self.update()
 		pass
 
 	def unfold(self):
 		self.contentWidget.setVisible(True)
 		self.folded = False
-		print(f"unfold")
+		#print(f"unfold")
 		self.update()
 		pass
 
@@ -103,7 +103,7 @@ class FoldableWidget(QWidget):
 		path = QPainterPath()
 		poly = QPolygonF()
 
-		print(f"Painting the triangle up: {up}")
+		#print(f"Painting the triangle up: {up}")
 
 		if up:
 			poly.append(rect.topLeft())
@@ -134,7 +134,7 @@ class FoldableWidget(QWidget):
 		painter.save()
 
 		try:
-			print(f"PAINTING THE WIDGET")
+			#print(f"PAINTING THE WIDGET")
 			path = QPainterPath()
 			fullRect = self.rect()
 			smallerRect = fullRect.adjusted(2, 2, -2, -2)
@@ -158,7 +158,7 @@ class FoldableWidget(QWidget):
 			contentLayoutRectSmaller = contentLayoutRect.adjusted(2, 2, -2, -2)
 			path.clear()
 			if not self.folded:
-				print(f"unfolded, so painting the rect {self.folded}")
+				#print(f"unfolded, so painting the rect {self.folded}")
 				path.addRoundedRect(QRectF(contentLayoutRectSmaller), 2, 2)
 
 
@@ -169,7 +169,7 @@ class FoldableWidget(QWidget):
 
 			triangleSize = min(self.titleFoldableIcon.width(), self.titleFoldableIcon.height())
 			triangleSize = min(triangleSize, 12)
-			print(f"Triangle size = {triangleSize} {self.titleFoldableIcon.rect()}")
+			#print(f"Triangle size = {triangleSize} {self.titleFoldableIcon.rect()}")
 
 
 			triangleRect = QRectF(0, 0, triangleSize, triangleSize*sqrt(3)/2)
@@ -177,13 +177,13 @@ class FoldableWidget(QWidget):
 			triangleRect.translate(10, 0) # just to have a bit of a margin
 			self.paintTriangle(painter, triangleRect, self.folded)
 
-			print(f"Folded: [{self.folded}]: Full rect: {self.size()}, title layout rect: {self.titleLayout.sizeHint()}")
+			#print(f"Folded: [{self.folded}]: Full rect: {self.size()}, title layout rect: {self.titleLayout.sizeHint()}")
 
 
 			pass
 
 		except Exception as e:
-			print(f"Exception in Levels Widget: {e}")
+			print(f"Exception in Foldable Widget: {e}")
 
 		painter.restore()
 
