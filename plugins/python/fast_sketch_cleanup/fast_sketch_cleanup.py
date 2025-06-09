@@ -262,6 +262,10 @@ class FastSketchCleanup(Extension):
 
         self.setValuesFromParameters(parameters)
 
+        # set the preview sample count to 1 again on opening the dialog
+        self.previewSamplesNumberSpinBox.setValue(1)
+        
+
         self.setupFinished = True
         self.previewUpdatesPending = 0
         self.updatePreview(True)
