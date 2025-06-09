@@ -995,7 +995,22 @@ class FastSketchCleanup(Extension):
             self.previewUpdatesPending = 0
             self.updatePreview()
 
-    def updateEstimatedTimeFromSettings(self):
+    def prettyTimeTuple(self, tim):
+        seconds = int(tim%60)
+        minutes = (int(tim/60))%60
+        hours = int(tim/60/60)
+        # could use Python's time, but then hours could be 0 and I'd have to check days etc...
+        return (hours, minutes, seconds)
+
+    def prettyTime(self, tim):
+        (hours, minutes, seconds) = self.prettyTimeTuple(tim)
+        if (hours > 0):
+            return f"{hours}h {minutes}min {seconds}s"
+        if (minutes > 0):
+            return f"{minutes}min {seconds}s"
+        return f"{seconds}s"
+    
+    def getEstimatedTimeForWholeImage(self):
         # calculate the number of samples from settings
         application = Krita.instance()
         currentDoc = application.activeDocument()
@@ -1007,30 +1022,22 @@ class FastSketchCleanup(Extension):
 
         partsCount = countParts(docWidth, docHeight, self.imageSampleSize, self.margin, self.divisableBy)
         #print(f"Parts count in estimated time = {partsCount} because of args: {docWidth} {docHeight} {self.imageSampleSize}, {self.margin}, {self.divisableBy}")
-        self.updateEstimatedTime(self.device, self.imageSampleSize, partsCount)
+        #self.updateEstimatedTime(self.device, self.imageSampleSize, partsCount)
+        return self.getEstimatedTime(self.device, self.imageSampleSize, partsCount)
+        
 
 
-    def prettyTime(self, time):
-        seconds = int(time%60)
-        minutes = (int(time/60))%60
-        hours = int(time/60/60)
-        if (hours > 0):
-            return f"{hours}h {minutes}min {seconds}s"
-        if (minutes > 0):
-            return f"{minutes}min {seconds}s"
-        return f"{seconds}s"
-    
     def getEstimatedTime(self, device, size, samplesLeft) -> float:
         
         if (device not in self.speedRecords):
             return 0
         
-        estimationSum = 0
-        estimationNumber = 0
+        estimationSum = 0.0
+        estimationNumber = 0.0
         for record in (self.speedRecords[device]):
             #print(f"Time record for {device}: {record} ({record[2]} => {self.prettyTime(record[2])}")
             if (record[0] == size):
-                avgTime = record[2]/record[1]
+                avgTime = float(record[2]/record[1])
                 estimationSum += samplesLeft*avgTime
                 estimationNumber += 1
         
@@ -1043,6 +1050,13 @@ class FastSketchCleanup(Extension):
         estimatedTime = self.getEstimatedTime(device, size, samplesLeft)
         timeText = self.prettyTime(estimatedTime)
         self.executeButton.setText(f"Run ({timeText})")
+
+
+    def updateEstimatedTimeFromSettings(self):
+        estimatedTime = self.getEstimatedTimeForWholeImage()
+        timeText = self.prettyTime(estimatedTime)
+        self.executeButton.setText(f"Run ({timeText})")
+
 
 
 
@@ -1110,6 +1124,33 @@ class FastSketchCleanup(Extension):
         
     
     def updateGuiAndRun(self):
+
+        time = self.getEstimatedTimeForWholeImage()
+        
+        (hours, minutes, seconds) = self.prettyTimeTuple(time)
+
+        allowedMaxHours = 4
+        if (hours > allowedMaxHours):
+            response = QMessageBox.critical(self.dialog, f"Processing time", f"The plugin would be processing your image for {self.prettyTime(time)}), which is more than the maximum allowed {allowedMaxHours} hours, and you wouldn't be able to cancel.\n\n"
+                                            "Lower the Scale factor in Preprocessing options to decrease the processing time, allowing you to proceed. Changing the Device to GPU or NPU (if available) might help as well.\n"
+                                            "If you really need to process the whole image with the specified arguments, consider cutting your image into smaller pieces, process them and stitch the outputs together.")
+            return
+        elif (hours > 0):
+            response = QMessageBox.warning(self.dialog, f"Processing time", f"The plugin is going to process your image for more than an hour (estimated processing time: {self.prettyTime(time)}). "
+                                           "Are you REALLY sure you want to proceed? You won't be able to cancel later.\n\n"
+                                           "Hint: lowering the Scale factor in Preprocessing options will decrease the processing time as well. Changing the Device to GPU or NPU (if available) might help, too.",
+                                            QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
+            if response != QMessageBox.StandardButton.Ok:
+                return
+        elif (minutes > 15):
+            response = QMessageBox.warning(self.dialog, f"Processing time", f"The plugin is going to process your image for more than 15 minutes (estimated processing time: {self.prettyTime(time)}). "
+                                           "Are you sure you want to proceed? You won't be able to cancel later.\n\n"
+                                           "Hint: lowering the Scale factor in Preprocessing options will decrease the processing time as well. Changing the Device to GPU or NPU (if available) might help, too.",
+                                            QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
+            if response != QMessageBox.StandardButton.Ok:
+                return
+
+
         self.executeButton.setVisible(False)
         self.progressBar.setVisible(True)
 
@@ -1185,6 +1226,11 @@ class FastSketchCleanup(Extension):
             return
         
         self.getParameters().saveToConfig()
+
+        
+        
+
+        
 
         compiled_model = self.getModel()
         
