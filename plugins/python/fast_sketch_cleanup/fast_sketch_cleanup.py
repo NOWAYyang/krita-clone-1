@@ -96,6 +96,24 @@ class Parameters:
     def boolFromStr(self, string):
         return True if string.lower() == "true" else False
 
+    def getDeviceFromSettings(self) -> str:
+        availableDevices = ov.runtime.Core().get_available_devices()
+
+        if len(availableDevices) == 0:
+            return None
+
+        bestDefaultDevice = "NPU"
+        if bestDefaultDevice not in availableDevices:
+            bestDefaultDevice = "GPU"
+        if bestDefaultDevice not in availableDevices:
+            bestDefaultDevice = "CPU"
+        
+        
+        device = Krita.readSetting(settingGroup, deviceSettingName, bestDefaultDevice)
+        if device not in availableDevices:
+            device = bestDefaultDevice
+        
+        return device
     def loadFromConfig(self):
         self.preprocessing = improc.PreProcessingInfo()
         self.postprocessing = improc.PostProcessingInfo()
@@ -117,9 +135,9 @@ class Parameters:
         self.postprocessing.invert = self.preprocessing.invert
 
         # the rest
-        self.deviceToUse = self.readSetting(deviceSettingName, "cpu")
         self.modelFile = self.readSetting(modelSettingName, "")
         self.modelFolder = self.readSetting(modelFolderSettingName, "")
+        self.deviceToUse = self.getDeviceFromSettings()
         self.samplesCount = int(self.readSetting(samplesCountSettingName, "1"))
         
 
@@ -237,6 +255,11 @@ class FastSketchCleanup(Extension):
         if (currentDoc is None):
             QMessageBox.information(None, "Please open a document first", "Please open a document first before trying to run a plugin.")
             return
+        
+        if (len(ov.runtime.Core().get_available_devices()) == 0):
+            QMessageBox.critical(None, "No available devices", "No devices available to OpenVino detected, so the plugin cannot run properly.")
+            return
+
 
 
         self.setupFinished = False
@@ -250,7 +273,9 @@ class FastSketchCleanup(Extension):
         dialog.blockSignals(True)
 
         self.setupModelChooserUi(mainLayout)
-        self.setupDeviceToUseUi(mainLayout)
+        success = self.setupDeviceToUseUi(mainLayout)
+        if not success:
+            return
         
         
         #################
@@ -417,10 +442,12 @@ class FastSketchCleanup(Extension):
 
         
 
-    def setupDeviceToUseUi(self, mainLayout) -> None:
+    def setupDeviceToUseUi(self, mainLayout) -> bool:
 
-        self.device = Krita.readSetting(settingGroup, deviceSettingName, "CPU")
-        
+        #
+        self.device = Parameters().getDeviceFromSettings()
+        if (self.device is None):
+            return False
         
         self.deviceGroupBox = FoldableWidget()
         self.deviceGroupBox.setTitle("Device to use:")
@@ -465,6 +492,7 @@ class FastSketchCleanup(Extension):
         self.deviceGroupBox.setContentLayout(radioButtonLayout)
         mainLayout.addWidget(self.deviceGroupBox)
         self.deviceGroupBox.fold()
+        return True
 
     def setupPreviewImagesUi(self, mainLayout) -> None:
 
