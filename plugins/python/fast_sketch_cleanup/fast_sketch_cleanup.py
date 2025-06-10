@@ -24,6 +24,7 @@ import openvino as ov
 
 
 import openvino.properties.hint as hints
+from openvino import properties
 import numpy as np
 import sys
 
@@ -76,6 +77,7 @@ modelSettingName = "model_file"
 modelFolderSettingName = "model_folder"
 deviceSettingName = "device"
 samplesCountSettingName = "samples_count"
+useHyperThreadingSettingName = "use_hyper_threading"
 
 
 
@@ -98,6 +100,7 @@ class Parameters:
     modelFile: str = None
     modelFolder: str = None
     deviceToUse: str = None
+    useHyperThreading: bool = True
     samplesCount: int = None
     previewOffset: QPointF = None
     
@@ -168,6 +171,7 @@ class Parameters:
         self.deviceToUse = self.getDeviceFromSettings()
         (self.modelFile, self.modelFolder) = self.getModelFileAndFolderFromSettings()
         self.samplesCount = int(self.readSetting(samplesCountSettingName, "1"))
+        self.useHyperThreading = self.boolFromStr(self.readSetting(useHyperThreadingSettingName, "False")) 
         
 
 
@@ -190,6 +194,7 @@ class Parameters:
 
         # the rest
         self.writeSetting(deviceSettingName, self.deviceToUse)
+        self.writeSetting(useHyperThreadingSettingName, str(self.useHyperThreading))
         self.writeSetting(modelSettingName, self.modelFile)
         self.writeSetting(modelFolderSettingName, self.modelFolder)
         self.writeSetting(samplesCountSettingName, str(self.samplesCount))
@@ -205,12 +210,13 @@ class Parameters:
                 and self.modelFolder == cached.modelFolder
                 and self.samplesCount == cached.samplesCount
                 and self.deviceToUse == cached.deviceToUse
-                and self.previewOffset == cached.previewOffset)
+                and self.previewOffset == cached.previewOffset
+                and self.useHyperThreading == cached.useHyperThreading)
         # DON'T ignore device to use because it means different estimated processing time
                 
 
     def __str__(self):
-        return f"[{self.preprocessing}] [{self.postprocessing}] [{self.deviceToUse}] [{self.samplesCount}] [{self.modelFolder}] [{self.modelFile}]"
+        return f"[{self.preprocessing}] [{self.postprocessing}] [{self.deviceToUse}] [{self.useHyperThreading}] [{self.samplesCount}] [{self.modelFolder}] [{self.modelFile}] [{self.previewOffset}]"
 
 
 
@@ -366,6 +372,7 @@ class FastSketchCleanup(Extension):
         response.preprocessing = self.getPreProcessingInfo()
         response.postprocessing = self.getPostProcessingInfo()
         response.deviceToUse = self.device
+        response.useHyperThreading = self.hyperThreadingCheckbox.isChecked()
         response.samplesCount = self.previewSamplesNumberSpinBox.value()
         
         response.modelFile = self.modelCombobox.currentText()
@@ -391,6 +398,8 @@ class FastSketchCleanup(Extension):
             self.gpuRadioButton.setChecked(True)
         else:
             self.cpuRadioButton.setChecked(True)
+        
+        self.hyperThreadingCheckbox.setChecked(parameters.useHyperThreading)
 
         if (exists(parameters.modelFolder)):
             self.updateFromFolderOrFile(parameters.modelFolder, parameters.modelFile)
@@ -510,6 +519,8 @@ class FastSketchCleanup(Extension):
                 self.npuRadioButton.setEnabled(True)
             
         
+        deviceChoiceLayout = QVBoxLayout()
+
         radioButtonLayout = QHBoxLayout()
 
         
@@ -518,7 +529,18 @@ class FastSketchCleanup(Extension):
         radioButtonLayout.addWidget(self.gpuRadioButton)
         radioButtonLayout.addWidget(self.npuRadioButton)
         
-        self.deviceGroupBox.setContentLayout(radioButtonLayout)
+        
+        deviceChoiceLayout.addLayout(radioButtonLayout)
+        self.hyperThreadingCheckbox = QCheckBox("Use Hyper Threading")
+
+        self.hyperThreadingCheckbox.toggled.connect(self.useHyperThreadingChanged)
+
+        self.hyperThreadingCheckbox.setEnabled(self.device == "CPU")
+        deviceChoiceLayout.addWidget(self.hyperThreadingCheckbox)
+        
+        self.deviceGroupBox.setContentLayout(deviceChoiceLayout)
+        
+
         mainLayout.addWidget(self.deviceGroupBox)
         self.deviceGroupBox.fold()
         return True
@@ -968,6 +990,11 @@ class FastSketchCleanup(Extension):
     def modelComboboxTextChanged(self, text):
         self.updateFromFolderOrFile("", text)
         
+    def useHyperThreadingChanged(self, value):
+        Krita.writeSetting(settingGroup, useHyperThreadingSettingName, str(self.getParameters().useHyperThreading))
+        self.updatePreview()
+    
+
     def deviceRadioButtonChanged(self, value):
         if self.cpuRadioButton.isChecked():
             self.device = "CPU"
@@ -975,6 +1002,7 @@ class FastSketchCleanup(Extension):
             self.device = "GPU"
         else:
             self.device = "NPU"
+        self.hyperThreadingCheckbox.setEnabled(self.device == "CPU")
         Krita.writeSetting(settingGroup, deviceSettingName, self.device)
         self.updatePreview()
     
@@ -1005,7 +1033,10 @@ class FastSketchCleanup(Extension):
 
     def updateDescriptionsInGroupBoxes(self) -> None:
         self.modelFileFoldableGroupBox.setSubtitle(self.modelCombobox.currentText())
-        self.deviceGroupBox.setSubtitle(self.device)
+        if self.device == "CPU":
+            self.deviceGroupBox.setSubtitle(f"{self.device}, hyper threading = {self.getParameters().useHyperThreading}")
+        else:
+            self.deviceGroupBox.setSubtitle(f"{self.device}")
 
         self.preprocessingOptionsGroupBox.setSubtitle(self.parametersToStringShortPreprocessing())
         self.postprocessingOptionsGroupBox.setSubtitle(self.parametersToStringShortPostprocessing())
@@ -1378,8 +1409,18 @@ class FastSketchCleanup(Extension):
             if model is None:
                 QMessageBox.critical(self.dialog, "The model file cannot be read", f"The model file cannot be read: {self.modelFilename}.")
                 return None
-            config = {hints.performance_mode: hints.PerformanceMode.LATENCY}
-            compiled_model = ie.compile_model(model=model, device_name=self.device)
+            #config = {hints.performance_mode: hints.PerformanceMode.LATENCY}
+            config = {}
+            if self.device == "CPU":
+                config = {hints.enable_hyper_threading: self.getParameters().useHyperThreading}
+            
+            if self.device == "CPU" and self.getParameters().useHyperThreading:
+                compiled_model = ie.compile_model(model=model, device_name=self.device, config=config)
+            else: 
+                compiled_model = ie.compile_model(model=model, device_name=self.device)
+            
+            
+            #print(f"{compiled_model.get_property(properties.optimal_number_of_infer_requests)}")
         except Exception as e:
             print(e)
         finally:
