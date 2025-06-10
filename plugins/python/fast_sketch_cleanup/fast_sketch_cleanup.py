@@ -453,8 +453,8 @@ class FastSketchCleanup(Extension):
         self.deviceGroupBox.setTitle("Device to use:")
 
         self.cpuRadioButton = QRadioButton("CPU")
-        self.npuRadioButton = QRadioButton("NPU")
-        self.gpuRadioButton = QRadioButton("GPU")
+        self.npuRadioButton = QRadioButton("Intel NPU")
+        self.gpuRadioButton = QRadioButton("Intel GPU")
         
         
         if self.device == "CPU":
