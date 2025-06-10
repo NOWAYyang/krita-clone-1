@@ -1072,7 +1072,7 @@ class FastSketchCleanup(Extension):
         parameters.saveToConfig()
 
         self.currentSpeedRecordStartTime = time.time()
-        self.currentSpeedRecordInfo = (self.device, self.imageSampleSize, sampleCount*sampleCount)
+        self.currentSpeedRecordInfo = (self.device, self.imageSampleSize, sampleCount*sampleCount, self.getParameters().useHyperThreading, self.modelFilename)
 
         #print(f"~~~~~~~~~~~~~~~~~~~~~~ UPDATE PREVIEW BUTTON ~~~~~~~~~~~~~~~~~~~~~")
         
@@ -1139,10 +1139,11 @@ class FastSketchCleanup(Extension):
         self.samplesGenerated += 1
         if self.samplesGenerated == self.samplesToGenerate:
             self.generateLastTwoPreviewsFromNumpy(self.inferredNumpy)
-            dev = self.currentSpeedRecordInfo[0]
+            (dev, sampleSize, sampleCount, useHyperThreading, modelFilename) = self.currentSpeedRecordInfo
+            #dev = self.currentSpeedRecordInfo[0] # 
             if self.device not in self.speedRecords:
                 self.speedRecords[dev] = []
-            self.speedRecords[dev].append((self.currentSpeedRecordInfo[1], self.currentSpeedRecordInfo[2], time.time() - self.currentSpeedRecordStartTime))
+            self.speedRecords[dev].append((sampleSize, sampleCount, time.time() - self.currentSpeedRecordStartTime, useHyperThreading, modelFilename))
             self.currentSpeedRecordInfo = None
             self.currentSpeedRecordStartTime = None
             self.updateEstimatedTimeFromSettings()
@@ -1213,9 +1214,15 @@ class FastSketchCleanup(Extension):
         estimationSum = 0.0
         estimationNumber = 0.0
         for record in (self.speedRecords[device]):
+            (sampleSize, sampleCount, time, hyperThreading, modelFilename) = record
             #print(f"Time record for {device}: {record} ({record[2]} => {self.prettyTime(record[2])}")
-            if (record[0] == size):
-                avgTime = float(record[2]/record[1])
+            if device == "CPU":
+                if hyperThreading != self.getParameters().useHyperThreading:
+                    continue
+            if modelFilename != self.modelFilename:
+                continue
+            if (sampleSize == size):
+                avgTime = float(time/sampleCount)
                 estimationSum += samplesLeft*avgTime
                 estimationNumber += 1
         
