@@ -12,7 +12,7 @@ from krita import Extension
 
 from PyQt5.QtWidgets import QDialog, QHBoxLayout, QLayout, QSlider, QSpinBox, QVBoxLayout, QPushButton, QToolButton, QCheckBox, QFileDialog, QLabel, QLineEdit, QWidget
 from PyQt5.QtWidgets import QRadioButton, QMessageBox, QGroupBox, QFrame, QComboBox, QProgressBar, QDoubleSpinBox
-from PyQt5.QtGui import QImage, QPixmap
+from PyQt5.QtGui import QImage, QMouseEvent, QPixmap
 from PyQt5.QtCore import Qt, QCoreApplication
 
 import threading
@@ -88,6 +88,7 @@ class Parameters:
     modelFolder: str = None
     deviceToUse: str = None
     samplesCount: int = None
+    previewOffset: QPointF = None
     
     def readSetting(self, settingName, defaultValue):
         return Krita.readSetting(settingGroup, settingName, defaultValue)
@@ -156,7 +157,8 @@ class Parameters:
                 and self.modelFile == cached.modelFile
                 and self.modelFolder == cached.modelFolder
                 and self.samplesCount == cached.samplesCount
-                and self.deviceToUse == cached.deviceToUse)
+                and self.deviceToUse == cached.deviceToUse
+                and self.previewOffset == cached.previewOffset)
         # DON'T ignore device to use because it means different estimated processing time
                 
 
@@ -204,6 +206,8 @@ class FastSketchCleanup(Extension):
     currentSpeedRecordStartTime = None
     currentSpeedRecordInfo = None # (size, amount)
 
+    previewImageOffset = None
+    offsetingInProgress = False
 
 
     def __init__(self, parent):
@@ -213,6 +217,8 @@ class FastSketchCleanup(Extension):
         self._parent = parent
         self.executionMutex = threading.Lock()
         self.speedRecords = {} # device -> (size, amount, time)
+        self.previewImageOffset = QPointF()
+        self.offsetingInProgress = False
 
     def setup(self):
         pass
@@ -302,6 +308,8 @@ class FastSketchCleanup(Extension):
         
         response.modelFile = self.modelCombobox.currentText()
         response.modelFolder = self.modelFolderTextbox.text()
+        response.previewOffset = self.previewImageOffset
+        
         return response
         
     def setValuesFromParameters(self, parameters: Parameters):
@@ -465,6 +473,7 @@ class FastSketchCleanup(Extension):
 
         self.beforePictureLabel = ClickableLabel()
         imageSamplePreviewLabelSize = 200
+        self.imageSamplePreviewLabelSize = imageSamplePreviewLabelSize
         self.beforePictureLabel.setMinimumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         self.beforePictureLabel.setMaximumSize(imageSamplePreviewLabelSize, imageSamplePreviewLabelSize)
         
@@ -530,24 +539,73 @@ class FastSketchCleanup(Extension):
         self.beforePictureLabel.setPixmap(samplePixmap)
 
 
-        self.beforePictureLabel.labelClicked.connect(self.previewImageLabelClickedBefore)
-        self.preprocessedPictureLabel.labelClicked.connect(self.previewImageLabelClickedPreprocessed)
-        self.afterPluginPictureLabel.labelClicked.connect(self.previewImageLabelClickedAfterPlugin)
-        self.postprocessedPictureLabel.labelClicked.connect(self.previewImageLabelClickedPostprocessed)
+        self.beforePictureLabel.labelDoubleClicked.connect(self.previewImageLabelClickedBefore)
+        self.preprocessedPictureLabel.labelDoubleClicked.connect(self.previewImageLabelClickedPreprocessed)
+        self.afterPluginPictureLabel.labelDoubleClicked.connect(self.previewImageLabelClickedAfterPlugin)
+        self.postprocessedPictureLabel.labelDoubleClicked.connect(self.previewImageLabelClickedPostprocessed)
+
+        labels = [self.beforePictureLabel, self.preprocessedPictureLabel, self.afterPluginPictureLabel, self.postprocessedPictureLabel]
+        for label in labels:
+            label.labelClicked.connect(self.previewImageLabelClicked)
+            label.labelMouseMoved.connect(self.previewImageLabelMouseMoved)
+            label.labelMouseReleased.connect(self.previewImageLabelMouseReleased)
+            label.setToolTip("Click and move to move the preview, double-click to enlarge")
+            
+
+
+    def previewImageLabelClicked(self, ev: QMouseEvent):
+        if (ev.button() != Qt.MouseButton.LeftButton):
+            return
+        
+        self.offsetingInProgress = True
+        self.startLabelOffsetMousePosition = ev.globalPos()
+        self.currentLabelOffsetMousePosition = ev.globalPos()
+    
+
+    def previewImageLabelMouseMoved(self, ev: QMouseEvent):
+        if (ev.button() != Qt.MouseButton.LeftButton):
+            return
+        if not self.offsetingInProgress:
+            return
+        self.currentLabelOffsetMousePosition = ev.globalPos()
+    
+
+
+    def previewImageLabelMouseReleased(self, ev: QMouseEvent):
+        if (ev.button() != Qt.MouseButton.LeftButton):
+            return
+        if not self.offsetingInProgress:
+            return        
+        self.offsetingInProgress = False
+        self.currentLabelOffsetMousePosition = ev.globalPos()
+        previewOffsetScale = self.imageSampleSize/self.imageSamplePreviewLabelSize
+        previewOffsetScale /= self.getPreProcessingInfo().resizeInPreprocessingValue
+        previewOffsetScale *= self.previewSamplesNumberSpinBox.value()
+
+        self.previewImageOffset = self.previewImageOffset + (self.startLabelOffsetMousePosition - self.currentLabelOffsetMousePosition)*previewOffsetScale
+        self.updatePreview()
+
+
+
         
     def previewImageLabelClickedBefore(self):
-        self.previewImageLabelClicked(0)
+        self.previewImageLabelDoubleClicked(0)
     
     def previewImageLabelClickedPreprocessed(self):
-        self.previewImageLabelClicked(1)
+        self.previewImageLabelDoubleClicked(1)
     
     def previewImageLabelClickedAfterPlugin(self):
-        self.previewImageLabelClicked(2)
+        self.previewImageLabelDoubleClicked(2)
     
     def previewImageLabelClickedPostprocessed(self):
-        self.previewImageLabelClicked(3)
+        self.previewImageLabelDoubleClicked(3)
     
     
+    def previewImageLabelDoubleClicked(self, whichImage = 0):
+        if (self.images == None):
+            return
+        dialog = PreviewImagesViewer(self.imagesInOrder, whichImage)
+        dialog.exec()
 
 
     def setupPreAndPostprocessingUi(self, mainLayout) -> None:
@@ -732,11 +790,6 @@ class FastSketchCleanup(Extension):
             self.sharpenFactorSpinBox.setValue(value/self.slidersRangeScaler)
             self.updatePreview()
 
-    def previewImageLabelClicked(self, whichImage = 0):
-        if (self.images == None):
-            return
-        dialog = PreviewImagesViewer(self.imagesInOrder, whichImage)
-        dialog.exec()
         
 
     def updateModelsCombobox(self, guessCurrent=False) -> None:
@@ -865,6 +918,9 @@ class FastSketchCleanup(Extension):
 
         x = int((docWidth-sampleSize)/2)
         y = int((docHeight-sampleSize)/2)
+        x += int(self.previewImageOffset.x())
+        y += int(self.previewImageOffset.y())
+        
         w = int(sampleSize)
         h = int(sampleSize)
 
@@ -878,12 +934,14 @@ class FastSketchCleanup(Extension):
         self.updatePreview(forced = True)
 
     def updatePreview(self, forced = False) -> None:
+        #print(f"Update preview: start")
         if self.previewInProgress == True:
             self.previewUpdatesPending += 1
             return
         if (not self.setupFinished or self.modelCombobox.currentText() == ""):
             return
 
+        #print(f"Update preview: checking parameters")
         preinfo = self.getPreProcessingInfo()
 
         sampleCount = self.previewSamplesNumberSpinBox.value()
@@ -892,6 +950,7 @@ class FastSketchCleanup(Extension):
         if (not forced and parameters.isEqualToSamplePreviewWise(self.cachedLastPreviewUpdateParameters)):
             return
         
+        #print(f"Update preview: parameters differ, now going forward...")
         
         self.previewInProgress = True
         self.cachedLastPreviewUpdateParameters = parameters
