@@ -231,6 +231,14 @@ class FastSketchCleanup(Extension):
         action.triggered.connect(self.action_triggered)
 
     def createDialog(self):
+
+        application = Krita.instance()
+        currentDoc = application.activeDocument()
+        if (currentDoc is None):
+            QMessageBox.information(None, "Please open a document first", "Please open a document first before trying to run a plugin.")
+            return
+
+
         self.setupFinished = False
         dialog = QDialog()
         self.dialog = dialog
