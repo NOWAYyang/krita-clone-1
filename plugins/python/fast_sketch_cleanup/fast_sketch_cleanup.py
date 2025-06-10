@@ -354,9 +354,11 @@ class FastSketchCleanup(Extension):
         self.modelCombobox.currentTextChanged.connect(self.modelComboboxTextChanged)
 
         #modelFileGroupBox = QGroupBox("Model:")
+        
         modelFileFoldableGroupBox = FoldableWidget()
         modelFileFoldableGroupBox.setTitle("Model:")
         modelFileGroupBoxLayout = QVBoxLayout()
+        self.modelFileFoldableGroupBox = modelFileFoldableGroupBox
         #modelFileGroupBox.setLayout(modelFileGroupBoxLayout)
 
         modelFileComboboxLayout = QHBoxLayout()
@@ -454,6 +456,7 @@ class FastSketchCleanup(Extension):
         
         self.deviceGroupBox.setContentLayout(radioButtonLayout)
         mainLayout.addWidget(self.deviceGroupBox)
+        self.deviceGroupBox.fold()
 
     def setupPreviewImagesUi(self, mainLayout) -> None:
 
@@ -720,6 +723,8 @@ class FastSketchCleanup(Extension):
         mainLayout.addWidget(self.preprocessingOptionsGroupBox)
         mainLayout.addWidget(self.postprocessingOptionsGroupBox)
 
+        self.postprocessingOptionsGroupBox.fold()
+
     def setupAdvancedOptionsUi(self, mainLayout) -> None:
         self.advancedOptionsGroupBox = FoldableWidget("Advanced options:")
         advancedOptionsLayout = QHBoxLayout()
@@ -728,6 +733,7 @@ class FastSketchCleanup(Extension):
 
         self.advancedOptionsGroupBox.setContentLayout(advancedOptionsLayout)
         mainLayout.addWidget(self.advancedOptionsGroupBox)
+        self.advancedOptionsGroupBox.fold()
 
 
     def setupBottomOfUi(self, mainLayout) -> None:
@@ -933,7 +939,22 @@ class FastSketchCleanup(Extension):
     def updatePreviewButtonClicked(self) -> None:
         self.updatePreview(forced = True)
 
+
+    def updateDescriptionsInGroupBoxes(self) -> None:
+        self.modelFileFoldableGroupBox.setSubtitle(self.modelCombobox.currentText())
+        self.deviceGroupBox.setSubtitle(self.device)
+
+        self.preprocessingOptionsGroupBox.setSubtitle(self.parametersToStringShortPreprocessing())
+        self.postprocessingOptionsGroupBox.setSubtitle(self.parametersToStringShortPostprocessing())
+
+
+        self.advancedOptionsGroupBox.setSubtitle(f"invert image = {self.invertCheckbox.isChecked()}")
+
+
+
     def updatePreview(self, forced = False) -> None:
+
+        self.updateDescriptionsInGroupBoxes()
         #print(f"Update preview: start")
         if self.previewInProgress == True:
             self.previewUpdatesPending += 1
@@ -1139,9 +1160,40 @@ class FastSketchCleanup(Extension):
 
     def levelsParametersToString(self, lower, upper) -> str:
         return f"({lower:.2f}; {upper:.2f})"
+    
+    def parametersToStringShortPreprocessing(self) -> str:
+        # it's similar to the parametersToStringShort() but it's for subtitles in foldable widgets
+        preinfo = self.getPreProcessingInfo()
+        response = ""
+        if (preinfo.resizeInPreprocessingValue != 1.0):
+            response += f"scale: {preinfo.resizeInPreprocessingValue:.2f}"
         
+        if preinfo.preprocessingLevelsLowerValue != 0.0 or preinfo.preprocessingLevelsUpperValue != 1.0:
+            if (preinfo.resizeInPreprocessingValue != 1.0):
+                response += ", "
+            response += f"levels = {self.levelsParametersToString(preinfo.preprocessingLevelsLowerValue, preinfo.preprocessingLevelsUpperValue)}"
+        
+        return response
+    
+    def parametersToStringShortPostprocessing(self) -> str:
+        # it's similar to the parametersToStringShort() but it's for subtitles in foldable widgets
+        postinfo = self.getPostProcessingInfo()
+        response = ""
+        if postinfo.postprocessingLevelsLowerValue != 0.0 or postinfo.postprocessingLevelsUpperValue != 1.0:
+            if postinfo.isSharpenChecked:
+                response += f"levels = {self.levelsParametersToString(postinfo.postprocessingLevelsLowerValue, postinfo.postprocessingLevelsUpperValue)}, sharpen = {postinfo.sharpenStrength}"
+            else:
+                response += f"levels = {self.levelsParametersToString(postinfo.postprocessingLevelsLowerValue, postinfo.postprocessingLevelsUpperValue)}"
+        elif postinfo.isSharpenChecked:
+            response += f"sharpen = {postinfo.sharpenStrength})"
+        return response
+    
+    
+
+
 
     def parametersToStringShort(self) -> str:
+        # for the info in the layer name
         preinfo = self.getPreProcessingInfo()
         postinfo = self.getPostProcessingInfo()
         

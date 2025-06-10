@@ -10,7 +10,7 @@
 
 from math import sqrt
 from PyQt5.QtWidgets import QDialog, QHBoxLayout, QVBoxLayout, QPushButton, QLabel, QWidget, QSizePolicy, qApp
-from PyQt5.QtGui import QBrush, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
+from PyQt5.QtGui import QBrush, QColor, QPainter, QPainterPath, QPalette, QPen, QPixmap, QPolygonF
 from PyQt5.QtCore import QObject, QPointF, QRectF, QSize, Qt, pyqtSignal, QEvent
 
 
@@ -26,6 +26,20 @@ class FoldableWidget(QWidget):
 
 	folded : bool = False
 
+
+	
+
+	def blendColors(self, color1: QColor, color2: QColor, factor: float):
+		return QColor.fromRgbF(color1.redF()*factor + color2.redF()*(1-factor), 
+				color1.greenF()*factor + color2.greenF()*(1-factor),
+				color1.blueF()*factor + color2.blueF()*(1-factor))
+	
+	def getSemiTransparentColor(self, widget: QWidget):
+		color = widget.palette().color(QPalette.ColorGroup.Active, self.subtitleTextBox.foregroundRole())
+		color.setAlphaF(0.7)
+		return color
+
+
 	def __init__(self, title : str = "", parent = None):
 		super().__init__(parent)
 
@@ -35,15 +49,25 @@ class FoldableWidget(QWidget):
 		self.titleLayout = QHBoxLayout()
 		self.titleTextBox = ClickableLabel("")
 		self.titleFoldableIcon = ClickableLabel()
+		self.subtitleTextBox = ClickableLabel("")
+		subtitlePalette = self.subtitleTextBox.palette()
+
+		subtitlePalette.setColor(QPalette.ColorGroup.Active, self.subtitleTextBox.foregroundRole(), self.getSemiTransparentColor(self.subtitleTextBox))
+		self.subtitleTextBox.setPalette(subtitlePalette)
+		self.subtitleTextBox.hide()
 		self.emptyWidget = ClickableLabel() # for the expanding part
 		
 
 		self.titleFoldableIcon.labelClicked.connect(self.foldUnfold)
 		self.titleTextBox.labelClicked.connect(self.foldUnfold)
 		self.emptyWidget.labelClicked.connect(self.foldUnfold)
-		self.titleFoldableIcon.setMinimumSize(QSize(15, 15))
-		self.titleLayout.addWidget(self.titleTextBox)
+		self.subtitleTextBox.labelClicked.connect(self.foldUnfold)
+		self.titleFoldableIcon.setMinimumSize(QSize(30, 15))
+
 		self.titleLayout.addWidget(self.titleFoldableIcon)
+		self.titleLayout.addWidget(self.titleTextBox)
+		self.titleLayout.addWidget(self.subtitleTextBox)
+		
 		self.titleLayout.addWidget(self.emptyWidget)
 		#self.titleLayout.setSizeConstraint()
 		
@@ -70,6 +94,9 @@ class FoldableWidget(QWidget):
 
 	def setTitle(self, title: str) -> None:
 		self.titleTextBox.setText(title)
+	
+	def setSubtitle(self, subtitle: str) -> None:
+		self.subtitleTextBox.setText(subtitle)
 
 	def setContentLayout(self, layout):
 		self.contentWidget.setLayout(layout)
@@ -80,12 +107,14 @@ class FoldableWidget(QWidget):
 		self.folded = True
 		#print(f"fold")
 		self.update()
+		self.subtitleTextBox.show()
 		pass
 
 	def unfold(self):
 		self.contentWidget.setVisible(True)
 		self.folded = False
 		#print(f"unfold")
+		self.subtitleTextBox.hide()
 		self.update()
 		pass
 
@@ -109,19 +138,30 @@ class FoldableWidget(QWidget):
 			poly.append(rect.topLeft())
 			poly.append(rect.topRight())
 			poly.append((rect.bottomLeft() + rect.bottomRight())/2)
+			poly.append(rect.topLeft())
+			
 		else:
 			poly.append(rect.bottomLeft())
 			poly.append(rect.bottomRight())
 			poly.append((rect.topLeft() + rect.topRight())/2)
+			poly.append(rect.bottomLeft())
+			
 			
 		path.addPolygon(poly)
 
+		color = self.getSemiTransparentColor(self)
+		
 
-		pen = QPen(qApp.palette().text(), 1)
+		pen = QPen(color, 1)
+		
 		pen.setCosmetic(True)
 		brush = QBrush(qApp.palette().text())
+		painter.setRenderHint(QPainter.HighQualityAntialiasing)
+		painter.setPen(pen)
 		
 		painter.fillPath(path, brush)
+		#painter.strokePath(path, pen)
+		
 		
 		painter.restore()
 
@@ -174,7 +214,7 @@ class FoldableWidget(QWidget):
 
 			triangleRect = QRectF(0, 0, triangleSize, triangleSize*sqrt(3)/2)
 			triangleRect.translate(self.titleFoldableIcon.pos().x() + (self.titleFoldableIcon.width() - triangleSize)/2, self.titleFoldableIcon.pos().y() + (self.titleFoldableIcon.height() - triangleSize)/2)
-			triangleRect.translate(10, 0) # just to have a bit of a margin
+			#triangleRect.translate(10, 0) # just to have a bit of a margin
 			self.paintTriangle(painter, triangleRect, self.folded)
 
 			#print(f"Folded: [{self.folded}]: Full rect: {self.size()}, title layout rect: {self.titleLayout.sizeHint()}")
