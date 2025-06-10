@@ -80,6 +80,17 @@ samplesCountSettingName = "samples_count"
 
 
 
+def getDefaultFolderForModels() -> str:
+    return os.path.dirname(os.path.realpath(__file__))
+
+def getModelListfromFolder(folder: str):
+    files = []
+    for f in sorted(listdir(folder)):
+        if f.endswith(".xml") and isfile(join(folder, f)):
+            files.append(f)
+    return files
+
+
 class Parameters:
 
     preprocessing: improc.PreProcessingInfo = None
@@ -114,6 +125,24 @@ class Parameters:
             device = bestDefaultDevice
         
         return device
+
+    def getModelFileAndFolderFromSettings(self):
+
+        folder = getDefaultFolderForModels()
+        modelFolder = self.readSetting(modelFolderSettingName, folder)
+
+        models = getModelListfromFolder(modelFolder)
+        defaultModel = models[0]
+        defaultPreferred = "InkModel.xml"
+        if defaultPreferred in models:
+            defaultModel = defaultPreferred
+        modelFile = self.readSetting(modelSettingName, defaultModel)
+
+        return (modelFile, modelFolder)
+        
+        
+
+
     def loadFromConfig(self):
         self.preprocessing = improc.PreProcessingInfo()
         self.postprocessing = improc.PostProcessingInfo()
@@ -135,9 +164,9 @@ class Parameters:
         self.postprocessing.invert = self.preprocessing.invert
 
         # the rest
-        self.modelFile = self.readSetting(modelSettingName, "")
-        self.modelFolder = self.readSetting(modelFolderSettingName, "")
+
         self.deviceToUse = self.getDeviceFromSettings()
+        (self.modelFile, self.modelFolder) = self.getModelFileAndFolderFromSettings()
         self.samplesCount = int(self.readSetting(samplesCountSettingName, "1"))
         
 
@@ -370,7 +399,7 @@ class FastSketchCleanup(Extension):
 
     def setupModelChooserUi(self, mainLayout) -> None:
         
-        self.basePath = self.getDefaultFolderForModels()
+        self.basePath = getDefaultFolderForModels()
         
 
         self.executeButton = QPushButton("Run")
@@ -857,11 +886,9 @@ class FastSketchCleanup(Extension):
             
 
 
-    def getDefaultFolderForModels(self) -> str:
-        return os.path.dirname(os.path.realpath(__file__))
 
     def folderSetToDefaultButtonClicked(self):
-        self.updateFromFolderOrFile(self.getDefaultFolderForModels(), "")
+        self.updateFromFolderOrFile(getDefaultFolderForModels(), "")
 
     def invertCheckboxChanged(self, value) -> None:
         self.invert = self.invertCheckbox.isChecked()
