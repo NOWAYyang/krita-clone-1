@@ -342,6 +342,7 @@ class FastSketchCleanup(Extension):
 
         self.setupFinished = True
         self.previewUpdatesPending = 0
+        self.previewImageOffset = QPointF()
         self.updatePreview(True)
 
         dialog.open()
