@@ -16,20 +16,31 @@ Slider {
     opacity: enabled ? 1 : 0.3
 
     property point controlPosition: Qt.point(0, 0)
-    // set the main screen Item here if not part of canvasScreen
-    property Item mainItem: canvasScreen // qmllint disable unqualified
+    readonly property Item rootItem: Window.contentItem
 
     onPressedChanged: {
         if(pressed) {
-            control.forceActiveFocus();
-            controlPosition = control.mapToItem(mainItem, 0, 0);
-            valuePopUp.parent = mainItem;
-            valuePopUp.z = 1000;
+            showTopText();
         } else {
-            valuePopUp.parent = control;
-            controlPosition = Qt.point(0, 0);
-            valuePopUp.z = 0;
+            hideTopText();
         }
+    }
+
+    function showTopText() {
+        controlPosition = control.mapToItem(rootItem, 0, 0);
+        valuePopUp.parent = Window.contentItem;
+        // put the valuePopUp on top of all other items
+        for(var i=0; i < Window.contentItem.children.length; i++) {
+            var itemZ = Window.contentItem.children[i].z;
+            valuePopUp.z = Math.max(valuePopUp.z, itemZ);
+        }
+        control.forceActiveFocus();
+    }
+
+    function hideTopText() {
+        valuePopUp.parent = control;
+        controlPosition = Qt.point(0, 0);
+        valuePopUp.z = 0;
     }
 
     property string text: control.value

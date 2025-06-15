@@ -312,7 +312,6 @@ Rectangle {
                         left: parent.left
                         right: parent.right
                     }
-                    mainItem: homeScreen
                     from: 0.5
                     to: SharedProps.maxScaleFactorAllowed
                     value: 1 // Default scale, as set in SharedProps

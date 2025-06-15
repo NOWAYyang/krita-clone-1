@@ -61,7 +61,7 @@ qt_add_qml_module(kritaTablet
         coreQML/SidePanelButton.qml
         coreQML/SimpleButton.qml
         coreQML/SimpleCheckBox.qml
-        coreQML/SimpleDropDownMenu.qml
+        coreQML/SimpleComboBox.qml
         coreQML/TabIconBar.qml
         coreQML/TabIconButton.qml
         coreQML/TabPanelContainer.qml

@@ -62,7 +62,7 @@ PopUpPanel {
                         z: 100
                         spacing: SharedProps.smallMargins
                         width: parent.width
-                        SimpleDropDownMenu {
+                        SimpleComboBox {
                             id: tagSelector
                             width: parent.width - 3 * (SharedProps.buttonSize + SharedProps.smallMargins)
                             menuContent: brushPresetsPanel.tagList

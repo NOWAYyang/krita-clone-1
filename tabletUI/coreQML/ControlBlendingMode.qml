@@ -9,7 +9,7 @@ import QtQuick
 
 Item {
     id: controlBlendingMode
-    SimpleDropDownMenu { // TODO: replace with a more advanced dedicated dropdown, with global shared model
+    SimpleComboBox { // TODO: replace with a more advanced dedicated dropdown, with global shared model
         id: layerBlendingModes
         width: parent.width
         menuContent: ["Normal", "Addition", "Multiply", "Overlay", "Screen"]

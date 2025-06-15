@@ -1,4 +1,4 @@
-/* Krita - SimpleDropDownMenu.qml
+/* Krita - SimpleComboBox.qml
  *
  * SPDX-FileCopyrightText: 2025 Timothée Giet <animtim@gmail.com>
  *
@@ -10,49 +10,56 @@ import QtQuick
 import QtQuick.Controls.Basic
 
 AbstractButton {
-    id: dropDownButton
+    id: comboBoxButton
     height: SharedProps.buttonSize
     text: menuContent[menuIndex]
     opacity: enabled ? 1 : 0.3
 
-    property int maxHeight: SharedProps.screenHeight - SharedProps.bigMargins
+    readonly property Item rootItem: Window.contentItem
+    property int maxHeight: Window.height
     property list<string> menuContent: []
     property alias menuIndex: menuList.currentIndex
 
     function hideMenu() {
         checked = false;
+        menuContainer.x = 0;
         menuContainer.y = 0;
-        z = 0;
+        menuContainer.z = 0;
     }
 
     function showMenu() {
-        z = 100;
-        var buttonGlobalPosition = dropDownButton.mapToGlobal(0, 0);
-        var minY = SharedProps.mediumMargins;
-        var maxY = Screen.height - SharedProps.mediumMargins - menuList.height;
+        var buttonGlobalPosition = comboBoxButton.mapToItem(rootItem, 0, 0);
+        var minY = 0;
+        var maxY = rootItem.height - menuList.height;
         var menuGlobalY = Math.max(minY, Math.min(buttonGlobalPosition.y, maxY));
-        menuContainer.y = dropDownButton.mapFromGlobal(0, menuGlobalY).y;
+        menuContainer.parent = Window.contentItem;
+        // put the menu on top of all other items
+        for(var i=0; i < Window.contentItem.children.length; i++) {
+            var itemZ = Window.contentItem.children[i].z
+            menuContainer.z = Math.max(menuContainer.z, itemZ);
+        }
+        menuContainer.y = menuGlobalY;
+        menuContainer.x = buttonGlobalPosition.x;
         checked = true;
         menuList.forceActiveFocus();
-
     }
 
     background: Rectangle {
-        width: dropDownButton.width
-        height: dropDownButton.height
+        width: comboBoxButton.width
+        height: comboBoxButton.height
         radius: SharedProps.defaultRadius
         border.color: SharedProps.selectedPalette.accent
         border.width: SharedProps.defaultBorderWidth
-        color: dropDownButton.down || dropDownButton.checked ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
+        color: comboBoxButton.down || comboBoxButton.checked ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
     }
     Text {
-        text: dropDownButton.text
-        color: dropDownButton.down ? SharedProps.selectedPalette.highlightedText : SharedProps.selectedPalette.text
+        text: comboBoxButton.text
+        color: comboBoxButton.down ? SharedProps.selectedPalette.highlightedText : SharedProps.selectedPalette.text
         height: SharedProps.labelHeight
         anchors {
             verticalCenter: parent.verticalCenter
-            left: dropDownButton.left
-            right: dropDownButton.right
+            left: comboBoxButton.left
+            right: comboBoxButton.right
             leftMargin: SharedProps.margins
             rightMargin: SharedProps.buttonSize + SharedProps.smallMargins * 2
         }
@@ -85,8 +92,8 @@ AbstractButton {
 
     Rectangle {
         id: menuContainer
-        visible: dropDownButton.checked
-        width: parent.width
+        visible: comboBoxButton.checked
+        width: comboBoxButton.width
         height: visible ? menuList.height + 2 * SharedProps.defaultBorderWidth : 0
         color: SharedProps.selectedPalette.base
         border.color: SharedProps.selectedPalette.accent
@@ -97,9 +104,9 @@ AbstractButton {
             x: SharedProps.defaultBorderWidth
             y: SharedProps.defaultBorderWidth
             width: parent.width - 2 * SharedProps.defaultBorderWidth
-            height: Math.min(childrenRect.height, dropDownButton.maxHeight)
+            height: Math.min(childrenRect.height, comboBoxButton.maxHeight)
             clip: true
-            model: dropDownButton.menuContent
+            model: comboBoxButton.menuContent
             delegate: Rectangle {
                 id: menuItem
                 width: menuList.width
@@ -119,7 +126,7 @@ AbstractButton {
                         rightMargin: SharedProps.margins
                     }
                     horizontalAlignment: Text.AlignLeft
-                    text: dropDownButton.menuContent[menuItem.index]
+                    text: comboBoxButton.menuContent[menuItem.index]
                     color: menuItem.index === menuList.currentIndex || listItemClick.pressed ?
                         SharedProps.selectedPalette.highlightedText :
                         SharedProps.selectedPalette.text
@@ -130,20 +137,20 @@ AbstractButton {
                     anchors.fill: parent
                     onClicked: {
                         menuList.currentIndex = menuItem.index;
-                        dropDownButton.checked = false;
+                        comboBoxButton.checked = false;
                     }
                 }
             }
 
             Keys.onPressed: (event) => {
                 if(event.key == Qt.Key_Enter || event.key == Qt.Key_Return) {
-                    dropDownButton.hideMenu();
+                    comboBoxButton.hideMenu();
                 }
             }
 
             onActiveFocusChanged: {
                 if(!activeFocus) {
-                    dropDownButton.hideMenu();
+                    comboBoxButton.hideMenu();
                 }
             }
         }

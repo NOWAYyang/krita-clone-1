@@ -117,7 +117,7 @@ PopUpPanel {
             property alias layerRepeater: layerRepeater
             property alias layerList: layerList
 
-            SimpleDropDownMenu { // TODO: replace with a more advanced dedicated dropdown, with global shared model
+            SimpleComboBox { // TODO: replace with a more advanced dedicated combobox, with global shared model
                 id: layerBlendingModes
                 anchors.top: parent.top
                 width: parent.width
