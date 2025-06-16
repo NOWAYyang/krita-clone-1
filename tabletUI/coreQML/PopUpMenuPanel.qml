@@ -9,71 +9,134 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
-Rectangle {
+Item {
     id: popUpMenuPanel
-    z: 1000
-    visible: false
-    color: SharedProps.selectedPalette.base
-    border.color: SharedProps.selectedPalette.accent
-    border.width: SharedProps.defaultBorderWidth
-    width: SharedProps.buttonSize * 5
-    height: Math.min(menuListView.childrenRect.height + SharedProps.margins * 2,
-                     maxHeight)
+    x: 0
+    y: 0
+    visible: menuVisible
 
-    property int maxHeight: 640 // default value, override as needed
+    readonly property Item rootItem: Window.contentItem
+    property int maxHeight: Window.height
+    property bool menuVisible: false
+    property alias currentIndex: menuListView.currentIndex
 
-    onActiveFocusChanged: {
-        if(activeFocus) {
-            visible = true;
-        } else {
-            visible = false;
-        }
+    function hideMenu() {
+        popUpMenuPanel.menuVisible = false;
+        menuBackground.x = 0;
+        menuBackground.y = 0;
+        menuBackground.z = 0;
+        menuBackground.parent = popUpMenuPanel;
     }
 
-    MouseArea {
-        anchors.fill: parent
-        onWheel: (wheel)=> wheel.accepted = true;
+    function showMenu() {
+        if(popUpMenuPanel.visible) {
+            return;
+        }
+        popUpMenuPanel.currentIndex = -1;
+        var menuGlobalPosition = popUpMenuPanel.mapToItem(rootItem, 0, 0);
+        var maxX = Window.width - menuBackground.width
+        var maxY = Window.height - menuBackground.height;
+        var menuGlobalX = Math.max(0, Math.min(menuGlobalPosition.x, maxX))
+        var menuGlobalY = Math.max(0, Math.min(menuGlobalPosition.y, maxY));
+        menuBackground.parent = Window.contentItem;
+        // put the menu on top of all other items
+        for(var i = 0; i < Window.contentItem.children.length; i++) {
+            var itemZ = Window.contentItem.children[i].z
+            menuBackground.z = Math.max(menuBackground.z, itemZ);
+        }
+        menuBackground.x = menuGlobalX;
+        menuBackground.y = menuGlobalY;
+        popUpMenuPanel.menuVisible = true;
+        menuListView.contentY = 0;
+        menuListView.forceActiveFocus();
     }
 
     property ListModel menuModel: ListModel {}
     property var menuFunctions: {}
 
-    ListView {
-        id: menuListView
-        anchors.fill: parent
-        anchors.topMargin: SharedProps.margins
-        anchors.bottomMargin: SharedProps.margins
-        clip: true
-        model: popUpMenuPanel.menuModel
+    Rectangle {
+        id: menuBackground
+        visible: popUpMenuPanel.menuVisible
+        color: SharedProps.selectedPalette.base
+        border.color: SharedProps.selectedPalette.accent
+        border.width: SharedProps.defaultBorderWidth
+        width: SharedProps.buttonSize * 5
+        height: Math.min(menuListView.childrenRect.height + SharedProps.margins * 2,
+                         popUpMenuPanel.maxHeight)
 
-        delegate: Rectangle {
-            id: listItem
-            required property bool isSpacer
-            required property string text
-            required property string trigger
+        MouseArea {
+            anchors.fill: parent
+            onWheel: (wheel)=> wheel.accepted = true;
+        }
 
-            width: menuListView.width
-            height: isSpacer ? SharedProps.defaultBorderWidth : SharedProps.buttonSize
-            color: isSpacer || menuClick.pressed ? SharedProps.selectedPalette.accent :
-                "transparent"
+        ListView {
+            id: menuListView
+            anchors.fill: parent
+            anchors.margins: SharedProps.defaultBorderWidth
+            anchors.topMargin: SharedProps.margins
+            anchors.bottomMargin: SharedProps.margins
+            clip: true
+            model: popUpMenuPanel.menuModel
+            currentIndex: -1
 
-            MouseArea {
-                id: menuClick
-                anchors.fill: parent
-                enabled: !listItem.isSpacer
-                onClicked: {
+            delegate: Rectangle {
+                id: listItem
+                required property bool hasSpacer
+                required property string text
+                required property string trigger
+
+                width: menuListView.width
+                height: hasSpacer ? SharedProps.buttonSize + SharedProps.defaultBorderWidth : SharedProps.buttonSize
+                color: menuClick.pressed ? SharedProps.selectedPalette.accent :
+                    (ListView.isCurrentItem ? SharedProps.selectedPalette.highlight : "transparent")
+
+                function entryClicked() {
                     popUpMenuPanel.menuFunctions[listItem.trigger]();
+                    popUpMenuPanel.hideMenu();
+                }
+
+                MouseArea {
+                    id: menuClick
+                    anchors.fill: parent
+                    onClicked: {
+                        listItem.entryClicked();
+                    }
+                }
+
+                DefaultLabel {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: SharedProps.margins
+                    anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
+                    text: listItem.text
+                    color: menuClick.pressed || listItem.ListView.isCurrentItem ? SharedProps.selectedPalette.highlightedText : SharedProps.selectedPalette.text
+                }
+
+                Rectangle {
+                    id: spacer
+                    visible: listItem.hasSpacer
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: SharedProps.defaultBorderWidth
+                    color: SharedProps.selectedPalette.accent
                 }
             }
 
-            DefaultLabel {
-                visible: !listItem.isSpacer
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.margins: SharedProps.margins
-                anchors.verticalCenter: parent.verticalCenter
-                horizontalAlignment: Text.AlignLeft
-                text: listItem.text
+            Keys.onPressed: (event) => {
+                if(event.key == Qt.Key_Enter || event.key == Qt.Key_Return) {
+                    if(menuListView.currentItem) {
+                        menuListView.currentItem.entryClicked(); // qmllint disable missing-property
+                    } else {
+                        popUpMenuPanel.hideMenu();
+                    }
+                }
+            }
+
+            onActiveFocusChanged: {
+                if(!activeFocus && popUpMenuPanel.menuVisible) {
+                    popUpMenuPanel.hideMenu();
+                }
             }
         }
     }

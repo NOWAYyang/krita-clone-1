@@ -16,7 +16,7 @@ AbstractButton {
     opacity: enabled ? 1 : 0.3
 
     readonly property Item rootItem: Window.contentItem
-    property int maxHeight: Window.height
+    readonly property int maxHeight: Window.height - 2 * SharedProps.defaultBorderWidth
     property list<string> menuContent: []
     property alias menuIndex: menuList.currentIndex
 
@@ -25,6 +25,7 @@ AbstractButton {
         menuContainer.x = 0;
         menuContainer.y = 0;
         menuContainer.z = 0;
+        menuContainer.parent = comboBoxButton;
     }
 
     function showMenu() {

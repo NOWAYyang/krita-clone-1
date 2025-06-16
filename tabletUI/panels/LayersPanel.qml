@@ -245,131 +245,110 @@ PopUpPanel {
 
             PopUpMenuPanel {
                 id: addLayerMenu
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.bottomMargin: -SharedProps.margins
-                maxHeight: SharedProps.screenHeight
+                parent: addLayerButton
                 menuFunctions: {
                     "paintLayer": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Paint Layer");
                     },
                     "groupLayer": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Group Layer");
                     },
                     "cloneLayer": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Clone Layer");
                     },
                     "vectorLayer": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Vector Layer");
                     },
                     "filterLayer": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Filter Layer"); },
                     "fillLayer": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Fill Layer");
                     },
                     "fileLayer": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add File Layer");
                     },
                     "transparencyMask": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Transparency Mask");
                     },
                     "filterMask": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Filter Mask");
                     },
                     "colorOverlayMask": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Color Overlay Mask");
                     },
                     "colorizeMask": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Colorize Mask");
                     },
                     "transformMask": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Transform Mask");
                     },
                     "localSelection": function() {
-                        layerList.currentItem.forceActiveFocus();
                         console.log("Add Local Selection");
                     }
                 }
                 menuModel: ListModel {
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Paint Layer")
                         trigger: "paintLayer"
                     }
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Group Layer")
                         trigger: "groupLayer"
                     }
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Clone Layer")
                         trigger: "cloneLayer"
                     }
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Vector Layer")
                         trigger: "vectorLayer"
                     }
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Filter Layer")
                         trigger: "filterLayer"
                     }
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Fill Layer")
                         trigger: "fillLayer"
                     }
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: true
                         text: qsTr("Add File Layer")
                         trigger: "fileLayer"
                     }
                     ListElement {
-                        isSpacer: true
-                        text: ""
-                        trigger: ""
-                    }
-                    ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Transparency Mask")
                         trigger: "transparencyMask"
                     }
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Filter Mask")
                         trigger: "filterMask"
                     }
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Color Overlay Mask")
                         trigger: "colorOverlayMask"
                     }
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Colorize Mask")
                         trigger: "colorizeMask"
                     }
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Transform Mask")
                         trigger: "transformMask"
                     }
                     ListElement {
-                        isSpacer: false
+                        hasSpacer: false
                         text: qsTr("Add Local Selection")
                         trigger: "localSelection"
                     }
@@ -391,8 +370,8 @@ PopUpPanel {
                         console.log("Add layer"); // TODO
                     }
                     onLongPressed: {
-                        console.log("Show layer and mask list menu")
-                        addLayerMenu.forceActiveFocus();
+                        console.log("Show layer and mask list menu");
+                        addLayerMenu.showMenu();
                     }
                 }
 

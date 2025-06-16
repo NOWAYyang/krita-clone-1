@@ -6,18 +6,73 @@
  */
 
 pragma ComponentBehavior: Bound
+import QtQuick
 import "../coreQML"
 
 SimpleButton {
     icon.source: "../images/copies/" + SharedProps.themePrefix + "document-new.svg"
 
     onClicked: {
-        // qmllint disable unqualified
-        var buttonPosition = this.mapToItem(canvasScreen, 0, 0);
-        fileMenuPanel.x = Math.max(0,
-            Math.min(canvasScreen.width - fileMenuPanel.width,
-            buttonPosition.x - (fileMenuPanel.width - this.width) * 0.5));
-        canvasScreen.openPanel(fileMenuPanel);
-        // qmllint enable unqualified
+        canvasScreen.closeOpenedPanel(); // qmllint disable unqualified
+        fileMenuPanel.showMenu();
+    }
+
+    PopUpMenuPanel {
+        id: fileMenuPanel
+        y: parent.height
+        maxHeight: SharedProps.screenHeight - 2 * SharedProps.buttonSize
+        menuFunctions: {
+            "newFile": function() {
+                canvasScreen.openPanel(dialogCreate);
+            },
+            "openFile": function() {
+                console.log("Open file selector");
+            },
+            "saveFile": function() {
+                console.log("Save file");
+            },
+            "saveAsFile": function() {
+                console.log("Open save file dialog");
+            },
+            "saveIncremental": function() {
+                console.log("Save incremental");
+            },
+            "closeFile": function() {
+                canvasScreen.closeFile();
+            }
+        }
+
+        menuModel: ListModel {
+            ListElement {
+                hasSpacer: false
+                text: qsTr("New...")
+                trigger: "newFile"
+            }
+            ListElement {
+                hasSpacer: true
+                text: qsTr("Open...")
+                trigger: "openFile"
+            }
+            ListElement {
+                hasSpacer: false
+                text: qsTr("Save")
+                trigger: "saveFile"
+            }
+            ListElement {
+                hasSpacer: false
+                text: qsTr("Save as...")
+                trigger: "saveAsFile"
+            }
+            ListElement {
+                hasSpacer: true
+                text: qsTr("Save incremental")
+                trigger: "saveIncremental"
+            }
+            ListElement {
+                hasSpacer: false
+                text: "Close"
+                trigger: "closeFile"
+            }
+        }
     }
 }

@@ -40,49 +40,44 @@ Item {
                     anchors.left: parent.left
                     anchors.top: parent.top
                     icon.source: "../images/newIcons/" + SharedProps.themePrefix + "dropdownArrow.svg"
-                    onClicked: buttonMenu.forceActiveFocus();
+                    onClicked: buttonMenu.showMenu();
 
                     PopUpMenuPanel {
                         id: buttonMenu
-                        anchors.top: parent.bottom
-                        anchors.left: parent.left
+                        y: controlSelector.height
                         maxHeight: 5 * SharedProps.buttonSize
                         menuFunctions: {
                             "selectOpacity": function() {
-                                buttonMenu.focus = false;
                                 controlsArea.selectedControls[controlItem.index] = 0;
                             },
                             "selectFlow": function() {
-                                buttonMenu.focus = false;
                                 controlsArea.selectedControls[controlItem.index] = 1;
                             },
                             "selectSize": function() {
-                                buttonMenu.focus = false;
                                 controlsArea.selectedControls[controlItem.index] = 2;
                             },
                             "selectBlendingMode": function() {
-                                buttonMenu.focus = false;
                                 controlsArea.selectedControls[controlItem.index] = 3;
                             }
                         }
                         menuModel: ListModel {
                             ListElement {
-                                isSpacer: false
+                                hasSpacer: false
                                 text: qsTr("Opacity")
                                 trigger: "selectOpacity"
                             }
                             ListElement {
-                                isSpacer: false
+                                hasSpacer: false
                                 text: qsTr("Flow")
                                 trigger: "selectFlow"
                             }
                             ListElement {
-                                isSpacer: false
+                                hasSpacer: false
                                 text: qsTr("Size")
                                 trigger: "selectSize"
                             }
                             ListElement {
-                                isSpacer: false
+                                hasSpacer: false
                                 text: qsTr("Blending mode")
                                 trigger: "selectBlendingMode"
                             }
