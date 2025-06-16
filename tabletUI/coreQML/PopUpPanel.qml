@@ -15,7 +15,7 @@ Rectangle {
     border.color: SharedProps.selectedPalette.accent
     visible: false
 
-    property bool centeredPanel: false
+    property bool isDialogPanel: false
 
     property string title: ""
     property alias sourceComponent: panelLoader.sourceComponent
@@ -45,8 +45,10 @@ Rectangle {
             closeChild();
         } else if(isChildPanel) {
             closeParent();
-        } else if(visible) {
+        } else if(visible && !isDialogPanel) {
             canvasScreen.closeOpenedPanel(); // qmllint disable unqualified
+        } else if(visible) {
+            dialogLoader.source = "";
         }
     }
 
@@ -69,7 +71,7 @@ Rectangle {
     states: [
         State {
             name: "leftPanel"
-            when: SharedProps.panelLeftSide && !popUpPanel.centeredPanel
+            when: SharedProps.panelLeftSide && !popUpPanel.isDialogPanel
             AnchorChanges {
                 target: popUpPanel
                 anchors.left: popUpPanel.parent.left // qmllint disable incompatible-type
@@ -79,7 +81,7 @@ Rectangle {
         },
         State {
             name: "rightPanel"
-            when: !SharedProps.panelLeftSide && !popUpPanel.centeredPanel
+            when: !SharedProps.panelLeftSide && !popUpPanel.isDialogPanel
             AnchorChanges {
                 target: popUpPanel
                 anchors.left: undefined
@@ -88,8 +90,8 @@ Rectangle {
             }
         },
         State {
-            name: "centeredPanel"
-            when: popUpPanel.centeredPanel
+            name: "dialogPanel"
+            when: popUpPanel.isDialogPanel
             AnchorChanges {
                 target: popUpPanel
                 anchors.left: undefined

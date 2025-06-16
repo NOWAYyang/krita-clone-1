@@ -81,7 +81,7 @@ Rectangle {
                     anchors.right: parent.horizontalCenter
                     anchors.rightMargin: SharedProps.margins * 0.5
                     onClicked: {
-                        dialogCreate.visible = true;
+                        dialogLoader.source = "dialogs/DialogCreate.qml"; // qmllint disable unqualified
                     }
                 }
 
@@ -334,24 +334,6 @@ Rectangle {
             }
         }
 
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        color: SharedProps.selectedPalette.highlight
-        opacity: 0.3
-        visible: dialogCreate.visible
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                dialogCreate.visible = false;
-            }
-        }
-    }
-
-    DialogCreate {
-        id: dialogCreate
-        visible: false
     }
 
     states: [

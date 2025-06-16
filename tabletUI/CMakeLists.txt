@@ -48,7 +48,7 @@ qt_add_qml_module(kritaTablet
         coreQML/ControlOpacity.qml
         coreQML/ControlSize.qml
         coreQML/DefaultLabel.qml
-        coreQML/DialogCreate.qml
+        coreQML/FoldableSection.qml
         coreQML/IconRadioButton.qml
         coreQML/LayerItemButton.qml
         coreQML/LineSpacer.qml
@@ -62,6 +62,7 @@ qt_add_qml_module(kritaTablet
         coreQML/SimpleButton.qml
         coreQML/SimpleCheckBox.qml
         coreQML/SimpleComboBox.qml
+        coreQML/SimpleTextField.qml
         coreQML/TabIconBar.qml
         coreQML/TabIconButton.qml
         coreQML/TabPanelContainer.qml
@@ -72,6 +73,7 @@ qt_add_qml_module(kritaTablet
         coreQML/ToolCategoryButton.qml
         coreQML/ToolCategoryObject.qml
         coreQML/ToolControls.qml
+        dialogs/DialogCreate.qml
         layerItems/BaseLayerItem.qml
         layerItems/ColorOverlayMaskItem.qml
         layerItems/GroupLayerItem.qml
@@ -208,6 +210,7 @@ qt_add_qml_module(kritaTablet
         images/newIcons/dark_search.svg
         images/newIcons/dark_scrollArrow.svg
         images/newIcons/dark_sizeGrid.svg
+        images/newIcons/dark_switchValues.svg
         images/newIcons/darkMode.svg
         images/newIcons/light_back.svg
         images/newIcons/light_canvasOnly.svg
@@ -222,6 +225,7 @@ qt_add_qml_module(kritaTablet
         images/newIcons/light_search.svg
         images/newIcons/light_scrollArrow.svg
         images/newIcons/light_sizeGrid.svg
+        images/newIcons/light_switchValues.svg
         images/newIcons/lightMode.svg
         "images/presetIcons/a)_Eraser_Circle.kpp"
         "images/presetIcons/a)_Eraser_Small.kpp"

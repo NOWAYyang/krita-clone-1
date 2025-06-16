@@ -65,19 +65,19 @@ QtObject {
         alternateBase: "#292929"
         base: "#383838"
         light: "#4a4a4a"
-        text: "#C0C0C0"
+        text: "#d0d0d0"
         highlightedText: "#f2f2f2"
         highlight: "#53728E"
         window: "#7f7f7f"
     }
 
     readonly property Palette kritaBright: Palette {
-        accent: "#979797"
+        accent: "#b0b0b0"
         alternateBase: "#f4f4f4"
-        base: "#d4d4d4"
+        base: "#e4e4e4"
         light: "#f2f2f2"
-        text: "#282828"
-        highlightedText: "#121212"
+        text: "#272727"
+        highlightedText: "#080808"
         highlight: "#55a1ef"
         window: "#7f7f7f"
     }

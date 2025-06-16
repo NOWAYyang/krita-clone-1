@@ -23,7 +23,7 @@ SimpleButton {
         maxHeight: SharedProps.screenHeight - 2 * SharedProps.buttonSize
         menuFunctions: {
             "newFile": function() {
-                canvasScreen.openPanel(dialogCreate);
+                dialogLoader.source = "dialogs/DialogCreate.qml";
             },
             "openFile": function() {
                 console.log("Open file selector");

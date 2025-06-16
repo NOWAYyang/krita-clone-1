@@ -151,8 +151,8 @@ Item {
                 margins: SharedProps.smallMargins
             }
             height: SharedProps.buttonSize
-            radius: height * 0.5
-            color: SharedProps.selectedPalette.accent
+            radius: height
+            color: SharedProps.selectedPalette.alternateBase
 
             TextInput {
                 id: textInput

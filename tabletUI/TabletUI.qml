@@ -28,6 +28,11 @@ Window {
         // visible: false
     }
 
+    Loader {
+        id: dialogLoader
+        anchors.fill: parent
+    }
+
     MobileTextField {
         id: mobileTextField
     }

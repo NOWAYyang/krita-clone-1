@@ -365,20 +365,4 @@ Rectangle {
     ToolCategoryPanel {
         id: toolCategoryPanel
     }
-
-    Rectangle {
-        anchors.fill: parent
-        color: SharedProps.selectedPalette.highlight
-        opacity: 0.3
-        visible: dialogCreate.visible
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                canvasScreen.closeOpenedPanel();
-            }
-        }
-    }
-    DialogCreate {
-        id: dialogCreate
-    }
 }
