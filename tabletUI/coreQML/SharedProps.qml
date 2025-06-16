@@ -23,6 +23,8 @@ QtObject {
     readonly property Palette selectedPalette: isDarkTheme ? kritaDark : kritaBright
     readonly property string themePrefix: isDarkTheme ? "light_" : "dark_"
 
+    property bool showCanvasOnly: false
+
     // max value for scale slider, rounded to first decimal
     readonly property real maxScaleFactorAllowed: Math.max(1,
         Math.round(Math.min(screenWidth, screenHeight) / (idealButtonSize * 10) * 10) / 10)

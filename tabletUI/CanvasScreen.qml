@@ -71,13 +71,13 @@ Rectangle {
         }
     }
 
-    // Tool specific controls
+    // Tool specific controls (before Top bar as behind it)
     ToolControls {
         id: toolControls
         anchors.top: topBar.bottom
         anchors.topMargin: -SharedProps.defaultRadius
+        visible: !SharedProps.showCanvasOnly
     }
-
 
     // Top Quick-Access bar
     Rectangle {
@@ -92,6 +92,7 @@ Rectangle {
         color: SharedProps.selectedPalette.base
         border.color: SharedProps.selectedPalette.accent
         border.width: SharedProps.defaultBorderWidth
+        visible: !SharedProps.showCanvasOnly
 
         SimpleButton {
             id: homeButton
@@ -199,6 +200,7 @@ Rectangle {
         anchors.margins: -SharedProps.defaultRadius
         anchors.top: toolControls.bottom
         anchors.topMargin: 0
+        visible: !SharedProps.showCanvasOnly
 
         states: [
             State {
@@ -214,6 +216,11 @@ Rectangle {
                     anchors.left: canvasScreen.left // qmllint disable incompatible-type
                     anchors.right: undefined
                 }
+                AnchorChanges {
+                    target: canvasOnlyButton
+                    anchors.left: canvasScreen.left // qmllint disable incompatible-type
+                    anchors.right: undefined
+                }
             },
             State {
                 name: "rightPanel"
@@ -225,6 +232,11 @@ Rectangle {
                 }
                 AnchorChanges {
                     target: toolControls
+                    anchors.left: undefined
+                    anchors.right: canvasScreen.right // qmllint disable incompatible-type
+                }
+                AnchorChanges {
+                    target: canvasOnlyButton
                     anchors.left: undefined
                     anchors.right: canvasScreen.right // qmllint disable incompatible-type
                 }
@@ -306,6 +318,22 @@ Rectangle {
             onClicked: {
                 canvasScreen.openPanel(othersPanel);
             }
+        }
+    }
+
+    SidePanelButton {
+        id: canvasOnlyButton
+        anchors.bottom: parent.bottom
+        anchors.margins: -SharedProps.defaultRadius
+        width: height
+        height: SharedProps.buttonSize + SharedProps.margins + SharedProps.defaultRadius
+        contentItem.anchors.bottomMargin: SharedProps.margins + SharedProps.defaultRadius
+        opacity: 0.7
+        icon.source: "../images/newIcons/" + SharedProps.themePrefix + "canvasOnly.svg"
+        onClicked: {
+            canvasScreen.forceActiveFocus();
+            canvasScreen.closeOpenedPanel();
+            SharedProps.showCanvasOnly = !SharedProps.showCanvasOnly;
         }
     }
 

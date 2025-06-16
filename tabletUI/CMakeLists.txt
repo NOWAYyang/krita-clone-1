@@ -195,6 +195,7 @@ qt_add_qml_module(kritaTablet
         images/layers/light_transparencyMask.svg
         images/layers/light_vectorLayer.svg
         images/newIcons/dark_back.svg
+        images/newIcons/dark_canvasOnly.svg
         images/newIcons/dark_closePanel.svg
         images/newIcons/dark_dropdownArrow.svg
         images/newIcons/dark_kebabMenu.svg
@@ -208,6 +209,7 @@ qt_add_qml_module(kritaTablet
         images/newIcons/dark_sizeGrid.svg
         images/newIcons/darkMode.svg
         images/newIcons/light_back.svg
+        images/newIcons/light_canvasOnly.svg
         images/newIcons/light_closePanel.svg
         images/newIcons/light_dropdownArrow.svg
         images/newIcons/light_kebabMenu.svg
