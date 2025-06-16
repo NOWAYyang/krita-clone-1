@@ -117,6 +117,11 @@ AbstractButton {
 
                 required property int index
 
+                function selectItem() {
+                    menuList.currentIndex = menuItem.index;
+                    comboBoxButton.checked = false;
+                }
+
                 DefaultLabel {
                     anchors {
                         verticalCenter: parent.verticalCenter
@@ -137,21 +142,24 @@ AbstractButton {
                     id: listItemClick
                     anchors.fill: parent
                     onClicked: {
-                        menuList.currentIndex = menuItem.index;
-                        comboBoxButton.checked = false;
+                        menuItem.selectItem();
                     }
                 }
             }
 
             Keys.onPressed: (event) => {
                 if(event.key == Qt.Key_Enter || event.key == Qt.Key_Return) {
-                    comboBoxButton.hideMenu();
+                    if(menuList.currentItem) {
+                        menuList.currentItem.selectItem(); // qmllint disable missing-property
+                    } else {
+                        comboBoxButton.checked = false;
+                    }
                 }
             }
 
             onActiveFocusChanged: {
                 if(!activeFocus) {
-                    comboBoxButton.hideMenu();
+                    comboBoxButton.checked = false;
                 }
             }
         }
