@@ -11,7 +11,7 @@ import "../coreQML"
 
 PopUpPanel {
     id: colorsPanel
-    anchors.top: topBar.bottom // qmllint disable unqualified
+    anchors.top: parent.top
     anchors.bottom: parent.bottom
     title: qsTr("Colors")
     sourceComponent: colorsPanelComponent

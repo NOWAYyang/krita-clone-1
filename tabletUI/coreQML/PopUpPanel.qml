@@ -11,9 +11,9 @@ Rectangle {
     id: popUpPanel
     color: SharedProps.selectedPalette.base
     width: SharedProps.panelWidth
+    border.width: SharedProps.defaultBorderWidth
+    border.color: SharedProps.selectedPalette.accent
     visible: false
-
-
 
     property bool centeredPanel: false
 
