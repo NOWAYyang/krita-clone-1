@@ -66,6 +66,7 @@ qt_add_qml_module(kritaTablet
         coreQML/TabIconButton.qml
         coreQML/TabPanelContainer.qml
         coreQML/TextButton.qml
+        coreQML/TextIconButton.qml
         coreQML/TextSlider.qml
         coreQML/ToolButton.qml
         coreQML/ToolCategoryButton.qml
