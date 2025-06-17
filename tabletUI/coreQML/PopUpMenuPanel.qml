@@ -20,6 +20,9 @@ Item {
     property bool menuVisible: false
     property alias currentIndex: menuListView.currentIndex
 
+    property ListModel menuModel: ListModel {}
+    property var menuFunctions: {}
+
     function hideMenu() {
         popUpMenuPanel.menuVisible = false;
         menuBackground.x = 0;
@@ -50,9 +53,6 @@ Item {
         menuListView.contentY = 0;
         menuListView.forceActiveFocus();
     }
-
-    property ListModel menuModel: ListModel {}
-    property var menuFunctions: {}
 
     Rectangle {
         id: menuBackground
@@ -90,7 +90,7 @@ Item {
                 color: menuClick.pressed ? SharedProps.selectedPalette.accent :
                     (ListView.isCurrentItem ? SharedProps.selectedPalette.highlight : "transparent")
 
-                function entryClicked() {
+                function clicked() {
                     popUpMenuPanel.menuFunctions[listItem.trigger]();
                     popUpMenuPanel.hideMenu();
                 }
@@ -99,7 +99,7 @@ Item {
                     id: menuClick
                     anchors.fill: parent
                     onClicked: {
-                        listItem.entryClicked();
+                        listItem.clicked();
                     }
                 }
 
@@ -126,7 +126,7 @@ Item {
             Keys.onPressed: (event) => {
                 if(event.key == Qt.Key_Enter || event.key == Qt.Key_Return) {
                     if(menuListView.currentItem) {
-                        menuListView.currentItem.entryClicked(); // qmllint disable missing-property
+                        menuListView.currentItem.clicked(); // qmllint disable missing-property
                     } else {
                         popUpMenuPanel.hideMenu();
                     }

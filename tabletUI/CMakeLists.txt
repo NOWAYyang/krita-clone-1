@@ -55,6 +55,7 @@ qt_add_qml_module(kritaTablet
         coreQML/LongPressButton.qml
         coreQML/MobileTextField.qml
         coreQML/PaintToolControls.qml
+        coreQML/PopUpGridPanel.qml
         coreQML/PopUpMenuPanel.qml
         coreQML/PopUpPanel.qml
         coreQML/SharedProps.qml
