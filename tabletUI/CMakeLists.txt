@@ -42,6 +42,8 @@ qt_add_qml_module(kritaTablet
         barButtons/VerticalMirrorButton.qml
         barButtons/ViewCategoryButton.qml
         barButtons/WraparoundButton.qml
+        buttonsMenu/AddLayerMenu.qml
+        buttonsMenu/LayerMenu.qml
         coreQML/BrushPresetButton.qml
         coreQML/ControlBlendingMode.qml
         coreQML/ControlFlow.qml
@@ -52,7 +54,7 @@ qt_add_qml_module(kritaTablet
         coreQML/IconRadioButton.qml
         coreQML/LayerItemButton.qml
         coreQML/LineSpacer.qml
-        coreQML/LongPressButton.qml
+        coreQML/LongPressMenuButton.qml
         coreQML/MobileTextField.qml
         coreQML/PaintToolControls.qml
         coreQML/PopUpGridPanel.qml
@@ -63,6 +65,7 @@ qt_add_qml_module(kritaTablet
         coreQML/SimpleButton.qml
         coreQML/SimpleCheckBox.qml
         coreQML/SimpleComboBox.qml
+        coreQML/SimpleMenuButton.qml
         coreQML/SimpleTextField.qml
         coreQML/TabIconBar.qml
         coreQML/TabIconButton.qml

@@ -11,8 +11,8 @@ import "../coreQML"
 
 Item {
     id: popUpGridPanel
-    x: 0
-    y: 0
+    x: (-width + parent.width) * 0.5
+    y: parent.height + SharedProps.defaultBorderWidth
     visible: menuVisible
 
     readonly property Item rootItem: Window.contentItem
@@ -38,8 +38,8 @@ Item {
         }
         popUpGridPanel.currentIndex = -1;
         var menuGlobalPosition = popUpGridPanel.mapToItem(rootItem, 0, 0);
-        var maxX = Window.width - menuBackground.width
-        var maxY = Window.height - menuBackground.height;
+        var maxX = Window.width - width
+        var maxY = Window.height - height;
         var menuGlobalX = Math.max(0, Math.min(menuGlobalPosition.x, maxX))
         var menuGlobalY = Math.max(0, Math.min(menuGlobalPosition.y, maxY));
         menuBackground.parent = Window.contentItem;

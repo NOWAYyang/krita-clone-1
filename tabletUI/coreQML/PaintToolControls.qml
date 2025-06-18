@@ -35,23 +35,13 @@ Item {
                 height: SharedProps.buttonSize
                 required property int index
 
-                SimpleButton {
+                SimpleMenuButton {
                     id: controlSelector
                     anchors.left: parent.left
                     anchors.top: parent.top
                     icon.source: "../images/newIcons/" + SharedProps.themePrefix + "dropdownArrow.svg"
-                    onClicked: {
-                        if(!buttonMenu.visible) {
-                            buttonMenu.showMenu();
-                        } else {
-                            buttonMenu.hideMenu();
-                        }
-                    }
 
-                    PopUpMenuPanel {
-                        id: buttonMenu
-                        y: controlSelector.height
-                        maxHeight: 5 * SharedProps.buttonSize
+                    menuComponent: PopUpMenuPanel {
                         menuFunctions: {
                             "selectOpacity": function() {
                                 controlsArea.selectedControls[controlItem.index] = 0;

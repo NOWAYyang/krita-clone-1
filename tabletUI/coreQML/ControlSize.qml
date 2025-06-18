@@ -47,8 +47,6 @@ Item {
     PopUpGridPanel {
         id: sizeGrid
         parent: gridButton
-        y: parent.height
-        x: (-width + parent.width) * 0.5
         width: 5 * menuGridView.cellWidth + 2 * SharedProps.smallMargins
         height: 4.3 * menuGridView.cellHeight + 2 * SharedProps.smallMargins
 

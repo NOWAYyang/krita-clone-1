@@ -11,8 +11,11 @@ import "../coreQML"
 
 Item {
     id: popUpMenuPanel
-    x: 0
-    y: 0
+    x: (-width + parent.width) * 0.5
+    y: parent.height + SharedProps.defaultBorderWidth
+    width: SharedProps.buttonSize * 5
+    height: Math.min(menuListView.childrenRect.height + SharedProps.margins * 2,
+                     popUpMenuPanel.maxHeight)
     visible: menuVisible
 
     readonly property Item rootItem: Window.contentItem
@@ -37,8 +40,12 @@ Item {
         }
         popUpMenuPanel.currentIndex = -1;
         var menuGlobalPosition = popUpMenuPanel.mapToItem(rootItem, 0, 0);
-        var maxX = Window.width - menuBackground.width
-        var maxY = Window.height - menuBackground.height;
+        var isOnTop = menuGlobalPosition.y > maxHeight * 0.5
+        if(isOnTop) {
+            menuGlobalPosition.y -= height + y + SharedProps.defaultBorderWidth;
+        }
+        var maxX = Window.width - width
+        var maxY = Window.height - height;
         var menuGlobalX = Math.max(0, Math.min(menuGlobalPosition.x, maxX))
         var menuGlobalY = Math.max(0, Math.min(menuGlobalPosition.y, maxY));
         menuBackground.parent = Window.contentItem;
@@ -60,9 +67,8 @@ Item {
         color: SharedProps.selectedPalette.base
         border.color: SharedProps.selectedPalette.accent
         border.width: SharedProps.defaultBorderWidth
-        width: SharedProps.buttonSize * 5
-        height: Math.min(menuListView.childrenRect.height + SharedProps.margins * 2,
-                         popUpMenuPanel.maxHeight)
+        width: popUpMenuPanel.width
+        height: popUpMenuPanel.height
 
         MouseArea {
             anchors.fill: parent
