@@ -134,7 +134,7 @@ Item {
             }
 
             onActiveFocusChanged: {
-                if(!activeFocus && popUpMenuPanel.menuVisible) {
+                if(!activeFocus && !popUpMenuPanel.parent.activeFocus && popUpMenuPanel.menuVisible) {
                     popUpMenuPanel.hideMenu();
                 }
             }

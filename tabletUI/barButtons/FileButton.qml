@@ -13,8 +13,12 @@ SimpleButton {
     icon.source: "../images/copies/" + SharedProps.themePrefix + "document-new.svg"
 
     onClicked: {
-        canvasScreen.closeOpenedPanel(); // qmllint disable unqualified
-        fileMenuPanel.showMenu();
+        if(!fileMenuPanel.visible) {
+            canvasScreen.closeOpenedPanel(); // qmllint disable unqualified
+            fileMenuPanel.showMenu();
+        } else {
+            fileMenuPanel.hideMenu();
+        }
     }
 
     PopUpMenuPanel {

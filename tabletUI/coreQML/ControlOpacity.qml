@@ -32,7 +32,11 @@ Item {
         anchors.top: parent.top
         icon.source: "../images/newIcons/" + SharedProps.themePrefix + "opacityGrid.svg"
         onClicked: {
-            opacityGrid.showMenu();
+            if(!opacityGrid.visible) {
+                opacityGrid.showMenu();
+            } else {
+                opacityGrid.hideMenu();
+            }
         }
     }
 

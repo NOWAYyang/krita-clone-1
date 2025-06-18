@@ -88,7 +88,7 @@ Item {
             }
 
             onActiveFocusChanged: {
-                if(!activeFocus && popUpGridPanel.menuVisible) {
+                if(!activeFocus && !popUpGridPanel.parent.activeFocus && popUpGridPanel.menuVisible) {
                     popUpGridPanel.hideMenu();
                 }
             }

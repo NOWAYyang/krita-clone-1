@@ -40,7 +40,13 @@ Item {
                     anchors.left: parent.left
                     anchors.top: parent.top
                     icon.source: "../images/newIcons/" + SharedProps.themePrefix + "dropdownArrow.svg"
-                    onClicked: buttonMenu.showMenu();
+                    onClicked: {
+                        if(!buttonMenu.visible) {
+                            buttonMenu.showMenu();
+                        } else {
+                            buttonMenu.hideMenu();
+                        }
+                    }
 
                     PopUpMenuPanel {
                         id: buttonMenu

@@ -36,7 +36,11 @@ Item {
         anchors.top: parent.top
         icon.source: "../images/newIcons/" + SharedProps.themePrefix + "sizeGrid.svg"
         onClicked: {
-            sizeGrid.showMenu();
+            if(!sizeGrid.visible) {
+                sizeGrid.showMenu();
+            } else {
+                sizeGrid.hideMenu();
+            }
         }
     }
 
