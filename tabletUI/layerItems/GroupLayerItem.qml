@@ -16,7 +16,7 @@ BaseLayerItem {
     property bool passThrough: false
     property bool layerStyleEnabled: false
     property var layerStyles: []
-    property int blendingMode: 0
+    property string blendingMode: "Normal"
     property real layerOpacity: 100
 
     property int colorOverlayMaskIndex: -1

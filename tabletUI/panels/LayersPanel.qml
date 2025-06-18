@@ -8,6 +8,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
+import "../layerItems"
 
 PopUpPanel {
     id: layersPanel
@@ -22,90 +23,9 @@ PopUpPanel {
     property Component colorOverlayMaskComponent: Qt.createComponent("../layerItems/ColorOverlayMaskItem.qml")
 
     Component.onCompleted: {
-        panelItem.layerList.clearLayers(); // qmllint disable missing-property
-        populateLayers();
+        panelItem.layerRepeater.model = panelItem.layerListModel; // qmllint disable missing-property
         // TODO select first Paint layer for now
-        panelItem.layerList.selectCurrentLayer(layerListArray.length - 2); // qmllint disable missing-property
-    }
-
-    function populateLayers() {
-        panelItem.layerRepeater.model = undefined; // qmllint disable missing-property
-        for(var layerIndex in layerListArray) {
-            var layerModel = layerListArray[layerIndex];
-            var layer;
-            if(layerModel.isLayer && layerModel.type === 0) {
-                // Paint layer case
-                layer = layerComponent.createObject(null, {
-                    layerList: panelItem.layerList,
-                    name: layerModel.name,
-                    isLayer: layerModel.isLayer,
-                    type: layerModel.type,
-                    treeLevel: layerModel.treeLevel,
-                    parentLayerIndex: layerModel.parentLayerIndex,
-                    layerVisible: layerModel.layerVisible,
-                    locked: layerModel.locked,
-                    hasChildren: layerModel.hasChildren,
-                    showChildren: layerModel.showChildren,
-
-                    alphaDisabled: layerModel.alphaDisabled,
-                    alphaLocked: layerModel.alphaLocked,
-                    layerStyleEnabled: layerModel.layerStyleEnabled,
-                    layerStyles: layerModel.layerStyles,
-                    blendingMode: layerModel.blendingMode,
-                    layerOpacity: layerModel.layerOpacity,
-                    colorOverlayMaskIndex: layerModel.colorOverlayMaskIndex ? layerModel.colorOverlayMaskIndex : -1
-                });
-            } else if (layerModel.isLayer && layerModel.type === 1) {
-                // Group layer case
-                layer = groupComponent.createObject(null, {
-                    layerList: panelItem.layerList,
-                    name: layerModel.name,
-                    isLayer: layerModel.isLayer,
-                    type: layerModel.type,
-                    treeLevel: layerModel.treeLevel,
-                    parentLayerIndex: layerModel.parentLayerIndex,
-                    layerVisible: layerModel.layerVisible,
-                    locked: layerModel.locked,
-                    hasChildren: layerModel.hasChildren,
-                    showChildren: layerModel.showChildren,
-
-                    alphaDisabled: layerModel.alphaDisabled,
-                    passThrough: layerModel.passThrough,
-                    layerStyleEnabled: layerModel.layerStyleEnabled,
-                    layerStyles: layerModel.layerStyles,
-                    blendingMode: layerModel.blendingMode,
-                    layerOpacity: layerModel.layerOpacity
-                });
-            } else if (!layerModel.isLayer && layerModel.type === 0) {
-                // Transparency mask case
-                layer = baseLayerComponent.createObject(null, {
-                    layerList: panelItem.layerList,
-                    name: layerModel.name,
-                    isLayer: layerModel.isLayer,
-                    type: layerModel.type,
-                    treeLevel: layerModel.treeLevel,
-                    parentLayerIndex: layerModel.parentLayerIndex,
-                    layerVisible: layerModel.layerVisible,
-                    locked: layerModel.locked
-                });
-            }
-            else if (!layerModel.isLayer && layerModel.type === 2) {
-                // Color Overlay mask case
-                layer = colorOverlayMaskComponent.createObject(null, {
-                    layerList: panelItem.layerList,
-                    name: layerModel.name,
-                    isLayer: layerModel.isLayer,
-                    type: layerModel.type,
-                    treeLevel: layerModel.treeLevel,
-                    parentLayerIndex: layerModel.parentLayerIndex,
-                    layerVisible: layerModel.layerVisible,
-                    locked: layerModel.locked,
-                    maskColor: layerModel.maskColor
-                });
-            }
-            panelItem.layerList.append(layer);
-        }
-        panelItem.layerRepeater.model = panelItem.layerList;
+        panelItem.layerListModel.selectCurrentLayer(panelItem.layerListModel.count - 2);
     }
 
     Component {
@@ -115,18 +35,17 @@ PopUpPanel {
             anchors.fill: parent
 
             property alias layerRepeater: layerRepeater
-            property alias layerList: layerList
+            property alias layerListModel: layerListModel
 
-            SimpleComboBox { // TODO: replace with a more advanced dedicated combobox, with global shared model
+            BlendingModeBox { // TODO: update after refactoring BlendingModeBox with proper model...
                 id: layerBlendingModes
                 anchors.top: parent.top
                 width: parent.width
-                menuContent: ["Normal", "Addition", "Multiply", "Overlay", "Screen"]
-                enabled: false
-                menuIndex: -1
-                onMenuIndexChanged: {
-                    if(layerList && layerList.currentIndex > -1) {
-                        layerList.get(layerList.currentIndex).blendingMode = menuIndex;
+                selectedBlendingMode: SharedProps.brushPresetBlendingMode
+
+                onSelectedBlendingModeChanged: {
+                    if(layerListModel && layerListModel.currentIndex > -1) {
+                        layerListModel.get(layerListModel.currentIndex).blendingMode = selectedBlendingMode;
                     }
                 }
             }
@@ -142,8 +61,8 @@ PopUpPanel {
                 enabled: false
                 value: 0
                 onValueChanged: {
-                    if(layerList && layerList.currentIndex > -1) {
-                        layerList.get(layerList.currentIndex).layerOpacity = value;
+                    if(layerListModel && layerListModel.currentIndex > -1) {
+                        layerListModel.get(layerListModel.currentIndex).layerOpacity = value;
                     }
                 }
             }
@@ -173,17 +92,17 @@ PopUpPanel {
                         Repeater {
                             id: layerRepeater
                             width: parent.width
-                            model: layerList
+                            model: layerListModel
 
                             onVisibleChanged: {
-                                if(layerList.currentIndex > -1) {
-                                    layerList.positionLayerInView();
+                                if(layerListModel.currentIndex > -1) {
+                                    layerListModel.positionLayerInView();
                                 }
                             }
                         }
 
                         ObjectModel {
-                            id: layerList
+                            id: layerListModel
 
                             property var selectedLayers: []
                             property int currentIndex: -1
@@ -209,7 +128,7 @@ PopUpPanel {
                                 positionLayerInView();
                                 // set layerBlendingModes and layerOpacitySlider values
                                 if(currentItem.isLayer) {
-                                    layerBlendingModes.menuIndex = currentItem.blendingMode;
+                                    layerBlendingModes.selectedBlendingMode = currentItem.blendingMode;
                                     layerBlendingModes.enabled = true;
                                     layerOpacitySlider.value = currentItem.layerOpacity;
                                     layerOpacitySlider.enabled = true;
@@ -221,9 +140,9 @@ PopUpPanel {
                             }
 
                             function setFoldedLayers(layerIndex) {
-                                for(var i = layerIndex + 1; i < layerList.count; i++) {
-                                    var layer = layerList.get(i);
-                                    var parentLayer = layerList.get(layer.parentLayerIndex); // qmllint disable missing-property
+                                for(var i = layerIndex + 1; i < layerListModel.count; i++) {
+                                    var layer = layerListModel.get(i);
+                                    var parentLayer = layerListModel.get(layer.parentLayerIndex); // qmllint disable missing-property
                                     if(parentLayer &&
                                       (!parentLayer.showChildren || parentLayer.isHiddenChild)) {
                                         layer.isHiddenChild = true;
@@ -234,9 +153,171 @@ PopUpPanel {
                             }
 
                             function clearLayers() {
-                                layerList.selectedLayers = [];
-                                layerList.currentIndex = -1;
-                                layerList.clear();
+                                layerListModel.selectedLayers = [];
+                                layerListModel.currentIndex = -1;
+                                layerListModel.clear();
+                            }
+
+                            // hardcoded layer list to test
+                            GroupLayerItem {
+                                layerList: layerListModel
+                                name: "Top Group"
+                                isLayer: true // true for layer, false for mask
+                                type: 1 // index of SharedProps.layerType or .layerMask depending on "isLayer"
+                                treeLevel: 0 // 0 is root of the group tree
+                                parentLayerIndex: -1 // index of direct parent layer in the listModel
+                                layerVisible: true
+                                locked: false
+                                hasChildren: true
+                                showChildren: true
+                                alphaDisabled: false
+                                passThrough: false
+                                layerStyleEnabled: false
+                                layerStyles: []
+                                blendingMode: "Normal"
+                                layerOpacity: 100
+                            }
+
+                            GroupLayerItem {
+                                layerList: layerListModel
+                                name: "Multiply Inner Group"
+                                isLayer: true
+                                type: 1
+                                treeLevel: 1
+                                parentLayerIndex: 0
+                                layerVisible: true
+                                locked: false
+                                hasChildren: true
+                                showChildren: true
+                                alphaDisabled: false
+                                passThrough: false
+                                layerStyleEnabled: false
+                                layerStyles: []
+                                blendingMode: "Multiply"
+                                layerOpacity: 50
+                            }
+
+                            LayerItem {
+                                layerList: layerListModel
+                                name: "top layer inside inner group"
+                                isLayer: true
+                                type: 0
+                                treeLevel: 2
+                                parentLayerIndex: 1
+                                layerVisible: true
+                                locked: false
+                                hasChildren: false
+                                showChildren: true
+                                alphaDisabled: false
+                                alphaLocked: false
+                                layerStyleEnabled: false
+                                layerStyles: []
+                                blendingMode: "Normal"
+                                layerOpacity: 100
+                                colorOverlayMaskIndex: -1
+                            }
+
+                            LayerItem {
+                                layerList: layerListModel
+                                name: "Paint Layer 3"
+                                isLayer: true
+                                type: 0
+                                treeLevel: 2
+                                parentLayerIndex: 1
+                                layerVisible: true
+                                locked: false
+                                hasChildren: true
+                                showChildren: true
+                                alphaDisabled: false
+                                alphaLocked: false
+                                layerStyleEnabled: true
+                                layerStyles: ["dropShadow"]
+                                blendingMode: "Normal"
+                                layerOpacity: 100
+                                colorOverlayMaskIndex: 4
+                            }
+
+                            ColorOverlayMaskItem {
+                                layerList: layerListModel
+                                name: "Color Overlay Mask"
+                                isLayer: false
+                                type: 2
+                                treeLevel: 3
+                                parentLayerIndex: 3
+                                layerVisible: true
+                                locked: false
+                                maskColor: "#4080FF"
+                            }
+
+                            BaseLayerItem {
+                                layerList: layerListModel
+                                name: "Transparency Mask"
+                                isLayer: false
+                                type: 0
+                                treeLevel: 3
+                                parentLayerIndex: 3
+                                layerVisible: true
+                                locked: false
+                            }
+
+                            LayerItem {
+                                layerList: layerListModel
+                                name: "Paint Layer 2"
+                                isLayer: true
+                                type: 0
+                                treeLevel: 1
+                                parentLayerIndex: 0
+                                layerVisible: true
+                                locked: false
+                                hasChildren: false
+                                showChildren: true
+                                alphaDisabled: false
+                                alphaLocked: false
+                                layerStyleEnabled: true
+                                layerStyles: []
+                                blendingMode: "Normal"
+                                layerOpacity: 100
+                                colorOverlayMaskIndex: -1
+                            }
+
+                            LayerItem {
+                                layerList: layerListModel
+                                name: "Paint Layer 1"
+                                isLayer: true
+                                type: 0
+                                treeLevel: 0
+                                parentLayerIndex: -1
+                                layerVisible: true
+                                locked: false
+                                hasChildren: false
+                                showChildren: true
+                                alphaDisabled: false
+                                alphaLocked: false
+                                layerStyleEnabled: true
+                                layerStyles: []
+                                blendingMode: "Normal"
+                                layerOpacity: 100
+                                colorOverlayMaskIndex: -1
+                            }
+
+                            LayerItem {
+                                layerList: layerListModel
+                                name: "Background"
+                                isLayer: true
+                                type: 0
+                                treeLevel: 0
+                                parentLayerIndex: -1
+                                layerVisible: true
+                                locked: true
+                                hasChildren: false
+                                showChildren: true
+                                alphaDisabled: false
+                                alphaLocked: false
+                                layerStyleEnabled: true
+                                layerStyles: []
+                                blendingMode: "Normal"
+                                layerOpacity: 100
+                                colorOverlayMaskIndex: -1
                             }
                         }
                     }
@@ -310,146 +391,4 @@ PopUpPanel {
             }
         }
     }
-
-    property var layerListArray: [
-        {
-            "name": "Top Group",
-            "isLayer": true,  // true for layer, false for mask
-            "type": 1,  // index of SharedProps.layerType or .layerMask depending on "isLayer"
-            "treeLevel": 0, // 0 is root of the group tree
-            "parentLayerIndex": -1, // index of direct parent layer in the listModel
-            "layerVisible": true,
-            "hasChildren": true,
-            "showChildren": true,
-            "locked": false,
-            "alphaDisabled": false,
-            "passThrough": false,
-            "layerStyleEnabled": false,
-            "layerStyles": [],
-            "blendingMode": 0, // index of "blendingMode" array in layerBlendingModes
-            "layerOpacity": 100
-        },
-        {
-            "name": "Multiply Inner Group",
-            "isLayer": true,
-            "type": 1,
-            "treeLevel": 1,
-            "parentLayerIndex": 0,
-            "layerVisible": true,
-            "hasChildren": true,
-            "showChildren": true,
-            "locked": false,
-            "alphaDisabled": false,
-            "passThrough": false,
-            "layerStyleEnabled": false,
-            "layerStyles": [],
-            "blendingMode": 2,
-            "layerOpacity": 50
-        },
-        {
-            "name": "top layer inside inner group", // long name to test display
-            "isLayer": true,
-            "type": 0,
-            "treeLevel": 2,
-            "parentLayerIndex": 1,
-            "layerVisible": true,
-            "hasChildren": false,
-            "showChildren": true,
-            "locked": false,
-            "alphaDisabled": false,
-            "alphaLocked": false,
-            "layerStyleEnabled": false,
-            "layerStyles": [],
-            "blendingMode": 0,
-            "layerOpacity": 100
-        },
-        {
-            "name": "Paint Layer 3",
-            "isLayer": true,
-            "type": 0,
-            "treeLevel": 2,
-            "parentLayerIndex": 1,
-            "layerVisible": true,
-            "hasChildren": true,
-            "showChildren": true,
-            "locked": false,
-            "alphaDisabled": false,
-            "alphaLocked": false,
-            "layerStyleEnabled": true,
-            "layerStyles": ["dropShadow"],
-            "blendingMode": 0,
-            "layerOpacity": 100,
-            "colorOverlayMaskIndex": 4
-        },
-        {
-            "name": "Color Overlay Mask",
-            "isLayer": false,
-            "type": 2,
-            "treeLevel": 3,
-            "parentLayerIndex": 3,
-            "layerVisible": true,
-            "locked": false,
-            "maskColor": "#4080FF"
-        },
-        {
-            "name": "Transparency Mask",
-            "isLayer": false,
-            "type": 0,
-            "treeLevel": 3,
-            "parentLayerIndex": 3,
-            "layerVisible": true,
-            "locked": false
-        },
-        {
-            "name": "Paint Layer 2",
-            "isLayer": true,
-            "type": 0,
-            "treeLevel": 1,
-            "parentLayerIndex": 0,
-            "layerVisible": true,
-            "hasChildren": false,
-            "showChildren": true,
-            "locked": false,
-            "alphaDisabled": false,
-            "alphaLocked": false,
-            "layerStyleEnabled": false,
-            "layerStyles": [],
-            "blendingMode": 0,
-            "layerOpacity": 100
-        },
-        {
-            "name": "Paint Layer 1",
-            "isLayer": true,
-            "type": 0,
-            "treeLevel": 0,
-            "parentLayerIndex": -1,
-            "layerVisible": true,
-            "hasChildren": false,
-            "showChildren": true,
-            "locked": false,
-            "alphaDisabled": false,
-            "alphaLocked": false,
-            "layerStyleEnabled": false,
-            "layerStyles": [],
-            "blendingMode": 0,
-            "layerOpacity": 100
-        },
-        {
-            "name": "Background",
-            "isLayer": true,
-            "type": 0,
-            "treeLevel": 0,
-            "parentLayerIndex": -1,
-            "layerVisible": true,
-            "hasChildren": false,
-            "showChildren": true,
-            "locked": true,
-            "alphaDisabled": false,
-            "alphaLocked": false,
-            "layerStyleEnabled": false,
-            "layerStyles": [],
-            "blendingMode": 0,
-            "layerOpacity": 100
-        }
-    ]
 }
