@@ -16,7 +16,7 @@ AbstractButton {
     opacity: enabled ? 1 : 0.3
 
     readonly property Item rootItem: Window.contentItem
-    readonly property int maxHeight: Window.height - 2 * SharedProps.defaultBorderWidth
+    readonly property int maxHeight: Window.height
     property list<string> menuContent: []
     property alias menuIndex: menuList.currentIndex
 

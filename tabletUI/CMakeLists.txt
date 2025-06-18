@@ -44,6 +44,7 @@ qt_add_qml_module(kritaTablet
         barButtons/WraparoundButton.qml
         buttonsMenu/AddLayerMenu.qml
         buttonsMenu/LayerMenu.qml
+        coreQML/BlendingModeBox.qml
         coreQML/BrushPresetButton.qml
         coreQML/ControlBlendingMode.qml
         coreQML/ControlFlow.qml

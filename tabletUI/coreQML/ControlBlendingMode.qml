@@ -9,14 +9,13 @@ import QtQuick
 
 Item {
     id: controlBlendingMode
-    SimpleComboBox { // TODO: replace with a more advanced dedicated dropdown, with global shared model
-        id: layerBlendingModes
+    BlendingModeBox { // TODO: update after refactoring BlendingModeBox with proper model...
+        id: paintBlendingMode
         width: parent.width
-        menuContent: ["Normal", "Addition", "Multiply", "Overlay", "Screen"]
-        enabled: true
-        menuIndex: 0
-        // onMenuIndexChanged: {
-        //     console.log("Brush blending mode set to " + menuContent[menuIndex]) // TODO
-        // }
+        selectedBlendingMode: SharedProps.brushPresetBlendingMode
+
+        onSelectedBlendingModeChanged: {
+            SharedProps.brushPresetBlendingMode = selectedBlendingMode;
+        }
     }
 }
