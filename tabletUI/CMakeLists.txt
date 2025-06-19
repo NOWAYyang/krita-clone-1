@@ -46,10 +46,6 @@ qt_add_qml_module(kritaTablet
         buttonsMenu/LayerMenu.qml
         coreQML/BlendingModeBox.qml
         coreQML/BrushPresetButton.qml
-        coreQML/ControlBlendingMode.qml
-        coreQML/ControlFlow.qml
-        coreQML/ControlOpacity.qml
-        coreQML/ControlSize.qml
         coreQML/DefaultLabel.qml
         coreQML/FoldableSection.qml
         coreQML/IconRadioButton.qml
@@ -57,7 +53,6 @@ qt_add_qml_module(kritaTablet
         coreQML/LineSpacer.qml
         coreQML/LongPressMenuButton.qml
         coreQML/MobileTextField.qml
-        coreQML/PaintToolControls.qml
         coreQML/PopUpGridPanel.qml
         coreQML/PopUpMenuPanel.qml
         coreQML/PopUpPanel.qml
@@ -77,7 +72,6 @@ qt_add_qml_module(kritaTablet
         coreQML/ToolButton.qml
         coreQML/ToolCategoryButton.qml
         coreQML/ToolCategoryObject.qml
-        coreQML/ToolControls.qml
         dialogs/DialogCreate.qml
         layerItems/BaseLayerItem.qml
         layerItems/ColorOverlayMaskItem.qml
@@ -93,6 +87,12 @@ qt_add_qml_module(kritaTablet
         panels/TagsManagerPanel.qml
         panels/ToolCategoryPanel.qml
         panels/ToolsPanel.qml
+        toolControls/ControlBlendingMode.qml
+        toolControls/ControlFlow.qml
+        toolControls/ControlOpacity.qml
+        toolControls/ControlSize.qml
+        toolControls/PaintToolControls.qml
+        toolControls/ToolControls.qml
     RESOURCES
         coreQML/qmldir
         images/home-pattern.svg

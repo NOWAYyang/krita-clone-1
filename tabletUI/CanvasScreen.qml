@@ -9,6 +9,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "coreQML"
 import "panels"
+import "toolControls"
 
 Rectangle {
     id: canvasScreen

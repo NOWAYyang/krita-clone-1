@@ -6,6 +6,7 @@
  */
 
 import QtQuick
+import "../coreQML"
 
 Item {
     id: controlSize
@@ -35,6 +36,7 @@ Item {
         anchors.left: controlSlider.right
         anchors.top: parent.top
         icon.source: "../images/newIcons/" + SharedProps.themePrefix + "sizeGrid.svg"
+        checked: sizeGrid.visible
         onClicked: {
             if(!sizeGrid.visible) {
                 sizeGrid.showMenu();

@@ -7,6 +7,7 @@
 
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../coreQML"
 
 Item {
     id: controlsArea

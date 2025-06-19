@@ -6,6 +6,7 @@
  */
 
 import QtQuick
+import "../coreQML"
 
 Item {
     id: controlBlendingMode

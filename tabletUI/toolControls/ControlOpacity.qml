@@ -1,4 +1,4 @@
-/* Krita - ControlFlow.qml
+/* Krita - ControlOpacity.qml
  *
  * SPDX-FileCopyrightText: 2025 Timothée Giet <animtim@gmail.com>
  *
@@ -7,22 +7,23 @@
 
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../coreQML"
 
 Item {
-    id: controlSize
+    id: controlOpacity
     TextSlider {
         id: controlSlider
         anchors.left: parent.left
         anchors.top: parent.top
         width: parent.width - SharedProps.buttonSize
-        text: qsTr("Flow: %1").arg(value)
+        text: qsTr("Opacity: %1").arg(value)
         from: 0
         to: 100
         enabled: true
-        value: SharedProps.brushPresetFlow
+        value: SharedProps.brushPresetOpacity
 
         onValueChanged: {
-            SharedProps.brushPresetFlow = value;
+            SharedProps.brushPresetOpacity = value;
         }
     }
 
@@ -31,17 +32,18 @@ Item {
         anchors.left: controlSlider.right
         anchors.top: parent.top
         icon.source: "../images/newIcons/" + SharedProps.themePrefix + "opacityGrid.svg"
+        checked: opacityGrid.visible
         onClicked: {
-            if(!flowGrid.visible) {
-                flowGrid.showMenu();
+            if(!opacityGrid.visible) {
+                opacityGrid.showMenu();
             } else {
-                flowGrid.hideMenu();
+                opacityGrid.hideMenu();
             }
         }
     }
 
     PopUpGridPanel {
-        id: flowGrid
+        id: opacityGrid
         parent: gridButton
         width: 5 * menuGridView.cellWidth + 2 * SharedProps.smallMargins
         height: 4 * menuGridView.cellHeight + 2 * SharedProps.smallMargins
@@ -110,9 +112,9 @@ Item {
         }
 
         menuFunctions: {
-            "setFlow": function(_flow) {
-                SharedProps.brushPresetFlow = _flow;
-                flowGrid.hideMenu();
+            "setOpacity": function(_opacity) {
+                SharedProps.brushPresetOpacity = _opacity;
+                opacityGrid.hideMenu();
             }
         }
 
@@ -122,23 +124,23 @@ Item {
             delegate: Item {
                 id: gridItem
                 width: GridView.view.cellWidth // qmllint disable missing-property
-                height: GridView.view.cellHeight //qmllint disable missing-property
+                height: GridView.view.cellHeight // qmllint disable missing-property
 
                 required property string text
-                property real flowValue: parseFloat(gridItem.text)
+                property real opacityValue: parseFloat(gridItem.text)
 
                 function clicked() {
-                    flowGrid.menuFunctions["setFlow"](parseFloat(gridItem.text)); // qmllint disable unqualified
+                    opacityGrid.menuFunctions["setOpacity"](parseFloat(gridItem.text)); // qmllint disable unqualified
                 }
 
                 SimpleButton {
                     Rectangle {
-                        id: flowValue
+                        id: opacityValue
                         anchors.fill: parent
                         anchors.margins: SharedProps.smallMargins
                         radius: width
                         color: SharedProps.selectedPalette.text
-                        opacity: gridItem.flowValue * 0.01
+                        opacity: gridItem.opacityValue * 0.01
                     }
                     onClicked: {
                         gridItem.clicked();
@@ -153,5 +155,4 @@ Item {
             }
         }
     }
-
 }
