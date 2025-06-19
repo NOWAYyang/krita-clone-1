@@ -28,20 +28,24 @@ AbstractButton {
     }
 
     function showMenu() {
-        var buttonGlobalPosition = comboBoxButton.mapToItem(rootItem, 0, 0);
-        var minY = 0;
-        var maxY = rootItem.height - menuList.height;
-        var menuGlobalY = Math.max(minY, Math.min(buttonGlobalPosition.y, maxY));
         menuContainer.parent = Window.contentItem;
         // put the menu on top of all other items
         for(var i=0; i < Window.contentItem.children.length; i++) {
             var itemZ = Window.contentItem.children[i].z
             menuContainer.z = Math.max(menuContainer.z, itemZ);
         }
-        menuContainer.y = menuGlobalY;
-        menuContainer.x = buttonGlobalPosition.x;
+        positionMenu();
         checked = true;
         menuList.forceActiveFocus();
+    }
+
+    function positionMenu() {
+        var buttonGlobalPosition = comboBoxButton.mapToItem(rootItem, 0, 0);
+        var minY = 0;
+        var maxY = rootItem.height - menuList.height;
+        var menuGlobalY = Math.max(minY, Math.min(buttonGlobalPosition.y, maxY));
+        menuContainer.y = menuGlobalY;
+        menuContainer.x = buttonGlobalPosition.x;
     }
 
     background: Rectangle {
@@ -108,6 +112,10 @@ AbstractButton {
             contentWidth: width
             contentHeight: menuColumn.height
             clip: true
+
+            onHeightChanged: {
+                comboBoxButton.positionMenu();
+            }
 
             onActiveFocusChanged: {
                 if(!activeFocus) {
