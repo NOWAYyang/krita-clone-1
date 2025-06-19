@@ -88,6 +88,7 @@ qt_add_qml_module(kritaTablet
         panels/TagsManagerPanel.qml
         panels/ToolCategoryPanel.qml
         panels/ToolsPanel.qml
+        toolControls/ColorSamplerControls.qml
         toolControls/ControlBlendingMode.qml
         toolControls/ControlFlow.qml
         toolControls/ControlOpacity.qml
@@ -245,6 +246,8 @@ qt_add_qml_module(kritaTablet
         images/newIcons/dark_opacityGrid.svg
         images/newIcons/dark_panelSide.svg
         images/newIcons/dark_popUpPalette.svg
+        images/newIcons/dark_sample-all.svg
+        images/newIcons/dark_sample-layer.svg
         images/newIcons/dark_search.svg
         images/newIcons/dark_select-reselect.svg
         images/newIcons/dark_scrollArrow.svg
@@ -262,6 +265,8 @@ qt_add_qml_module(kritaTablet
         images/newIcons/light_opacityGrid.svg
         images/newIcons/light_panelSide.svg
         images/newIcons/light_popUpPalette.svg
+        images/newIcons/light_sample-all.svg
+        images/newIcons/light_sample-layer.svg
         images/newIcons/light_search.svg
         images/newIcons/light_select-reselect.svg
         images/newIcons/light_scrollArrow.svg
