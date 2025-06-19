@@ -114,7 +114,9 @@ AbstractButton {
             clip: true
 
             onHeightChanged: {
-                comboBoxButton.positionMenu();
+                if(menuContainer.visible) {
+                    comboBoxButton.positionMenu();
+                }
             }
 
             onActiveFocusChanged: {

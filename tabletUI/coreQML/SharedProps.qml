@@ -27,18 +27,24 @@ QtObject {
 
     // max value for scale slider, rounded to first decimal
     readonly property real maxScaleFactorAllowed: Math.max(1,
-        Math.round(Math.min(screenWidth, screenHeight) / (idealButtonSize * 10) * 10) / 10)
+        Math.floor(Math.min(screenWidth, screenHeight) / (idealButtonSize * 10) * 10) / 10)
     property real scaleFactor: 1 // Controled by the scale slider for user customization.
     readonly property int baseButtonSize: Math.min(maxButtonSize, idealButtonSize)
     readonly property int buttonSize: baseButtonSize * scaleFactor
-    readonly property int smallMargins: baseButtonSize * 0.125
-    readonly property int margins: baseButtonSize * 0.25
-    readonly property int mediumMargins: baseButtonSize * 0.5
-    readonly property int bigMargins: baseButtonSize
+    readonly property int smallMargins: buttonSize * 0.125
+    readonly property int margins: buttonSize * 0.25
+    readonly property int mediumMargins: buttonSize * 0.5
+    readonly property int bigMargins: buttonSize
+
+    // fixed values not impacted by scaleFactor, used mostly in HomeScreen to avoid too much jumping while moving scale slider.
+    readonly property int fixedSmallMargins: baseButtonSize * 0.125
+    readonly property int fixedMargins: baseButtonSize * 0.25
+    readonly property int fixedMediumMargins: baseButtonSize * 0.5
+    readonly property int fixedBigMargins: baseButtonSize
 
     readonly property int labelHeight: buttonSize * 0.5
-    readonly property int defaultRadius: baseButtonSize * 0.125
-    readonly property int defaultBorderWidth: Math.ceil(baseButtonSize * 0.03)
+    readonly property int defaultRadius: buttonSize * 0.125
+    readonly property int defaultBorderWidth: Math.ceil(buttonSize * 0.03)
 
     readonly property int panelWidth: screenWidth > buttonSize * 11 ? buttonSize * 10 : screenWidth
 

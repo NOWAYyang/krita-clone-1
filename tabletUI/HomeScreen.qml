@@ -50,7 +50,7 @@ Rectangle {
         mipmap: true
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: SharedProps.bigMargins
+        anchors.topMargin: SharedProps.fixedBigMargins
     }
 
     Item {
@@ -60,7 +60,7 @@ Rectangle {
             left: parent.left
             right: parent.right
             bottom: parent.bottom
-            margins: SharedProps.bigMargins
+            margins: SharedProps.fixedBigMargins
         }
 
         Item {
@@ -76,10 +76,10 @@ Rectangle {
                 TextButton {
                     id: newButton
                     text: qsTr("New document")
-                    width: Math.min((parent.width - SharedProps.margins) * 0.5, 5 * SharedProps.buttonSize)
+                    width: Math.min((parent.width - SharedProps.fixedMargins) * 0.5, 5 * SharedProps.buttonSize)
                     height: SharedProps.buttonSize
                     anchors.right: parent.horizontalCenter
-                    anchors.rightMargin: SharedProps.margins * 0.5
+                    anchors.rightMargin: SharedProps.fixedMargins * 0.5
                     onClicked: {
                         dialogLoader.source = "dialogs/DialogCreate.qml"; // qmllint disable unqualified
                     }
@@ -116,7 +116,7 @@ Rectangle {
                     top: buttonsRow.bottom
                     left: parent.left
                     right: parent.right
-                    topMargin: SharedProps.margins
+                    topMargin: SharedProps.fixedMargins
                 }
 
                 Rectangle {
@@ -151,7 +151,7 @@ Rectangle {
                     left: parent.left
                     right: parent.right
                     bottom: parent.bottom
-                    topMargin: SharedProps.smallMargins
+                    topMargin: SharedProps.fixedSmallMargins
                 }
                 cellWidth: width / Math.floor(width / (4 * SharedProps.buttonSize))
                 cellHeight: cellWidth * 0.66
@@ -169,7 +169,7 @@ Rectangle {
                     Rectangle {
                         id: buttonBg
                         anchors.fill: parent
-                        anchors.margins: SharedProps.smallMargins
+                        anchors.margins: SharedProps.fixedSmallMargins
                         color: buttonMouse.pressed ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
                     }
 
@@ -188,7 +188,7 @@ Rectangle {
                             left: buttonBg.left
                             right: buttonBg.right
                             bottom: documentName.top
-                            margins: SharedProps.smallMargins
+                            margins: SharedProps.fixedSmallMargins
                         }
                         source: documentButton.filePath
                         fillMode: Image.PreserveAspectFit
@@ -203,7 +203,7 @@ Rectangle {
                             bottom: buttonBg.bottom
                             left: buttonBg.left
                             right: buttonBg.right
-                            margins: SharedProps.smallMargins
+                            margins: SharedProps.fixedSmallMargins
                         }
                     }
                 }
@@ -224,7 +224,7 @@ Rectangle {
                     top: parent.top
                     left: parent.left
                     right: parent.right
-                    margins: SharedProps.smallMargins
+                    margins: SharedProps.fixedSmallMargins
                 }
             }
 
@@ -235,13 +235,13 @@ Rectangle {
                     left: parent.left
                     right: parent.right
                     bottom: parent.bottom
-                    margins: SharedProps.margins
+                    margins: SharedProps.fixedMargins
                 }
 
                 Column {
                     id: sideChoice
                     width: parent.width
-                    spacing: SharedProps.smallMargins
+                    spacing: SharedProps.fixedSmallMargins
 
                     DefaultLabel {
                         text: qsTr("Panels side")
@@ -274,7 +274,7 @@ Rectangle {
 
                     // spacer
                     Item {
-                        height: SharedProps.smallMargins
+                        height: SharedProps.fixedSmallMargins
                         width: parent.width
                     }
 
@@ -342,17 +342,17 @@ Rectangle {
             when: homeScreen.isHorizontal
             PropertyChanges {
                 titleImage {
-                    anchors.topMargin: SharedProps.bigMargins
+                    anchors.topMargin: SharedProps.fixedBigMargins
                 }
                 menuArea {
-                    anchors.margins: SharedProps.bigMargins
+                    anchors.margins: SharedProps.fixedBigMargins
                 }
                 documentArea {
-                    width: (menuArea.width - SharedProps.margins) * 0.67
+                    width: (menuArea.width - SharedProps.fixedMargins) * 0.67
                     height: menuArea.height
                 }
                 setupBackground {
-                    width: Math.round((menuArea.width - SharedProps.margins) * 0.33)
+                    width: Math.round((menuArea.width - SharedProps.fixedMargins) * 0.33)
                     height: Math.max(menuArea.height,
                         SharedProps.baseButtonSize + 5 * SharedProps.buttonSize)
                 }
@@ -363,18 +363,18 @@ Rectangle {
             when: !homeScreen.isHorizontal
             PropertyChanges {
                 titleImage {
-                    anchors.topMargin: SharedProps.margins
+                    anchors.topMargin: SharedProps.fixedMargins
                 }
                 menuArea {
-                    anchors.margins: SharedProps.margins
+                    anchors.margins: SharedProps.fixedMargins
                 }
                 documentArea {
                     width: menuArea.width
-                    height: menuArea.height - SharedProps.margins - setupBackground.height
+                    height: menuArea.height - SharedProps.fixedMargins - setupBackground.height
                 }
                 setupBackground {
                     width: menuArea.width
-                    height: Math.max((menuArea.height - SharedProps.margins) * 0.33,
+                    height: Math.max((menuArea.height - SharedProps.fixedMargins) * 0.33,
                         SharedProps.baseButtonSize + 5 * SharedProps.buttonSize)
                 }
             }
