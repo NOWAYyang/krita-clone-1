@@ -85,6 +85,19 @@ QtObject {
             case "tool_zoom":
                 selectedToolControls = "ZoomToolControls.qml";
                 break;
+
+            // Selection tools
+            case "tool_rect_selection":
+            case "tool_elliptical_selection":
+            case "tool_polygonal_selection":
+            case "tool_outline_selection":
+            case "tool_contiguous_selection":
+            case "tool_similar_selection":
+            case "tool_path_selection":
+            case "tool_magnetic_selection":
+                selectedToolControls = "SelectionToolControls.qml";
+                break;
+
             default:
                 selectedToolControls = "PaintToolControls.qml";
         }

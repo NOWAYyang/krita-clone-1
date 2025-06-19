@@ -93,6 +93,7 @@ qt_add_qml_module(kritaTablet
         toolControls/ControlOpacity.qml
         toolControls/ControlSize.qml
         toolControls/PaintToolControls.qml
+        toolControls/SelectionToolControls.qml
         toolControls/ToolControls.qml
         toolControls/ViewToolControls.qml
         toolControls/ZoomToolControls.qml
@@ -129,6 +130,13 @@ qt_add_qml_module(kritaTablet
         images/copies/dark_rotate-canvas-left.svg
         images/copies/dark_rotate-canvas-right.svg
         images/copies/dark_rotation-reset.svg
+        images/copies/dark_select-all.svg
+        images/copies/dark_select-clear.svg
+        images/copies/dark_selection_add.svg
+        images/copies/dark_selection_intersect.svg
+        images/copies/dark_selection_replace.svg
+        images/copies/dark_selection_subtract.svg
+        images/copies/dark_selection_symmetric_difference.svg
         images/copies/dark_symmetry-horizontal.svg
         images/copies/dark_symmetry-vertical.svg
         images/copies/dark_transparency-disabled.svg
@@ -165,6 +173,13 @@ qt_add_qml_module(kritaTablet
         images/copies/light_rotate-canvas-left.svg
         images/copies/light_rotate-canvas-right.svg
         images/copies/light_rotation-reset.svg
+        images/copies/light_select-all.svg
+        images/copies/light_select-clear.svg
+        images/copies/light_selection_add.svg
+        images/copies/light_selection_intersect.svg
+        images/copies/light_selection_replace.svg
+        images/copies/light_selection_subtract.svg
+        images/copies/light_selection_symmetric_difference.svg
         images/copies/light_symmetry-horizontal.svg
         images/copies/light_symmetry-vertical.svg
         images/copies/light_transparency-disabled.svg
@@ -225,11 +240,13 @@ qt_add_qml_module(kritaTablet
         images/newIcons/dark_dropdownArrow.svg
         images/newIcons/dark_kebabMenu.svg
         images/newIcons/dark_layersPanel.svg
+        images/newIcons/dark_menu.svg
         images/newIcons/dark_ok.svg
         images/newIcons/dark_opacityGrid.svg
         images/newIcons/dark_panelSide.svg
         images/newIcons/dark_popUpPalette.svg
         images/newIcons/dark_search.svg
+        images/newIcons/dark_select-reselect.svg
         images/newIcons/dark_scrollArrow.svg
         images/newIcons/dark_sizeGrid.svg
         images/newIcons/dark_switchValues.svg
@@ -240,11 +257,13 @@ qt_add_qml_module(kritaTablet
         images/newIcons/light_dropdownArrow.svg
         images/newIcons/light_kebabMenu.svg
         images/newIcons/light_layersPanel.svg
+        images/newIcons/light_menu.svg
         images/newIcons/light_ok.svg
         images/newIcons/light_opacityGrid.svg
         images/newIcons/light_panelSide.svg
         images/newIcons/light_popUpPalette.svg
         images/newIcons/light_search.svg
+        images/newIcons/light_select-reselect.svg
         images/newIcons/light_scrollArrow.svg
         images/newIcons/light_sizeGrid.svg
         images/newIcons/light_switchValues.svg

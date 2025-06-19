@@ -14,7 +14,9 @@ Rectangle {
     radius: SharedProps.defaultRadius
     border.width: SharedProps.defaultBorderWidth
     border.color: SharedProps.selectedPalette.accent
-    color: buttonInput.pressed || tabIconButton.checked ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
+    color: buttonInput.pressed ? SharedProps.selectedPalette.accent :
+        (tabIconButton.checked ? SharedProps.selectedPalette.highlight :
+        SharedProps.selectedPalette.base)
 
     required property int index
     required property string modelData
