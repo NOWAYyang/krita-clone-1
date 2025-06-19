@@ -59,6 +59,30 @@ QtObject {
 
     property string selectedTool: "krita_tool_freehand"
     readonly property url selectedToolIconPath: "../images/tools/" + SharedProps.themePrefix + selectedTool + ".svg"
+    property url selectedToolControls: "PaintToolControls.qml"
+
+    onSelectedToolChanged: {
+        switch(selectedTool) {
+            case "krita_tool_freehand":
+                selectedToolControls = "PaintToolControls.qml";
+                break;
+
+            // Color tools
+            case "krita_tool_color_sampler":
+                selectedToolControls = "ColorSamplerControls.qml";
+                break;
+
+            // View tools
+            case "tool_pan":
+                selectedToolControls = "ViewToolControls.qml";
+                break;
+            case "tool_zoom":
+                selectedToolControls = "ZoomToolControls.qml";
+                break;
+            default:
+                selectedToolControls = "PaintToolControls.qml";
+        }
+    }
 
     readonly property Palette kritaDark: Palette {
         accent: "#4a4a4a"

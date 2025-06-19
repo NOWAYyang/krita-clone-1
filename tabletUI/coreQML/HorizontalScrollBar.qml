@@ -1,0 +1,71 @@
+/* Krita - HorizontalScrollBar.qml
+ *
+ * SPDX-FileCopyrightText: 2025 Timothée Giet <animtim@gmail.com>
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+import QtQuick
+
+Item {
+    id: horizontalScrollBar
+    width: parent.width
+    height: SharedProps.buttonSize
+
+    property alias model: scrollBarRepeater.model
+
+    Image {
+        id: leftArrow
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        width: Math.floor(SharedProps.buttonSize * 0.25)
+        height: SharedProps.buttonSize
+        sourceSize.width: width
+        visible: !scrollBar.atXBeginning
+        source: "../images/newIcons/" + SharedProps.themePrefix + "scrollArrow.svg"
+        mirror: true
+    }
+
+    Item {
+        id: flickLayout
+        anchors {
+            left: leftArrow.right
+            right: rightArrow.left
+            margins: SharedProps.smallMargins
+            verticalCenter: parent.verticalCenter
+        }
+    }
+
+    Flickable {
+        id: scrollBar
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(contentWidth, flickLayout.width)
+        height: parent.height
+        contentWidth: scrollBarContent.width
+        contentHeight: scrollBarContent.height
+        flickableDirection: Flickable.AutoFlickIfNeeded
+        clip: true
+
+        Row {
+            id: scrollBarContent
+            width: childrenRect.width
+            height: childrenRect.height
+            spacing: SharedProps.margins
+
+            Repeater {
+                id: scrollBarRepeater
+            }
+        }
+    }
+
+    Image {
+        id: rightArrow
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        width: leftArrow.width
+        height: leftArrow.height
+        sourceSize.width: width
+        visible: !scrollBar.atXEnd
+        source: "../images/newIcons/" + SharedProps.themePrefix + "scrollArrow.svg"
+    }
+}

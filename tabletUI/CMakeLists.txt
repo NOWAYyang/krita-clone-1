@@ -48,6 +48,7 @@ qt_add_qml_module(kritaTablet
         coreQML/BrushPresetButton.qml
         coreQML/DefaultLabel.qml
         coreQML/FoldableSection.qml
+        coreQML/HorizontalScrollBar.qml
         coreQML/IconRadioButton.qml
         coreQML/LayerItemButton.qml
         coreQML/LineSpacer.qml
@@ -93,6 +94,8 @@ qt_add_qml_module(kritaTablet
         toolControls/ControlSize.qml
         toolControls/PaintToolControls.qml
         toolControls/ToolControls.qml
+        toolControls/ViewToolControls.qml
+        toolControls/ZoomToolControls.qml
     RESOURCES
         coreQML/qmldir
         images/home-pattern.svg
@@ -123,12 +126,19 @@ qt_add_qml_module(kritaTablet
         images/copies/dark_passthrough-disabled.svg
         images/copies/dark_passthrough-enabled.svg
         images/copies/dark_reload-preset.svg
+        images/copies/dark_rotate-canvas-left.svg
+        images/copies/dark_rotate-canvas-right.svg
+        images/copies/dark_rotation-reset.svg
         images/copies/dark_symmetry-horizontal.svg
         images/copies/dark_symmetry-vertical.svg
         images/copies/dark_transparency-disabled.svg
         images/copies/dark_transparency-enabled.svg
         images/copies/dark_visible.svg
         images/copies/dark_wraparound.svg
+        images/copies/dark_zoom-fit.svg
+        images/copies/dark_zoom-in.svg
+        images/copies/dark_zoom-original.svg
+        images/copies/dark_zoom-out.svg
         images/copies/dirty-preset.svg
         images/copies/light_arrowdown.svg
         images/copies/light_arrowup.svg
@@ -152,12 +162,19 @@ qt_add_qml_module(kritaTablet
         images/copies/light_passthrough-disabled.svg
         images/copies/light_passthrough-enabled.svg
         images/copies/light_reload-preset.svg
+        images/copies/light_rotate-canvas-left.svg
+        images/copies/light_rotate-canvas-right.svg
+        images/copies/light_rotation-reset.svg
         images/copies/light_symmetry-horizontal.svg
         images/copies/light_symmetry-vertical.svg
         images/copies/light_transparency-disabled.svg
         images/copies/light_transparency-enabled.svg
         images/copies/light_visible.svg
         images/copies/light_wraparound.svg
+        images/copies/light_zoom-fit.svg
+        images/copies/light_zoom-in.svg
+        images/copies/light_zoom-original.svg
+        images/copies/light_zoom-out.svg
         images/layerbox/dark_addlayer.svg
         images/layerbox/dark_arrowdown.svg
         images/layerbox/dark_arrowup.svg

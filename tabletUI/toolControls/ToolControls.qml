@@ -37,7 +37,7 @@ Rectangle {
             id: toolControlsLoader
             height: parent.height
             width: parent.width - toolControlsButton.width - parent.spacing
-            source: "PaintToolControls.qml" // TODO set source depending on selected tool category
+            source: SharedProps.selectedToolControls
         }
     }
 
