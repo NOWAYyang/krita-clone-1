@@ -16,7 +16,6 @@ Rectangle {
     color: SharedProps.isDarkTheme ? "#5d5d5d" : "#808080"
 
     readonly property bool isHorizontal: width >= height
-    property Item canvasScreen
 
     onWidthChanged: {
         SharedProps.screenWidth = width;
@@ -93,7 +92,7 @@ Rectangle {
                     anchors.leftMargin: newButton.anchors.rightMargin
                     onClicked: {
                         console.log("Open document"); // TODO open file selector
-                        homeScreen.canvasScreen.visible = true;
+                        canvasScreenLoader.active = true; // qmllint disable unqualified
                     }
                 }
             }
@@ -178,7 +177,7 @@ Rectangle {
                         anchors.fill: parent
                         onClicked: {
                             console.log("Open document") // TODO: open document
-                            homeScreen.canvasScreen.visible = true;
+                            canvasScreenLoader.active = true; // qmllint disable unqualified
                         }
                     }
 

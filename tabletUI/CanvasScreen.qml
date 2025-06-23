@@ -39,7 +39,8 @@ Rectangle {
 
     function closeFile() {
         canvasScreen.closeOpenedPanel();
-        canvasScreen.visible = false; // TODO: confirmation dialog if file not saved
+        // TODO: confirmation dialog if file not saved
+        canvasScreenLoader.active = false; // qmllint disable unqualified
     }
 
     onWidthChanged: {

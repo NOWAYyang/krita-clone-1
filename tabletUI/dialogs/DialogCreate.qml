@@ -341,8 +341,8 @@ Item {
                     anchors.bottom: parent.bottom
                     onClicked: {
                         console.log("Create document..."); // TODO
-                        if(!canvasScreen.visible) { // qmllint disable unqualified
-                            canvasScreen.visible = true;
+                        if(!canvasScreenLoader.active) { // qmllint disable unqualified
+                            canvasScreenLoader.active = true;
                         }
                         dialogLoader.source = "";
                     }

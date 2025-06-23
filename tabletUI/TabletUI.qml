@@ -20,12 +20,13 @@ Window {
 
     HomeScreen {
         id: homeScreen
-        canvasScreen: canvasScreen
     }
 
-    CanvasScreen {
-        id: canvasScreen
-        // visible: false
+    Loader {
+        id: canvasScreenLoader
+        anchors.fill: parent
+        source: "CanvasScreen.qml"
+        active: false
     }
 
     Loader {
