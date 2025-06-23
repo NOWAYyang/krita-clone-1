@@ -19,10 +19,32 @@ PopUpPanel {
     Component {
         id: tagsManagerPanelComponent
         Item {
+            Rectangle {
+                id: tipsContainer
+                color: SharedProps.selectedPalette.alternateBase
+                width: parent.width
+                height: tips.contentHeight + SharedProps.margins
+
+                Text {
+                    id: tips
+                    anchors.centerIn: parent
+                    width: parent.width - SharedProps.margins
+                    color: SharedProps.selectedPalette.text
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    font.pixelSize: SharedProps.labelHeight * 0.7
+                    wrapMode: Text.Wrap
+                    text: qsTr("Tips: Long Press on a brush preset to set its tags.")
+                }
+            }
+
             Row {
                 id: buttonRow
                 width: parent.width
                 height: SharedProps.buttonSize
+                anchors.top: tipsContainer.bottom
+                anchors.topMargin: SharedProps.smallMargins
+
                 Item {
                     id: addButtonArea
                     width: Math.floor(parent.width / 3)
