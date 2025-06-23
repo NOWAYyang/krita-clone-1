@@ -17,11 +17,12 @@ Row {
 
     property int currentIndex: 0
     property list<string> tabIconList: undefined
+    property int buttonWidth: (tabIconBar.width + SharedProps.margins) / tabIconBar.tabIconList.length - SharedProps.margins
 
     Repeater {
         model: tabIconBar.tabIconList
         delegate: TabIconButton {
-            width: (tabIconBar.width + SharedProps.margins) / tabIconBar.tabIconList.length - SharedProps.margins
+            width: tabIconBar.buttonWidth
             checked: index === tabIconBar.currentIndex
             onClicked: {
                 tabIconBar.currentIndex = index;

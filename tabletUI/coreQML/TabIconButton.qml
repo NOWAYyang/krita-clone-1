@@ -22,6 +22,8 @@ Rectangle {
     required property string modelData
     property bool checked: false
 
+    property alias iconSource: buttonIcon.source
+
     signal clicked
 
     MouseArea {
@@ -31,6 +33,7 @@ Rectangle {
     }
 
     Image {
+        id: buttonIcon
         source: tabIconButton.modelData
         height: SharedProps.buttonSize - 2 * SharedProps.smallMargins
         width: height

@@ -13,6 +13,8 @@ Item {
     height: SharedProps.buttonSize
 
     property alias model: scrollBarRepeater.model
+    property alias delegate: scrollBarRepeater.delegate // used when model is not an ObjectModel
+    property alias scrollBarRepeater: scrollBarRepeater
 
     Image {
         id: leftArrow

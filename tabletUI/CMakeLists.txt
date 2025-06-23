@@ -89,9 +89,13 @@ qt_add_qml_module(kritaTablet
         panels/ColorsPanel.qml
         panels/LayersPanel.qml
         panels/OthersPanel.qml
+        panels/OthersSettingsPanel.qml
         panels/TagsManagerPanel.qml
         panels/ToolCategoryPanel.qml
         panels/ToolsPanel.qml
+        panels/otherPanels/InfoPanel.qml
+        panels/otherPanels/OptionalPanel.qml
+        panels/otherPanels/SettingsPanel.qml
         toolControls/ColorSamplerControls.qml
         toolControls/ControlBlendingMode.qml
         toolControls/ControlFlow.qml
@@ -116,6 +120,7 @@ qt_add_qml_module(kritaTablet
         images/copies/dark_bar-transparency-unlocked.svg
         images/copies/dark_bookmarks.svg
         images/copies/dark_bundle_archive.svg
+        images/copies/dark_configure.svg
         images/copies/dark_document-edit.svg
         images/copies/dark_document-new.svg
         images/copies/dark_draw-eraser.svg
@@ -159,6 +164,7 @@ qt_add_qml_module(kritaTablet
         images/copies/light_bar-transparency-unlocked.svg
         images/copies/light_bookmarks.svg
         images/copies/light_bundle_archive.svg
+        images/copies/light_configure.svg
         images/copies/light_document-edit.svg
         images/copies/light_document-new.svg
         images/copies/light_draw-eraser.svg
@@ -245,6 +251,7 @@ qt_add_qml_module(kritaTablet
         images/newIcons/dark_colorPalette.svg
         images/newIcons/dark_colorSelector.svg
         images/newIcons/dark_colorSelectorSpecific.svg
+        images/newIcons/dark_document-info.svg
         images/newIcons/dark_dropdownArrow.svg
         images/newIcons/dark_history.svg
         images/newIcons/dark_kebabMenu.svg
@@ -253,6 +260,7 @@ qt_add_qml_module(kritaTablet
         images/newIcons/dark_ok.svg
         images/newIcons/dark_opacityGrid.svg
         images/newIcons/dark_panelSide.svg
+        images/newIcons/dark_placeHolder-icon.svg
         images/newIcons/dark_popUpPalette.svg
         images/newIcons/dark_sample-all.svg
         images/newIcons/dark_sample-layer.svg
@@ -268,6 +276,7 @@ qt_add_qml_module(kritaTablet
         images/newIcons/light_colorPalette.svg
         images/newIcons/light_colorSelector.svg
         images/newIcons/light_colorSelectorSpecific.svg
+        images/newIcons/light_document-info.svg
         images/newIcons/light_dropdownArrow.svg
         images/newIcons/light_history.svg
         images/newIcons/light_kebabMenu.svg
@@ -276,6 +285,7 @@ qt_add_qml_module(kritaTablet
         images/newIcons/light_ok.svg
         images/newIcons/light_opacityGrid.svg
         images/newIcons/light_panelSide.svg
+        images/newIcons/light_placeHolder-icon.svg
         images/newIcons/light_popUpPalette.svg
         images/newIcons/light_sample-all.svg
         images/newIcons/light_sample-layer.svg
