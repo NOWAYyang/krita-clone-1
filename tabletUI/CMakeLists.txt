@@ -44,6 +44,10 @@ qt_add_qml_module(kritaTablet
         barButtons/WraparoundButton.qml
         buttonsMenu/AddLayerMenu.qml
         buttonsMenu/LayerMenu.qml
+        colorTabs/ColorHistory.qml
+        colorTabs/ColorPalette.qml
+        colorTabs/ColorSelector.qml
+        colorTabs/SpecificColorSelector.qml
         coreQML/BlendingModeBox.qml
         coreQML/BrushPresetButton.qml
         coreQML/DefaultLabel.qml
@@ -238,7 +242,11 @@ qt_add_qml_module(kritaTablet
         images/newIcons/dark_back.svg
         images/newIcons/dark_canvasOnly.svg
         images/newIcons/dark_closePanel.svg
+        images/newIcons/dark_colorPalette.svg
+        images/newIcons/dark_colorSelector.svg
+        images/newIcons/dark_colorSelectorSpecific.svg
         images/newIcons/dark_dropdownArrow.svg
+        images/newIcons/dark_history.svg
         images/newIcons/dark_kebabMenu.svg
         images/newIcons/dark_layersPanel.svg
         images/newIcons/dark_menu.svg
@@ -257,7 +265,11 @@ qt_add_qml_module(kritaTablet
         images/newIcons/light_back.svg
         images/newIcons/light_canvasOnly.svg
         images/newIcons/light_closePanel.svg
+        images/newIcons/light_colorPalette.svg
+        images/newIcons/light_colorSelector.svg
+        images/newIcons/light_colorSelectorSpecific.svg
         images/newIcons/light_dropdownArrow.svg
+        images/newIcons/light_history.svg
         images/newIcons/light_kebabMenu.svg
         images/newIcons/light_layersPanel.svg
         images/newIcons/light_menu.svg

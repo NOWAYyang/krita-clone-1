@@ -8,6 +8,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
+import "../colorTabs"
 
 PopUpPanel {
     id: colorsPanel
@@ -18,38 +19,40 @@ PopUpPanel {
 
     Component {
         id: colorsPanelComponent
-
         Item {
-            anchors.fill: parent
-            // TODO
-            Column {
-                id: tempTextColumn
-                anchors.centerIn: parent
+            TabIconBar {
+                id: colorPanelTabs
                 width: parent.width
-                height: children.length * SharedProps.labelHeight
-                DefaultLabel {
-                    width: parent.width
-                    text: "Here will be tabs for various color selectors:"
+                tabIconList: [
+                    "../images/newIcons/" + SharedProps.themePrefix + "colorSelector.svg",
+                    "../images/newIcons/" + SharedProps.themePrefix + "colorSelectorSpecific.svg",
+                    "../images/newIcons/" + SharedProps.themePrefix + "colorPalette.svg",
+                    "../images/newIcons/" + SharedProps.themePrefix + "history.svg"
+                ]
+            }
+
+            TabPanelContainer {
+                id: tabsContent
+                width: parent.width
+                anchors.top: colorPanelTabs.bottom
+                anchors.bottom: parent.bottom
+                anchors.topMargin: SharedProps.margins
+                currentIndex: colorPanelTabs.currentIndex
+
+                ColorSelector {
+                    id: mainColorSelector
                 }
-                DefaultLabel {
-                    width: parent.width
-                    text: "-Advanced color selector"
+
+                SpecificColorSelector {
+                    id: specificColorSelector
                 }
-                DefaultLabel {
-                    width: parent.width
-                    text: "-Specific color selector"
+
+                ColorPalette {
+                    id: colorPalette
                 }
-                DefaultLabel {
-                    width: parent.width
-                    text: "-Palettes"
-                }
-                DefaultLabel {
-                    width: parent.width
-                    text: "-Color history"
-                }
-                DefaultLabel {
-                    width: parent.width
-                    text: "..."
+
+                ColorHistory {
+                    id: colorHistory
                 }
             }
         }
