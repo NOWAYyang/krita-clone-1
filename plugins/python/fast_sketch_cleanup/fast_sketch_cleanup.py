@@ -373,7 +373,7 @@ class FastSketchCleanup(Extension):
         response.preprocessing = self.getPreProcessingInfo()
         response.postprocessing = self.getPostProcessingInfo()
         response.deviceToUse = self.device
-        response.useHyperThreading = self.hyperThreadingCheckbox.isChecked()
+        response.useHyperThreading = False #self.hyperThreadingCheckbox.isChecked()
         response.samplesCount = self.previewSamplesNumberSpinBox.value()
         
         response.modelFile = self.modelCombobox.currentText()
@@ -533,11 +533,12 @@ class FastSketchCleanup(Extension):
         
         deviceChoiceLayout.addLayout(radioButtonLayout)
         self.hyperThreadingCheckbox = QCheckBox("Use Hyper Threading")
+        self.hyperThreadingCheckbox.setVisible(False)
+        self.hyperThreadingCheckbox.setChecked(False)
 
-        self.hyperThreadingCheckbox.toggled.connect(self.useHyperThreadingChanged)
-
-        self.hyperThreadingCheckbox.setEnabled(self.device == "CPU")
-        deviceChoiceLayout.addWidget(self.hyperThreadingCheckbox)
+        #self.hyperThreadingCheckbox.toggled.connect(self.useHyperThreadingChanged)
+        #self.hyperThreadingCheckbox.setEnabled(self.device == "CPU")
+        #deviceChoiceLayout.addWidget(self.hyperThreadingCheckbox)
         
         self.deviceGroupBox.setContentLayout(deviceChoiceLayout)
         
