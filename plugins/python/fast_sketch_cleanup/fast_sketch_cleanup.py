@@ -133,13 +133,25 @@ class Parameters:
 
         folder = getDefaultFolderForModels()
         modelFolder = self.readSetting(modelFolderSettingName, folder)
+        
+        if (not os.path.exists(modelFolder)):
+            modelFolder = folder # if it also doesn't exist, well... we can't really do everything
 
         models = getModelListfromFolder(modelFolder)
-        defaultModel = models[0]
+        if (len(models) == 0):
+            m = getModelListfromFolder(folder)
+            if (len(m) > 0):
+                modelFolder = folder
+                models = m
+        defaultModel = ""
+        if (len(models) > 0):
+            defaultModel = models[0]
         defaultPreferred = "InkModel.xml"
         if defaultPreferred in models:
             defaultModel = defaultPreferred
         modelFile = self.readSetting(modelSettingName, defaultModel)
+        if (not exists(f"{modelFolder}/{modelFile}")):
+            modelFile = defaultModel
 
         return (modelFile, modelFolder)
         
