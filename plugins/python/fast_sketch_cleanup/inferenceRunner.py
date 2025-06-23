@@ -49,10 +49,6 @@ class InferenceRunner:
 	def __init__(self, owner):
 		self.owner = owner
 
-
-
-
-
 	def startInference(self, model: ov.CompiledModel, data, partSize, margin, divisableBy):
 
 		# print(f"################ Inference Runner: START INFERENCE ################")
@@ -148,7 +144,7 @@ class InferenceRunner:
 
 
 	def inferenceCallback(self, i_request, request):
-		#print(f"Fast Sketch Cleanup plugin: part {self.inferenceRequestsAllCount - self.inferenceRequestsLeft + 1}/{self.inferenceRequestsAllCount} finished.")
+		print(f"[FSC] [IR] part {self.inferenceRequestsAllCount - self.inferenceRequestsLeft + 1}/{self.inferenceRequestsAllCount} finished.")
 		
 		partInfo = request
 		infer_request = i_request
@@ -160,15 +156,21 @@ class InferenceRunner:
 
 
 		self.inferenceRequestsLeft -= 1
+		
+		print(f"[FSC] [IR] Inference step: done: {self.inferenceRequestsAllCount - self.inferenceRequestsLeft} left: {self.inferenceRequestsLeft} out of: {self.inferenceRequestsAllCount}")
+		
 		if self.inferenceRequestsLeft > 0:
 			self.owner.stepInInference(self.inferenceRequestsAllCount - self.inferenceRequestsLeft, self.inferenceRequestsAllCount)
+			print(f"[FSC] [IR] returning from the callback.")
 			return
 
+		print(f"[FSC] [IR] inference got finished. Moving data etc...")
 		outputData = self.outputDataPadded[:, :, 0:self.width, 0:self.height]
 
+		print(f"[FSC] [IR] calling finish inference...")
 		# FIXME: it's a weird mixup - probably from numpy and Qt having the opposite ideas in which order height and width should go
 		self.owner.finishInference(outputData, width=self.height, height=self.width)
-		
+		print(f"[FSC] [IR] calling finish inference... done.")
 		
 
 	def cancelAllInference(self):

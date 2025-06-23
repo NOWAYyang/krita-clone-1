@@ -1461,7 +1461,7 @@ class FastSketchCleanup(Extension):
 
     def run(self):
 
-        #print(f"################ Fast Sketch Plugin: RUN ################")
+        print(f"[FSC] ################ Fast Sketch Plugin: RUN ################")
         if (self.currentInference is not None):
             return
         
@@ -1494,23 +1494,34 @@ class FastSketchCleanup(Extension):
     def stepInInference(self, currentStep, allSteps):
         self.progressBar.setMaximum(allSteps)
         self.progressBar.setValue(currentStep)
-        #print(f"Step in inference: {currentStep} / {allSteps}")
+        print(f"[FSC] Step in inference: {currentStep} / {allSteps}")
         self.infoLabel.setText(self.prettyTime(self.getEstimatedTime(self.device, self.imageSampleSize, allSteps - currentStep)))
-        QCoreApplication.processEvents()
 
+        #QCoreApplication.processEvents()
+        qApp.processEvents()
+        print(f"[FSC] Step in inference: {currentStep} / {allSteps}. Events processed.")
+        
 
     def finishInference(self, outputData, width, height):
-        #print(f"################ Fast Sketch Plugin: FINISH ################")
+        print(f"[FSC] ################ Fast Sketch Plugin: FINISH ################")
         postinfo = self.getPostProcessingInfo()
+        print(f"[FSC]  Get post processing info done (info in the next message).")
+        print(f"[FSC]  Get post processing info done: {self.parametersToStringShortPostprocessing()}")
         outputData = improc.applyPostProcessingNumpy(outputData, postinfo)
+        print(f"[FSC]  Post processing in numpy done.")
+        
         self.convertOutputToKritaLayer(outputData, outputData.shape[3], outputData.shape[2])
+        print(f"[FSC]  Output converted to Krita layer.")
+        
         self.currentInference = None
         self.dialog.close()
+        print(f"[FSC] ################ Fast Sketch Plugin: FINISH ################ (end)")
 
 
     def dialogFinished(self):
-        #print(f"############## CLOSE EVENT ##############")
+        print(f"[FSC] ############## CLOSE EVENT ##############")
         if self.currentInference is not None:
+            print(f"[FSC] That is an emergency exit, probably inference got canceled.")
             self.currentInference.cancelAllInference()
             self.currentInference = None
 
