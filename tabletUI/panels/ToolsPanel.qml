@@ -13,12 +13,21 @@ PopUpPanel {
     id: toolsPanel
     anchors.top: parent.top
     anchors.bottom: parent.bottom
-    title: qsTr("Tools")
+    title: currentIndex === 0 ? qsTr("Tools") : qsTr("Tool Options")
     sourceComponent: toolsPanelComponent
+
+    property int currentIndex: 0
 
     Component {
         id: toolsPanelComponent
         Item {
+
+            Binding {
+                target: toolsPanel
+                property: "currentIndex"
+                value: toolsTabs.currentIndex
+            }
+
             TabIconBar {
                 id: toolsTabs
                 width: parent.width
@@ -140,14 +149,18 @@ PopUpPanel {
                     }
                 }
 
-                Item {
+                Flickable {
                     id: toolSettings
                     anchors.fill: parent
-                    // TODO
-                    DefaultLabel {
-                        width: parent.width
-                        anchors.centerIn: parent
-                        text: "Here will be Tool Settings."
+                    contentWidth: width
+                    contentHeight: toolOptionsLoader.item.height // qmllint disable missing-property
+                    clip: true
+                    flickableDirection: Flickable.VerticalFlick
+
+                    Loader {
+                        id: toolOptionsLoader
+                        anchors.fill: parent
+                        source: "../panels/toolOptions/" + SharedProps.selectedToolOptions
                     }
                 }
             }

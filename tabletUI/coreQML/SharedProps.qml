@@ -66,24 +66,29 @@ QtObject {
     property string selectedTool: "krita_tool_freehand"
     readonly property url selectedToolIconPath: "../images/tools/" + SharedProps.themePrefix + selectedTool + ".svg"
     property url selectedToolControls: "PaintToolControls.qml"
+    property url selectedToolOptions: "PaintToolOptions.qml"
 
     onSelectedToolChanged: {
         switch(selectedTool) {
             case "krita_tool_freehand":
                 selectedToolControls = "PaintToolControls.qml";
+                selectedToolOptions = "PaintToolOptions.qml";
                 break;
 
             // Color tools
             case "krita_tool_color_sampler":
                 selectedToolControls = "ColorSamplerControls.qml";
+                selectedToolOptions = "PlaceHolderToolOptions.qml";
                 break;
 
             // View tools
             case "tool_pan":
                 selectedToolControls = "ViewToolControls.qml";
+                selectedToolOptions = "PlaceHolderToolOptions.qml";
                 break;
             case "tool_zoom":
                 selectedToolControls = "ZoomToolControls.qml";
+                selectedToolOptions = "PlaceHolderToolOptions.qml";
                 break;
 
             // Selection tools
@@ -96,10 +101,12 @@ QtObject {
             case "tool_path_selection":
             case "tool_magnetic_selection":
                 selectedToolControls = "SelectionToolControls.qml";
+                selectedToolOptions = "PlaceHolderToolOptions.qml";
                 break;
 
             default:
                 selectedToolControls = "PaintToolControls.qml";
+                selectedToolOptions = "PlaceHolderToolOptions.qml";
         }
     }
 
