@@ -9,6 +9,7 @@ pragma Singleton
 import QtQuick
 
 QtObject {
+    id: sharedProps
 
     // Set default screen size and density values, but they are actually fetched on application start.
     property int screenWidth: 1920
@@ -78,7 +79,7 @@ QtObject {
             // Color tools
             case "krita_tool_color_sampler":
                 selectedToolControls = "ColorSamplerControls.qml";
-                selectedToolOptions = "PlaceHolderToolOptions.qml";
+                selectedToolOptions = "ColorSamplerToolOptions.qml";
                 break;
 
             // View tools
@@ -237,6 +238,46 @@ QtObject {
             "tool_pan"
         ]
     }
+
+    // Temporary palette list
+    property list<string> paletteList: [
+        "Animation Color Set",
+        "Concept-cookie",
+        "Default",
+        "Gradient",
+        "Markers",
+        "PixelArt 16",
+        "PixelArt 32"
+    ]
+
+    // Temporary tool options, shared between tool options and tool controls items.
+    property QtObject colorSamplerToolOptions: QtObject {
+        property int sampleMode: 0 // 0 is current layer, 1 is all layers
+        property bool updateColor: true
+        property bool addToPalette: false
+        property string selectedPaletteName: sharedProps.paletteList[selectedPaletteIndex]
+        property int selectedPaletteIndex: 0
+        property int radius: 1
+        property int blend: 100
+        property bool asPercentage: false
+
+        property color pickedColor: "#0379FF"
+
+        property list<string> colorValues: asPercentage ?
+            [
+                parseFloat((pickedColor.r * 100).toFixed(4)),
+                parseFloat((pickedColor.g * 100).toFixed(4)),
+                parseFloat((pickedColor.b * 100).toFixed(4)),
+                parseFloat((pickedColor.a * 100).toFixed(4))
+            ] :
+            [
+                Math.round(pickedColor.r * 255),
+                Math.round(pickedColor.g * 255),
+                Math.round(pickedColor.b * 255),
+                Math.round(pickedColor.a * 255)
+            ]
+    }
+
 
     property ListModel barButtonsModel: ListModel {
         ListElement {

@@ -22,10 +22,12 @@ Item {
                     id: modeBar
                     anchors.centerIn: parent
                     width: tabIconList.length * SharedProps.buttonSize + SharedProps.smallMargins
+                    buttonWidth: SharedProps.buttonSize
                     spacing: SharedProps.smallMargins
+                    currentIndex: SharedProps.colorSamplerToolOptions.sampleMode // qmllint disable missing-property
 
-                    onCurrentIndexChanged: {
-                        console.log("Selection mode changed to " + tabIconList[currentIndex]); // TODO...
+                    function setIndex(_index) {
+                        SharedProps.colorSamplerToolOptions.sampleMode = _index;
                     }
 
                     tabIconList: [
@@ -42,26 +44,30 @@ Item {
                 from: 1
                 to: 100
                 enabled: true
-                value: 1
+                value: SharedProps.colorSamplerToolOptions.radius // qmllint disable missing-property
 
                 onPressedChanged: {
-                    if(!pressed)
-                        console.log("Set color picker radius value: " + value); // TODO...
+                    if(!pressed) {
+                        SharedProps.colorSamplerToolOptions.radius = value;
+                        console.log("Set color picker radius value: " + value);
+                    }
                 }
             }
 
             TextSlider {
-                id: controlSlider
+                id: blendSlider
                 width: 5 * SharedProps.buttonSize
                 text: qsTr("Blend: %1%").arg(value)
                 from: 0
                 to: 100
                 enabled: true
-                value: 100
+                value: SharedProps.colorSamplerToolOptions.blend // qmllint disable missing-property
 
                 onPressedChanged: {
-                    if(!pressed)
-                        console.log("Set color picker Blend value: " + value + "%"); // TODO...
+                    if(!pressed) {
+                        SharedProps.colorSamplerToolOptions.blend = value;
+                        console.log("Set color picker Blend value: " + value + "%");
+                    }
                 }
             }
         }
