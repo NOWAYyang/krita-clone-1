@@ -98,7 +98,9 @@ qt_add_qml_module(kritaTablet
         panels/otherPanels/SettingsPanel.qml
         panels/toolOptions/ColorSamplerToolOptions.qml
         panels/toolOptions/PaintToolOptions.qml
+        panels/toolOptions/PanToolOptions.qml
         panels/toolOptions/PlaceHolderToolOptions.qml
+        panels/toolOptions/ZoomToolOptions.qml
         toolControls/ColorSamplerControls.qml
         toolControls/ControlBlendingMode.qml
         toolControls/ControlFlow.qml
