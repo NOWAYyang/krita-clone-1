@@ -159,9 +159,8 @@ PopUpPanel {
 
                     Loader {
                         id: toolOptionsLoader
-                        anchors.fill: parent
-                        source: "../panels/toolOptions/" + SharedProps.selectedToolOptions
-                    }
+                        width: parent.width
+                        source: "../panels/toolOptions/" + SharedProps.selectedToolOptions                    }
                 }
             }
         }

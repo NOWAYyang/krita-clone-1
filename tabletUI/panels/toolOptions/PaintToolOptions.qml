@@ -11,11 +11,12 @@ import "../../coreQML"
 Item {
     id: paintToolOptions
     width: parent.width
-    height: childrenRect.height
+    height: optionsColumn.height
 
     property int halfWidth: (width - SharedProps.margins) * 0.5
 
     Column {
+        id: optionsColumn
         width: parent.width
         height: childrenRect.height
         spacing: SharedProps.margins
@@ -360,12 +361,7 @@ Item {
             }
         }
 
-        Rectangle {
-            id: spacer
-            width: parent.width
-            height: SharedProps.defaultBorderWidth
-            color: SharedProps.selectedPalette.accent
-        }
+        LineSpacer {}
 
         Row {
             id: snapRow
