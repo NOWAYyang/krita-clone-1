@@ -80,6 +80,7 @@ PopUpPanel {
                     anchors.fill: parent
                     contentWidth: layerColumn.width
                     contentHeight: layerColumn.height
+                    pixelAligned: true
                     clip: true
                     flickableDirection: Flickable.VerticalFlick
                     boundsBehavior: Flickable.StopAtBounds

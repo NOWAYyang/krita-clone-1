@@ -177,6 +177,7 @@ PopUpPanel {
                             anchors.fill: parent
                             contentWidth: brushPresetsFlow.width
                             contentHeight: brushPresetsFlow.height
+                            pixelAligned: true
                             clip: true
                             flickableDirection: Flickable.VerticalFlick
 
@@ -264,6 +265,7 @@ PopUpPanel {
                 anchors.fill: parent
                 contentWidth: brushPresetsFlow.width
                 contentHeight: brushPresetsFlow.height
+                pixelAligned: true
                 clip: true
                 flickableDirection: Flickable.VerticalFlick
 

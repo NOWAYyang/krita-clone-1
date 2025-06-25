@@ -83,6 +83,7 @@ PopUpPanel {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
+                pixelAligned: true
                 clip: true
                 model: SharedProps.barButtonsModel
                 delegate: Rectangle {

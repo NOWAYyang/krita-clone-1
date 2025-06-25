@@ -60,6 +60,7 @@ PopUpPanel {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
+                pixelAligned: true
                 clip: true
                 model: othersPanel.panelSelectorModel // qmllint disable unqualified
                 delegate: Rectangle {

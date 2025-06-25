@@ -78,6 +78,7 @@ PopUpPanel {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
+                pixelAligned: true
                 clip: true
                 currentIndex: -1
                 model: bundleListModel

@@ -46,6 +46,7 @@ PopUpPanel {
                     anchors.fill: parent
                     contentWidth: toolsFlow.width
                     contentHeight: toolsFlow.height
+                    pixelAligned: true
                     clip: true
                     flickableDirection: Flickable.VerticalFlick
 
@@ -154,6 +155,7 @@ PopUpPanel {
                     anchors.fill: parent
                     contentWidth: width
                     contentHeight: toolOptionsLoader.item.height // qmllint disable missing-property
+                    pixelAligned: true
                     clip: true
                     flickableDirection: Flickable.VerticalFlick
 

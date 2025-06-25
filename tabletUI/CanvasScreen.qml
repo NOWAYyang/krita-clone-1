@@ -154,6 +154,7 @@ Rectangle {
             }
             spacing: SharedProps.smallMargins
             orientation: ListView.Horizontal
+            pixelAligned: true
             clip: true
             delegate: Loader {
                 required property string buttonSource

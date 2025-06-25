@@ -111,6 +111,7 @@ AbstractButton {
             height: Math.min(menuColumn.height, comboBoxButton.maxHeight)
             contentWidth: width
             contentHeight: menuColumn.height
+            pixelAligned: true
             clip: true
 
             onHeightChanged: {

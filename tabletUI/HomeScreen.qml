@@ -154,6 +154,7 @@ Rectangle {
                 }
                 cellWidth: width / Math.floor(width / (4 * SharedProps.buttonSize))
                 cellHeight: cellWidth * 0.66
+                pixelAligned: true
                 clip: true
                 model: documentHistoryModel
 

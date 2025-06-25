@@ -73,6 +73,7 @@ Item {
             id: menuGridView
             anchors.fill: parent
             anchors.margins: SharedProps.smallMargins
+            pixelAligned: true
             clip: true
             model: popUpGridPanel.menuModel
             currentIndex: -1

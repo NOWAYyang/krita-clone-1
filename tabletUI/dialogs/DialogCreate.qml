@@ -44,6 +44,7 @@ Item {
                     anchors.bottomMargin: SharedProps.buttonSize + SharedProps.margins
                     contentWidth: width
                     contentHeight: settingsColumn.height
+                    pixelAligned: true
                     clip: true
 
                     Column {

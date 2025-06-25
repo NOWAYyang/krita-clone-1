@@ -81,6 +81,7 @@ Item {
             anchors.margins: SharedProps.defaultBorderWidth
             anchors.topMargin: SharedProps.margins
             anchors.bottomMargin: SharedProps.margins
+            pixelAligned: true
             clip: true
             model: popUpMenuPanel.menuModel
             currentIndex: -1

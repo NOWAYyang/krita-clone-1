@@ -46,6 +46,7 @@ Item {
         contentWidth: scrollBarContent.width
         contentHeight: scrollBarContent.height
         flickableDirection: Flickable.AutoFlickIfNeeded
+        pixelAligned: true
         clip: true
 
         Row {

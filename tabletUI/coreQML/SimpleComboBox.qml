@@ -115,6 +115,7 @@ AbstractButton {
             y: SharedProps.defaultBorderWidth
             width: parent.width - 2 * SharedProps.defaultBorderWidth
             height: Math.min(childrenRect.height, comboBoxButton.maxHeight)
+            pixelAligned: true
             clip: true
             model: comboBoxButton.menuContent
             delegate: Rectangle {
