@@ -85,11 +85,11 @@ QtObject {
             // View tools
             case "tool_pan":
                 selectedToolControls = "ViewToolControls.qml";
-                selectedToolOptions = "PlaceHolderToolOptions.qml";
+                selectedToolOptions = "PanToolOptions.qml";
                 break;
             case "tool_zoom":
                 selectedToolControls = "ZoomToolControls.qml";
-                selectedToolOptions = "PlaceHolderToolOptions.qml";
+                selectedToolOptions = "ZoomToolOptions.qml";
                 break;
 
             // Selection tools
@@ -276,6 +276,10 @@ QtObject {
                 Math.round(pickedColor.b * 255),
                 Math.round(pickedColor.a * 255)
             ]
+    }
+
+    property QtObject zoomToolOptions: QtObject {
+        property bool zoomMode: true // true is Zoom In, false is Zoom Out
     }
 
 

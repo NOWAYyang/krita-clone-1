@@ -21,7 +21,11 @@ Item {
                 height: SharedProps.buttonSize
                 SimpleCheckBox {
                     id: zoomToolMode
-                    checked: true
+                    checked: SharedProps.zoomToolOptions.zoomMode // qmllint disable missing-property
+
+                    function setChecked(_checked) {
+                        SharedProps.zoomToolOptions.zoomMode = _checked;
+                    }
                 }
                 Item {
                     // use an Item with 2 labels to always keep width of longest lable
