@@ -6,7 +6,7 @@
  */
 
 // Same file as TabletUI.qml, but without the "import kritaTabletModule"
-// to be able to test with qml tool without building.
+// to be able to test with qml runtime tool without compiling.
 import QtQuick
 import "coreQML"
 
@@ -27,7 +27,7 @@ Window {
         id: canvasScreenLoader
         anchors.fill: parent
         source: "CanvasScreen.qml"
-        active: false
+        // active: false
     }
 
     Loader {
