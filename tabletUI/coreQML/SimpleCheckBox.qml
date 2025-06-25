@@ -16,7 +16,12 @@ MouseArea {
 
     // default switch
     onClicked: {
-        checked = !checked;
+        setChecked(!checked);
+    }
+
+    // override this if you need specific behavior
+    function setChecked(_checked) {
+        checked = _checked;
     }
 
     Rectangle {

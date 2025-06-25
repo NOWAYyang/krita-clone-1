@@ -20,6 +20,15 @@ AbstractButton {
     property list<string> menuContent: []
     property alias menuIndex: menuList.currentIndex
 
+    // override this if you need specific behavior
+    function setIndex(_index) {
+        if(_index >= 0 && _index < menuContent.length) {
+            menuIndex = _index;
+        } else {
+            menuIndex = 0;
+        }
+    }
+
     function hideMenu() {
         checked = false;
         menuContainer.x = 0;
@@ -118,7 +127,7 @@ AbstractButton {
                 required property int index
 
                 function selectItem() {
-                    menuList.currentIndex = menuItem.index;
+                    comboBoxButton.setIndex(menuItem.index);
                     comboBoxButton.checked = false;
                 }
 

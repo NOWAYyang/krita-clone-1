@@ -12,12 +12,16 @@ Row {
     id: tabIconBar
     height: SharedProps.buttonSize
     width: parent.width
-    anchors.horizontalCenter: parent.horizontalCenter
     spacing: SharedProps.margins
 
     property int currentIndex: 0
     property list<string> tabIconList: undefined
     property int buttonWidth: (tabIconBar.width + SharedProps.margins) / tabIconBar.tabIconList.length - SharedProps.margins
+
+    // override this if you need specific behavior
+    function setIndex(_index) {
+        currentIndex = _index;
+    }
 
     Repeater {
         model: tabIconBar.tabIconList
@@ -25,7 +29,7 @@ Row {
             width: tabIconBar.buttonWidth
             checked: index === tabIconBar.currentIndex
             onClicked: {
-                tabIconBar.currentIndex = index;
+                tabIconBar.setIndex(index);
             }
         }
     }
