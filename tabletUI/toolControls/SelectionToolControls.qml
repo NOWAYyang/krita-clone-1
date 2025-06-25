@@ -132,22 +132,17 @@ Item {
                 TabIconBar {
                     id: modeBar
                     anchors.centerIn: parent
+                    buttonWidth: SharedProps.buttonSize
                     width: tabIconList.length * (SharedProps.buttonSize + SharedProps.smallMargins)
                     spacing: SharedProps.smallMargins
+                    currentIndex: SharedProps.selectionToolsOptions.actionIndex // qmllint disable missing-property
 
-                    onCurrentIndexChanged: {
-                        console.log("Selection mode changed to " + tabIconList[currentIndex]); // TODO...
+                    function setIndex(_index) {
+                        SharedProps.selectionToolsOptions.actionIndex = _index;
                     }
 
-                    tabIconList: [
-                        "../images/copies/" + SharedProps.themePrefix + "selection_add.svg",
-                        "../images/copies/" + SharedProps.themePrefix + "selection_intersect.svg",
-                        "../images/copies/" + SharedProps.themePrefix + "selection_replace.svg",
-                        "../images/copies/" + SharedProps.themePrefix + "selection_subtract.svg",
-                        "../images/copies/" + SharedProps.themePrefix + "selection_symmetric_difference.svg"
-                    ]
+                    tabIconList: SharedProps.selectionToolsOptions.actionIcons // qmllint disable missing-property
                 }
-
             }
         }
     }

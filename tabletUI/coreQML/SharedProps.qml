@@ -93,10 +93,16 @@ QtObject {
                 break;
 
             // Selection tools
+            case "tool_outline_selection":
+                selectedToolControls = "SelectionToolControls.qml";
+                selectedToolOptions = "SelectionToolsOptions.qml";
+                break;
+            case "tool_polygonal_selection":
+                selectedToolControls = "SelectionToolControls.qml";
+                selectedToolOptions = "PolygonalSelectionToolOptions.qml";
+                break;
             case "tool_rect_selection":
             case "tool_elliptical_selection":
-            case "tool_polygonal_selection":
-            case "tool_outline_selection":
             case "tool_contiguous_selection":
             case "tool_similar_selection":
             case "tool_path_selection":
@@ -280,6 +286,38 @@ QtObject {
 
     property QtObject zoomToolOptions: QtObject {
         property bool zoomMode: true // true is Zoom In, false is Zoom Out
+    }
+
+    // properties shared by most selection tools
+    property QtObject selectionToolsOptions: QtObject {
+        property bool mode: false // false is pixel mode, true is vector mode
+        property int actionIndex: 0 // 0 to 4 for actions in actionNames list
+        property list<string> actionNames: [
+            qsTr("Replace"),
+            qsTr("Intersect"),
+            qsTr("Add"),
+            qsTr("Subtract"),
+            qsTr("Symmetric difference")
+        ]
+        property list<string> actionIcons: [
+            "../images/copies/" + sharedProps.themePrefix + "selection_replace.svg",
+            "../images/copies/" + sharedProps.themePrefix + "selection_intersect.svg",
+            "../images/copies/" + sharedProps.themePrefix + "selection_add.svg",
+            "../images/copies/" + sharedProps.themePrefix + "selection_subtract.svg",
+            "../images/copies/" + sharedProps.themePrefix + "selection_symmetric_difference.svg"
+        ]
+    }
+
+    property QtObject freehandSelectionToolOptions: QtObject {
+        property bool antialiasing: true
+        property int grow: 0
+        property int feather: 0
+    }
+
+    property QtObject polygonalSelectionToolOptions: QtObject {
+        property bool antialiasing: true
+        property int grow: 0
+        property int feather: 0
     }
 
 

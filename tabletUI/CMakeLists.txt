@@ -100,6 +100,8 @@ qt_add_qml_module(kritaTablet
         panels/toolOptions/PaintToolOptions.qml
         panels/toolOptions/PanToolOptions.qml
         panels/toolOptions/PlaceHolderToolOptions.qml
+        panels/toolOptions/PolygonalSelectionToolOptions.qml
+        panels/toolOptions/SelectionToolsOptions.qml
         panels/toolOptions/ZoomToolOptions.qml
         toolControls/ColorSamplerControls.qml
         toolControls/ControlBlendingMode.qml
@@ -147,6 +149,8 @@ qt_add_qml_module(kritaTablet
         images/copies/dark_rotation-reset.svg
         images/copies/dark_select-all.svg
         images/copies/dark_select-clear.svg
+        images/copies/dark_select-pixel.svg
+        images/copies/dark_select-shape.svg
         images/copies/dark_selection_add.svg
         images/copies/dark_selection_intersect.svg
         images/copies/dark_selection_replace.svg
@@ -192,6 +196,8 @@ qt_add_qml_module(kritaTablet
         images/copies/light_select-all.svg
         images/copies/light_select-clear.svg
         images/copies/light_selection_add.svg
+        images/copies/light_select-pixel.svg
+        images/copies/light_select-shape.svg
         images/copies/light_selection_intersect.svg
         images/copies/light_selection_replace.svg
         images/copies/light_selection_subtract.svg
