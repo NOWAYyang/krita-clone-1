@@ -373,6 +373,7 @@ PopUpPanel {
                     id: layerPropertiesButton
                     icon.source: "../images/layerbox/" + SharedProps.themePrefix + "properties.svg"
                     onClicked: {
+                        layersPanel.childPanelSource = "../panels/LayerPropertiesPanel.qml"
                         console.log("Open current layer properties");
                     }
                 }
