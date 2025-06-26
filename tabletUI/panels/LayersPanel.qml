@@ -380,7 +380,7 @@ PopUpPanel {
 
                 SimpleMenuButton {
                     id: layerMenuButton
-                    icon.source: "../images/newIcons/" + SharedProps.themePrefix + "kebabMenu.svg"
+                    icon.source: "../images/newIcons/" + SharedProps.themePrefix + "menu.svg"
                     menuComponent: Qt.createComponent("../buttonsMenu/LayerMenu.qml")
                 }
             }
