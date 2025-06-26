@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="22"
+   height="22"
+   viewBox="0 0 5.8208331 5.8208331"
+   version="1.1"
+   id="svg169"
+   inkscape:version="1.1.2 (0a00cf5339, 2022-02-04)"
+   sodipodi:docname="light_recorder_docker.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview171"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:document-units="px"
+     showgrid="true"
+     height="16mm"
+     units="px"
+     inkscape:zoom="40.99349"
+     inkscape:cx="11.867738"
+     inkscape:cy="14.941397"
+     inkscape:window-width="2560"
+     inkscape:window-height="1528"
+     inkscape:window-x="0"
+     inkscape:window-y="40"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1"
+     width="22px">
+    <inkscape:grid
+       type="xygrid"
+       id="grid173" />
+  </sodipodi:namedview>
+  <defs
+     id="defs166" />
+  <g
+     inkscape:label="Warstwa 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.21938"
+       id="rect380"
+       width="5.8208332"
+       height="0.52916664"
+       x="-1.6547932e-16"
+       y="0" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.155125"
+       id="rect384"
+       width="0.26458332"
+       height="5.8208332"
+       x="-4.5042364e-07"
+       y="0" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.155125"
+       id="rect396-6"
+       width="5.8208337"
+       height="0.26458341"
+       x="0"
+       y="5.5562496" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.155125"
+       id="rect404-3"
+       width="0.26458332"
+       height="5.8208332"
+       x="5.5562501"
+       y="0" />
+    <path
+       id="path828"
+       d="M 2.9104165,1.322912 A 1.8520832,1.8520832 0 0 0 1.0583333,3.1749953 1.8520832,1.8520832 0 0 0 2.9104165,5.0270785 1.8520832,1.8520832 0 0 0 4.7624998,3.1749953 1.8520832,1.8520832 0 0 0 2.9104165,1.322912 Z m 0,0.2645833 a 1.5874999,1.5874999 0 0 1 1.5875,1.5875 1.5874999,1.5874999 0 0 1 -1.5875,1.5874999 1.5874999,1.5874999 0 0 1 -1.5874999,-1.5874999 1.5874999,1.5874999 0 0 1 1.5874999,-1.5875 z"
+       style="vector-effect:none;fill:#d2d2d2;fill-opacity:1;stroke:none;stroke-width:1.05833;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:3.2;stroke-opacity:0.550633" />
+    <circle
+       r="0.79374999"
+       cy="3.1750436"
+       cx="2.9104166"
+       id="path833"
+       style="vector-effect:none;fill:#da4453;fill-opacity:1;stroke:none;stroke-width:1.05833;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:3.2;stroke-opacity:0.550633" />
+  </g>
+</svg>

@@ -418,11 +418,19 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         QDockWidget *dw = createDockWidget(factory);
         if (dw) {
             dockwidgetActions[dw->toggleViewAction()->text()] = dw->toggleViewAction();
+            KisAction *kisAction = d->actionManager()->createAction(docker);
+            kisAction->setCheckable(true);
+            connect(kisAction, SIGNAL(toggled(bool)), dw->toggleViewAction(), SLOT(trigger()));
+            kisAction->setChecked(!dw->isHidden());
         }
     }
 
     if (d->toolOptionsDocker) {
         dockwidgetActions[d->toolOptionsDocker->toggleViewAction()->text()] = d->toolOptionsDocker->toggleViewAction();
+        KisAction *kisAction = d->actionManager()->createAction("toolOptionsDocker");
+        kisAction->setCheckable(true);
+        connect(kisAction, SIGNAL(toggled(bool)), d->toolOptionsDocker->toggleViewAction(), SLOT(trigger()));
+        kisAction->setChecked(!d->toolOptionsDocker->isHidden());
     }
     connect(KoToolManager::instance(), SIGNAL(toolOptionWidgetsChanged(KoCanvasController*,QList<QPointer<QWidget> >)), this, SLOT(newOptionWidgets(KoCanvasController*,QList<QPointer<QWidget> >)));
 
