@@ -154,6 +154,34 @@ KisAction *KisActionManager::actionByName(const QString &name) const
     return 0;
 }
 
+bool KisActionManager::prepareAction(const QString &name, KisAction* action)
+{
+    KisAction *a = actionByName(name); // Check if the action already exists
+
+    if (a) {
+        dbgAction << name << "already exists";
+        return false;
+    }
+
+    // There is some tension here. KisActionManager is supposed to be in control
+    // of global actions, but these actions are supposed to be duplicated. We
+    // will add them to the KisActionRegistry for the time being so we can get
+    // properly categorized shortcuts.
+    a = action;
+
+    KisActionRegistry *actionRegistry = KisActionRegistry::instance();
+
+    // Add extra properties
+    actionRegistry->propertizeAction(name, a);
+    bool ok; // We will skip this check
+    int activationFlags = actionRegistry->getActionProperty(name, "activationFlags").toInt(&ok, 2);
+    int activationConditions = actionRegistry->getActionProperty(name, "activationConditions").toInt(&ok, 2);
+    a->setActivationFlags((KisAction::ActivationFlags) activationFlags);
+    a->setActivationConditions((KisAction::ActivationConditions) activationConditions);
+
+    addAction(name, a);
+    return true;
+}
 
 KisAction *KisActionManager::createAction(const QString &name)
 {
@@ -170,17 +198,7 @@ KisAction *KisActionManager::createAction(const QString &name)
     // properly categorized shortcuts.
     a = new KisAction();
 
-    KisActionRegistry *actionRegistry = KisActionRegistry::instance();
-
-    // Add extra properties
-    actionRegistry->propertizeAction(name, a);
-    bool ok; // We will skip this check
-    int activationFlags = actionRegistry->getActionProperty(name, "activationFlags").toInt(&ok, 2);
-    int activationConditions = actionRegistry->getActionProperty(name, "activationConditions").toInt(&ok, 2);
-    a->setActivationFlags((KisAction::ActivationFlags) activationFlags);
-    a->setActivationConditions((KisAction::ActivationConditions) activationConditions);
-
-    addAction(name, a);
+    prepareAction(name, a);
     return a;
 }
 

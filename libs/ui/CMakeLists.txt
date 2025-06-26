@@ -369,6 +369,7 @@ set(kritaui_LIB_SRCS
     actions/kis_selection_action_factories.cpp
     actions/KisPasteActionFactories.cpp
     actions/KisTransformToolActivationCommand.cpp
+    actions/KisToggleDockerAction.cpp
     animation/KisFFMpegWrapper.cpp
     animation/KisVideoSaver.cpp
     animation/KisAnimationRenderingOptions.cpp
