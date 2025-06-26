@@ -12,7 +12,8 @@ import "../coreQML"
 BaseLayerItem {
     id: layerItem
 
-    property bool alphaDisabled: false
+    // TODO: refactor with not-hardcoded alpha channel index...
+    property bool alphaDisabled: !layerItem.channelList.channelActive[3] // qmllint disable missing-property
     property bool passThrough: false
     property bool layerStyleEnabled: false
     property var layerStyles: []
@@ -29,13 +30,17 @@ BaseLayerItem {
             layoutDirection: Qt.RightToLeft
 
             LayerItemButton {
-                id: alphaLockButton
+                id: passThroughButton
                 height: parent.height
-                checked: layerItem.passThrough
-                opacity: layerItem.layerVisible && checked ? 1 : 0.5
+                opacity: checked ? 1 : 0.5
                 icon.source: checked ?
-                "../images/copies/" + SharedProps.themePrefix + "passthrough-enabled.svg" :
-                "../images/copies/" + SharedProps.themePrefix + "passthrough-disabled.svg"
+                    "../images/copies/" + SharedProps.themePrefix + "passthrough-enabled.svg" :
+                    "../images/copies/" + SharedProps.themePrefix + "passthrough-disabled.svg"
+                Binding {
+                    target: passThroughButton
+                    property: "checked"
+                    value: layerItem.passThrough
+                }
                 onCheckedChanged: {
                     layerItem.passThrough = checked;
                 }
@@ -43,23 +48,31 @@ BaseLayerItem {
             LayerItemButton {
                 id: alphaDisabledButton
                 height: parent.height
-                checked: layerItem.alphaDisabled
-                opacity: layerItem.layerVisible && checked ? 1 : 0.5
+                opacity: checked ? 1 : 0.5
                 icon.source: checked ?
-                "../images/copies/" + SharedProps.themePrefix + "transparency-disabled.svg" :
-                "../images/copies/" + SharedProps.themePrefix + "transparency-enabled.svg"
+                    "../images/copies/" + SharedProps.themePrefix + "transparency-disabled.svg" :
+                    "../images/copies/" + SharedProps.themePrefix + "transparency-enabled.svg"
+                Binding {
+                    target: alphaDisabledButton
+                    property: "checked"
+                    value: !layerItem.channelList.channelActive[3] // qmllint disable missing-property
+                }
                 onCheckedChanged: {
-                    layerItem.alphaDisabled = checked;
+                    layerItem.channelList.channelActive[3] = !checked; // qmllint disable missing-property
                 }
             }
             LayerItemButton {
                 id: lockedButton
                 height: parent.height
-                checked: layerItem.locked
-                opacity: layerItem.layerVisible && checked ? 1 : 0.5
+                opacity: checked ? 1 : 0.5
                 icon.source: checked ?
-                "../images/copies/" + SharedProps.themePrefix + "layer-locked.svg" :
-                "../images/copies/" + SharedProps.themePrefix + "layer-unlocked.svg"
+                    "../images/copies/" + SharedProps.themePrefix + "layer-locked.svg" :
+                    "../images/copies/" + SharedProps.themePrefix + "layer-unlocked.svg"
+                Binding {
+                    target: lockedButton
+                    property: "checked"
+                    value: layerItem.locked
+                }
                 onCheckedChanged: {
                     layerItem.locked = checked;
                 }
@@ -68,11 +81,15 @@ BaseLayerItem {
                 id: layerStyleButton
                 visible: layerItem.layerStyles.length > 0
                 height: parent.height
-                checked: layerItem.layerStyleEnabled
-                opacity: layerItem.layerVisible && checked ? 1 : 0.5
+                opacity: checked ? 1 : 0.5
                 icon.source: checked ?
-                "../images/copies/" + SharedProps.themePrefix + "layer-style-enabled.svg" :
-                "../images/copies/" + SharedProps.themePrefix + "layer-style-disabled.svg"
+                    "../images/copies/" + SharedProps.themePrefix + "layer-style-enabled.svg" :
+                    "../images/copies/" + SharedProps.themePrefix + "layer-style-disabled.svg"
+                Binding {
+                    target: layerStyleButton
+                    property: "checked"
+                    value: layerItem.layerStyleEnabled
+                }
                 onCheckedChanged: {
                     layerItem.layerStyleEnabled = checked;
                 }

@@ -45,14 +45,17 @@ BaseLayerItem {
             LayerItemButton {
                 id: lockedButton
                 height: parent.height
-                checked: layerItem.locked
-                opacity: layerItem.layerVisible && checked ? 1 : 0.5
+                opacity: checked ? 1 : 0.5
                 icon.source: checked ?
-                "../images/copies/" + SharedProps.themePrefix + "layer-locked.svg" :
-                "../images/copies/" + SharedProps.themePrefix + "layer-unlocked.svg"
+                    "../images/copies/" + SharedProps.themePrefix + "layer-locked.svg" :
+                    "../images/copies/" + SharedProps.themePrefix + "layer-unlocked.svg"
+                Binding {
+                    target: lockedButton
+                    property: "checked"
+                    value: layerItem.locked
+                }
                 onCheckedChanged: {
                     layerItem.locked = checked;
-                    console.log("this is color overlay mask")
                 }
             }
         }

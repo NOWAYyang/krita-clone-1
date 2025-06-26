@@ -46,6 +46,17 @@ Rectangle {
 
     property alias layerPropsButtons: layerPropsButtons.sourceComponent
 
+    // temporary hardcoded active channels list
+    property QtObject channelList: QtObject {
+        property list<string> channelNames: [
+            qsTr("Blue"), qsTr("Green"), qsTr("Red"), qsTr("Alpha")
+        ]
+
+        property list<bool> channelActive: [
+            true, true, true, true
+        ]
+    }
+
 
     signal selectCurrentLayer()
     onSelectCurrentLayer: {
@@ -153,11 +164,15 @@ Rectangle {
 
         LayerItemButton {
             id: visibleButton
-            checked: layerItem.layerVisible
-            opacity: layerItem.layerVisible ? 1 : 0.5
+            opacity: checked ? 1 : 0.5
             icon.source: checked ?
                 "../images/copies/" + SharedProps.themePrefix + "visible.svg" :
                 "../images/copies/" + SharedProps.themePrefix + "novisible.svg"
+            Binding {
+                target: visibleButton
+                property: "checked"
+                value: layerItem.layerVisible
+            }
             onCheckedChanged: {
                 layerItem.layerVisible = checked;
             }
@@ -303,11 +318,15 @@ Rectangle {
             LayerItemButton {
                 id: lockedButton
                 height: parent.height
-                checked: layerItem.locked
-                opacity: layerItem.layerVisible && checked ? 1 : 0.5
+                opacity: checked ? 1 : 0.5
                 icon.source: checked ?
-                "../images/copies/" + SharedProps.themePrefix + "layer-locked.svg" :
-                "../images/copies/" + SharedProps.themePrefix + "layer-unlocked.svg"
+                    "../images/copies/" + SharedProps.themePrefix + "layer-locked.svg" :
+                    "../images/copies/" + SharedProps.themePrefix + "layer-unlocked.svg"
+                Binding {
+                    target: lockedButton
+                    property: "checked"
+                    value: layerItem.locked
+                }
                 onCheckedChanged: {
                     layerItem.locked = checked;
                 }

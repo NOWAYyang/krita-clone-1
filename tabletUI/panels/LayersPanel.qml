@@ -37,15 +37,22 @@ PopUpPanel {
             property alias layerRepeater: layerRepeater
             property alias layerListModel: layerListModel
 
-            BlendingModeBox { // TODO: update after refactoring BlendingModeBox with proper model...
+            BlendingModeBox {
                 id: layerBlendingModes
                 anchors.top: parent.top
                 width: parent.width
-                selectedBlendingMode: SharedProps.brushPresetBlendingMode
+                selectedBlendingMode: "Normal"
+                enabled: layerListModel.currentLayer.blendingMode != undefined // qmllint disable missing-property
+                Binding {
+                    target: layerBlendingModes
+                    property: "selectedBlendingMode"
+                    value: layerListModel.currentLayer.blendingMode // qmllint disable missing-property
+                    when: layerBlendingModes.enabled
+                }
 
                 onSelectedBlendingModeChanged: {
-                    if(layerListModel && layerListModel.currentIndex > -1) {
-                        layerListModel.get(layerListModel.currentIndex).blendingMode = selectedBlendingMode;
+                    if(enabled) {
+                        layerListModel.currentLayer.blendingMode = selectedBlendingMode;
                     }
                 }
             }
@@ -58,11 +65,17 @@ PopUpPanel {
                 text: qsTr("Opacity: %1").arg(value)
                 from: 0
                 to: 100
-                enabled: false
-                value: 0
+                enabled: layerListModel.currentLayer.layerOpacity != undefined // qmllint disable missing-property
+                value: 100
+                Binding {
+                    target: layerOpacitySlider
+                    property: "value"
+                    value: layerListModel.currentLayer.layerOpacity // qmllint disable missing-property
+                    when: layerOpacitySlider.enabled
+                }
                 onValueChanged: {
-                    if(layerListModel && layerListModel.currentIndex > -1) {
-                        layerListModel.get(layerListModel.currentIndex).layerOpacity = value;
+                    if(enabled) {
+                        layerListModel.currentLayer.layerOpacity = value;
                     }
                 }
             }
@@ -107,6 +120,8 @@ PopUpPanel {
 
                             property var selectedLayers: []
                             property int currentIndex: -1
+                            readonly property QtObject currentLayer:
+                                layerListModel.get(currentIndex)
 
                             function positionLayerInView() {
                                 var layer = layerRepeater.itemAt(currentIndex);
@@ -124,20 +139,8 @@ PopUpPanel {
                                     selectedLayers[0].deselectLayer();
                                 }
                                 currentIndex = layerIndex;
-                                var currentItem = layerRepeater.itemAt(currentIndex);
-                                currentItem.selectCurrentLayer();
+                                currentLayer.selectCurrentLayer();
                                 positionLayerInView();
-                                // set layerBlendingModes and layerOpacitySlider values
-                                if(currentItem.isLayer) {
-                                    layerBlendingModes.selectedBlendingMode = currentItem.blendingMode;
-                                    layerBlendingModes.enabled = true;
-                                    layerOpacitySlider.value = currentItem.layerOpacity;
-                                    layerOpacitySlider.enabled = true;
-
-                                } else {
-                                    layerBlendingModes.enabled = false;
-                                    layerOpacitySlider.enabled = false;
-                                }
                             }
 
                             function setFoldedLayers(layerIndex) {
@@ -370,7 +373,7 @@ PopUpPanel {
                     id: layerPropertiesButton
                     icon.source: "../images/layerbox/" + SharedProps.themePrefix + "properties.svg"
                     onClicked: {
-                        console.log("Open current layer properties"); // TODO
+                        console.log("Open current layer properties");
                     }
                 }
 
