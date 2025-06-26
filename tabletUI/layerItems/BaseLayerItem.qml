@@ -9,7 +9,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../coreQML"
 
-Rectangle {
+Item {
     id: layerItem
     width: parent ? parent.width : 0
     height: isHiddenChild ? 0 : layerItemHeight
@@ -39,6 +39,8 @@ Rectangle {
     property bool showChildren: false
     // use a bool to avoid needing 4 states with 2 mostly duplicates...
     property int layerItemHeight: 0
+    // color label index
+    property int colorLabelIndex: 0
 
     property bool isCurrentLayer: false
 
@@ -91,7 +93,9 @@ Rectangle {
             PropertyChanges {
                 layerItem {
                     layerItemHeight: (SharedProps.buttonSize + SharedProps.smallMargins) * 2
-                    color: SharedProps.selectedPalette.highlight
+                }
+                selectionHighlight {
+                    visible: true
                 }
                 selectedCheckBox {
                     enabled: false
@@ -121,7 +125,9 @@ Rectangle {
             PropertyChanges {
                 layerItem {
                     layerItemHeight: SharedProps.buttonSize + 2 * SharedProps.smallMargins
-                    color: "transparent"
+                }
+                selectionHighlight {
+                    visible: false
                 }
                 selectedCheckBox {
                     enabled: true
@@ -152,6 +158,20 @@ Rectangle {
         onClicked: {
             layerItem.layerList.selectCurrentLayer(layerItem.ObjectModel.index); // qmllint disable missing-property
         }
+    }
+
+    Rectangle {
+        id: colorLabel
+        anchors.fill: parent
+        color: SharedProps.colorLabels[layerItem.colorLabelIndex]
+        opacity: 0.4
+    }
+
+    Rectangle {
+        id: selectionHighlight
+        anchors.fill: parent
+        anchors.bottomMargin: layerItem.colorLabelIndex != 0 ? parent.height * 0.5 : 0
+        color: SharedProps.selectedPalette.highlight
     }
 
     Row {

@@ -111,14 +111,52 @@ PopUpPanel {
                     property string layerDimensions: "(0, 0), (512, 512)"
                 }
 
-                // DefaultLabel {
-                //     width: parent.width
-                //     horizontalAlignment: Text.AlignLeft
-                //     text: qsTr("Color label:")
-                // }
+                DefaultLabel {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignLeft
+                    text: qsTr("Color label:")
+                }
 
-                // TODO: Color labels
+                Row {
+                    id: colorButtonsRow
+                    width: childrenRect.width
+                    height: SharedProps.buttonSize
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 0
 
+                    property int selectedIndex: layerPropertiesPanel.currentLayer.colorLabelIndex // qmllint disable missing-property
+                    onSelectedIndexChanged: {
+                        layerPropertiesPanel.currentLayer.colorLabelIndex = selectedIndex;
+                    }
+
+                    Repeater {
+                        model: SharedProps.colorLabels
+                        delegate: Rectangle {
+                            id: colorButton
+                            required property int index
+                            required property color modelData
+                            width: SharedProps.buttonSize
+                            height: SharedProps.buttonSize
+
+                            color: buttonClick.pressed ? SharedProps.selectedPalette.accent :
+                                (index === colorButtonsRow.selectedIndex ? modelData : "transparent")
+
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: SharedProps.smallMargins
+                                border.color: SharedProps.selectedPalette.accent
+                                border.width: SharedProps.defaultBorderWidth * 2
+                                color: colorButton.modelData
+                            }
+
+                            MouseArea {
+                                id: buttonClick
+                                anchors.fill: parent
+                                onClicked: colorButtonsRow.selectedIndex = colorButton.index
+                            }
+                        }
+                    }
+                }
 
                 LineSpacer {}
 

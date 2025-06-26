@@ -11,6 +11,40 @@ import QtQuick
 QtObject {
     id: sharedProps
 
+    readonly property Palette kritaDark: Palette {
+        accent: "#4a4a4a"
+        alternateBase: "#292929"
+        base: "#383838"
+        light: "#4a4a4a"
+        text: "#d0d0d0"
+        highlightedText: "#f2f2f2"
+        highlight: "#53728E"
+        window: "#7f7f7f"
+    }
+
+    readonly property Palette kritaBright: Palette {
+        accent: "#b0b0b0"
+        alternateBase: "#f4f4f4"
+        base: "#e4e4e4"
+        light: "#f2f2f2"
+        text: "#272727"
+        highlightedText: "#080808"
+        highlight: "#55a1ef"
+        window: "#7f7f7f"
+    }
+
+    readonly property list<color> colorLabels: [
+        "#00000000",
+        "#5794B8",
+        "#84AA41",
+        "#CCBE40",
+        "#D29241",
+        "#975F41",
+        "#C53838",
+        "#A262AF",
+        "#7D7E79"
+    ]
+
     // Set default screen size and density values, but they are actually fetched on application start.
     property int screenWidth: 1920
     property int screenHeight: 1080
@@ -115,28 +149,6 @@ QtObject {
                 selectedToolControls = "PaintToolControls.qml";
                 selectedToolOptions = "PlaceHolderToolOptions.qml";
         }
-    }
-
-    readonly property Palette kritaDark: Palette {
-        accent: "#4a4a4a"
-        alternateBase: "#292929"
-        base: "#383838"
-        light: "#4a4a4a"
-        text: "#d0d0d0"
-        highlightedText: "#f2f2f2"
-        highlight: "#53728E"
-        window: "#7f7f7f"
-    }
-
-    readonly property Palette kritaBright: Palette {
-        accent: "#b0b0b0"
-        alternateBase: "#f4f4f4"
-        base: "#e4e4e4"
-        light: "#f2f2f2"
-        text: "#272727"
-        highlightedText: "#080808"
-        highlight: "#55a1ef"
-        window: "#7f7f7f"
     }
 
     // layers are category 0
