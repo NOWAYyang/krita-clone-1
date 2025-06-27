@@ -15,5 +15,15 @@
       <isCheckable>false</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="mutatorDocker">
+      <icon>spraybrush</icon>
+      <text>Mutator Docker</text>
+      <whatsThis></whatsThis>
+      <toolTip>Mutator Docker</toolTip>
+      <iconText>Mutator Docker</iconText>
+      <shortcut></shortcut>
+      <isCheckable>True</isCheckable>
+      <statusTip></statusTip>
+    </Action>
   </Actions>
 </ActionCollection>

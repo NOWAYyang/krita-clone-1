@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="Scripts">
+  <Actions category="Scripts">
+    <text>Last Documents</text>
+    <Action name="lastdocumentsdocker">
+      <icon>document-open-recent</icon>
+      <text>Last Documents Docker</text>
+      <whatsThis></whatsThis>
+      <toolTip>Last Documents Docker</toolTip>
+      <iconText>Last Documents Docker</iconText>
+      <shortcut></shortcut>
+      <isCheckable>True</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+  </Actions>
+</ActionCollection>

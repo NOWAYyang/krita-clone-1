@@ -2128,16 +2128,6 @@
       <isCheckable>True</isCheckable>
       <statusTip></statusTip>
     </Action>
-    <Action name="pykrita_gdquest_art_tools">
-      <icon>drive-harddisk</icon>
-      <text>Batch Exporter Docker</text>
-      <whatsThis></whatsThis>
-      <toolTip>Batch Exporter Docker</toolTip>
-      <iconText>Batch Exporter Docker</iconText>
-      <shortcut></shortcut>
-      <isCheckable>True</isCheckable>
-      <statusTip></statusTip>
-    </Action>
     <Action name="RecorderDocker">
       <icon>recorder_docker</icon>
       <text>Recorder Docker</text>
@@ -2239,16 +2229,6 @@
       <isCheckable>True</isCheckable>
       <statusTip></statusTip>
     </Action>
-    <Action name="comics_project_manager_docker">
-      <icon>distribute-vertical</icon>
-      <text>Comics Manager Docker</text>
-      <whatsThis></whatsThis>
-      <toolTip>Comics Manager Docker</toolTip>
-      <iconText>Comics Manager Docker</iconText>
-      <shortcut></shortcut>
-      <isCheckable>True</isCheckable>
-      <statusTip></statusTip>
-    </Action>
     <Action name="LutDocker">
       <icon>properties</icon>
       <text>LUT Management Docker</text>
@@ -2285,16 +2265,6 @@
       <whatsThis></whatsThis>
       <toolTip>Task Sets Docker</toolTip>
       <iconText>Task Sets Docker</iconText>
-      <shortcut></shortcut>
-      <isCheckable>True</isCheckable>
-      <statusTip></statusTip>
-    </Action>
-    <Action name="mixer_slider_docker">
-      <icon>krita-tool-gradient</icon>
-      <text>Mixer Slider Docker</text>
-      <whatsThis></whatsThis>
-      <toolTip>Mixer Slider Docker</toolTip>
-      <iconText>Mixer Slider Docker</iconText>
       <shortcut></shortcut>
       <isCheckable>True</isCheckable>
       <statusTip></statusTip>
@@ -2379,46 +2349,6 @@
       <isCheckable>True</isCheckable>
       <statusTip></statusTip>
     </Action>
-    <Action name="mutatorDocker">
-      <icon>spraybrush</icon>
-      <text>Mutator Docker</text>
-      <whatsThis></whatsThis>
-      <toolTip>Mutator Docker</toolTip>
-      <iconText>Mutator Docker</iconText>
-      <shortcut></shortcut>
-      <isCheckable>True</isCheckable>
-      <statusTip></statusTip>
-    </Action>
-    <Action name="palette_docker">
-      <icon>krita_tool_grid</icon>
-      <text>Python Palette Docker</text>
-      <whatsThis></whatsThis>
-      <toolTip>Python Palette Docker</toolTip>
-      <iconText>Python Palette Docker</iconText>
-      <shortcut></shortcut>
-      <isCheckable>True</isCheckable>
-      <statusTip></statusTip>
-    </Action>
-    <Action name="PhotobashDocker">
-      <icon>document-open</icon>
-      <text>Photobash Images Docker</text>
-      <whatsThis></whatsThis>
-      <toolTip>Photobash Images Docker</toolTip>
-      <iconText>Photobash Images Docker</iconText>
-      <shortcut></shortcut>
-      <isCheckable>True</isCheckable>
-      <statusTip></statusTip>
-    </Action>
-    <Action name="quick_settings_docker">
-      <icon>spraybrush</icon>
-      <text>Quick Settings Docker</text>
-      <whatsThis></whatsThis>
-      <toolTip>Quick Settings Docker</toolTip>
-      <iconText>Quick Settings Docker</iconText>
-      <shortcut></shortcut>
-      <isCheckable>True</isCheckable>
-      <statusTip></statusTip>
-    </Action>
     <Action name="BrushHudDocker">
       <icon>properties</icon>
       <text>On-Canvas Brush Editor Docker</text>
@@ -2437,16 +2367,6 @@
       <iconText>Touch Docker</iconText>
       <shortcut></shortcut>
       <isCheckable></isCheckable>
-      <statusTip></statusTip>
-    </Action>
-    <Action name="lastdocumentsdocker">
-      <icon>document-open-recent</icon>
-      <text>Last Documents Docker</text>
-      <whatsThis></whatsThis>
-      <toolTip>Last Documents Docker</toolTip>
-      <iconText>Last Documents Docker</iconText>
-      <shortcut></shortcut>
-      <isCheckable>True</isCheckable>
       <statusTip></statusTip>
     </Action>
     <Action name="SpecificColorSelector">
@@ -2475,16 +2395,6 @@
       <whatsThis></whatsThis>
       <toolTip>Gamut Masks Docker</toolTip>
       <iconText>Gamut Masks Docker</iconText>
-      <shortcut></shortcut>
-      <isCheckable>True</isCheckable>
-      <statusTip></statusTip>
-    </Action>
-    <Action name="pykrita_workflow_buttons">
-      <icon>krita_tool_grid</icon>
-      <text>Workflow Buttons Docker</text>
-      <whatsThis></whatsThis>
-      <toolTip>Workflow Buttons Docker</toolTip>
-      <iconText>Workflow Buttons Docker</iconText>
       <shortcut></shortcut>
       <isCheckable>True</isCheckable>
       <statusTip></statusTip>

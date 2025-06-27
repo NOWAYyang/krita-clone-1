@@ -92,6 +92,14 @@ install( FILES
     tenscripts/tenscripts.action
     plugin_importer/plugin_importer.action
     mutator/mutator.action
+    batch_exporter/batch_exporter.action
+    comics_project_management_tools/comics_project_manager_docker.action
+    lastdocumentsdocker/lastdocumentsdocker.action
+    mixer_slider_docker/mixer_slider_docker.action
+    palette_docker/palette_docker.action
+    photobash_images/photobash_images_docker.action
+    quick_settings_docker/quick_settings_docker.action
+    workflow_buttons/workflow_buttons.action
 DESTINATION  ${KDE_INSTALL_DATADIR}/krita/actions)
 
 install(

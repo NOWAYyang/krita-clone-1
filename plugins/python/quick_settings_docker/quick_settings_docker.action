@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="Scripts">
+  <Actions category="Scripts">
+    <text>Quick Settings</text>
+    <Action name="quick_settings_docker">
+      <icon>spraybrush</icon>
+      <text>Quick Settings Docker</text>
+      <whatsThis></whatsThis>
+      <toolTip>Quick Settings Docker</toolTip>
+      <iconText>Quick Settings Docker</iconText>
+      <shortcut></shortcut>
+      <isCheckable>True</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+  </Actions>
+</ActionCollection>
