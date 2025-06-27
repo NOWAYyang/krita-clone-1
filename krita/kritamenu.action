@@ -2065,7 +2065,9 @@
       <isCheckable>false</isCheckable>
       <statusTip></statusTip>
     </Action>
-
+  </Actions>
+  <Actions category="Dockers">
+    <Text>Dockers</Text>
     <Action name="toolOptionsDocker">
       <icon>drive-harddisk</icon>
       <text>Tool Options Docker</text>
