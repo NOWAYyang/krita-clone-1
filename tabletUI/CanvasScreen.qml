@@ -101,8 +101,7 @@ Rectangle {
             anchors {
                 left: parent.left
                 bottom: parent.bottom
-                leftMargin: SharedProps.mediumMargins
-                bottomMargin: SharedProps.smallMargins
+                margins: SharedProps.smallMargins
             }
             icon.source: "../images/copies/" + SharedProps.themePrefix + "go-home.svg"
             onClicked: {
@@ -118,9 +117,9 @@ Rectangle {
                 bottom: homeButton.bottom
                 leftMargin: SharedProps.smallMargins
             }
-            width: Math.floor(SharedProps.buttonSize * 0.25)
-            sourceSize.width: width
+            width: Math.floor(SharedProps.buttonSize * 0.5)
             sourceSize.height: height
+            fillMode: Image.PreserveAspectFit
             visible: !buttonsList.atXBeginning
             source: "images/newIcons/" + SharedProps.themePrefix + "scrollArrow.svg"
             mirror: true
@@ -136,10 +135,49 @@ Rectangle {
                 rightMargin: SharedProps.smallMargins
             }
             width: listLeftArrow.width
-            sourceSize.width: width
             sourceSize.height: height
+            fillMode: Image.PreserveAspectFit
             visible: !buttonsList.atXEnd
             source: "images/newIcons/" + SharedProps.themePrefix + "scrollArrow.svg"
+        }
+
+        SimpleButton {
+            id: barSettingsButton
+            anchors {
+                right: parent.right
+                bottom: parent.bottom
+                margins: SharedProps.smallMargins
+            }
+            icon.source: "../images/newIcons/" + SharedProps.themePrefix + "kebabMenu.svg"
+            onClicked: {
+                canvasScreen.openPanel(barSettingsPanel);
+            }
+            onPressed: console.log("settings pressed")
+        }
+
+        MouseArea {
+            // Mouse Area to extend swipe area of the bar's Flickable, to allow starting a swipe from the side arrows
+            anchors {
+                left: listLeftArrow.left
+                right: listRightArrow.right
+                top: parent.top
+                bottom: parent.bottom
+            }
+            enabled: buttonsList.contentWidth > buttonsList.width
+
+            property int initialX: 0
+            property int initialBarX: 0
+
+            onPressed: (mouse)=> {
+                initialX = mouseX;
+                initialBarX = buttonsList.contentX;
+            }
+            onMouseXChanged: {
+                buttonsList.contentX = initialBarX + (initialX - mouseX);
+            }
+            onReleased: {
+                buttonsList.returnToBounds();
+            }
         }
 
         ListView {
@@ -170,6 +208,10 @@ Rectangle {
             }
             model: SharedProps.barButtonsModel
 
+            onDragStarted: {
+                console.log("list drag")
+            }
+
             onDraggingChanged: {
                 if(dragging && toolCategoryPanel.visible) {
                     canvasScreen.closeOpenedPanel();
@@ -178,20 +220,6 @@ Rectangle {
             // avoid poping-up toolCategoryPanel while dragging the bar
             onContentXChanged: {
                 toolCategoryPanel.panelTimer.stop();
-            }
-        }
-
-        SimpleButton {
-            id: barSettingsButton
-            anchors {
-                right: parent.right
-                bottom: parent.bottom
-                rightMargin: SharedProps.mediumMargins
-                bottomMargin: SharedProps.smallMargins
-            }
-            icon.source: "../images/newIcons/" + SharedProps.themePrefix + "kebabMenu.svg"
-            onClicked: {
-                canvasScreen.openPanel(barSettingsPanel);
             }
         }
     }
