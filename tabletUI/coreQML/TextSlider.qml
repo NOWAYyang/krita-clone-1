@@ -108,10 +108,12 @@ Slider {
     Rectangle {
         id: valuePopUp
         x: control.controlPosition.x
-        y: control.controlPosition.y - height
+        y: control.controlPosition.y - height + SharedProps.defaultBorderWidth
         width: control.width
         height: SharedProps.buttonSize
-        color: SharedProps.selectedPalette.accent
+        color: SharedProps.selectedPalette.alternateBase
+        border.width: SharedProps.defaultBorderWidth
+        border.color: SharedProps.selectedPalette.accent
         visible: control.pressed
 
         DefaultLabel {
