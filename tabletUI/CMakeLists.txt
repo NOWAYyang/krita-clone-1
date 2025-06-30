@@ -57,6 +57,8 @@ qt_add_qml_module(kritaTablet
         coreQML/LayerItemButton.qml
         coreQML/LineSpacer.qml
         coreQML/LongPressMenuButton.qml
+        coreQML/MultiLineTextField.qml
+        coreQML/MobileTextArea.qml
         coreQML/MobileTextField.qml
         coreQML/PopUpGridPanel.qml
         coreQML/PopUpMenuPanel.qml

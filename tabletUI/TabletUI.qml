@@ -37,4 +37,8 @@ Window {
     MobileTextField {
         id: mobileTextField
     }
+
+    MobileTextArea {
+        id: mobileTextArea
+    }
 }
