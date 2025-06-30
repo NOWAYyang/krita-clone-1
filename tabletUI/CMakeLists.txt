@@ -61,6 +61,7 @@ qt_add_qml_module(kritaTablet
         coreQML/PopUpGridPanel.qml
         coreQML/PopUpMenuPanel.qml
         coreQML/PopUpPanel.qml
+        coreQML/RoundCheckBox.qml
         coreQML/SharedProps.qml
         coreQML/SidePanelButton.qml
         coreQML/SimpleButton.qml

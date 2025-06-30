@@ -28,7 +28,7 @@ Rectangle {
         layoutDirection: SharedProps.panelLeftSide ? Qt.LeftToRight : Qt.RightToLeft
         spacing: SharedProps.defaultRadius
 
-        SimpleCheckBox {
+        RoundCheckBox {
             id: toolControlsButton
             checked: true
         }

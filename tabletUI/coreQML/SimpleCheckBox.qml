@@ -28,7 +28,6 @@ MouseArea {
         id: outlineRect
         anchors.fill: parent
         anchors.margins: SharedProps.margins
-        radius: width
         opacity: simpleCheckBox.enabled ? 1 : 0.3
         color: "transparent"
         border.width: SharedProps.defaultBorderWidth
@@ -41,7 +40,6 @@ MouseArea {
         opacity: outlineRect.opacity
         anchors.fill: parent
         anchors.margins: SharedProps.margins + SharedProps.defaultBorderWidth * 2
-        radius: width
         color: SharedProps.selectedPalette.text
     }
 }
