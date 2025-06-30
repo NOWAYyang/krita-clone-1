@@ -31,6 +31,34 @@ Rectangle {
         RoundCheckBox {
             id: toolControlsButton
             checked: true
+
+            MouseArea {
+                // Mouse Area to extend swipe area of the bar's Flickable, to allow starting a swipe from the buttons's area
+                anchors.fill: parent
+                enabled: scrollBar && scrollBar.contentWidth > scrollBar.width
+                propagateComposedEvents: true
+
+                property int initialX: 0
+                property int initialBarX: 0
+                property Flickable scrollBar: toolControlsLoader.item.scrollBar ? toolControlsLoader.item.scrollBar : null // qmllint disable missing-property
+
+                onPressed: {
+                    if(scrollBar) {
+                        initialX = mouseX;
+                        initialBarX = scrollBar.contentX;
+                    }
+                }
+                onMouseXChanged: {
+                    if(scrollBar) {
+                        scrollBar.contentX = initialBarX + (initialX - mouseX);
+                    }
+                }
+                onReleased: {
+                    if(scrollBar) {
+                        scrollBar.returnToBounds();
+                    }
+                }
+            }
         }
 
         Loader {

@@ -8,141 +8,139 @@
 import QtQuick
 import "../coreQML"
 
-Item {
-    id: controlsArea
-    HorizontalScrollBar {
-        model: ObjectModel {
 
-            SimpleMenuButton {
-                id: selectionMenu
-                icon.source: "../images/newIcons/" + SharedProps.themePrefix + "menu.svg"
-                menuComponent: selectionMenuComponent
+HorizontalScrollBar {
+    model: ObjectModel {
 
-                Component {
-                    id: selectionMenuComponent
+        SimpleMenuButton {
+            id: selectionMenu
+            icon.source: "../images/newIcons/" + SharedProps.themePrefix + "menu.svg"
+            menuComponent: selectionMenuComponent
 
-                    PopUpMenuPanel {
-                        id: fileMenuPanel
-                        menuFunctions: {
-                            "menuClicked": function() {
-                                console.log("Selection menu entry clicked...") // TODO add real functions for all entries...
-                            }
+            Component {
+                id: selectionMenuComponent
+
+                PopUpMenuPanel {
+                    id: fileMenuPanel
+                    menuFunctions: {
+                        "menuClicked": function() {
+                            console.log("Selection menu entry clicked...") // TODO add real functions for all entries...
                         }
+                    }
 
-                        menuModel: ListModel {
-                            ListElement {
-                                hasSpacer: true
-                                text: qsTr("Invert Selection")
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: false
-                                text: qsTr("Edit Selection")
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: false
-                                text: qsTr("Convert to Vector Selection")
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: false
-                                text: qsTr("Convert to Raster Selection")
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: true
-                                text: qsTr("Convert to Shape")
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: true
-                                text: "Scale..."
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: false
-                                text: "Select from Color Range..."
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: true
-                                text: "Select Opaque"
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: false
-                                text: "Feather Selection..."
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: false
-                                text: "Grow Selection..."
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: false
-                                text: "Shrink Selection..."
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: false
-                                text: "Border Selection..."
-                                trigger: "menuClicked"
-                            }
-                            ListElement {
-                                hasSpacer: false
-                                text: "Smooth"
-                                trigger: "menuClicked"
-                            }
+                    menuModel: ListModel {
+                        ListElement {
+                            hasSpacer: true
+                            text: qsTr("Invert Selection")
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: false
+                            text: qsTr("Edit Selection")
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: false
+                            text: qsTr("Convert to Vector Selection")
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: false
+                            text: qsTr("Convert to Raster Selection")
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: true
+                            text: qsTr("Convert to Shape")
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: true
+                            text: "Scale..."
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: false
+                            text: "Select from Color Range..."
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: true
+                            text: "Select Opaque"
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: false
+                            text: "Feather Selection..."
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: false
+                            text: "Grow Selection..."
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: false
+                            text: "Shrink Selection..."
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: false
+                            text: "Border Selection..."
+                            trigger: "menuClicked"
+                        }
+                        ListElement {
+                            hasSpacer: false
+                            text: "Smooth"
+                            trigger: "menuClicked"
                         }
                     }
                 }
             }
+        }
 
-            SimpleButton {
-                id: deselectButton
-                icon.source: "../images/copies/" + SharedProps.themePrefix + "select-clear.svg"
-                onClicked: {
-                    console.log("Deselect..."); // TODO...
-                }
+        SimpleButton {
+            id: deselectButton
+            icon.source: "../images/copies/" + SharedProps.themePrefix + "select-clear.svg"
+            onClicked: {
+                console.log("Deselect..."); // TODO...
             }
+        }
 
-            SimpleButton {
-                id: reselectButton
-                icon.source: "../images/newIcons/" + SharedProps.themePrefix + "select-reselect.svg"
-                onClicked: {
-                    console.log("Reselect..."); // TODO...
-                }
+        SimpleButton {
+            id: reselectButton
+            icon.source: "../images/newIcons/" + SharedProps.themePrefix + "select-reselect.svg"
+            onClicked: {
+                console.log("Reselect..."); // TODO...
             }
+        }
 
-            SimpleButton {
-                id: selectAllButton
-                icon.source: "../images/copies/" + SharedProps.themePrefix + "select-all.svg"
-                onClicked: {
-                    console.log("Select All..."); // TODO...
-                }
+        SimpleButton {
+            id: selectAllButton
+            icon.source: "../images/copies/" + SharedProps.themePrefix + "select-all.svg"
+            onClicked: {
+                console.log("Select All..."); // TODO...
             }
+        }
 
-            Item {
-                id: selectionModeContainer
-                width: modeBar.width
-                height: modeBar.height
+        Item {
+            id: selectionModeContainer
+            width: modeBar.width
+            height: modeBar.height
 
-                TabIconBar {
-                    id: modeBar
-                    anchors.centerIn: parent
-                    buttonWidth: SharedProps.buttonSize
-                    width: tabIconList.length * (SharedProps.buttonSize + SharedProps.smallMargins)
-                    spacing: SharedProps.smallMargins
-                    currentIndex: SharedProps.selectionToolsOptions.actionIndex // qmllint disable missing-property
+            TabIconBar {
+                id: modeBar
+                anchors.centerIn: parent
+                buttonWidth: SharedProps.buttonSize
+                width: tabIconList.length * (SharedProps.buttonSize + SharedProps.smallMargins)
+                spacing: SharedProps.smallMargins
+                currentIndex: SharedProps.selectionToolsOptions.actionIndex // qmllint disable missing-property
 
-                    function setIndex(_index) {
-                        SharedProps.selectionToolsOptions.actionIndex = _index;
-                    }
-
-                    tabIconList: SharedProps.selectionToolsOptions.actionIcons // qmllint disable missing-property
+                function setIndex(_index) {
+                    SharedProps.selectionToolsOptions.actionIndex = _index;
                 }
+
+                tabIconList: SharedProps.selectionToolsOptions.actionIcons // qmllint disable missing-property
             }
         }
     }
