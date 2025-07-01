@@ -10,6 +10,7 @@ import "../coreQML"
 
 Item {
     anchors.fill: parent
+    property string title: qsTr("Specific Color Selector")
 
     DefaultLabel {
         anchors.centerIn: parent

@@ -14,12 +14,14 @@ PopUpPanel {
     id: colorsPanel
     anchors.top: parent.top
     anchors.bottom: parent.bottom
-    title: qsTr("Colors")
+    title: panelItem.tabsContent.children[panelItem.tabsContent.currentIndex].title // qmllint disable missing-property
     sourceComponent: colorsPanelComponent
 
     Component {
         id: colorsPanelComponent
         Item {
+            property alias tabsContent: tabsContent
+
             TabIconBar {
                 id: colorPanelTabs
                 width: parent.width

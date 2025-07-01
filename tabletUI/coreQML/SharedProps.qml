@@ -85,9 +85,9 @@ QtObject {
 
     property bool panelLeftSide: false
 
-    // TODO: replace with color managed colors, and update colorsPanelButton...
+    // TODO: replace with color managed colors, and update colorsPanelButton and colorTabs...
     property color foregroundColor: "#42a7ff"
-    property color backgroundColor: "#000000"
+    property color backgroundColor: "#ffffff"
 
     property real brushPresetOpacity: 100
     property real brushPresetFlow: 100

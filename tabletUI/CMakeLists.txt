@@ -47,6 +47,7 @@ qt_add_qml_module(kritaTablet
         colorTabs/ColorHistory.qml
         colorTabs/ColorPalette.qml
         colorTabs/ColorSelector.qml
+        colorTabs/ShaderSlider.qml
         colorTabs/SpecificColorSelector.qml
         coreQML/BlendingModeBox.qml
         coreQML/BrushPresetButton.qml
@@ -119,6 +120,8 @@ qt_add_qml_module(kritaTablet
         toolControls/ZoomToolControls.qml
     RESOURCES
         coreQML/qmldir
+        colorTabs/colorSelectorRectangle.frag.qsb
+        colorTabs/hueSlider.frag.qsb
         images/home-pattern.svg
         images/home-title.png
         images/home-title.svg
