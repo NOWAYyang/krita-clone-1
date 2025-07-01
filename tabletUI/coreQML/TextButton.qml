@@ -18,11 +18,11 @@ AbstractButton {
         border.color: SharedProps.selectedPalette.accent
         border.width: SharedProps.defaultBorderWidth
         opacity: enabled ? 1 : 0.3
-        color: textButton.down ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
+        color: textButton.down || textButton.checked ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
     }
     contentItem: Text {
         text: textButton.text
-        color: textButton.down ? SharedProps.selectedPalette.highlightedText : SharedProps.selectedPalette.text
+        color: textButton.down || textButton.checked ? SharedProps.selectedPalette.highlightedText : SharedProps.selectedPalette.text
         anchors.fill: textButton
         anchors.margins: SharedProps.smallMargins
         font.pixelSize: height * 0.5

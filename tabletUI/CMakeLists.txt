@@ -71,6 +71,7 @@ qt_add_qml_module(kritaTablet
         coreQML/SimpleCheckBox.qml
         coreQML/SimpleComboBox.qml
         coreQML/SimpleMenuButton.qml
+        coreQML/SimpleRadioButton.qml
         coreQML/SimpleTextField.qml
         coreQML/TabIconBar.qml
         coreQML/TabIconButton.qml
@@ -120,8 +121,13 @@ qt_add_qml_module(kritaTablet
         toolControls/ZoomToolControls.qml
     RESOURCES
         coreQML/qmldir
+        colorTabs/blueSlider.frag.qsb
         colorTabs/colorSelectorRectangle.frag.qsb
+        colorTabs/greenSlider.frag.qsb
         colorTabs/hueSlider.frag.qsb
+        colorTabs/redSlider.frag.qsb
+        colorTabs/saturationSlider.frag.qsb
+        colorTabs/valueSlider.frag.qsb
         images/home-pattern.svg
         images/home-title.png
         images/home-title.svg
@@ -150,6 +156,7 @@ qt_add_qml_module(kritaTablet
         images/copies/dark_paintop_settings_02.svg
         images/copies/dark_passthrough-disabled.svg
         images/copies/dark_passthrough-enabled.svg
+        images/copies/dark_ratio.svg
         images/copies/dark_reload-preset.svg
         images/copies/dark_rotate-canvas-left.svg
         images/copies/dark_rotate-canvas-right.svg
@@ -196,6 +203,7 @@ qt_add_qml_module(kritaTablet
         images/copies/light_paintop_settings_02.svg
         images/copies/light_passthrough-disabled.svg
         images/copies/light_passthrough-enabled.svg
+        images/copies/light_ratio.svg
         images/copies/light_reload-preset.svg
         images/copies/light_rotate-canvas-left.svg
         images/copies/light_rotate-canvas-right.svg

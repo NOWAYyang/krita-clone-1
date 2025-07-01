@@ -22,6 +22,8 @@ Rectangle {
     property string placeholder: ""
     property string inputRexExp: ""
 
+    signal clicked()
+
     DefaultLabel {
         id: textLabel
         anchors {
@@ -39,8 +41,9 @@ Rectangle {
         id: fieldClick
         anchors.fill: parent
         onClicked: {
+            simpleTextField.clicked();
             // qmllint disable unqualified
-            mobileTextField.open(simpleTextField.dialogTitle, simpleTextField.text, simpleTextField.placeholder, simpleTextField.inputRexExp, null, simpleTextField)
+            mobileTextField.open(simpleTextField.dialogTitle, simpleTextField.text, simpleTextField.placeholder, simpleTextField.inputRexExp, null, simpleTextField);
             // qmllint enable unqualified
         }
     }

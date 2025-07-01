@@ -110,7 +110,7 @@ Item {
                                         textLabel: qsTr("Width: %1").arg(text)
                                         dialogTitle: qsTr("Enter width")
                                         placeholder: qsTr("width")
-                                        // RegExp: any non-whitespace character first (^\\S) and any other character after (.*)
+                                        // RegExp: any non-whitespace digit first (^\\d) and any other digit after (+)
                                         inputRexExp: "^\\d+"
                                     }
 
@@ -124,7 +124,7 @@ Item {
                                         textLabel: qsTr("Height: %1").arg(text)
                                         dialogTitle: qsTr("Enter height")
                                         placeholder: qsTr("height")
-                                        // RegExp: any non-whitespace character first (^\\S) and any other character after (.*)
+                                        // RegExp: any non-whitespace digit first (^\\d) and any other digit after (+)
                                         inputRexExp: "^\\d+"
                                     }
 

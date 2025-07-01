@@ -16,7 +16,10 @@ Slider {
     height: SharedProps.buttonSize
     opacity: enabled ? 1 : 0.3
 
-    property url shaderUrl: ""
+    property alias fragmentShader: shaderBackground.fragmentShader
+    property alias float1: shaderBackground.float1
+    property alias float2: shaderBackground.float2
+    property alias float3: shaderBackground.float3
 
     handle: Rectangle {
         x: control.visualPosition * (control.width - width)
@@ -38,14 +41,15 @@ Slider {
     }
 
     background: Item {
-        anchors.verticalCenter: parent.verticalCenter
         width: control.width
         height: control.height
 
         ShaderEffect {
-            id: rectSelectorShader
+            id: shaderBackground
+            property real float1: 0
+            property real float2: 0
+            property real float3: 0
             anchors.fill: parent
-            fragmentShader: control.shaderUrl
         }
     }
 }

@@ -29,9 +29,9 @@ Item {
     }
     property color backgroundColor: SharedProps.backgroundColor
 
-    property double hue: 0
-    property double saturation: 0
-    property double value: 0
+    property real hue: 0
+    property real saturation: 0
+    property real value: 0
 
     Item {
         id: selectorArea
@@ -103,8 +103,8 @@ Item {
             MouseArea {
                 anchors.fill: parent
 
-                property double normalizedX: Math.min(1, Math.max(0, mouseX / width))
-                property double normalizedY: 1 - Math.min(1, Math.max(0, mouseY / height))
+                property real normalizedX: Math.min(1, Math.max(0, mouseX / width))
+                property real normalizedY: 1 - Math.min(1, Math.max(0, mouseY / height))
 
                 onPositionChanged: (mouse)=> {
                     colorSelector.updateColor(colorSelector.hue, normalizedX, normalizedY);
@@ -141,7 +141,7 @@ Item {
 
         ShaderSlider {
             id: hueSlider
-            shaderUrl: "hueSlider.frag.qsb"
+            fragmentShader: "hueSlider.frag.qsb"
             width: selectorRectangle.width
             from: 0
             to: 1
