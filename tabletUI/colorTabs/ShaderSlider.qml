@@ -26,17 +26,13 @@ Slider {
         y: control.topPadding + control.availableHeight * 0.5 - height * 0.5
         width: 0
         height: parent.height
-        Rectangle {
-            x: 0
-            height: parent.height
-            width: 1
-            color: "black"
-        }
-        Rectangle {
-            x: -1
-            height: parent.height
-            width: 1
-            color: "white"
+        Image {
+            x: -width * 0.5
+            y: parent.height
+            width: SharedProps.margins
+            height: width
+            sourceSize.width: width
+            source: "../images/newIcons/" + SharedProps.themePrefix + "sliderArrow.svg"
         }
     }
 

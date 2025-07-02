@@ -294,6 +294,7 @@ qt_add_qml_module(kritaTablet
         images/newIcons/dark_select-reselect.svg
         images/newIcons/dark_scrollArrow.svg
         images/newIcons/dark_sizeGrid.svg
+        images/newIcons/dark_sliderArrow.svg
         images/newIcons/dark_switchValues.svg
         images/newIcons/darkMode.svg
         images/newIcons/light_back.svg
@@ -319,6 +320,7 @@ qt_add_qml_module(kritaTablet
         images/newIcons/light_select-reselect.svg
         images/newIcons/light_scrollArrow.svg
         images/newIcons/light_sizeGrid.svg
+        images/newIcons/light_sliderArrow.svg
         images/newIcons/light_switchValues.svg
         images/newIcons/lightMode.svg
         "images/presetIcons/a)_Eraser_Circle.kpp"
