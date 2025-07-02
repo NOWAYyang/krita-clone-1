@@ -19,10 +19,13 @@ AbstractButton {
     readonly property int maxHeight: Window.height
     property list<string> menuContent: []
     property alias menuIndex: menuList.currentIndex
+    // needed to customize when it contains not only text
+    property alias menuList: menuList
+    property alias textLabel: textLabel
 
     // override this if you need specific behavior
     function setIndex(_index) {
-        if(_index >= 0 && _index < menuContent.length) {
+        if(_index >= 0 && _index < menuList.count) {
             menuIndex = _index;
         } else {
             menuIndex = 0;
@@ -54,6 +57,10 @@ AbstractButton {
         menuList.forceActiveFocus();
     }
 
+    onVisibleChanged: {
+        comboBoxButton.checked = false;
+    }
+
     background: Rectangle {
         width: comboBoxButton.width
         height: comboBoxButton.height
@@ -63,6 +70,7 @@ AbstractButton {
         color: comboBoxButton.down || comboBoxButton.checked ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
     }
     Text {
+        id: textLabel
         text: comboBoxButton.text
         color: comboBoxButton.down ? SharedProps.selectedPalette.highlightedText : SharedProps.selectedPalette.text
         height: SharedProps.labelHeight
@@ -100,6 +108,50 @@ AbstractButton {
         }
     }
 
+    Component {
+        id: defaultMenuItem
+
+        Rectangle {
+            id: menuItem
+            width: menuList.width
+            height: SharedProps.buttonSize
+            color: menuItem.index === menuList.currentIndex || listItemClick.pressed ?
+            SharedProps.selectedPalette.highlight : "transparent"
+
+            required property int index
+            required property string modelData
+
+            function selectItem() {
+                comboBoxButton.setIndex(menuItem.index);
+                comboBoxButton.checked = false;
+            }
+
+            DefaultLabel {
+                anchors {
+                    verticalCenter: parent.verticalCenter
+                    right: parent.right
+                    left: parent.left
+                    margins: SharedProps.smallMargins
+                    leftMargin: SharedProps.margins
+                    rightMargin: SharedProps.margins
+                }
+                horizontalAlignment: Text.AlignLeft
+                text: menuItem.modelData
+                color: menuItem.index === menuList.currentIndex || listItemClick.pressed ?
+                SharedProps.selectedPalette.highlightedText :
+                SharedProps.selectedPalette.text
+            }
+
+            MouseArea {
+                id: listItemClick
+                anchors.fill: parent
+                onClicked: {
+                    menuItem.selectItem();
+                }
+            }
+        }
+    }
+
     Rectangle {
         id: menuContainer
         visible: comboBoxButton.checked
@@ -118,44 +170,7 @@ AbstractButton {
             pixelAligned: true
             clip: true
             model: comboBoxButton.menuContent
-            delegate: Rectangle {
-                id: menuItem
-                width: menuList.width
-                height: SharedProps.buttonSize
-                color: menuItem.index === menuList.currentIndex || listItemClick.pressed ?
-                    SharedProps.selectedPalette.highlight : "transparent"
-
-                required property int index
-
-                function selectItem() {
-                    comboBoxButton.setIndex(menuItem.index);
-                    comboBoxButton.checked = false;
-                }
-
-                DefaultLabel {
-                    anchors {
-                        verticalCenter: parent.verticalCenter
-                        right: parent.right
-                        left: parent.left
-                        margins: SharedProps.smallMargins
-                        leftMargin: SharedProps.margins
-                        rightMargin: SharedProps.margins
-                    }
-                    horizontalAlignment: Text.AlignLeft
-                    text: comboBoxButton.menuContent[menuItem.index]
-                    color: menuItem.index === menuList.currentIndex || listItemClick.pressed ?
-                        SharedProps.selectedPalette.highlightedText :
-                        SharedProps.selectedPalette.text
-                }
-
-                MouseArea {
-                    id: listItemClick
-                    anchors.fill: parent
-                    onClicked: {
-                        menuItem.selectItem();
-                    }
-                }
-            }
+            delegate: defaultMenuItem
 
             Keys.onPressed: (event) => {
                 if(event.key == Qt.Key_Enter || event.key == Qt.Key_Return) {
