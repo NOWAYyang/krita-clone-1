@@ -49,6 +49,10 @@ qt_add_qml_module(kritaTablet
         colorTabs/ColorSelector.qml
         colorTabs/ShaderSlider.qml
         colorTabs/SpecificColorSelector.qml
+        colorTabs/paletteComponents/PaletteObject.qml
+        colorTabs/paletteComponents/PaletteGroupItem.qml
+        colorTabs/paletteComponents/Swatch.qml
+        colorTabs/paletteComponents/SwatchGroup.qml
         coreQML/BlendingModeBox.qml
         coreQML/BrushPresetButton.qml
         coreQML/DefaultLabel.qml
