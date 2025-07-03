@@ -51,6 +51,7 @@ PopUpPanel {
 
                 ColorPalette {
                     id: colorPalette
+                    colorsPanel: colorsPanel
                 }
 
                 ColorHistory {

@@ -97,6 +97,7 @@ qt_add_qml_module(kritaTablet
         panels/BrushPresetTagsPanel.qml
         panels/BundlesManagerPanel.qml
         panels/ColorsPanel.qml
+        panels/EditSwatchPanel.qml
         panels/LayerPropertiesPanel.qml
         panels/LayersPanel.qml
         panels/OthersPanel.qml
@@ -310,7 +311,6 @@ qt_add_qml_module(kritaTablet
         images/newIcons/dark_sliderArrow.svg
         images/newIcons/dark_switchValues.svg
         images/newIcons/darkMode.svg
-        images/newIcons/empty-checkboard.svg
         images/newIcons/empty-checkboard.svg
         images/newIcons/light_back.svg
         images/newIcons/light_canvasOnly.svg

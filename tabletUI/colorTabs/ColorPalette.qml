@@ -32,6 +32,8 @@ Item {
         }
     }
 
+    required property PopUpPanel colorsPanel
+
     onSelectedPaletteChanged: {
         updateSwatchComboBoxModel();
     }
@@ -309,7 +311,8 @@ Item {
             id: editSwatchButton
             icon.source: "../images/copies/" + SharedProps.themePrefix + "document-edit.svg"
             onClicked: {
-                console.log("Open swatch properties panel"); // TODO
+                paletteTab.colorsPanel.childPanelSource = "../panels/EditSwatchPanel.qml";
+                paletteTab.colorsPanel.childPanel.selectedSwatch = paletteTab.selectedSwatch;
             }
         }
 
