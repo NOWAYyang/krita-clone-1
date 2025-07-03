@@ -342,6 +342,9 @@ Item {
         layoutDirection: Qt.LeftToRight
         spacing: SharedProps.margins
 
+        FgBgSwitch {
+        }
+
         SimpleButton {
             id: paletteEditorButton
             icon.source: "../images/copies/" + SharedProps.themePrefix + "palette-edit.svg"

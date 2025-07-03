@@ -47,6 +47,7 @@ qt_add_qml_module(kritaTablet
         colorTabs/ColorHistory.qml
         colorTabs/ColorPalette.qml
         colorTabs/ColorSelector.qml
+        colorTabs/FgBgSwitch.qml
         colorTabs/ShaderSlider.qml
         colorTabs/SpecificColorSelector.qml
         colorTabs/paletteComponents/PaletteObject.qml

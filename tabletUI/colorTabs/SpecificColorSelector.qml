@@ -312,6 +312,9 @@ Flickable {
                 }
             }
         }
+
+        FgBgSwitch {
+        }
     }
 
     ObjectModel {
