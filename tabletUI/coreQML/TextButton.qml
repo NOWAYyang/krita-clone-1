@@ -11,6 +11,7 @@ import QtQuick.Controls.Basic
 AbstractButton {
     id: textButton
     height: SharedProps.buttonSize
+    opacity: enabled ? 1 : 0.3
 
     font.pixelSize: contentItem.height * 0.5
 
@@ -20,7 +21,6 @@ AbstractButton {
         radius: SharedProps.defaultRadius
         border.color: SharedProps.selectedPalette.accent
         border.width: SharedProps.defaultBorderWidth
-        opacity: enabled ? 1 : 0.3
         color: textButton.down || textButton.checked ? SharedProps.selectedPalette.accent : SharedProps.selectedPalette.base
     }
     contentItem: Text {
