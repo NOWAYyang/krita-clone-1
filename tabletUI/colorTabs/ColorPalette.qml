@@ -353,7 +353,8 @@ Item {
             icon.source: "../images/copies/" + SharedProps.themePrefix + "palette-edit.svg"
             enabled: !paletteTab.paletteLocked
             onClicked: {
-                console.log("Open palette editor") // TODO
+                paletteTab.colorsPanel.childPanelSource = "../panels/EditPalettePanel.qml";
+                paletteTab.colorsPanel.childPanel.selectedPalette = paletteTab.selectedPalette;
             }
         }
 
@@ -415,7 +416,6 @@ Item {
         columns: 12
         groups: [
             SwatchGroup {
-                groupTitle: "rootGroup"
                 rows: 1
                 swatches: [
                     Swatch {

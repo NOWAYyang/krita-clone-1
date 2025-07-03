@@ -8,7 +8,7 @@
 import QtQuick
 
 QtObject {
-    property string groupTitle: ""
+    property string groupTitle: qsTr("Root Group") // Default name for the first/root group
     property int rows: 1
     property list<Swatch> swatches: []
 }

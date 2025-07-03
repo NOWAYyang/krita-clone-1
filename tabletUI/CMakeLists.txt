@@ -97,6 +97,7 @@ qt_add_qml_module(kritaTablet
         panels/BrushPresetTagsPanel.qml
         panels/BundlesManagerPanel.qml
         panels/ColorsPanel.qml
+        panels/EditPalettePanel.qml
         panels/EditSwatchPanel.qml
         panels/LayerPropertiesPanel.qml
         panels/LayersPanel.qml
