@@ -149,15 +149,15 @@ Flickable {
                                 id: modelBox
                                 width: parent.width - modelLabel.width - SharedProps.margins
                                 menuContent: specificColorModelButton.modelList
-                                menuIndex: specificColorModelButton.selectedModel
+                                currentIndex: specificColorModelButton.selectedModel
 
-                                onMenuIndexChanged: {
-                                    specificColorModelButton.selectedModel = menuIndex;
+                                onCurrentIndexChanged: {
+                                    specificColorModelButton.selectedModel = currentIndex;
                                 }
 
                                 Binding {
                                     target: modelBox
-                                    property: "menuIndex"
+                                    property: "currentIndex"
                                     value: specificColorModelButton.selectedModel
                                 }
                             }
@@ -178,15 +178,15 @@ Flickable {
                                 id: depthBox
                                 width: modelBox.width
                                 menuContent: specificColorModelButton.depthList
-                                menuIndex: specificColorModelButton.selectedDepth
+                                currentIndex: specificColorModelButton.selectedDepth
 
-                                onMenuIndexChanged: {
-                                    specificColorModelButton.selectedDepth = menuIndex;
+                                onCurrentIndexChanged: {
+                                    specificColorModelButton.selectedDepth = currentIndex;
                                 }
 
                                 Binding {
                                     target: depthBox
-                                    property: "menuIndex"
+                                    property: "currentIndex"
                                     value: specificColorModelButton.selectedDepth
                                 }
                             }
@@ -207,15 +207,15 @@ Flickable {
                                 id: profileBox
                                 width: modelBox.width
                                 menuContent: specificColorModelButton.profileList
-                                menuIndex: specificColorModelButton.selectedProfile
+                                currentIndex: specificColorModelButton.selectedProfile
 
-                                onMenuIndexChanged: {
-                                    specificColorModelButton.selectedProfile = menuIndex;
+                                onCurrentIndexChanged: {
+                                    specificColorModelButton.selectedProfile = currentIndex;
                                 }
 
                                 Binding {
                                     target: profileBox
-                                    property: "menuIndex"
+                                    property: "currentIndex"
                                     value: specificColorModelButton.selectedProfile
                                 }
                             }

@@ -101,7 +101,7 @@ Item {
                 id: paletteSelector
                 width: optionsColumn.halfWidth
                 menuContent: SharedProps.paletteList
-                menuIndex: SharedProps.colorSamplerToolOptions.selectedPaletteIndex // qmllint disable missing-property
+                currentIndex: SharedProps.colorSamplerToolOptions.selectedPaletteIndex // qmllint disable missing-property
 
                 function setIndex(_index) {
                     if(_index >= 0 && _index < menuContent.length) {

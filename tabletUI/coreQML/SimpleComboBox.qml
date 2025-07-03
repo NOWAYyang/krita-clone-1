@@ -12,13 +12,13 @@ import QtQuick.Controls.Basic
 AbstractButton {
     id: comboBoxButton
     height: SharedProps.buttonSize
-    text: menuContent[menuIndex]
+    text: menuContent[currentIndex]
     opacity: enabled ? 1 : 0.3
 
     readonly property Item rootItem: Window.contentItem
     readonly property int maxHeight: Window.height
     property list<string> menuContent: []
-    property alias menuIndex: menuList.currentIndex
+    property int currentIndex: -1
     // needed to customize when it contains not only text
     property alias menuList: menuList
     property alias textLabel: textLabel
@@ -26,9 +26,9 @@ AbstractButton {
     // override this if you need specific behavior
     function setIndex(_index) {
         if(_index >= 0 && _index < menuList.count) {
-            menuIndex = _index;
+            currentIndex = _index;
         } else {
-            menuIndex = 0;
+            currentIndex = 0;
         }
     }
 
@@ -169,6 +169,7 @@ AbstractButton {
             height: Math.min(childrenRect.height, comboBoxButton.maxHeight)
             pixelAligned: true
             clip: true
+            currentIndex: comboBoxButton.currentIndex
             model: comboBoxButton.menuContent
             delegate: defaultMenuItem
 

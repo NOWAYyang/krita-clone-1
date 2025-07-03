@@ -66,7 +66,7 @@ PopUpPanel {
                             id: tagSelector
                             width: parent.width - 3 * (SharedProps.buttonSize + SharedProps.smallMargins)
                             menuContent: brushPresetsPanel.tagList
-                            menuIndex: 0
+                            currentIndex: 0
 
                             onTextChanged: {
                                 brushPresetsPanel.selectedTag = text;

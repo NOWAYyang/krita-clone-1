@@ -45,14 +45,14 @@ Item {
                     qsTr("Stabilizer"),
                     qsTr("Pixel")
                 ]
-                menuIndex: 1 // default to Basic smoothing...
+                currentIndex: 1 // default to Basic smoothing...
             }
         }
 
         Loader {
             id: smoothingLoader
             width: parent.width
-            sourceComponent: componentList[smoothingSelector.menuIndex]
+            sourceComponent: componentList[smoothingSelector.currentIndex]
 
             property var componentList: [
                 emptyComponent,

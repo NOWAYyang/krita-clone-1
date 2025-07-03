@@ -94,7 +94,7 @@ Item {
                                     id: sizeComboBox
                                     width: parent.width
                                     enabled: true
-                                    menuIndex: 0
+                                    currentIndex: 0
                                     menuContent: sizeSettings.sizeList
                                 }
 
@@ -150,7 +150,7 @@ Item {
                                         id: unitComboBox
                                         width: (parent.width - SharedProps.smallMargins) * 0.5
                                         enabled: true
-                                        menuIndex: 4
+                                        currentIndex: 4
                                         menuContent: [
                                             qsTr("Millimeters (mm)"),
                                             qsTr("Centimeters (cm)"),
@@ -201,7 +201,7 @@ Item {
                                         id: resUnitComboBox
                                         width: unitComboBox.width
                                         enabled: true
-                                        menuIndex: 0
+                                        currentIndex: 0
                                         menuContent: [
                                             qsTr("Pixels/Inch"),
                                             qsTr("Pixels/Centimeter")
@@ -282,7 +282,7 @@ Item {
                                             id: modelComboBox
                                             width: parent.width
                                             enabled: true
-                                            menuIndex: 3
+                                            currentIndex: 3
                                             menuContent: [
                                                 qsTr("CMYK/Alpha"),
                                                 qsTr("Grayscale/Alpha"),
@@ -297,7 +297,7 @@ Item {
                                             id: depthComboBox
                                             width: parent.width
                                             enabled: true
-                                            menuIndex: 0
+                                            currentIndex: 0
                                             menuContent: [
                                                 qsTr("8-bit integer/channel"),
                                                 qsTr("16-bit integer/channel"),
@@ -310,7 +310,7 @@ Item {
                                             id: profileComboBox
                                             width: parent.width
                                             enabled: true
-                                            menuIndex: 0
+                                            currentIndex: 0
                                             menuContent: [
                                                 qsTr("sRGB-elle-V2-srgbtrc.icc (Default)"),
                                                 qsTr("sRGB-elle-V2-g10.icc"),
