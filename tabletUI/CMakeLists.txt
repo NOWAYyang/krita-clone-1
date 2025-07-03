@@ -147,6 +147,7 @@ qt_add_qml_module(kritaTablet
         images/copies/dark_configure.svg
         images/copies/dark_document-edit.svg
         images/copies/dark_document-new.svg
+        images/copies/dark_document-save.svg
         images/copies/dark_draw-eraser.svg
         images/copies/dark_edit-redo.svg
         images/copies/dark_edit-undo.svg
@@ -155,9 +156,11 @@ qt_add_qml_module(kritaTablet
         images/copies/dark_layer-style-disabled.svg
         images/copies/dark_layer-style-enabled.svg
         images/copies/dark_layer-unlocked.svg
+        images/copies/dark_locked.svg
         images/copies/dark_mirror-view.svg
         images/copies/dark_novisible.svg
         images/copies/dark_paintop_settings_02.svg
+        images/copies/dark_palette-edit.svg
         images/copies/dark_passthrough-disabled.svg
         images/copies/dark_passthrough-enabled.svg
         images/copies/dark_ratio.svg
@@ -178,6 +181,7 @@ qt_add_qml_module(kritaTablet
         images/copies/dark_symmetry-vertical.svg
         images/copies/dark_transparency-disabled.svg
         images/copies/dark_transparency-enabled.svg
+        images/copies/dark_unlocked.svg
         images/copies/dark_visible.svg
         images/copies/dark_wraparound.svg
         images/copies/dark_zoom-fit.svg
@@ -194,6 +198,7 @@ qt_add_qml_module(kritaTablet
         images/copies/light_configure.svg
         images/copies/light_document-edit.svg
         images/copies/light_document-new.svg
+        images/copies/light_document-save.svg
         images/copies/light_draw-eraser.svg
         images/copies/light_edit-redo.svg
         images/copies/light_edit-undo.svg
@@ -202,9 +207,11 @@ qt_add_qml_module(kritaTablet
         images/copies/light_layer-style-disabled.svg
         images/copies/light_layer-style-enabled.svg
         images/copies/light_layer-unlocked.svg
+        images/copies/light_locked.svg
         images/copies/light_mirror-view.svg
         images/copies/light_novisible.svg
         images/copies/light_paintop_settings_02.svg
+        images/copies/light_palette-edit.svg
         images/copies/light_passthrough-disabled.svg
         images/copies/light_passthrough-enabled.svg
         images/copies/light_ratio.svg
@@ -225,6 +232,7 @@ qt_add_qml_module(kritaTablet
         images/copies/light_symmetry-vertical.svg
         images/copies/light_transparency-disabled.svg
         images/copies/light_transparency-enabled.svg
+        images/copies/light_unlocked.svg
         images/copies/light_visible.svg
         images/copies/light_wraparound.svg
         images/copies/light_zoom-fit.svg
@@ -301,6 +309,8 @@ qt_add_qml_module(kritaTablet
         images/newIcons/dark_sliderArrow.svg
         images/newIcons/dark_switchValues.svg
         images/newIcons/darkMode.svg
+        images/newIcons/empty-checkboard.svg
+        images/newIcons/empty-checkboard.svg
         images/newIcons/light_back.svg
         images/newIcons/light_canvasOnly.svg
         images/newIcons/light_closePanel.svg

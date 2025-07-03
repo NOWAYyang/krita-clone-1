@@ -25,6 +25,8 @@ Item {
     required property int backgroundWidth
     // value from selected palette
     required property int columns
+    // value from ColorPalette tab
+    required property bool paletteLocked
 
     signal selectGroupName(groupName: Item)
     signal selectSwatch(swatch: Swatch)
@@ -66,6 +68,7 @@ Item {
         anchors.left: groupTitleLabel.right
         anchors.leftMargin: SharedProps.margins
         anchors.top: groupTitleLabel.top
+        enabled: !paletteGroupItem.paletteLocked
 
         SimpleButton {
             id: editGroupButton
@@ -107,6 +110,13 @@ Item {
                     border.color: SharedProps.selectedPalette.accent
                     border.width: SharedProps.defaultBorderWidth
                     color: swatchDelegate.swatchColor
+                }
+
+                Image {
+                    anchors.fill: swatchColorArea
+                    sourceSize.width: width
+                    source: "../../images/newIcons/empty-checkboard.svg"
+                    visible: swatchDelegate.swatchColor != "#00000000" ? false : true
                 }
 
                 MouseArea {
