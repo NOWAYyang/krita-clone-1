@@ -37,7 +37,7 @@ AbstractButton {
         anchors.margins: SharedProps.smallMargins
     }
 
-    // Modified preset icon
+    // Modified-Preset icon
     Image {
         z: 10
         sourceSize.width: Math.floor(brushPresetButton.contentItem.width * 0.3)

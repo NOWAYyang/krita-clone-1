@@ -94,8 +94,8 @@ QtObject {
     property real brushPresetSize: 10
     property string brushPresetBlendingMode: "Normal"
 
-    property string selectedBrushPresetUid: ""
-    property string selectedBrushPresetName: ""
+    property string selectedBrushPresetUid: "13"
+    property string selectedBrushPresetName: "c)_Pencil-1_Hard.kpp"
     property bool selectedBrushPresetDirty: false
 
     property string selectedTool: "krita_tool_freehand"

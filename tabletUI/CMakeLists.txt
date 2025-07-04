@@ -69,6 +69,7 @@ qt_add_qml_module(kritaTablet
         coreQML/PopUpGridPanel.qml
         coreQML/PopUpMenuPanel.qml
         coreQML/PopUpPanel.qml
+        coreQML/ResourceSelector.qml
         coreQML/RoundCheckBox.qml
         coreQML/SharedProps.qml
         coreQML/SidePanelButton.qml
@@ -94,7 +95,6 @@ qt_add_qml_module(kritaTablet
         layerItems/LayerItem.qml
         panels/BarSettingsPanel.qml
         panels/BrushPresetsPanel.qml
-        panels/BrushPresetTagsPanel.qml
         panels/BundlesManagerPanel.qml
         panels/ColorsPanel.qml
         panels/EditPalettePanel.qml
@@ -103,6 +103,7 @@ qt_add_qml_module(kritaTablet
         panels/LayersPanel.qml
         panels/OthersPanel.qml
         panels/OthersSettingsPanel.qml
+        panels/ResourceTagsPanel.qml
         panels/TagsManagerPanel.qml
         panels/ToolCategoryPanel.qml
         panels/ToolsPanel.qml

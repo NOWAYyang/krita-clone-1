@@ -16,6 +16,12 @@ PopUpPanel {
     visible: true
     isChildPanel: true
 
+    required property ResourceSelector parentSelector
+
+    // required property string tipsText
+    // required property list<string> tagList
+    // required property var resourceArray
+
     Component {
         id: tagsManagerPanelComponent
         Item {
@@ -34,7 +40,7 @@ PopUpPanel {
                     verticalAlignment: Text.AlignVCenter
                     font.pixelSize: SharedProps.labelHeight * 0.7
                     wrapMode: Text.Wrap
-                    text: qsTr("Tips: Long Press on a brush preset to set its tags.")
+                    text: tagsManagerPanel.parentSelector.tipsText
                 }
             }
 
@@ -59,7 +65,7 @@ PopUpPanel {
                         onClicked: {
                             console.log("Add tag dialog");
                             // RegExp: any non-whitespace character first (^\\S) and any other character after (.*)
-                            mobileTextField.open(qsTr("Add tag"), "", qsTr("New tag"), "^\\S.*", null, addTagRecipient) // qmllint disable unqualified
+                            mobileTextField.open(qsTr("Add tag"), "", qsTr("tag"), "^\\S.*", null, addTagRecipient) // qmllint disable unqualified
                         }
 
                         Item {
@@ -69,10 +75,10 @@ PopUpPanel {
                                 if(text != "") {
                                     console.log("create new tag " + text);
                                     // qmllint disable unqualified
-                                    if(brushPresetsPanel.tagList.includes(text)) {
+                                    if(tagsManagerPanel.parentSelector.tagList.includes(text)) {
                                         console.log("Tag already exists, skipping."); // TODO visual feedback
                                     } else {
-                                        brushPresetsPanel.tagList.push(text);
+                                        tagsManagerPanel.parentSelector.tagList.push(text);
                                     }
                                     // qmllint enable unqualified
                                     text = "";
@@ -89,12 +95,12 @@ PopUpPanel {
                     SimpleButton {
                         anchors.horizontalCenter: parent.horizontalCenter
                         icon.source: "../images/copies/" + SharedProps.themePrefix + "document-edit.svg"
-                        enabled: tagList.currentIndex != -1
+                        enabled: tagListView.currentIndex != -1
                         onClicked: {
                             console.log("Edit tag dialog");
-                            editTagRecipient.initialTag = brushPresetsPanel.tagList[tagList.currentIndex + 1]; // qmllint disable unqualified
+                            editTagRecipient.initialTag = tagsManagerPanel.parentSelector.tagList[tagListView.currentIndex + 1];
                             // Same RegExp as in addButton
-                            mobileTextField.open(qsTr("Edit tag"), editTagRecipient.initialTag, "", "^\\S.*", null, editTagRecipient)
+                            mobileTextField.open(qsTr("Edit tag"), editTagRecipient.initialTag, "", "^\\S.*", null, editTagRecipient) // qmllint disable unqualified
                         }
 
                         Item {
@@ -104,17 +110,17 @@ PopUpPanel {
                             onTextChanged: {
                                 if(text != "") {
                                     console.log("Edit tag " + initialTag + " to " + text);
-                                    if(brushPresetsPanel.tagList.includes(text)) {  // qmllint disable unqualified
-                                        console.log("Tag already exists, skipping.");                                          // TODO visual feedback
+                                    if(tagsManagerPanel.parentSelector.tagList.includes(text)) {
+                                        console.log("Tag already exists, skipping."); // TODO visual feedback
                                     } else {
                                         // Edit tag in tag list
-                                        var initialTagIndex = brushPresetsPanel.tagList.indexOf(initialTag);
-                                        brushPresetsPanel.tagList[initialTagIndex] = text;
+                                        var initialTagIndex = tagsManagerPanel.parentSelector.tagList.indexOf(initialTag);
+                                        tagsManagerPanel.parentSelector.tagList[initialTagIndex] = text;
                                         // Edit tag in all presets using it
-                                        for(var presetIndex in brushPresetsPanel.presetArray) {
-                                            var tagInPresetIndex = brushPresetsPanel.presetArray[presetIndex].tags.indexOf(initialTag);
-                                            if(tagInPresetIndex != -1) {
-                                                brushPresetsPanel.presetArray[presetIndex].tags[tagInPresetIndex] = text;
+                                        for(var resourceIndex in tagsManagerPanel.parentSelector.resourceArray) {
+                                            var tagInResourceIndex = tagsManagerPanel.parentSelector.resourceArray[resourceIndex].tags.indexOf(initialTag);
+                                            if(tagInResourceIndex != -1) {
+                                                tagsManagerPanel.parentSelector.resourceArray[resourceIndex].tags[tagInResourceIndex] = text;
                                             }
                                         }
                                     }
@@ -132,9 +138,9 @@ PopUpPanel {
                     SimpleButton {
                         anchors.horizontalCenter: parent.horizontalCenter
                         icon.source: "../images/layerbox/" + SharedProps.themePrefix + "deletelayer.svg"
-                        enabled: tagList.currentIndex != -1
+                        enabled: tagListView.currentIndex != -1
                         onClicked: {
-                            deleteTagConfirmation.tagToDelete = tagList.currentItem.modelData; // qmllint disable missing-property
+                            deleteTagConfirmation.tagToDelete = tagListView.currentItem.modelData; // qmllint disable missing-property
                             deleteTagConfirmation.visible = true;
                             console.log("Delete tag " + deleteTagConfirmation.tagToDelete + "?");
                         }
@@ -143,7 +149,7 @@ PopUpPanel {
             }
 
             ListView {
-                id: tagList
+                id: tagListView
                 anchors.top: buttonRow.bottom
                 anchors.topMargin: SharedProps.margins
                 anchors.bottom: parent.bottom
@@ -152,22 +158,22 @@ PopUpPanel {
                 pixelAligned: true
                 clip: true
                 currentIndex: -1
-                model: brushPresetsPanel.tagList.filter((tag) => tag != "All") // qmllint disable unqualified
+                model: tagsManagerPanel.parentSelector.tagList.filter((tag) => tag != "All")
                 delegate: Rectangle {
                     id: listItem
                     required property int index
                     required property string modelData
 
-                    width: tagList.width
+                    width: tagListView.width
                     height: SharedProps.buttonSize + SharedProps.defaultBorderWidth
-                    color: tagList.currentIndex === index ?
+                    color: tagListView.currentIndex === index ?
                         SharedProps.selectedPalette.accent :
                         SharedProps.selectedPalette.base
 
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
-                            tagList.currentIndex = listItem.index;
+                            tagListView.currentIndex = listItem.index;
                         }
                     }
 
@@ -195,22 +201,22 @@ PopUpPanel {
             Rectangle {
                 id: deleteTagConfirmation
                 visible: false
-                anchors.fill: tagList
+                anchors.fill: tagListView
                 color: SharedProps.selectedPalette.base
 
                 property string tagToDelete: ""
 
                 function deleteTag() {
                     // delete tag from tag list
-                    var tagIndex = brushPresetsPanel.tagList.indexOf(tagToDelete); // qmllint disable unqualified
+                    var tagIndex = tagsManagerPanel.parentSelector.tagList.indexOf(tagToDelete);
                     if(tagIndex != -1) {
-                        brushPresetsPanel.tagList.splice(tagIndex, 1);
+                        tagsManagerPanel.parentSelector.tagList.splice(tagIndex, 1);
                     }
                     // delete tag from all presets using it
-                    for(var presetIndex in brushPresetsPanel.presetArray) {
-                        var tagInPresetIndex = brushPresetsPanel.presetArray[presetIndex].tags.indexOf(tagToDelete);
-                        if(tagInPresetIndex != -1) {
-                            brushPresetsPanel.presetArray[presetIndex].tags.splice(tagInPresetIndex, 1);
+                    for(var resourceIndex in tagsManagerPanel.parentSelector.resourceArray) {
+                        var tagInResourceIndex = tagsManagerPanel.parentSelector.resourceArray[resourceIndex].tags.indexOf(tagToDelete);
+                        if(tagInResourceIndex != -1) {
+                            tagsManagerPanel.parentSelector.resourceArray[resourceIndex].tags.splice(tagInResourceIndex, 1);
                         }
                     }
                 }

@@ -1,4 +1,4 @@
-/* Krita - BrushPresetTagsPanel.qml
+/* Krita - ResourceTagsPanel.qml
  *
  * SPDX-FileCopyrightText: 2025 Timothée Giet <animtim@gmail.com>
  *
@@ -10,36 +10,35 @@ import QtQuick
 import "../coreQML"
 
 PopUpPanel {
-    id: brushPresetTagsPanel
+    id: resourceTagsPanel
     title: qsTr("Selected Tags")
-    sourceComponent: brushPresetTagsPanelComponent
+    sourceComponent: resourceTagsPanelComponent
     visible: true
     isChildPanel: true
 
-    property string presetUid: ""
-    property string presetName: ""
-    property var presetTags: [] // Needs a var to be able to copy it back in brushPresetsPanel.presetArray
+    required property ResourceSelector parentSelector
+    required property string resourceUid
+    property string resourceName: ""
+    property var resourceTags: [] // Needs a var to be able to copy it back in brushPresetsPanel.presetArray
 
     Component.onCompleted: {
-        brushPresetTagsPanel.previous.connect(refreshList);
-        brushPresetTagsPanel.closed.connect(refreshList);
+        resourceTagsPanel.previous.connect(refreshList);
+        resourceTagsPanel.closed.connect(refreshList);
     }
 
     function refreshList() {
-        // Update tag list of preset in presetArray
-        // qmllint disable unqualified
-        for(var presetIndex in brushPresetsPanel.presetArray) {
-            if(brushPresetsPanel.presetArray[presetIndex].uid === brushPresetTagsPanel.presetUid) {
-                brushPresetsPanel.presetArray[presetIndex].tags = brushPresetTagsPanel.presetTags;
+        // Update tag list of resource in resourceArray
+        for(var resourceIndex in parentSelector.resourceArray) {
+            if(parentSelector.resourceArray[resourceIndex].uid === resourceTagsPanel.resourceUid) {
+                parentSelector.resourceArray[resourceIndex].tags = resourceTagsPanel.resourceTags;
             }
         }
         // Update list in preset selector
-        brushPresetsPanel.refreshPresetList();
-        // qmllint enable unqualified
+        parentSelector.refreshResourceList();
     }
 
     Component {
-        id: brushPresetTagsPanelComponent
+        id: resourceTagsPanelComponent
         Item {
             Row {
                 id: buttonRow
@@ -49,12 +48,12 @@ PopUpPanel {
                 Image {
                     height: parent.height
                     width: parent.height
-                    source: brushPresetTagsPanel.presetName != "" ? "../images/presetIcons/" + brushPresetTagsPanel.presetName : ""
+                    source: resourceTagsPanel.resourceName != "" ? "../images/presetIcons/" + resourceTagsPanel.resourceName : ""
                 }
                 DefaultLabel {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - SharedProps.buttonSize - SharedProps.margins
-                    text: brushPresetTagsPanel.presetName.slice(0, -4)
+                    text: resourceTagsPanel.resourceName.slice(0, -4)
                 }
             }
 
@@ -68,7 +67,7 @@ PopUpPanel {
                 pixelAligned: true
                 clip: true
                 currentIndex: -1
-                model: brushPresetsPanel.tagList.filter((tag) => tag != "All") // qmllint disable unqualified
+                model: resourceTagsPanel.parentSelector.tagList.filter((tag) => tag != "All") // qmllint disable unqualified
                 delegate: Rectangle {
                     id: listItem
                     required property int index
@@ -80,16 +79,16 @@ PopUpPanel {
 
                     SimpleCheckBox {
                         id: checkBox
-                        checked: brushPresetTagsPanel.presetTags.includes(listItem.modelData)
+                        checked: resourceTagsPanel.resourceTags.includes(listItem.modelData)
                         anchors.left: parent.left
                         anchors.bottom: parent.bottom
                         onClicked: {
-                            if(checked && !brushPresetTagsPanel.presetTags.includes(listItem.modelData)) {
-                                brushPresetTagsPanel.presetTags.push(listItem.modelData);
+                            if(checked && !resourceTagsPanel.resourceTags.includes(listItem.modelData)) {
+                                resourceTagsPanel.resourceTags.push(listItem.modelData);
 
-                            } else if(!checked && brushPresetTagsPanel.presetTags.includes(listItem.modelData)) {
-                                    var tagIndex = brushPresetTagsPanel.presetTags.indexOf(listItem.modelData);
-                                    brushPresetTagsPanel.presetTags.splice(tagIndex, 1);
+                            } else if(!checked && resourceTagsPanel.resourceTags.includes(listItem.modelData)) {
+                                    var tagIndex = resourceTagsPanel.resourceTags.indexOf(listItem.modelData);
+                                    resourceTagsPanel.resourceTags.splice(tagIndex, 1);
                             }
                         }
                     }
