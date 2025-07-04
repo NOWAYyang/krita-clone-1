@@ -290,7 +290,7 @@ Rectangle {
             }
             Image {
                 anchors.fill: presetsPanelButton.contentItem
-                source: SharedProps.selectedBrushPresetName ? "images/presetIcons/" + SharedProps.selectedBrushPresetName : ""
+                source: SharedProps.selectedBrushPresetName ? "images/presetIcons/" + SharedProps.selectedBrushPresetName + ".kpp" : ""
                 fillMode: Image.PreserveAspectFit
 
                 // Modified preset icon

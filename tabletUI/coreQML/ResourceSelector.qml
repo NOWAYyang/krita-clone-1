@@ -14,6 +14,8 @@ Item {
 
     required property list<string> tagList
     required property var resourceArray
+
+    // parentPanel needs to be the ResourceSelector's parent PopUpPanel, and contain properties resourceName and resourceTags
     required property PopUpPanel parentPanel
     // used to display resource in selector and search field
     required property Component resourceItemComponent
@@ -229,6 +231,7 @@ Item {
                             }
                         }
                         resourceSelector.parentPanel.childPanel.resourceName = resource.name;
+                        resourceSelector.parentPanel.childPanel.resourceIcon = resource.iconSource;
                         resourceSelector.parentPanel.childPanel.resourceTags = resource.tags;
                     }
                 }
@@ -261,15 +264,16 @@ Item {
             Flickable {
                 id: listFlickable
                 anchors.fill: parent
-                contentWidth: resourcesFlow.width
-                contentHeight: resourcesFlow.height
+                contentWidth: width
+                contentHeight: bla.height
                 pixelAligned: true
                 clip: true
                 flickableDirection: Flickable.VerticalFlick
 
                 Flow {
-                    id: listFlow
-                    width: listBackground.width
+                    id: bla
+                    width: parent.width
+                    height: childrenRect.height
                     Repeater {
                         id: listRepeater
                         model: resourcesList

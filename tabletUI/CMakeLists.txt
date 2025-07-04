@@ -66,6 +66,7 @@ qt_add_qml_module(kritaTablet
         coreQML/MultiLineTextField.qml
         coreQML/MobileTextArea.qml
         coreQML/MobileTextField.qml
+        coreQML/PaletteSelectionButton.qml
         coreQML/PopUpGridPanel.qml
         coreQML/PopUpMenuPanel.qml
         coreQML/PopUpPanel.qml
@@ -103,6 +104,7 @@ qt_add_qml_module(kritaTablet
         panels/LayersPanel.qml
         panels/OthersPanel.qml
         panels/OthersSettingsPanel.qml
+        panels/PaletteSelectorPanel.qml
         panels/ResourceTagsPanel.qml
         panels/TagsManagerPanel.qml
         panels/ToolCategoryPanel.qml

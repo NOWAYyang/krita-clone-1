@@ -17,11 +17,13 @@ Item {
 
     property bool paletteNotSaved: false
     property bool paletteLocked: false
-    property PaletteObject selectedPalette: testPalette
+    property PaletteObject selectedPalette: SharedProps.selectedColorPalette
     property string selectedPaletteName: selectedPalette.title
 
     property Item selectedGroupName: null
     property Swatch selectedSwatch: null
+
+    property list<Swatch> swatchComboBoxModel: []
 
     readonly property color selectedColor: SharedProps.foregroundColor
     onSelectedColorChanged: {
@@ -35,6 +37,7 @@ Item {
     required property PopUpPanel colorsPanel
 
     onSelectedPaletteChanged: {
+        paletteNotSaved = false;
         updateSwatchComboBoxModel();
     }
 
@@ -311,8 +314,8 @@ Item {
             id: editSwatchButton
             icon.source: "../images/copies/" + SharedProps.themePrefix + "document-edit.svg"
             onClicked: {
-                paletteTab.colorsPanel.childPanelSource = "../panels/EditSwatchPanel.qml";
-                paletteTab.colorsPanel.childPanel.selectedSwatch = paletteTab.selectedSwatch;
+                paletteTab.colorsPanel.childPanelLoader.setSource("../panels/EditSwatchPanel.qml",
+                    { selectedSwatch: paletteTab.selectedSwatch });
             }
         }
 
@@ -332,7 +335,11 @@ Item {
         anchors.bottomMargin: SharedProps.margins
         font.italic: paletteTab.paletteNotSaved
         text: paletteTab.paletteNotSaved ? "*" + paletteTab.selectedPaletteName :
-        paletteTab.selectedPaletteName
+            paletteTab.selectedPaletteName
+        onClicked: {
+            paletteTab.colorsPanel.childPanelLoader.setSource("../panels/PaletteSelectorPanel.qml",
+                { selectedPalette: paletteTab.selectedPalette });
+        }
 
     }
 
@@ -353,8 +360,8 @@ Item {
             icon.source: "../images/copies/" + SharedProps.themePrefix + "palette-edit.svg"
             enabled: !paletteTab.paletteLocked
             onClicked: {
-                paletteTab.colorsPanel.childPanelSource = "../panels/EditPalettePanel.qml";
-                paletteTab.colorsPanel.childPanel.selectedPalette = paletteTab.selectedPalette;
+                paletteTab.colorsPanel.childPanelLoader.setSource("../panels/EditPalettePanel.qml",
+                    { selectedPalette: paletteTab.selectedPalette });
             }
         }
 
@@ -407,241 +414,5 @@ Item {
                 paletteTab.paletteNotSaved = true;
             }
         }
-    }
-
-    property list<Swatch> swatchComboBoxModel: []
-
-    property PaletteObject testPalette: PaletteObject {
-        title: "My Test Palette"
-        columns: 12
-        groups: [
-            SwatchGroup {
-                rows: 1
-                swatches: [
-                    Swatch {
-                        swatchId: "1"
-                        swatchName: "Color 1"
-                        swatchColor: "#000011"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "2"
-                        swatchName: "Color 2"
-                        swatchColor: "#000022"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "3"
-                        swatchName: "Color 3"
-                        swatchColor: "#000033"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "4"
-                        swatchName: "Color 4"
-                        swatchColor: "#000044"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "5"
-                        swatchName: "Color 5"
-                        swatchColor: "#000055"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "6"
-                        swatchName: "Color 6"
-                        swatchColor: "#000066"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "7"
-                        swatchName: "Color 7"
-                        swatchColor: "#000077"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "8"
-                        swatchName: "Color 8"
-                        swatchColor: "#000088"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "9"
-                        swatchName: "Color 9"
-                        swatchColor: "#000099"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "10"
-                        swatchName: "Color 10"
-                        swatchColor: "#0000AA"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "11"
-                        swatchName: "Color 11"
-                        swatchColor: "#0000BB"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "12"
-                        swatchName: "Color 12"
-                        swatchColor: "#0000CC"
-                        isSpot: false
-                    }
-                ]
-            },
-            SwatchGroup {
-                groupTitle: "Group 1"
-                rows: 2
-                swatches: [
-                    Swatch {
-                        swatchId: "01"
-                        swatchName: "Color 01"
-                        swatchColor: "#110011"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "02"
-                        swatchName: "Color 02"
-                        swatchColor: "#220022"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "03"
-                        swatchName: "Color 03"
-                        swatchColor: "#330033"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "04"
-                        swatchName: "Color 04"
-                        swatchColor: "#440044"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "05"
-                        swatchName: "Color 05"
-                        swatchColor: "#550055"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "06"
-                        swatchName: "Color 06"
-                        swatchColor: "#660066"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "07"
-                        swatchName: "Color 07"
-                        swatchColor: "#770077"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "08"
-                        swatchName: "Color 08"
-                        swatchColor: "#880088"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "09"
-                        swatchName: "Color 09"
-                        swatchColor: "#990099"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "010"
-                        swatchName: "Color 010"
-                        swatchColor: "#AA00AA"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "011"
-                        swatchName: "Color 011"
-                        swatchColor: "#BB00BB"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: "012"
-                        swatchName: "Color 012"
-                        swatchColor: "#CC00CC"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    },
-                    Swatch {
-                        swatchId: ""
-                        swatchName: ""
-                        swatchColor: "#00000000"
-                        isSpot: false
-                    }
-                ]
-            }
-        ]
     }
 }

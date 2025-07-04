@@ -100,7 +100,7 @@ Item {
             SimpleComboBox {
                 id: paletteSelector
                 width: optionsColumn.halfWidth
-                menuContent: SharedProps.paletteList
+                menuContent: SharedProps.paletteNameList
                 currentIndex: SharedProps.colorSamplerToolOptions.selectedPaletteIndex // qmllint disable missing-property
 
                 function setIndex(_index) {

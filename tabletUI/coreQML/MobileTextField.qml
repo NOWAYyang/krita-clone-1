@@ -200,14 +200,14 @@ Item {
     Loader {
         id: optionalContent
         sourceComponent: mobileTextField.optionalComponent
+        width: inputArea.width
         anchors {
             top: inputArea.bottom
             bottom: parent.verticalCenter
-            left: parent.left
-            right: parent.right
             margins: SharedProps.margins
             topMargin: SharedProps.smallMargins
             bottomMargin: 0
+            horizontalCenter: parent.horizontalCenter
         }
     }
 }

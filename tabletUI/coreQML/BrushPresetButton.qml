@@ -16,6 +16,7 @@ AbstractButton {
 
     required property string uid
     required property string name
+    required property string iconSource
     required property bool dirty
     property bool broken: false
 
@@ -32,7 +33,7 @@ AbstractButton {
         color: brushPresetButton.down || brushPresetButton.checked ? SharedProps.selectedPalette.highlight : "transparent"
     }
     contentItem: Image {
-        source: "../images/presetIcons/" + brushPresetButton.name
+        source: brushPresetButton.iconSource
         anchors.fill: brushPresetButton
         anchors.margins: SharedProps.smallMargins
     }

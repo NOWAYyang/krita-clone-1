@@ -19,6 +19,7 @@ PopUpPanel {
     required property ResourceSelector parentSelector
     required property string resourceUid
     property string resourceName: ""
+    property string resourceIcon: ""
     property var resourceTags: [] // Needs a var to be able to copy it back in brushPresetsPanel.presetArray
 
     Component.onCompleted: {
@@ -48,12 +49,12 @@ PopUpPanel {
                 Image {
                     height: parent.height
                     width: parent.height
-                    source: resourceTagsPanel.resourceName != "" ? "../images/presetIcons/" + resourceTagsPanel.resourceName : ""
+                    source: resourceTagsPanel.resourceIcon
                 }
                 DefaultLabel {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - SharedProps.buttonSize - SharedProps.margins
-                    text: resourceTagsPanel.resourceName.slice(0, -4)
+                    text: resourceTagsPanel.resourceName
                 }
             }
 
