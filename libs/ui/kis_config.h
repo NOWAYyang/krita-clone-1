@@ -127,6 +127,9 @@ public:
     OutlineStyle eraserOutlineStyle(bool defaultValue = false) const;
     void setEraserOutlineStyle(OutlineStyle style);
 
+    bool enableColorPreview() const;
+    void setEnableColorPreview(bool value) const;
+
     QRect colorPreviewRect() const;
     void setColorPreviewRect(const QRect &rect);
 
