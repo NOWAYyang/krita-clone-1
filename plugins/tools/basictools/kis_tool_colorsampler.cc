@@ -124,6 +124,7 @@ void KisToolColorSampler::deactivate()
 void KisToolColorSampler::beginPrimaryAction(KoPointerEvent *event)
 {
     m_helper.setUpdateGlobalColor(m_config->updateColor);
+    m_helper.setEnablePreview(m_config->enablePreview);
 
     bool useOtherColor = canvas()->resourceManager()->boolResource(KoCanvasResource::UsingOtherColor);
     // if useOtherColor is true, apply to the other color than that configured in the tool options
@@ -286,6 +287,7 @@ QWidget* KisToolColorSampler::createOptionWidget()
 
     connect(m_optionsWidget->cbUpdateCurrentColor, SIGNAL(toggled(bool)), SLOT(slotSetUpdateColor(bool)));
     connect(m_optionsWidget->cbNormaliseValues, SIGNAL(toggled(bool)), SLOT(slotSetNormaliseValues(bool)));
+    connect(m_optionsWidget->cbEnablePreview, SIGNAL(toggled(bool)), SLOT(slotSetEnablePreview(bool)));
     connect(m_optionsWidget->cbPalette, SIGNAL(toggled(bool)),
             SLOT(slotSetAddPalette(bool)));
     connect(m_optionsWidget->radius, SIGNAL(valueChanged(int)),
@@ -340,6 +342,11 @@ void KisToolColorSampler::slotSetNormaliseValues(bool state)
 {
     m_config->normaliseValues = state;
     displaySampledColor(m_sampledColor);
+}
+
+void KisToolColorSampler::slotSetEnablePreview(bool state)
+{
+    m_config->enablePreview = state;
 }
 
 void KisToolColorSampler::slotSetAddPalette(bool state)

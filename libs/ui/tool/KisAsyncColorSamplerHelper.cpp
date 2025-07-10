@@ -59,6 +59,7 @@ struct KisAsyncColorSamplerHelper::Private
 
     bool isActive {false};
     bool showPreview {false};
+    bool enablePreview {true};
     bool showComparePlate {false};
 
     KisStrokeId strokeId;
@@ -127,7 +128,7 @@ void KisAsyncColorSamplerHelper::activateDelayedPreview()
 {
     // the event may come after we have finished color
     // picking if the user is quick
-    if (!m_d->isActive) return;
+    if (!m_d->isActive || !m_d->enablePreview) return;
 
     m_d->showPreview = true;
 
@@ -177,6 +178,11 @@ void KisAsyncColorSamplerHelper::setUpdateGlobalColor(bool value)
 bool KisAsyncColorSamplerHelper::updateGlobalColor() const
 {
     return m_d->updateGlobalColor;
+}
+
+void KisAsyncColorSamplerHelper::setEnablePreview(bool value)
+{
+    m_d->enablePreview = value;
 }
 
 void KisAsyncColorSamplerHelper::deactivate()

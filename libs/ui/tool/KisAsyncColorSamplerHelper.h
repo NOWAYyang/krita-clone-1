@@ -43,6 +43,7 @@ public:
 
     void setUpdateGlobalColor(bool value);
     bool updateGlobalColor() const;
+    void setEnablePreview(bool value);
 
 Q_SIGNALS:
     void sigRequestUpdateOutline();
