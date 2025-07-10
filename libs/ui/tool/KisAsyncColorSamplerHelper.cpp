@@ -179,7 +179,6 @@ bool KisAsyncColorSamplerHelper::updateGlobalColor() const
     return m_d->updateGlobalColor;
 }
 
-
 void KisAsyncColorSamplerHelper::deactivate()
 {
     KIS_SAFE_ASSERT_RECOVER(!m_d->strokeId) {
