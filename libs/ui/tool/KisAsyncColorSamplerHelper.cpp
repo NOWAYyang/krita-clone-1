@@ -49,9 +49,7 @@ struct KisAsyncColorSamplerHelper::Private
 {
     Private(KisCanvas2 *_canvas)
         : canvas(_canvas)
-    {
-        dbgKrita << "Creating KisAsyncColorSamplerHelper";
-    }
+    {}
 
     KisCanvas2 *canvas;
 
