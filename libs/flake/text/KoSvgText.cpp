@@ -22,23 +22,40 @@
 #include <KisStaticInitializer.h>
 
 KIS_DECLARE_STATIC_INITIALIZER {
-    qRegisterMetaType<KoSvgText::CssLengthPercentage>("KoSvgText::CssLengthPercentage");
-    qRegisterMetaType<KoSvgText::AutoValue>("KoSvgText::AutoValue");
-    qRegisterMetaType<KoSvgText::AutoLengthPercentage>("KoSvgText::AutoLengthPercentage");
-    qRegisterMetaType<KoSvgText::StrokeProperty>("KoSvgText::StrokeProperty");
-    qRegisterMetaType<KoSvgText::TextTransformInfo>("KoSvgText::TextTransformInfo");
-    qRegisterMetaType<KoSvgText::TextIndentInfo>("KoSvgText::TextIndentInfo");
-    qRegisterMetaType<KoSvgText::TabSizeInfo>("KoSvgText::TabSizeInfo");
-    qRegisterMetaType<KoSvgText::LineHeightInfo>("KoSvgText::LineHeightInfo");
-    qRegisterMetaType<KoSvgText::FontFamilyAxis>("KoSvgText::FontFamilyAxis");
-    qRegisterMetaType<KoSvgText::FontFamilyStyleInfo>("KoSvgText::FontFamilyStyleInfo");
-    qRegisterMetaType<KoSvgText::CssFontStyleData>("KoSvgText::CssSlantData");
-    qRegisterMetaType<KoSvgText::BackgroundProperty>("KoSvgText::BackgroundProperty");
-    qRegisterMetaType<KoSvgText::FontFeatureLigatures>("KoSvgText::FontFeatureLigatures");
-    qRegisterMetaType<KoSvgText::FontFeatureNumeric>("KoSvgText::FontFeatureNumeric");
-    qRegisterMetaType<KoSvgText::FontFeatureEastAsian>("KoSvgText::FontFeatureEastAsian");
-    qRegisterMetaType<KoSvgText::FontMetrics>("KoSvgText::FontMetrics");
-    qRegisterMetaType<KoSvgText::TextUnderlinePosition>("KoSvgText::TextUnderlinePosition");
+    int debug = qRegisterMetaType<KoSvgText::CssLengthPercentage>("KoSvgText::CssLengthPercentage");
+    qDebug() << debug << "KoSvgText::CssLengthPercentage";
+    debug = qRegisterMetaType<KoSvgText::AutoValue>("KoSvgText::AutoValue");
+    qDebug() << debug << "KoSvgText::AutoValue";
+    debug = qRegisterMetaType<KoSvgText::AutoLengthPercentage>("KoSvgText::AutoLengthPercentage");
+    qDebug() << debug << "KoSvgText::AutoLengthPercentage";
+    debug = qRegisterMetaType<KoSvgText::StrokeProperty>("KoSvgText::StrokeProperty");
+    qDebug() << debug << "KoSvgText::StrokeProperty";
+    debug = qRegisterMetaType<KoSvgText::TextTransformInfo>("KoSvgText::TextTransformInfo");
+    qDebug() << debug << "KoSvgText::TextTransformInfo";
+    debug = qRegisterMetaType<KoSvgText::TextIndentInfo>("KoSvgText::TextIndentInfo");
+    qDebug() << debug << "KoSvgText::TextIndentInfo";
+    debug = qRegisterMetaType<KoSvgText::TabSizeInfo>("KoSvgText::TabSizeInfo");
+    qDebug() << debug << "KoSvgText::TabSizeInfo";
+    debug = qRegisterMetaType<KoSvgText::LineHeightInfo>("KoSvgText::LineHeightInfo");
+    qDebug() << debug << "KoSvgText::LineHeightInfo";
+    debug = qRegisterMetaType<KoSvgText::FontFamilyAxis>("KoSvgText::FontFamilyAxis");
+    qDebug() << debug << "KoSvgText::FontFamilyAxis";
+    debug = qRegisterMetaType<KoSvgText::FontFamilyStyleInfo>("KoSvgText::FontFamilyStyleInfo");
+    qDebug() << debug << "KoSvgText::FontFamilyStyleInfo";
+    debug = qRegisterMetaType<KoSvgText::CssFontStyleData>("KoSvgText::CssSlantData");
+    qDebug() << debug << "KoSvgText::CssSlantData";
+    debug = qRegisterMetaType<KoSvgText::BackgroundProperty>("KoSvgText::BackgroundProperty");
+    qDebug() << debug << "KoSvgText::BackgroundProperty";
+    debug = qRegisterMetaType<KoSvgText::FontFeatureLigatures>("KoSvgText::FontFeatureLigatures");
+    qDebug() << debug << "KoSvgText::FontFeatureLigatures";
+    debug = qRegisterMetaType<KoSvgText::FontFeatureNumeric>("KoSvgText::FontFeatureNumeric");
+    qDebug() << debug << "KoSvgText::FontFeatureNumeric";
+    debug = qRegisterMetaType<KoSvgText::FontFeatureEastAsian>("KoSvgText::FontFeatureEastAsian");
+    qDebug() << debug << "KoSvgText::FontFeatureEastAsian";
+    debug = qRegisterMetaType<KoSvgText::FontMetrics>("KoSvgText::FontMetrics");
+    qDebug() << debug << "KoSvgText::FontMetrics";
+    debug = qRegisterMetaType<KoSvgText::TextUnderlinePosition>("KoSvgText::TextUnderlinePosition");
+    qDebug() << debug << "KoSvgText::TextUnderlinePosition";
 
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
     qRegisterMetaTypeStreamOperators<KoSvgText::FontFamilyAxis>("KoSvgText::FontFamilyAxis");
