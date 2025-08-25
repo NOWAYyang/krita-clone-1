@@ -106,7 +106,7 @@ workflow:
     - if: $CI_COMMIT_BRANCH =~ /^krita\//
     - if: $CI_COMMIT_BRANCH =~ $release_branch_pattern
 
-clang_format:
+.clang_format:
   stage: build
   allow_failure: true
   image: invent-registry.kde.org/sysadmin/ci-images/suse-qt69:latest
