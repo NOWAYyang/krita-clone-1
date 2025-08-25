@@ -409,6 +409,7 @@ GeneralTab::GeneralTab(QWidget *_parent, const char *_name)
         m_chkNativeFileDialog->setEnabled(false);
     }
 
+    // some simple test change in .cpp
     intMaxBrushSize->setValue(KisImageConfig(true).maxBrushSize());
     chkIgnoreHighFunctionKeys->setChecked(cfg.ignoreHighFunctionKeys());
 
