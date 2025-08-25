@@ -419,12 +419,12 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         QDockWidget *dw = createDockWidget(factory);
         if (dw) {
             KisToggleDockerAction* kisAction = new KisToggleDockerAction();
-            bool correct = d->actionManager()->prepareAction(docker, kisAction);
-            if (!correct) {
-                // means the action already exists
-                delete kisAction;
+            if (d->actionManager()->actionByName(docker)) {
                 continue;
             }
+            bool correct = d->actionManager()->prepareAction(docker, kisAction);
+            KIS_SAFE_ASSERT_RECOVER(correct) { delete kisAction; continue; }
+
             kisAction->setCheckable(true);
             connect(kisAction, SIGNAL(sigToggleDocker()), dw->toggleViewAction(), SLOT(trigger()));
             connect(dw->toggleViewAction(), SIGNAL(toggled(bool)), kisAction, SLOT(dockerVisibilityChanged(bool)));
@@ -436,16 +436,18 @@ KisMainWindow::KisMainWindow(QUuid uuid)
 
     if (d->toolOptionsDocker) {
         KisToggleDockerAction* kisAction = new KisToggleDockerAction();
-        bool correct = d->actionManager()->prepareAction("toolOptionsDocker", kisAction);
-        if (!correct) {
-            // means the action already exists
-            delete kisAction;
-        } else {
-            kisAction->setCheckable(true);
-            connect(kisAction, SIGNAL(sigToggleDocker()), d->toolOptionsDocker->toggleViewAction(), SLOT(trigger()));
-            connect(d->toolOptionsDocker->toggleViewAction(), SIGNAL(toggled(bool)), kisAction, SLOT(dockerVisibilityChanged(bool)));
+        QString dockerName = "toolOptionsDocker";
+        if (!d->actionManager()->actionByName(dockerName)) {
+            bool correct = d->actionManager()->prepareAction(dockerName, kisAction);
+            KIS_SAFE_ASSERT_RECOVER(correct) { delete kisAction; }
 
-            dockwidgetActions[d->toolOptionsDocker->toggleViewAction()->text()] = d->toolOptionsDocker->toggleViewAction();
+            if (correct) {
+                kisAction->setCheckable(true);
+                connect(kisAction, SIGNAL(sigToggleDocker()), d->toolOptionsDocker->toggleViewAction(), SLOT(trigger()));
+                connect(d->toolOptionsDocker->toggleViewAction(), SIGNAL(toggled(bool)), kisAction, SLOT(dockerVisibilityChanged(bool)));
+
+                dockwidgetActions[d->toolOptionsDocker->toggleViewAction()->text()] = d->toolOptionsDocker->toggleViewAction();
+            }
         }
     }
 
