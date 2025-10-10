@@ -40,11 +40,11 @@ class QuickSettingsDocker(DockWidget):
         presetLayout = QHBoxLayout()
         self.addPresetButton = QPushButton(i18n("Add Preset"))
         presetLayout.addWidget(self.addPresetButton)
-        #self.addPresetButton.clicked.connect(self.addPreset)
+        self.addPresetButton.clicked.connect(self.addPreset)
 
         self.removePresetButton = QPushButton(i18n("Remove Preset"))
         presetLayout.addWidget(self.removePresetButton)
-        #self.removePresetButton.clicked.connect(self.removePreset)
+        self.removePresetButton.clicked.connect(self.removePreset)
 
         self.brushSizeTableView = QListView()
         self.brushSizeTableView.setViewMode(QListView.ViewMode.IconMode)
@@ -70,6 +70,10 @@ class QuickSettingsDocker(DockWidget):
         tabWidget.addTab(self.brushSizeTableView, i18n("Size"))
         tabWidget.addTab(self.brushOpacityTableView, i18n("Opacity"))
         tabWidget.addTab(self.brushFlowTableView, i18n("Flow"))
+        # keep track of the selected tab
+        self.currentTabIndex = 0   # default to "Size" tab
+        tabWidget.currentChanged.connect(self.onTabChanged)
+
         layout.addWidget(tabWidget)
         self.setWidget(widget)  # Add the widget to the docker.
 
@@ -282,6 +286,10 @@ class QuickSettingsDocker(DockWidget):
             return None
         return sorted(set(arr))
 
+    # Updates the current tab index to determine which list to modify based on active tab
+    def onTabChanged(self, index):
+        self.currentTabIndex = index
+
     def savePresetsToFile(self, fileName):
         # decide to which file to save to
         if self.currentTabIndex == 0:
@@ -300,3 +308,134 @@ class QuickSettingsDocker(DockWidget):
                 f.write(content)
         except Exception as e:
             print("Error saving presets to file:", e)
+
+    def addPreset(self):
+        defaultValue = 0
+        minValue = 0
+        step = 1
+        # change max size depending on tab (1000 max for size and 100 max for flow/opacity)
+        if self.currentTabIndex == 0:  # Size tab
+            maxVal = 1000
+            label = i18n("Enter brush size (px):")
+            targetList = self.sizesList
+            saveFile = "size"
+        elif self.currentTabIndex == 1:  # Opacity tab
+            maxVal = 100
+            label = i18n("Enter opacity (%):")
+            targetList = self.opacityList
+            saveFile = "opacity"
+        elif self.currentTabIndex == 2:  # Flow tab
+            maxVal = 100
+            label = i18n("Enter flow (%):")
+            targetList = self.flowList
+            saveFile = "flow"
+        else:
+            return
+
+        # Ask user for a new brush size (int)
+        try:
+            # PyQt6
+            value, ok = QInputDialog.getInt(
+                self,
+                i18n("Add Size"),
+                label,
+                defaultValue,
+                minValue,
+                maxVal,
+                step,
+                Qt.WindowType.Window,
+            )
+        except TypeError:
+            # PyQt5
+            value, ok = QInputDialog.getInt(
+                self,
+                i18n("Add Size"),
+                label,
+                defaultValue,
+                minValue,
+                maxVal,
+                step
+            )
+        if not ok:
+            return
+        # append value to the proper list and sort it (also handle duplicates)
+        value = int(value)
+        if value not in targetList:
+            targetList.append(value)
+            targetList.sort()
+        # Update UI
+        if self.currentTabIndex == 0:
+            self.fillSizesModel()
+        elif self.currentTabIndex == 1:
+            self.fillOpacityModel()
+        elif self.currentTabIndex == 2:
+            self.fillFlowModel()
+        else:
+            return
+        # Save list to a file to retain persistence
+        if saveFile:
+            self.savePresetsToFile(saveFile)
+
+    def removePreset(self):
+        defaultValue = 0
+        minValue = 0
+        step = 1
+        # change max size depending on tab (1000 max for size and 100 max for flow/opacity)
+        if self.currentTabIndex == 0:  # Size tab
+            maxVal = 1000
+            label = i18n("Enter brush size (px):")
+            targetList = self.sizesList
+            saveFile = "size"
+        elif self.currentTabIndex == 1:  # Opacity tab
+            maxVal = 100
+            label = i18n("Enter opacity (%):")
+            targetList = self.opacityList
+            saveFile = "opacity"
+        elif self.currentTabIndex == 2:  # Flow tab
+            maxVal = 100
+            label = i18n("Enter flow (%):")
+            targetList = self.flowList
+            saveFile = "flow"
+        else:
+            return
+
+         # Ask user for a brush size (int)
+        try:
+            # PyQt6 signature
+            value, ok = QInputDialog.getInt(
+                self,
+                i18n("Remove Size"),
+                label,
+                defaultValue,
+                minValue,
+                maxVal,
+                step,
+                Qt.WindowType.Window,
+            )
+        except TypeError:
+            # PyQt5 fallback
+            value, ok = QInputDialog.getInt(
+                self,
+                i18n("Remove Size"),
+                label,
+                defaultValue,
+                minValue,
+                maxVal,
+                step
+            )
+        if not ok:
+            return
+        # remove value from the proper list
+        value = int(value)
+        if value in targetList:
+            targetList.remove(value)
+        # Update UI
+        if self.currentTabIndex == 0:
+            self.fillSizesModel()
+        elif self.currentTabIndex == 1:
+            self.fillOpacityModel()
+        elif self.currentTabIndex == 2:
+            self.fillFlowModel()
+        # save changes to file
+        if saveFile:
+            self.savePresetsToFile(saveFile)
