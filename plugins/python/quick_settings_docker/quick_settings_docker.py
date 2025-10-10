@@ -94,6 +94,7 @@ class QuickSettingsDocker(DockWidget):
         self.brushFlowModel = QStandardItemModel()
         self.fillSizesModel()
         self.fillOpacityModel()
+        self.fillFlowModel()
 
         # Now we're done filling out our tables, we connect the views
         # to the functions that'll change the settings.
@@ -140,7 +141,6 @@ class QuickSettingsDocker(DockWidget):
 
     def fillOpacityModel(self):
         self.brushOpacityModel.clear()
-        self.brushFlowModel.clear()
         for s in range(len(self.opacityList)):
             # we're gonna iterate over our list, and make a new item
             # for each entry.
@@ -164,13 +164,43 @@ class QuickSettingsDocker(DockWidget):
             circlePainter.end()
             brushImage = QPixmap.fromImage(img)
             item.setIcon(QIcon(brushImage))
-            # the flow and opacity models will use virtually the same
-            # items, but Qt would like us to make sure we understand
-            # these are not really the same items, so hence the clone.
-            itemFlow = item.clone()
+            # now we are done with the icon for opacity, so we set it to the item.
             self.brushOpacityModel.appendRow(item)
-            self.brushFlowModel.appendRow(itemFlow)
         self.brushOpacityTableView.setModel(self.brushOpacityModel)
+
+    def fillFlowModel(self):
+        self.brushFlowModel.clear()
+        for s in range(len(self.flowList)):
+            # we're gonna iterate over our list, and make a new item
+            # for each entry.
+            item = QStandardItem()
+            item.setCheckable(False)
+            item.setEditable(False)
+            item.setDragEnabled(False)
+            item.setText(str(self.flowList[s]) + " %")
+            # Create icon canvas to create a different icon for flow using overlapping circles
+            brushImage = QPixmap(64, 64)
+            brushImage.fill(Qt.GlobalColor.transparent)
+            painter = QPainter(brushImage)
+            pen = QPen(self.brushFlowTableView.palette().color(QPalette.ColorRole.Text))
+            pen.setWidth(18)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            painter.setPen(pen)
+            # Non-linear mapping for visibility
+            flow_factor = self.flowList[s] / 100.0
+            # Strength of paint flow
+            strength = flow_factor ** 0.7
+            # Number of dabs
+            steps = 7
+            for i in range(steps):
+                # Adjust the opacity of each dab based on its number. This makes it so that the icon
+                # becomes a line which increases in opacity, which should give a good example of flow
+                painter.setOpacity(strength * ((i + 1) / steps))
+                # we draw the dabs close to each other to simulate a line
+                painter.drawPoint(12 + i * 6, 32)
+            # now we are done with the icon, so we set it to the item.
+            item.setIcon(QIcon(brushImage))
+            self.brushFlowModel.appendRow(item)
         self.brushFlowTableView.setModel(self.brushFlowModel)
 
     def canvasChanged(self, canvas):
