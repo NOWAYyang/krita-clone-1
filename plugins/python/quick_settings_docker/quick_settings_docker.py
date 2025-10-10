@@ -80,15 +80,20 @@ class QuickSettingsDocker(DockWidget):
         # the entries. The entries are filled out based on the sizes
         # and opacity lists.
 
-        # Sizes and opacity lists. The former is half-way copied from
+        # Sizes,opacity and flow lists. The former is half-way copied from
         # ptsai, the latter is based on personal experience of useful
         # opacities.
-        self.sizesList = [
+        sizes = self.getPresetsFromFile(self,"size")
+        opacity = self.getPresetsFromFile(self,"opacity")
+        flow = self.getPresetsFromFile(self,"flow")
+        # initialize the lists to the previously saved values else use the hardcoded lists
+        self.sizesList = sizes if sizes else [
             0.7, 1.0, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16,
             20, 25, 30, 35, 40, 50, 60, 70, 80, 100, 120, 160, 200, 250, 300,
             350, 400, 450, 500]
-        self.opacityList = [
+        self.opacityList = opacity if opacity else [
             0.1, 0.5, 1, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+        self.flowList = flow if flow else [20,25,33,50,66,75,80,90,100]
         self.brushSizeModel = QStandardItemModel()
         self.brushOpacityModel = QStandardItemModel()
         self.brushFlowModel = QStandardItemModel()
@@ -229,3 +234,69 @@ class QuickSettingsDocker(DockWidget):
         window = Application.activeWindow()
         if window and window.views():
             window.views()[0].setPaintingFlow(brushOpacity)
+
+    def getPresetsFromFile(self,fileName):
+        # Read a single CSV line from the file and return a sorted list of unique ints,
+        # or None if the file doesn't exist or contains no valid ints.
+        try:
+            # open the file as read-only
+            with open(self.dockerDirectory + "/" + fileName + ".txt", "r") as f:
+                line = f.readline()
+        except FileNotFoundError:
+            return None
+        if not line:
+            return None
+
+        parts = [p.strip() for p in line.strip().split(",") if p.strip()]
+        arr = []
+        for p in parts:
+            try:
+                val = int(p)
+                if fileName == "size":
+                    if val > 0 and val <= 1000:
+                        arr.append(val)
+                elif fileName == "opacity":
+                    if val > 0 and val <= 100:
+                        arr.append(val)
+                elif fileName == "flow":
+                    if val > 0 and val <= 100:
+                        arr.append(val)
+                else:
+                    return # return if fileName is not known
+
+            except ValueError:
+                # try to parse floats like "10.0" -> 10, otherwise ignore
+                try:
+                    val = int(float(p))
+                    if fileName == "size":
+                        if val > 0 and val <= 1000:
+                            arr.append(val)
+                    elif fileName == "opacity":
+                        if val > 0 and val <=100:
+                            arr.append(val)
+                    else:
+                        return # return if fileName is not known
+                except Exception:
+                    print(f"Ignoring invalid preset value: {p!r}")
+        if not arr:
+            return None
+        return sorted(set(arr))
+
+    def savePresetsToFile(self, fileName):
+        # decide to which file to save to
+        if self.currentTabIndex == 0:
+            targetList = self.sizesList
+        elif self.currentTabIndex == 1:
+            targetList = self.opacityList
+        elif self.currentTabIndex == 2:
+            targetList = self.flowList
+        else:
+            return
+        try:
+            # create the string by joining the list of values with ',' as separator
+            content = ",".join(str(x) for x in sorted(set(targetList)))
+            # opening the file with write permission
+            with open(self.dockerDirectory +"/"+ fileName + ".txt", "w") as f:
+                f.write(content)
+        except Exception as e:
+            print("Error saving presets to file:", e)
