@@ -36,6 +36,16 @@ class QuickSettingsDocker(DockWidget):
         self.setWindowTitle(i18n("Quick Settings Docker"))
         tabWidget = QTabWidget()
 
+        # Preset buttons
+        presetLayout = QHBoxLayout()
+        self.addPresetButton = QPushButton(i18n("Add Preset"))
+        presetLayout.addWidget(self.addPresetButton)
+        #self.addPresetButton.clicked.connect(self.addPreset)
+
+        self.removePresetButton = QPushButton(i18n("Remove Preset"))
+        presetLayout.addWidget(self.removePresetButton)
+        #self.removePresetButton.clicked.connect(self.removePreset)
+
         self.brushSizeTableView = QListView()
         self.brushSizeTableView.setViewMode(QListView.ViewMode.IconMode)
         self.brushSizeTableView.setMovement(QListView.Movement.Static)
