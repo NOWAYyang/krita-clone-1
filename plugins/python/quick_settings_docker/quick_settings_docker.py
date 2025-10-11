@@ -14,14 +14,15 @@ try:
     from PyQt6.QtCore import pyqtSlot, Qt, QPointF
     from PyQt6.QtGui import (QStandardItem, QStandardItemModel, QPainter, QPalette,
                             QPixmap, QImage, QBrush, QPen, QIcon)
-    from PyQt6.QtWidgets import QWidget, QTabWidget, QListView, QVBoxLayout
+    from PyQt6.QtWidgets import QWidget, QTabWidget, QListView, QVBoxLayout, QHBoxLayout, QPushButton, QInputDialog
 except:
     from PyQt5.QtCore import pyqtSlot, Qt, QPointF
     from PyQt5.QtGui import (QStandardItem, QStandardItemModel, QPainter, QPalette,
                             QPixmap, QImage, QBrush, QPen, QIcon)
-    from PyQt5.QtWidgets import QWidget, QTabWidget, QListView, QVBoxLayout
+    from PyQt5.QtWidgets import QWidget, QTabWidget, QListView, QVBoxLayout, QHBoxLayout, QPushButton, QInputDialog
 from krita import DockWidget
 from builtins import i18n, Application
+import os
 
 
 class QuickSettingsDocker(DockWidget):
@@ -35,6 +36,8 @@ class QuickSettingsDocker(DockWidget):
         widget.setLayout(layout)
         self.setWindowTitle(i18n("Quick Settings Docker"))
         tabWidget = QTabWidget()
+        # addon folder path
+        self.dockerDirectory = os.path.dirname(os.path.abspath(__file__))
 
         # Preset buttons
         presetLayout = QHBoxLayout()
@@ -45,6 +48,8 @@ class QuickSettingsDocker(DockWidget):
         self.removePresetButton = QPushButton(i18n("Remove Preset"))
         presetLayout.addWidget(self.removePresetButton)
         self.removePresetButton.clicked.connect(self.removePreset)
+        # add the layout for buttons to the main app
+        layout.addLayout(presetLayout)
 
         self.brushSizeTableView = QListView()
         self.brushSizeTableView.setViewMode(QListView.ViewMode.IconMode)
@@ -87,17 +92,18 @@ class QuickSettingsDocker(DockWidget):
         # Sizes,opacity and flow lists. The former is half-way copied from
         # ptsai, the latter is based on personal experience of useful
         # opacities.
-        sizes = self.getPresetsFromFile(self,"size")
-        opacity = self.getPresetsFromFile(self,"opacity")
-        flow = self.getPresetsFromFile(self,"flow")
+        sizes = self.getPresetsFromFile("size")
+        opacity = self.getPresetsFromFile("opacity")
+        flow = self.getPresetsFromFile("flow")
         # initialize the lists to the previously saved values else use the hardcoded lists
         self.sizesList = sizes if sizes else [
             0.7, 1.0, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16,
             20, 25, 30, 35, 40, 50, 60, 70, 80, 100, 120, 160, 200, 250, 300,
             350, 400, 450, 500]
         self.opacityList = opacity if opacity else [
-            0.1, 0.5, 1, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100]
-        self.flowList = flow if flow else [20,25,33,50,66,75,80,90,100]
+            1, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+        self.flowList = flow if flow else [
+            20, 25, 33, 50, 66, 75, 80, 90, 100]
         self.brushSizeModel = QStandardItemModel()
         self.brushOpacityModel = QStandardItemModel()
         self.brushFlowModel = QStandardItemModel()
@@ -210,6 +216,7 @@ class QuickSettingsDocker(DockWidget):
             # now we are done with the icon, so we set it to the item.
             item.setIcon(QIcon(brushImage))
             self.brushFlowModel.appendRow(item)
+            painter.end()
         self.brushFlowTableView.setModel(self.brushFlowModel)
 
     def canvasChanged(self, canvas):
@@ -234,10 +241,10 @@ class QuickSettingsDocker(DockWidget):
     @pyqtSlot('QModelIndex')
     def setBrushFlow(self, index):
         i = index.row()
-        brushOpacity = float(self.opacityList[i]) / 100.0
+        brushFlow = float(self.flowList[i]) / 100.0
         window = Application.activeWindow()
         if window and window.views():
-            window.views()[0].setPaintingFlow(brushOpacity)
+            window.views()[0].setPaintingFlow(brushFlow)
 
     def getPresetsFromFile(self,fileName):
         # Read a single CSV line from the file and return a sorted list of unique ints,
