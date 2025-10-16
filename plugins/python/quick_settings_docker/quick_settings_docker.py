@@ -22,7 +22,6 @@ except:
     from PyQt5.QtWidgets import QWidget, QTabWidget, QListView, QVBoxLayout, QHBoxLayout, QPushButton, QInputDialog
 from krita import DockWidget
 from builtins import i18n, Application
-import os
 
 
 class QuickSettingsDocker(DockWidget):
@@ -36,8 +35,6 @@ class QuickSettingsDocker(DockWidget):
         widget.setLayout(layout)
         self.setWindowTitle(i18n("Quick Settings Docker"))
         tabWidget = QTabWidget()
-        # addon folder path
-        self.dockerDirectory = os.path.dirname(os.path.abspath(__file__))
 
         # Preset buttons
         presetLayout = QHBoxLayout()
@@ -97,9 +94,9 @@ class QuickSettingsDocker(DockWidget):
         # Sizes,opacity and flow lists. The former is half-way copied from
         # ptsai, the latter is based on personal experience of useful
         # opacities.
-        sizes = self.getPresetsFromFile("size")
-        opacity = self.getPresetsFromFile("opacity")
-        flow = self.getPresetsFromFile("flow")
+        sizes = self.getPresetsFor("size")
+        opacity = self.getPresetsFor("opacity")
+        flow = self.getPresetsFor("flow")
         # initialize the lists to the previously saved values else use the hardcoded lists
         self.sizesList = sizes if sizes else [
             1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16,
@@ -251,72 +248,22 @@ class QuickSettingsDocker(DockWidget):
         if window and window.views():
             window.views()[0].setPaintingFlow(brushFlow)
 
-    def getPresetsFromFile(self,fileName):
-        # Read a single CSV line from the file and return a sorted list of unique ints,
-        # or None if the file doesn't exist or contains no valid ints.
+    # get preset from the saved preference setting
+    def getPresetsFor(self, tab=""):
+        # read the list that is saved as "val1;val2;val3;..."
+        rawList = Application.readSetting("quicksettings", str(tab), "")
+        if not rawList:
+            return None
         try:
-            # open the file as read-only
-            with open(self.dockerDirectory + "/" + fileName + ".txt", "r") as f:
-                line = f.readline()
-        except FileNotFoundError:
+            # if a list is found then it converts floats to ints and then splits the values
+            return sorted(set([int(float(x.strip())) for x in rawList.split(";") if x.strip()]))
+        except Exception as e:
+            print(f"Error parsing saved presets for '{tab}':", e)
             return None
-        if not line:
-            return None
-
-        parts = [p.strip() for p in line.strip().split(",") if p.strip()]
-        arr = []
-        for p in parts:
-            try:
-                val = int(p)
-                if fileName == "size":
-                    if val > 0 and val <= 1000:
-                        arr.append(val)
-                elif fileName == "opacity" or fileName == "flow":
-                    if val > 0 and val <= 100:
-                        arr.append(val)
-                else:
-                    return # return if fileName is not known
-
-            except ValueError:
-                # try to parse floats like "10.0" -> 10, otherwise ignore
-                try:
-                    val = int(float(p))
-                    if fileName == "size":
-                        if val > 0 and val <= 1000:
-                            arr.append(val)
-                    elif fileName == "opacity" or fileName == "flow":
-                        if val > 0 and val <=100:
-                            arr.append(val)
-                    else:
-                        return # return if fileName is not known
-                except Exception:
-                    print(f"Ignoring invalid preset value: {p!r}")
-        if not arr:
-            return None
-        return sorted(set(arr))
 
     # Updates the current tab index to determine which list to modify based on active tab
     def onTabChanged(self, index):
         self.currentTabIndex = index
-
-    def savePresetsToFile(self, fileName):
-        # decide to which file to save to
-        if self.currentTabIndex == self.sizeTabIndex:
-            targetList = self.sizesList
-        elif self.currentTabIndex == self.opacityTabIndex:
-            targetList = self.opacityList
-        elif self.currentTabIndex == self.flowTabIndex:
-            targetList = self.flowList
-        else:
-            return
-        try:
-            # create the string by joining the list of values with ',' as separator
-            content = ",".join(str(x) for x in sorted(set(targetList)))
-            # opening the file with write permission
-            with open(self.dockerDirectory +"/"+ fileName + ".txt", "w") as f:
-                f.write(content)
-        except Exception as e:
-            print("Error saving presets to file:", e)
 
     def addPreset(self):
         defaultValue = 0
@@ -372,18 +319,21 @@ class QuickSettingsDocker(DockWidget):
         if value not in targetList:
             targetList.append(value)
             targetList.sort()
-        # Update UI
+
+        # create a string from the list separated by ';'
+        content = ";".join(str(x) for x in sorted(set(targetList)))
+        # Update UI and save to the chosen list
         if self.currentTabIndex == self.sizeTabIndex:
             self.fillSizesModel()
+            Application.writeSetting("quicksettings", "size", content)
         elif self.currentTabIndex == self.opacityTabIndex:
             self.fillOpacityModel()
+            Application.writeSetting("quicksettings", "opacity", content)
         elif self.currentTabIndex == self.flowTabIndex:
             self.fillFlowModel()
+            Application.writeSetting("quicksettings", "flow", content)
         else:
             return
-        # Save list to a file to retain persistence
-        if saveFile:
-            self.savePresetsToFile(saveFile)
 
     def removePreset(self):
         defaultValue = 0
@@ -438,13 +388,17 @@ class QuickSettingsDocker(DockWidget):
         value = int(value)
         if value in targetList:
             targetList.remove(value)
-        # Update UI
+
+        # create a string from the list separated by ';'
+        content = ";".join(str(x) for x in sorted(set(targetList)))
+        # Update UI and save to the chosen list
         if self.currentTabIndex == self.sizeTabIndex:
             self.fillSizesModel()
+            Application.writeSetting("quicksettings", "size", content)
         elif self.currentTabIndex == self.opacityTabIndex:
             self.fillOpacityModel()
+            Application.writeSetting("quicksettings", "opacity", content)
         elif self.currentTabIndex == self.flowTabIndex:
             self.fillFlowModel()
-        # save changes to file
-        if saveFile:
-            self.savePresetsToFile(saveFile)
+            Application.writeSetting("quicksettings", "flow", content)
+
