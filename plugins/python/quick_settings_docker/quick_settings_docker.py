@@ -75,8 +75,13 @@ class QuickSettingsDocker(DockWidget):
         tabWidget.addTab(self.brushSizeTableView, i18n("Size"))
         tabWidget.addTab(self.brushOpacityTableView, i18n("Opacity"))
         tabWidget.addTab(self.brushFlowTableView, i18n("Flow"))
+
+        # Tab index variables
+        self.sizeTabIndex = 0
+        self.opacityTabIndex = 1
+        self.flowTabIndex = 2
         # keep track of the selected tab
-        self.currentTabIndex = 0   # default to "Size" tab
+        self.currentTabIndex = self.sizeTabIndex
         tabWidget.currentChanged.connect(self.onTabChanged)
 
         layout.addWidget(tabWidget)
@@ -97,7 +102,7 @@ class QuickSettingsDocker(DockWidget):
         flow = self.getPresetsFromFile("flow")
         # initialize the lists to the previously saved values else use the hardcoded lists
         self.sizesList = sizes if sizes else [
-            0.7, 1.0, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16,
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16,
             20, 25, 30, 35, 40, 50, 60, 70, 80, 100, 120, 160, 200, 250, 300,
             350, 400, 450, 500]
         self.opacityList = opacity if opacity else [
@@ -266,10 +271,7 @@ class QuickSettingsDocker(DockWidget):
                 if fileName == "size":
                     if val > 0 and val <= 1000:
                         arr.append(val)
-                elif fileName == "opacity":
-                    if val > 0 and val <= 100:
-                        arr.append(val)
-                elif fileName == "flow":
+                elif fileName == "opacity" or fileName == "flow":
                     if val > 0 and val <= 100:
                         arr.append(val)
                 else:
@@ -282,7 +284,7 @@ class QuickSettingsDocker(DockWidget):
                     if fileName == "size":
                         if val > 0 and val <= 1000:
                             arr.append(val)
-                    elif fileName == "opacity":
+                    elif fileName == "opacity" or fileName == "flow":
                         if val > 0 and val <=100:
                             arr.append(val)
                     else:
@@ -299,11 +301,11 @@ class QuickSettingsDocker(DockWidget):
 
     def savePresetsToFile(self, fileName):
         # decide to which file to save to
-        if self.currentTabIndex == 0:
+        if self.currentTabIndex == self.sizeTabIndex:
             targetList = self.sizesList
-        elif self.currentTabIndex == 1:
+        elif self.currentTabIndex == self.opacityTabIndex:
             targetList = self.opacityList
-        elif self.currentTabIndex == 2:
+        elif self.currentTabIndex == self.flowTabIndex:
             targetList = self.flowList
         else:
             return
@@ -321,17 +323,17 @@ class QuickSettingsDocker(DockWidget):
         minValue = 0
         step = 1
         # change max size depending on tab (1000 max for size and 100 max for flow/opacity)
-        if self.currentTabIndex == 0:  # Size tab
+        if self.currentTabIndex == self.sizeTabIndex:
             maxVal = 1000
             label = i18n("Enter brush size (px):")
             targetList = self.sizesList
             saveFile = "size"
-        elif self.currentTabIndex == 1:  # Opacity tab
+        elif self.currentTabIndex == self.opacityTabIndex:
             maxVal = 100
             label = i18n("Enter opacity (%):")
             targetList = self.opacityList
             saveFile = "opacity"
-        elif self.currentTabIndex == 2:  # Flow tab
+        elif self.currentTabIndex == self.flowTabIndex:
             maxVal = 100
             label = i18n("Enter flow (%):")
             targetList = self.flowList
@@ -371,11 +373,11 @@ class QuickSettingsDocker(DockWidget):
             targetList.append(value)
             targetList.sort()
         # Update UI
-        if self.currentTabIndex == 0:
+        if self.currentTabIndex == self.sizeTabIndex:
             self.fillSizesModel()
-        elif self.currentTabIndex == 1:
+        elif self.currentTabIndex == self.opacityTabIndex:
             self.fillOpacityModel()
-        elif self.currentTabIndex == 2:
+        elif self.currentTabIndex == self.flowTabIndex:
             self.fillFlowModel()
         else:
             return
@@ -388,17 +390,17 @@ class QuickSettingsDocker(DockWidget):
         minValue = 0
         step = 1
         # change max size depending on tab (1000 max for size and 100 max for flow/opacity)
-        if self.currentTabIndex == 0:  # Size tab
+        if self.currentTabIndex == self.sizeTabIndex:  # Size tab
             maxVal = 1000
             label = i18n("Enter brush size (px):")
             targetList = self.sizesList
             saveFile = "size"
-        elif self.currentTabIndex == 1:  # Opacity tab
+        elif self.currentTabIndex == self.opacityTabIndex:  # Opacity tab
             maxVal = 100
             label = i18n("Enter opacity (%):")
             targetList = self.opacityList
             saveFile = "opacity"
-        elif self.currentTabIndex == 2:  # Flow tab
+        elif self.currentTabIndex == self.flowTabIndex:  # Flow tab
             maxVal = 100
             label = i18n("Enter flow (%):")
             targetList = self.flowList
@@ -437,11 +439,11 @@ class QuickSettingsDocker(DockWidget):
         if value in targetList:
             targetList.remove(value)
         # Update UI
-        if self.currentTabIndex == 0:
+        if self.currentTabIndex == self.sizeTabIndex:
             self.fillSizesModel()
-        elif self.currentTabIndex == 1:
+        elif self.currentTabIndex == self.opacityTabIndex:
             self.fillOpacityModel()
-        elif self.currentTabIndex == 2:
+        elif self.currentTabIndex == self.flowTabIndex:
             self.fillFlowModel()
         # save changes to file
         if saveFile:
