@@ -658,6 +658,7 @@ public:
     void writeLfx2BlockEx(QIODevice &io, const QDomDocument &stylesXmlDoc, bool useLfxsLayerStyleFormat);
     void writePattBlockEx(QIODevice &io, const QDomDocument &patternsXmlDoc);
     void writeLclrBlockEx(QIODevice &io, const quint16 &labelColor);
+    void writeSaiBlendBlockEx(QIODevice &io, quint8 opacity);
 
     void writeFillLayerBlockEx(QIODevice &io, const QDomDocument &fillConfig, psd_fill_type type);
 
@@ -677,6 +678,8 @@ public:
 
     psd_section_type sectionDividerType;
     QString sectionDividerBlendMode;
+    quint8 transparencyShapesLayer = 1;
+    quint8 blendFillOpacity = 0;
 
 private:
     template<psd_byte_order byteOrder = psd_byte_order::psdBigEndian>
@@ -696,6 +699,9 @@ private:
 
     template<psd_byte_order byteOrder = psd_byte_order::psdBigEndian>
     void writeLclrBlockExImpl(QIODevice &io, const quint16 &lclr);
+
+    template<psd_byte_order byteOrder = psd_byte_order::psdBigEndian>
+    void writeSaiBlendBlockExImpl(QIODevice &io, quint8 opacity);
 
     template<psd_byte_order byteOrder = psd_byte_order::psdBigEndian>
     void writeFillLayerBlockExImpl(QIODevice &io, const QDomDocument &fillConfig, psd_fill_type type);
