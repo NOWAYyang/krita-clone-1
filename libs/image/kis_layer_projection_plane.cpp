@@ -14,6 +14,10 @@
 #include "kis_projection_leaf.h"
 #include "kis_cached_paint_device.h"
 #include "kis_sequential_iterator.h"
+#include "kis_paint_layer.h"
+#include "kis_layer_style_projection_plane.h"
+#include "kis_group_layer.h"
+
 
 
 struct KisLayerProjectionPlane::Private
@@ -43,6 +47,14 @@ void KisLayerProjectionPlane::applyImpl(KisPainter *painter, const QRect &rect, 
     KisPaintDeviceSP device = m_d->layer->projection();
     if (!device) return;
 
+    //if current layer is clipped we don't need to update projection
+    //because it should be updated already in the base layer
+    bool currentClipping = m_d->layer->clippingEnabled();
+    if (currentClipping) {
+        return;
+    }
+
+
     QRect needRect = rect;
 
     if (m_d->layer->compositeOpId() != COMPOSITE_COPY &&
@@ -54,7 +66,35 @@ void KisLayerProjectionPlane::applyImpl(KisPainter *painter, const QRect &rect, 
 
     if(needRect.isEmpty()) return;
 
-    const QBitArray channelFlags = m_d->layer->projectionLeaf()->channelFlags();
+    QBitArray channelFlags = m_d->layer->projectionLeaf()->channelFlags();
+
+    // if the color spaces don't match we will have a problem with the channel flags
+    // because the channel flags from the source layer doesn't match with the colorspace of the projection device
+    // this leads to the situation that the wrong channels will be enabled/disabled
+    const KoColorSpace* srcCS = device->colorSpace();
+    const KoColorSpace* dstCS = painter->device()->colorSpace();
+
+    if (!channelFlags.isEmpty() && srcCS != dstCS) {
+        bool alphaFlagIsSet        = (srcCS->channelFlags(false,true) & channelFlags) == srcCS->channelFlags(false,true);
+        bool allColorFlagsAreSet   = (srcCS->channelFlags(true,false) & channelFlags) == srcCS->channelFlags(true,false);
+        bool allColorFlagsAreUnset = (srcCS->channelFlags(true,false) & channelFlags).count(true) == 0;
+
+        if(allColorFlagsAreSet) {
+            channelFlags = dstCS->channelFlags(true, alphaFlagIsSet);
+        } else if(allColorFlagsAreUnset) {
+            channelFlags = dstCS->channelFlags(false, alphaFlagIsSet);
+        } else {
+            //TODO: convert the cannel flags properly
+            //      for now just the alpha channel bit is copied and the other channels are left alone
+            //note: candidate function not viable 'this' argument has type 'const QBitArray•, but method is not marked со
+            for (quint32 i=0; i < dstCS->channelCount(); ++i) {
+                if (dstCS->channels()[i]->channelType() == KoChannelInfo::ALPHA) {
+                    channelFlags.setBit(i, alphaFlagIsSet);
+                    break;
+                }
+            }
+        }
+    }
 
     QScopedPointer<KisCachedPaintDevice::Guard> d1;
 
@@ -71,10 +111,45 @@ void KisLayerProjectionPlane::applyImpl(KisPainter *painter, const QRect &rect, 
     painter->setChannelFlags(channelFlags);
     painter->setCompositeOpId(m_d->layer->compositeOpId());
     painter->setOpacityU8(m_d->layer->projectionLeaf()->opacity());
+
+    // check many layers with clipping above
+    QList<KisNodeSP> clippedNodes = m_d->layer->gatherClippingLayers();
+
+    if (clippedNodes.isEmpty()){
+        //if no clipping layers use regular bitblt
     painter->bitBlt(needRect.topLeft(), device, needRect);
+    } else {
+
+        //create temporally copy
+        KisPaintDeviceSP deviceClone = new KisPaintDevice(dstCS);
+        deviceClone->makeCloneFrom(device, needRect);
+
+        //merge only color channels
+        QBitArray newChannelFlags = deviceClone->colorSpace()->channelFlags(true, false);
+
+        KisPainter clipPainter(deviceClone);
+        clipPainter.setChannelFlags(newChannelFlags);
+
+        // merge all clipping layers with copy of this layer
+        foreach (KisNodeSP node, clippedNodes) {
+
+            if (KisPaintLayerSP clipLayer = qobject_cast<KisPaintLayer*>(node.data())){
+                clipPainter.setCompositeOpId(clipLayer->compositeOpId());
+                clipPainter.setOpacityU8(clipLayer->projectionLeaf()->opacity());
+                clipPainter.bitBlt(needRect.topLeft(), clipLayer->original(), needRect);
+
+            } else if (KisGroupLayerSP clipLayer = qobject_cast<KisGroupLayer*>(node.data())){
+                clipPainter.setCompositeOpId(clipLayer->compositeOpId());
+                clipPainter.setOpacityU8(clipLayer->projectionLeaf()->opacity());
+                clipPainter.bitBlt(needRect.topLeft(), clipLayer->original(), needRect);
+            }
+        }
+        clipPainter.end();
+        painter->bitBlt(needRect.topLeft(), deviceClone, needRect);
+    }
 }
 
-void KisLayerProjectionPlane::apply(KisPainter *painter, const QRect &rect)
+void KisLayerProjectionPlane:: apply(KisPainter *painter, const QRect &rect)
 {
     applyImpl(painter, rect, KritaUtils::ThresholdNone);
 }

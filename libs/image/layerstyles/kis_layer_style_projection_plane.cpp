@@ -259,16 +259,21 @@ void KisLayerStyleProjectionPlane::Private::applyComplexPlane(KisPainter *painte
 
 void KisLayerStyleProjectionPlane::apply(KisPainter *painter, const QRect &rect)
 {
+    KisPaintDeviceSP tempDevice = new KisPaintDevice(painter->device()->colorSpace());
+    tempDevice->makeCloneFrom(painter->device(), rect);
+    KisPainter tempPainter(tempDevice);
+
     KisLayerProjectionPlaneSP sourcePlane = m_d->sourceProjectionPlane.toStrongRef();
 
     if (m_d->style->isEnabled()) {
+
         if (m_d->hasOverlayStyles() || m_d->hasKnockoutStyles()) {
-            KisCachedPaintDevice::Guard d1(painter->device(), m_d->cachedPaintDevice);
+            KisCachedPaintDevice::Guard d1(tempPainter.device(), m_d->cachedPaintDevice);
             KisPaintDeviceSP originalClone = d1.device();
-            originalClone->makeCloneFromRough(painter->device(), rect);
+            originalClone->makeCloneFromRough(tempPainter.device(), rect);
 
             Q_FOREACH (const KisLayerStyleFilterProjectionPlaneSP plane, m_d->stylesBefore) {
-                m_d->applyComplexPlane(painter, plane, rect, originalClone);
+                m_d->applyComplexPlane(&tempPainter, plane, rect, originalClone);
             }
 
             KritaUtils::ThresholdMode sourceThresholdMode =
@@ -281,9 +286,9 @@ void KisLayerStyleProjectionPlane::apply(KisPainter *painter, const QRect &rect)
                 KisSelectionSP knockoutSelection = s1.selection();
                 KisLsUtils::selectionFromAlphaChannel(m_d->sourceLayer->projection(), knockoutSelection, rect);
 
-                KisCachedPaintDevice::Guard d2(painter->device(), m_d->cachedPaintDevice);
+                KisCachedPaintDevice::Guard d2(tempPainter.device(), m_d->cachedPaintDevice);
                 KisPaintDeviceSP sourceProjection = d2.device();
-                sourceProjection->makeCloneFromRough(painter->device(), rect);
+                sourceProjection->makeCloneFromRough(tempPainter.device(), rect);
 
                 {
                     KisPainter overlayPainter(sourceProjection);
@@ -298,33 +303,55 @@ void KisLayerStyleProjectionPlane::apply(KisPainter *painter, const QRect &rect)
 
                 KisLayerStyleKnockoutBlower blower;
                 blower.setKnockoutSelection(knockoutSelection);
-                blower.apply(painter, sourceProjection, rect);
+                blower.apply(&tempPainter, sourceProjection, rect);
 
                 blower.resetKnockoutSelection();
             } else {
-                sourcePlane->applyMaxOutAlpha(painter, rect, sourceThresholdMode);
+                sourcePlane->applyMaxOutAlpha(&tempPainter, rect, sourceThresholdMode);
             }
 
             if (!m_d->strokeStyle->isEmpty()) {
-                m_d->applyComplexPlane(painter, m_d->strokeStyle, rect, originalClone);
+                m_d->applyComplexPlane(&tempPainter, m_d->strokeStyle, rect, originalClone);
             }
 
             Q_FOREACH (KisLayerStyleFilterProjectionPlaneSP plane, m_d->stylesAfter) {
-                m_d->applyComplexPlane(painter, plane, rect, originalClone);
+                m_d->applyComplexPlane(&tempPainter, plane, rect, originalClone);
             }
         } else {
             Q_FOREACH (const KisAbstractProjectionPlaneSP plane, m_d->stylesBefore) {
-                plane->apply(painter, rect);
+                plane->apply(&tempPainter, rect);
             }
 
-            sourcePlane->apply(painter, rect);
+            sourcePlane->apply(&tempPainter, rect);
 
             Q_FOREACH (const KisAbstractProjectionPlaneSP plane, m_d->stylesAfter) {
-                plane->apply(painter, rect);
+                plane->apply(&tempPainter, rect);
             }
         }
     } else {
-        sourcePlane->apply(painter, rect);
+        sourcePlane->apply(&tempPainter, rect);
+    }
+    tempPainter.end();
+    if (m_d->sourceLayer->clippingEnabled() && m_d->sourceLayer->visible()){
+        KisNodeSP baseNode = m_d->sourceLayer->findClippingBase();
+        KisLayerSP baseLayer = qobject_cast<KisLayer*>(baseNode.data());
+
+        KisSelectionSP selection = new KisSelection();
+        KisLsUtils::selectionFromAlphaChannel(baseLayer->projection(), selection, rect);
+
+        KisPaintDeviceSP clippedResult = new KisPaintDevice(tempPainter.device()->colorSpace());
+        clippedResult->makeCloneFrom(tempPainter.device(), rect);
+
+        KisPainter clipPainter(clippedResult);
+        clipPainter.setSelection(selection);
+        clipPainter.setCompositeOpId(COMPOSITE_DESTINATION_IN);
+        clipPainter.fill(rect.x(),rect.y(),rect.width(),rect.height(), KoColor(Qt::white, clippedResult->colorSpace()));
+        clipPainter.end();
+
+        painter->setCompositeOpId(COMPOSITE_OVER);
+        painter->bitBlt(rect.topLeft(), clippedResult, rect);
+    } else {
+        painter->bitBlt(rect.topLeft(), tempDevice, rect);
     }
 }
 

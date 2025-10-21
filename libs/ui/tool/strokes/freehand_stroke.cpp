@@ -13,6 +13,7 @@
 #include "kis_canvas_resource_provider.h"
 #include <brushengine/kis_paintop_preset.h>
 #include <brushengine/kis_paintop_settings.h>
+#include "kis_layer.h"
 #include "kis_painter.h"
 #include "kis_paintop.h"
 
@@ -313,16 +314,36 @@ void FreehandStrokeStrategy::issueSetDirtySignals()
 
         QVector<KisRunnableStrokeJobData*> jobs = doMaskingBrushUpdates(dirtyRects);
 
-        KritaUtils::addJobSequential(jobs,
-            [this, dirtyRects] () {
+        KritaUtils::addJobSequential(jobs,[this, dirtyRects] () {
                 this->targetNode()->setDirty(dirtyRects);
+
+        if (this->targetNode()->inherits("KisMask")){
+            KisNodeSP parent = this->targetNode()->parent();
+            if(parent && !parent->inherits("KisGroupLayer")){
+                if (KisNodeSP base = parent->findClippingBase()){
+                    base->setDirty(dirtyRects);
+                }
             }
-        );
+        } else if (KisNodeSP base = this->targetNode()->findClippingBase()){
+            base->setDirty(dirtyRects);
+        }
+        });
 
         runnableJobsInterface()->addRunnableJobs(jobs);
 
     } else {
         targetNode()->setDirty(dirtyRects);
+
+        if (this->targetNode()->inherits("KisMask")){
+            KisNodeSP parent = this->targetNode()->parent();
+            if(parent && !parent->inherits("KisGroupLayer")){
+                if (KisNodeSP base = parent->findClippingBase()){
+                    base->setDirty(dirtyRects);
+                }
+            }
+        } else if (KisNodeSP base = this->targetNode()->findClippingBase()){
+            base->setDirty(dirtyRects);
+        }
     }
 
     //KisUpdateTimeMonitor::instance()->reportJobFinished(data, dirtyRects);
