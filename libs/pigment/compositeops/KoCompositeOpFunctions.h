@@ -1332,17 +1332,115 @@ struct CFFlatLight : KoClampedSourceAndDestinationCompositeOpGenericFunctorBase<
 };
 
 
-template<class HSXType, class TReal>
-inline void cfAdditionSAI(TReal src, TReal sa, TReal& dst, TReal& da)
+// SPDX-SnippetBegin
+// SPDX-License-Identifier: MIT
+// SPDX-SnippetName: SAI blend functions based on psd-export by cromachina
+template<class T>
+inline T cfAdditionSAI(T src, T dst, T srcAlpha)
+{
+    Q_UNUSED(srcAlpha);
+    return cfAddition(src, dst);
+}
+
+template<class T>
+inline T cfColorDodgeSAI(T src, T dst, T srcAlpha)
+{
+    using namespace KoCompositeOpClampPolicy;
+    Q_UNUSED(srcAlpha);
+    return FunctorWithSDRClampPolicy<CFColorDodge, T>::composeChannel(src, dst);
+}
+
+// See the color dodge and burn helpers above for an explanation.
+template<class T>
+inline T colorBurnHelperSAI(T src, T dst, T srcAlpha) {
+    using namespace Arithmetic;
+    typedef typename KoColorSpaceMathsTraits<T>::compositetype composite_type;
+    if (srcAlpha == unitValue<T>() && src == zeroValue<T>()) {
+        return dst == unitValue<T>() ? zeroValue<T>() : KoColorSpaceMathsTraits<T>::max;
+    }
+    return clamp<T>(div(inv(dst), clamp<T>(composite_type(unitValue<T>() - srcAlpha + src))));
+}
+
+// Integer version of color burn SAI
+template<class T>
+inline typename std::enable_if<std::numeric_limits<T>::is_integer, T>::type
+cfColorBurnSAI(T src, T dst, T srcAlpha)
 {
     using namespace Arithmetic;
-    typedef typename KoColorSpaceMathsTraits<TReal>::compositetype composite_type;
-
-    Q_UNUSED(da);
-    composite_type newsrc;
-    newsrc = mul(src, sa);
-    dst = clamp<TReal>(newsrc + dst);
+    return inv(colorBurnHelperSAI(src, dst, srcAlpha));
 }
+
+// Floating point version of color burn SAI
+template<class T>
+inline typename std::enable_if<!std::numeric_limits<T>::is_integer, T>::type
+cfColorBurnSAI(T src, T dst, T srcAlpha) {
+    using namespace Arithmetic;
+    const T result = colorBurnHelperSAI(src, dst, srcAlpha);
+    return inv(std::isfinite(result) ? result : KoColorSpaceMathsTraits<T>::max);
+}
+
+template<class T>
+inline T cfLinearBurnSAI(T src, T dst, T srcAlpha)
+{
+    using namespace Arithmetic;
+    typedef typename KoColorSpaceMathsTraits<T>::compositetype composite_type;
+    return clamp<T>(composite_type(src) + dst - srcAlpha);
+}
+
+template<class T>
+inline T cfVividLightSAI(T src, T dst, T srcAlpha)
+{
+    using namespace Arithmetic;
+    typedef typename KoColorSpaceMathsTraits<T>::compositetype composite_type;
+    if (src == unitValue<T>()) {
+        return unitValue<T>();
+    } else {
+        composite_type src2 = composite_type(src) + src;
+        if (src2 <= srcAlpha) {
+            composite_type c = srcAlpha - src2;
+            if (c < composite_type(unitValue<T>())) {
+                return inv(clamp<T>(div(inv(dst), inv(clamp<T>(c)))));
+            } else {
+                return zeroValue<T>();
+            }
+        } else {
+            return clamp<T>(div(dst, clamp<T>(composite_type(unitValue<T>()) + srcAlpha - src2)));
+        }
+    }
+}
+
+template<class T>
+inline T cfLinearLightSAI(T src, T dst, T srcAlpha)
+{
+    using namespace Arithmetic;
+    typedef typename KoColorSpaceMathsTraits<T>::compositetype composite_type;
+    return clamp<T>(composite_type(src) + src + dst - srcAlpha);
+}
+
+template<class T>
+inline T cfHardMixSAI(T src, T dst, T srcAlpha)
+{
+    using namespace Arithmetic;
+    typedef typename KoColorSpaceMathsTraits<T>::compositetype composite_type;
+    if (srcAlpha == unitValue<T>()) {
+        return unitValue<T>();
+    } else {
+        composite_type c = composite_type(src) + dst;
+        if (c < srcAlpha) {
+            return zeroValue<T>();
+        } else {
+            return clamp<T>(div(clamp<T>(c - srcAlpha), inv(srcAlpha)));
+        }
+    }
+}
+
+template<class T>
+inline T cfDifferenceSAI(T src, T dst, T srcAlpha)
+{
+    Q_UNUSED(srcAlpha);
+    return cfDifference(src, dst);
+}
+// SPDX-SnippetEnd
 
 
 

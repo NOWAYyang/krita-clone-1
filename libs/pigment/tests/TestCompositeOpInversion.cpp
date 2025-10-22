@@ -218,6 +218,13 @@ void TestCompositeOpInversion::test_data()
     ids << COMPOSITE_DISSOLVE;
 
     ids << COMPOSITE_LUMINOSITY_SAI;
+    ids << COMPOSITE_DODGE_SAI;
+    ids << COMPOSITE_BURN_SAI;
+    ids << COMPOSITE_SHADE_SAI;
+    ids << COMPOSITE_BURN_DODGE_SAI;
+    ids << COMPOSITE_SHADE_SHINE_SAI;
+    ids << COMPOSITE_HARD_MIX_SAI;
+    ids << COMPOSITE_DIFFERENCE_SAI;
 
     QTest::addColumn<QString>("id");
 
