@@ -669,10 +669,12 @@ void KisToolPaint::requestUpdateOutline(const QPointF &outlineDocPoint, const Ko
         if (!outlineDocRect.isEmpty()) {
             outlineDocRect.adjust(-xoffset,-yoffset,xoffset,yoffset);
         }
-        
+
         colorPreviewDocUpdateRect = m_colorSamplerHelper.colorPreviewDocRect(m_outlineDocPoint);
+
         if (!colorPreviewDocUpdateRect.isEmpty()) {
             colorPreviewDocUpdateRect = colorPreviewDocUpdateRect.adjusted(-xoffset,-yoffset,xoffset,yoffset);
+
         }
     }
 
