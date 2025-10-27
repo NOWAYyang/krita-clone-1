@@ -127,7 +127,7 @@ void KisToolColorSampler::beginPrimaryAction(KoPointerEvent *event)
 
     bool useOtherColor = canvas()->resourceManager()->boolResource(KoCanvasResource::UsingOtherColor);
     // if useOtherColor is true, apply to the other color than that configured in the tool options
-    m_helper.activate(!m_config->sampleMerged, m_config->toForegroundColor != useOtherColor);
+    m_helper.activate(!m_config->sampleMerged, m_config->toForegroundColor != useOtherColor, m_config->enablePreview);
     m_helper.startAction(event->point, m_config->radius, m_config->blend);
     requestUpdateOutline(event->point, event);
 
@@ -346,8 +346,7 @@ void KisToolColorSampler::slotSetNormaliseValues(bool state)
 
 void KisToolColorSampler::slotSetEnablePreview(bool state)
 {
-    KisConfig cfg(false);
-    cfg.setEnableColorPreview(state);
+    m_config->enablePreview = state;
 }
 
 void KisToolColorSampler::slotSetAddPalette(bool state)

@@ -57,6 +57,8 @@ struct KisAsyncColorSamplerHelper::Private
     bool sampleCurrentLayer {true};
     bool updateGlobalColor {true};
 
+    bool userEnabledColorPreview {true};
+
     bool isActive {false};
     bool showPreview {false};
     bool showComparePlate {false};
@@ -107,7 +109,7 @@ bool KisAsyncColorSamplerHelper::isActive() const
     return m_d->isActive;
 }
 
-void KisAsyncColorSamplerHelper::activate(bool sampleCurrentLayer, bool pickFgColor)
+void KisAsyncColorSamplerHelper::activate(bool sampleCurrentLayer, bool pickFgColor, bool userEnabledColorPreview)
 {
     KIS_SAFE_ASSERT_RECOVER_RETURN(!m_d->isActive);
     m_d->isActive = true;
@@ -120,6 +122,7 @@ void KisAsyncColorSamplerHelper::activate(bool sampleCurrentLayer, bool pickFgCo
     m_d->sampleCurrentLayer = sampleCurrentLayer;
     m_d->showComparePlate = false;
 
+    m_d->userEnabledColorPreview = userEnabledColorPreview;
     m_d->activationDelayTimer.start();
 }
 
@@ -127,8 +130,8 @@ void KisAsyncColorSamplerHelper::activateDelayedPreview()
 {
     // the event may come after we have finished color
     // picking if the user is quick
-    KisConfig cfg(true);
-    if (!m_d->isActive || !cfg.enableColorPreview()) return;
+    // also, if we can prevent it from showing at all if the user wishes so
+    if (!m_d->isActive || !m_d->userEnabledColorPreview) return;
     m_d->showPreview = true;
 
     const KoColor currentColor =

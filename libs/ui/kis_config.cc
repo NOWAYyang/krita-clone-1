@@ -497,16 +497,6 @@ void KisConfig::setEraserOutlineStyle(OutlineStyle style)
     m_cfg.writeEntry("eraserOutlineStyle", (int)style);
 }
 
-bool KisConfig::enableColorPreview() const
-{
-    return m_cfg.readEntry("enableColorPreview", true);
-}
-
-void KisConfig::setEnableColorPreview(bool value) const
-{
-    m_cfg.writeEntry("enableColorPreview", (bool)value);
-}
-
 QRect KisConfig::colorPreviewRect() const
 {
     return m_cfg.readEntry("colorPreviewRect", QVariant(QRect(32, 32, 48, 48))).toRect();

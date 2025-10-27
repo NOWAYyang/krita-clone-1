@@ -300,10 +300,12 @@ void KisToolPaint::activateAlternateAction(AlternateAction action)
         KisTool::activateAlternateAction(action);
         return;
     }
+    KisToolUtils::ColorSamplerConfig config;
+    config.load();
 
     const bool sampleCurrentLayer = action == SampleFgNode || action == SampleBgNode;
     const bool sampleFgColor = action == SampleFgNode || action == SampleFgImage;
-    m_colorSamplerHelper.activate(sampleCurrentLayer, sampleFgColor);
+    m_colorSamplerHelper.activate(sampleCurrentLayer, sampleFgColor, config.enablePreview);
 }
 
 void KisToolPaint::deactivateAlternateAction(AlternateAction action)
@@ -668,11 +670,9 @@ void KisToolPaint::requestUpdateOutline(const QPointF &outlineDocPoint, const Ko
             outlineDocRect.adjust(-xoffset,-yoffset,xoffset,yoffset);
         }
         
-        if (cfg.enableColorPreview()){
-            colorPreviewDocUpdateRect = m_colorSamplerHelper.colorPreviewDocRect(m_outlineDocPoint);
-            if (!colorPreviewDocUpdateRect.isEmpty()) {
-                colorPreviewDocUpdateRect = colorPreviewDocUpdateRect.adjusted(-xoffset,-yoffset,xoffset,yoffset);
-            }
+        colorPreviewDocUpdateRect = m_colorSamplerHelper.colorPreviewDocRect(m_outlineDocPoint);
+        if (!colorPreviewDocUpdateRect.isEmpty()) {
+            colorPreviewDocUpdateRect = colorPreviewDocUpdateRect.adjusted(-xoffset,-yoffset,xoffset,yoffset);
         }
     }
 
