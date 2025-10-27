@@ -674,8 +674,8 @@ void KisToolPaint::requestUpdateOutline(const QPointF &outlineDocPoint, const Ko
 
         if (!colorPreviewDocUpdateRect.isEmpty()) {
             colorPreviewDocUpdateRect = colorPreviewDocUpdateRect.adjusted(-xoffset,-yoffset,xoffset,yoffset);
-
         }
+
     }
 
     // DIRTY HACK ALERT: we should fetch the assistant's dirty rect when requesting
