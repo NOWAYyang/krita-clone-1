@@ -1,6 +1,7 @@
 [Desktop Entry]
 Icon=template_ratio_43
 Name=Design screen 4:3 [ 2250x1680 , 96dpi RGB , 8bit ]
+Name[ar]=تصميم شاشة 4:3 [ 2250×1680، 96 نقطة/بوصة، 8 بتّ ]
 Name[bs]=Design ekran 4:3 [ 2250x1680 , 96dpi RGB , 8bit ]
 Name[ca]=Disseny de pantalla 4:3 [2250x1680, 96 ppp amb RGB, 8 bits]
 Name[ca@valencia]=Disseny de pantalla 4:3 [2250x1680, 96 ppp amb RGB, 8 bits]
@@ -12,7 +13,7 @@ Name[en_GB]=Design screen 4:3 [ 2250x1680 , 96dpi RGB , 8bit ]
 Name[eo]=Dezajno ekrana 4:3 [ 2250x1680 , 96dpi RGB , 8bit ]
 Name[es]=Diseño de pantalla 4:3 [ 2250x1680 , 96dpi RGB , 8bit ]
 Name[et]=Disainekraan 4:3 [ 2250x1680 , 96dpi RGB , 8bit ]
-Name[eu]=Diseinu-pantaila 4:3 [ 2250x1680 , 96 dpi GBU , 8 bit]
+Name[eu]=Diseinua pantaila 4:3 [ 2250x1680 , 96 dpi GBU , 8 bit]
 Name[fi]=Ruutusuunnitelma 4 : 3 [2250 × 1680, 96 dpi RGB, 8 bit]
 Name[fr]=Style écran 4:3 [ 2250x1680, 96dpi RGB, 8bit ]
 Name[gl]=Deseño de pantalla 4:3 (2250×1680, 96 dpi RGB, 8 bits)
@@ -36,7 +37,6 @@ Name[sl]=Oblikovanje za zaslon, 4:3 [ 2250x1680 , 96dpi RGB , 8-bitno ]
 Name[sv]=Design skärm 4:3 [ 2250x1680, 96 punkter/tum RGB, 8 bitar ]
 Name[tr]=4:3 ekran tasarla [2250 × 1680, 96 dpi RGB, 8 bit]
 Name[uk]=Компонування екрана 4:3 [2250⨯1680, 96 т./д., RGB, 8 бітів]
-Name[x-test]=xxDesign screen 4:3 [ 2250x1680 , 96dpi RGB , 8bit ]xx
 Name[zh_CN]=4:3 屏幕 [ 2250x1680 像素, 96dpi RGB , 8 位]
 Name[zh_TW]=設計螢幕 4:3 [ 2250x1680 , 96dpi RGB , 8bit ]
 Type=Link

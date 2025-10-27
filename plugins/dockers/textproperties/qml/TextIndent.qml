@@ -7,9 +7,10 @@ import QtQuick 2.0
 import QtQuick.Controls 2.0
 import QtQuick.Layouts 1.12
 import org.krita.flake.text 1.0
-import org.krita.components 1.0
+import org.krita.components 1.0 as Kis
 
 CollapsibleGroupProperty {
+    id: textIndentBase;
     propertyTitle: i18nc("@title:group", "Text Indent");
     propertyName: "text-indent";
     propertyType: TextPropertyConfigModel.Paragraph;
@@ -23,17 +24,51 @@ CollapsibleGroupProperty {
     property alias eachLine: eachLineCkb.checked;
     property alias textIndentUnit: textIndentUnitCmb.dataUnit;
 
-    onPropertiesUpdated: {
+    Connections {
+        target: properties;
+        function onTextIndentChanged() {
+            updateTextIndentValue();
+            updateVisibility();
+        }
+
+        // Fontsize and lineheight affect the metrics.
+        function onFontSizeChanged() {
+            updateUnits();
+        }
+        function onFontFamiliesChanged() {
+            updateUnits();
+        }
+        function onLineHeightChanged() {
+            updateUnits();
+        }
+
+        function onTextIndentStateChanged() {
+            updateVisibility();
+        }
+    }
+    onPropertiesChanged: {
+        updateUnits();
+        updateTextIndentValue();
+        updateVisibility();
+    }
+
+    function updateUnits() {
         blockSignals = true;
-        textIndentUnitCmb.dpi = canvasDPI;
         textIndentUnitCmb.setTextProperties(properties);
+        blockSignals = false;
+    }
+
+    function updateTextIndentValue() {
+        blockSignals = true;
         textIndentUnitCmb.setDataValueAndUnit(properties.textIndent.length.value, properties.textIndent.length.unitType);
         hanging = properties.textIndent.hanging;
         eachLine = properties.textIndent.eachLine;
+        blockSignals = false;
+    }
 
+    function updateVisibility() {
         propertyState = [properties.textIndentState];
         setVisibleFromProperty();
-        blockSignals = false;
     }
 
     onTextIndentValueChanged: {
@@ -67,28 +102,22 @@ CollapsibleGroupProperty {
         height: childrenRect.height;
         spacing: columnSpacing;
 
-        Label {
-            id: propertyTitleLabel;
-            text: propertyTitle;
-            verticalAlignment: Text.AlignVCenter
-            color: sysPalette.text;
-            elide: Text.ElideRight;
-            Layout.maximumWidth: contentWidth;
-        }
-
-        DoubleSpinBox {
+        Kis.DoubleSliderSpinBox {
+            prefix: propertyTitle + ": ";
             id: textIndentSpn;
             Layout.fillWidth: true;
-            from: 0;
-            to: 999 * multiplier;
-            onValueChanged: textIndentUnitCmb.userValue = value;
+            dFrom: 0;
+            dTo: 999;
+            onDValueChanged: textIndentUnitCmb.userValue = dValue;
+            blockUpdateSignalOnDrag: true;
         }
         /// Note: percentage calculation in the default unitcombobox isn't great for textIndent as it assumes 100% = fontsize,
         /// While spec-wise, it's the inline length that defines percentage.
         UnitComboBox {
             id: textIndentUnitCmb;
+            dpi: textIndentBase.dpi;
             spinBoxControl: textIndentSpn;
-            onUserValueChanged: textIndentSpn.value = userValue;
+            onUserValueChanged: textIndentSpn.dValue = userValue;
             Layout.preferredWidth: minimumUnitBoxWidth;
             Layout.maximumWidth: implicitWidth;
         }

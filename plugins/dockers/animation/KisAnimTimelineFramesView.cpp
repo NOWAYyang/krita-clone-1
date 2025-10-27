@@ -251,7 +251,11 @@ KisAnimTimelineFramesView::KisAnimTimelineFramesView(QWidget *parent)
 
     /********** Kinetic Scrolling **************************************************************/
 
-    {
+    // Kinetic scrolling via left-click renders the timeline effectively
+    // unusable, you end up scrolling the timeline every time you try to move a
+    // key frame or attempt to use the zoom slider. So we don't enable kinetic
+    // scrolling in that case and require the use of the scrollbar instead.
+    if (KisKineticScroller::getConfiguredGestureType() != QScroller::LeftMouseButtonGesture) {
         QScroller *scroller = KisKineticScroller::createPreconfiguredScroller(this);
         if (scroller) {
             connect(scroller, SIGNAL(stateChanged(QScroller::State)),
@@ -898,7 +902,6 @@ void KisAnimTimelineFramesView::mousePressEvent(QMouseEvent *event)
     QPersistentModelIndex index = indexAt(event->pos());
 
     if (m_d->modifiersCatcher->modifierPressed("pan-zoom")) {
-
         if (event->button() == Qt::RightButton) {
             // TODO: try calculate index under mouse cursor even when
             //       it is outside any visible row
@@ -913,7 +916,6 @@ void KisAnimTimelineFramesView::mousePressEvent(QMouseEvent *event)
         event->accept();
 
     } else if (event->button() == Qt::RightButton) {
-
         int numSelectedItems = selectionModel()->selectedIndexes().size();
 
         if (index.isValid() &&

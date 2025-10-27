@@ -7,8 +7,10 @@ import QtQuick 2.0
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.12
 import org.krita.flake.text 1.0
+import org.krita.components 1.0 as Kis
 
 CollapsibleGroupProperty {
+    id: root;
     propertyTitle: i18nc("@label", "Font Family");
     propertyName: "font-family";
     propertyType: TextPropertyConfigModel.Character;
@@ -19,13 +21,33 @@ CollapsibleGroupProperty {
                        "font-family, typeface, font, fallback");
 
     property var fontFamilies: [];
+    property var locales: [];
 
-    onPropertiesUpdated: {
-        blockSignals = true;
-        fontFamilies = properties.fontFamilies;
+    Connections {
+        target: properties;
+        function onFontFamiliesChanged() {
+            updateFontFamilies();
+            updateFontFamilies();
+        }
+
+        function onFontFamiliesStateChanged() {
+            updateFontFamilies();
+        }
+    }
+    onPropertiesChanged: {
+        updateFontFamilies();
+        setVisibleFromProperty();
+    }
+
+    function updateFontFamilies() {
+            blockSignals = true;
+            fontFamilies = properties.fontFamilies;
+            blockSignals = false;
+    }
+
+    function updateVisibility() {
         propertyState = [properties.fontFamiliesState];
         setVisibleFromProperty();
-        blockSignals = false;
     }
 
     onFontFamiliesChanged: {
@@ -37,7 +59,10 @@ CollapsibleGroupProperty {
         } else {
             properties.fontFamilies = fontFamilies;
         }
-        mainWindow.slotUpdateStylesModel();
+    }
+
+    Kis.FontFunctions {
+        id: fontFunctions;
     }
 
     titleItem: RowLayout {
@@ -46,8 +71,7 @@ CollapsibleGroupProperty {
         Label {
             id: propertyTitleLabel;
             text: propertyTitle;
-            verticalAlignment: Text.AlignVCenter
-            color: sysPalette.text;
+            verticalAlignment: Text.AlignVCenter;
             elide: Text.ElideRight;
             Layout.maximumWidth: contentWidth;
 
@@ -55,25 +79,21 @@ CollapsibleGroupProperty {
         FontResourceDropdown {
             id: mainFamilyCmb;
             Layout.fillWidth: true;
+            locales: root.locales;
             onActivated: {
                 if (fontFamilies.length >0) {
-                    fontFamilies[0] = text;
+                    fontFamilies[0] = fontFileName;
                 } else {
-                    fontFamilies = [ text ];
+                    fontFamilies = [ fontFileName ];
                 }
             }
-            PaletteControl {
-                id: mainCmbPalette;
-                colorGroup: parent.enabled? SystemPalette.Active: SystemPalette.Disabled;
-            }
-            palette: mainCmbPalette.palette;
             function updateCurrentIndex() {
-                var name = mainWindow.wwsFontFamilyName(fontFamilies[0]);
+                var name = fontFunctions.wwsFontFamilyName(fontFamilies[0]);
                 if (name !== modelWrapper.resourceFilename) {
                     modelWrapper.currentTag = 0;
                     modelWrapper.currentIndex = -1;
                 }
-                modelWrapper.setResourceToFileName(name)
+                fontFileName = name;
             }
         }
     }
@@ -108,24 +128,17 @@ CollapsibleGroupProperty {
                     FontResourceDropdown {
                         id: fontCmb;
                         Layout.fillWidth: true;
+                        locales: root.locales;
                         onActivated: {
-                            fontFamilies[fontListDelegate.dIndex] = text;
+                            fontFamilies[fontListDelegate.dIndex] = fontFileName;
                         }
-                        PaletteControl {
-                            id: fontCmbPalette;
-                            colorGroup: parent.enabled? SystemPalette.Active: SystemPalette.Disabled;
-                        }
-                        palette: fontCmbPalette.palette;
                         Component.onCompleted: {
                             if (fontListDelegate.dIndex === 0) {
                                 modelWrapper = mainFamilyCmb.modelWrapper;
-                            } else {
-                                updateCurrentIndex();
+                                fontFileName = fontFunctions.wwsFontFamilyName(fontFamilies[fontListDelegate.dIndex]);
                             }
                         }
-                        function updateCurrentIndex() {
-                            modelWrapper.setResourceToFileName(mainWindow.wwsFontFamilyName(fontFamilies[fontListDelegate.dIndex]))
-                        }
+                        fontFileName: fontFunctions.wwsFontFamilyName(fontFamilies[fontListDelegate.dIndex]);
                     }
                     ToolButton {
                         id: removeFont;

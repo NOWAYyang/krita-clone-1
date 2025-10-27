@@ -84,6 +84,47 @@ private:
     QPointF initialTextPosition = QPointF();
 };
 
+struct KoSvgTextNodeIndex::Private {
+    Private(KisForest<KoSvgTextContentElement>::child_iterator _textElement)
+        :textElement(_textElement) {}
+    KisForest<KoSvgTextContentElement>::child_iterator textElement;
+};
+
+// for the use in KoSvgTextShape::Private::createTextNodeIndex() only
+KoSvgTextNodeIndex::KoSvgTextNodeIndex()
+    : d() // Private is **not** initialized, to be intialized by the factory method
+{
+}
+
+KoSvgTextNodeIndex KoSvgTextShape::Private::createTextNodeIndex(KisForest<KoSvgTextContentElement>::child_iterator textElement)
+{
+    KoSvgTextNodeIndex index;
+    index.d.reset(new KoSvgTextNodeIndex::Private(textElement));
+    return index;
+}
+
+KoSvgTextNodeIndex::KoSvgTextNodeIndex(const KoSvgTextNodeIndex &rhs)
+{
+    d->textElement = rhs.d->textElement;
+}
+
+KoSvgTextNodeIndex::~KoSvgTextNodeIndex() {
+
+}
+
+KoSvgTextProperties *KoSvgTextNodeIndex::properties(){
+    return &d->textElement->properties;
+}
+
+KoSvgText::TextOnPathInfo *KoSvgTextNodeIndex::textPathInfo() {
+    return &d->textElement->textPathInfo;
+}
+
+KoShape *KoSvgTextNodeIndex::textPath() {
+    // TODO: implement this properly in the text-in-shape branch.
+    return nullptr;
+}
+
 
 KoSvgTextShape::KoSvgTextShape()
     : KoShape()
@@ -729,7 +770,7 @@ int KoSvgTextShape::posForPointLineSensitive(QPointF point)
     return initialPos;
 }
 
-int KoSvgTextShape::posForIndex(int index, bool firstIndex, bool skipSynthetic)
+int KoSvgTextShape::posForIndex(int index, bool firstIndex, bool skipSynthetic) const
 {
     int pos = -1;
     if (d->cursorPos.isEmpty() || index < 0) {
@@ -752,7 +793,7 @@ int KoSvgTextShape::posForIndex(int index, bool firstIndex, bool skipSynthetic)
     return pos;
 }
 
-int KoSvgTextShape::indexForPos(int pos)
+int KoSvgTextShape::indexForPos(int pos) const
 {
     if (d->cursorPos.isEmpty() || pos < 0) {
         return -1;
@@ -769,20 +810,26 @@ QPointF KoSvgTextShape::initialTextPosition() const
 bool KoSvgTextShape::insertText(int pos, QString text)
 {
     bool success = false;
-    int currentIndex = 0;
-    int index = 0;
-    int oldIndex = 0;
+    int currentIndex = 0; ///< Current position of the search.
+
+    /// The distinction between element and insertion index allows us to insert text at
+    /// the start or end of a content element, without ambiguity on whether we're
+    /// inserting into the next element.
+    int elementIndex = 0;
+    int insertionIndex = 0;
     if (pos > -1 && !d->cursorPos.isEmpty()) {
         CursorPos cursorPos = d->cursorPos.at(pos);
         CharacterResult res = d->result.at(cursorPos.cluster);
-        index = res.plaintTextIndex;
-        oldIndex = cursorPos.index;
-        index = qMin(index, d->result.size()-1);
+        elementIndex = res.plaintTextIndex;
+        insertionIndex = cursorPos.index;
+        elementIndex = qMin(elementIndex, d->result.size()-1);
     }
-    auto it = d->findTextContentElementForIndex(d->textData, currentIndex, index);
+    auto it = d->findTextContentElementForIndex(d->textData, currentIndex, elementIndex);
     if (it != d->textData.depthFirstTailEnd()) {
-        int offset = oldIndex - currentIndex;
+        const int offset = insertionIndex - currentIndex;
         it->insertText(offset, text);
+
+        d->insertTransforms(d->textData, insertionIndex, text.size(), (elementIndex == insertionIndex));
         notifyChanged();
         shapeChangedPriv(ContentChanged);
         success = true;
@@ -813,6 +860,9 @@ bool KoSvgTextShape::removeText(int &index, int &length)
             if (index >= currentIndex) {
                 index = currentIndex + offset;
             }
+
+            d->removeTransforms(d->textData, index, endLength);
+
             success = true;
         } else {
             currentLength = -1;
@@ -1004,8 +1054,8 @@ bool KoSvgTextShape::insertRichText(int pos, const KoSvgTextShape *richText)
 {
     bool success = false;
     int currentIndex = 0;
-    int index = 0;
-    int oldIndex = 0;
+    int elementIndex = 0;
+    int insertionIndex = 0;
 
     if (isEnd(richText->d->textData.childBegin())) {
         // rich text is empty.
@@ -1013,22 +1063,22 @@ bool KoSvgTextShape::insertRichText(int pos, const KoSvgTextShape *richText)
     }
 
     if (pos > -1 && !d->cursorPos.isEmpty()) {
-        CursorPos cursorPos = d->cursorPos.at(pos);
+        CursorPos cursorPos = d->cursorPos.at(qMin(d->cursorPos.size()-1, pos));
         CharacterResult res = d->result.at(cursorPos.cluster);
-        index = res.plaintTextIndex;
-        oldIndex = cursorPos.index;
-        index = qMin(index, d->result.size()-1);
+        elementIndex = res.plaintTextIndex;
+        insertionIndex = cursorPos.index;
+        elementIndex = qMin(elementIndex, d->result.size()-1);
     }
 
-    KoSvgTextShape::Private::splitContentElement(this->d->textData, oldIndex);
+    KoSvgTextShape::Private::splitContentElement(this->d->textData, insertionIndex);
 
-    auto it = d->findTextContentElementForIndex(d->textData, currentIndex, oldIndex);
+    auto it = d->findTextContentElementForIndex(d->textData, currentIndex, insertionIndex);
     if (it != d->textData.depthFirstTailEnd()) {
         d->textData.move(richText->d->textData.childBegin(), siblingCurrent(it));
         success = true;
     } else {
         currentIndex = 0;
-        it = d->findTextContentElementForIndex(d->textData, currentIndex, index);
+        it = d->findTextContentElementForIndex(d->textData, currentIndex, elementIndex);
         if (it != d->textData.depthFirstTailEnd()) {
             d->textData.move(richText->d->textData.childBegin(), siblingEnd(siblingCurrent(it)));
             success = true;
@@ -1047,6 +1097,47 @@ void KoSvgTextShape::cleanUp()
     KoSvgTextShape::Private::cleanUp(d->textData);
     notifyChanged();
     shapeChangedPriv(ContentChanged);
+}
+
+KisForest<KoSvgTextContentElement>::child_iterator findNodeIndexForPropertyIdImpl(KisForest<KoSvgTextContentElement>::child_iterator parent, KoSvgTextProperties::PropertyId propertyId) {
+    for (auto child = KisForestDetail::childBegin(parent); child != KisForestDetail::childEnd(parent); child++) {
+        if (child->properties.hasProperty(propertyId)) {
+            return child;
+        } else if (KisForestDetail::childBegin(child) != KisForestDetail::childEnd(child)) {
+            auto found = findNodeIndexForPropertyIdImpl(child, propertyId);
+            if (found != child) {
+                return found;
+            }
+        }
+    }
+    return parent;
+}
+
+KoSvgTextNodeIndex KoSvgTextShape::findNodeIndexForPropertyId(KoSvgTextProperties::PropertyId propertyId)
+{
+    for (auto it = d->textData.childBegin(); it != d->textData.childEnd(); it++) {
+        if (it->properties.hasProperty(propertyId)) {
+            return Private::createTextNodeIndex(it);
+        } else if (KisForestDetail::childBegin(it) != KisForestDetail::childEnd(it)) {
+            auto found = findNodeIndexForPropertyIdImpl(it, propertyId);
+            if (found != it) {
+                return Private::createTextNodeIndex(found);
+            }
+        }
+    }
+    return Private::createTextNodeIndex(d->textData.childBegin());
+}
+
+QPair<int, int> KoSvgTextShape::findRangeForNodeIndex(const KoSvgTextNodeIndex &node) const
+{
+    int startIndex = 0;
+    int endIndex = 0;
+    for (auto child = d->textData.childBegin(); child != d->textData.childEnd(); child++) {
+        // count children
+        d->startIndexOfIterator(child, node.d->textElement, startIndex);
+        endIndex = d->numChars(node.d->textElement) + startIndex;
+    }
+    return qMakePair(posForIndex(startIndex), posForIndex(endIndex));
 }
 
 KoSvgTextProperties KoSvgTextShape::textProperties() const
@@ -1165,6 +1256,44 @@ void KoSvgTextShape::notifyMarkupChanged()
     }
 }
 
+void KoSvgTextShape::convertCharTransformsToPreformatted(bool makeInlineSize)
+{
+    const int inlineSize = writingMode() == KoSvgText::HorizontalTB? outlineRect().width(): outlineRect().height();
+    d->applyWhiteSpace(d->textData, true);
+    d->insertNewLinesAtAnchors(d->textData, !d->shapesInside.isEmpty());
+    d->cleanUp(d->textData);
+
+    KoSvgTextProperties props = this->propertiesForPos(-1);
+    if (makeInlineSize) {
+        KoSvgText::AutoValue val;
+        // Using QCeil here because otherwise the text will layout too tight.
+        val.customValue = qCeil(inlineSize);
+        val.isAuto = false;
+        if (!props.hasProperty(KoSvgTextProperties::InlineSizeId)) {
+            props.setProperty(KoSvgTextProperties::InlineSizeId, QVariant::fromValue(val));
+        }
+    } else {
+        props.removeProperty(KoSvgTextProperties::InlineSizeId);
+    }
+    // NOTE: applyWhiteSpace and insertNewLines don't notify changes,
+    // so setProperties is the only thing triggering relayout();
+    setPropertiesAtPos(-1, props);
+}
+
+void KoSvgTextShape::setCharacterTransformsFromLayout()
+{
+    if (d->result.isEmpty()) return;
+    d->setTransformsFromLayout(d->textData, d->result);
+    d->cleanUp(d->textData);
+    //d->applyWhiteSpace(d->textData, true);
+    KoSvgTextProperties props = this->propertiesForPos(-1);
+    props.removeProperty(KoSvgTextProperties::InlineSizeId);
+    props.removeProperty(KoSvgTextProperties::TextCollapseId);
+    props.removeProperty(KoSvgTextProperties::TextWrapId);
+
+    setPropertiesAtPos(-1, props);
+}
+
 #include "KoXmlWriter.h"
 bool KoSvgTextShape::saveSvg(SvgSavingContext &context)
 {
@@ -1178,7 +1307,6 @@ bool KoSvgTextShape::saveSvg(SvgSavingContext &context)
             }
             if (it == d->textData.compositionBegin()) {
                 context.shapeWriter().startElement("text", false);
-                SvgStyleWriter::saveMetadata(this, context);
 
                 if (!context.strippedTextMode()) {
                     context.shapeWriter().addAttribute("id", context.getID(this));
@@ -1217,6 +1345,9 @@ bool KoSvgTextShape::saveSvg(SvgSavingContext &context)
                                   d->childCount(siblingCurrent(it)) == 0,
                                   shapeSpecificStyles);
         } else {
+            if (it == d->textData.compositionBegin()) {
+                SvgStyleWriter::saveMetadata(this, context);
+            }
             context.shapeWriter().endElement();
         }
     }
@@ -1363,6 +1494,7 @@ void KoSvgTextShape::debugParsing()
 
             qDebug() << QString(spaces + "+") << it->text;
             qDebug() << QString(spaces + "|") << it->properties.convertToSvgTextAttributes();
+            qDebug() << QString(spaces + "| PropertyType:") << it->properties.property(KoSvgTextProperties::KraTextStyleType).toString();
             qDebug() << QString(spaces + "| Fill set: ") << it->properties.hasProperty(KoSvgTextProperties::FillId);
             qDebug() << QString(spaces + "| Stroke set: ") << it->properties.hasProperty(KoSvgTextProperties::StrokeId);
             qDebug() << QString(spaces + "| Opacity: ") << it->properties.property(KoSvgTextProperties::Opacity);
@@ -1560,6 +1692,26 @@ KoShape * KoSvgTextShape::textOutline() const
     }
 
     return shape;
+}
+
+KoSvgTextShape::TextType KoSvgTextShape::textType() const
+{
+    KoSvgText::AutoValue inlineSize = d->textData.childBegin()->properties.propertyOrDefault(KoSvgTextProperties::InlineSizeId).value<KoSvgText::AutoValue>();
+    if (!d->shapesInside.isEmpty()) {
+        return TextType::TextInShape;
+    } else if (!inlineSize.isAuto) {
+        return TextType::InlineWrap;
+    } else {
+        bool textSpaceCollapse = false;
+        for (auto it = d->textData.depthFirstTailBegin(); it != d->textData.depthFirstTailEnd(); it++) {
+            KoSvgText::TextSpaceCollapse collapse = KoSvgText::TextSpaceCollapse(it->properties.propertyOrDefault(KoSvgTextProperties::TextCollapseId).toInt());
+            if (collapse == KoSvgText::Collapse || collapse == KoSvgText::PreserveSpaces) {
+                textSpaceCollapse = true;
+                break;
+            }
+        }
+        return textSpaceCollapse? TextType::PrePositionedText: TextType::PreformattedText;
+    }
 }
 
 void KoSvgTextShape::setShapesInside(QList<KoShape *> shapesInside)

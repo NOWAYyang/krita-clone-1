@@ -1,6 +1,7 @@
 [Desktop Entry]
 Icon=template_dslr
 Name=Nikon_D5000_4288x2848
+Name[ar]=Nikon_D5000_4288x2848
 Name[bs]=Nikon_D5000_4288x2848
 Name[ca]=Nikon_D5000_4288x2848
 Name[ca@valencia]=Nikon_D5000_4288x2848
@@ -36,7 +37,6 @@ Name[sl]=Nikon_D5000_4288x2848
 Name[sv]=Nikon_D5000_4288x2848
 Name[tr]=Nikon_D5000_4288 × 2848
 Name[uk]=Nikon D5000 4288⨯2848
-Name[x-test]=xxNikon_D5000_4288x2848xx
 Name[zh_CN]=尼康 D5000 4288x2848 像素
 Name[zh_TW]=Nikon D5000 4288x2848
 Type=Link

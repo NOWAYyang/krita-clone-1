@@ -6,19 +6,19 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import org.krita.flake.text 1.0
+import org.krita.components 1.0 as Kis
 
 Column {
     id: root;
     property int firstColumnWidth: 32;
     property int columnSpacing: 5;
     padding: columnSpacing;
-    width: parent && typeof parent !== 'undefined'? parent.width - (padding * 2): 100;
+    width: ListView.view? ListView.view.width - (padding * 2): 100;
     height: visible? implicitHeight: 0;
 
-    property KoSvgTextPropertiesModel properties : textPropertiesModel;
+    property KoSvgTextPropertiesModel properties: KoSvgTextPropertiesModel{};
     property int defaultVisibilityState : TextPropertyConfigModel.FollowDefault;
-    property double dpi: canvasDPI;
-    signal propertiesUpdated; ///< Used by each text property panel to update the data on the controls.
+    property double dpi: 72.0;
     signal enableProperty; ///< Set the property to a default value.
     property bool blockSignals; ///< When setting the data on the controls, this needs to be enabled and checked while returning data from the controls.
 
@@ -33,6 +33,11 @@ Column {
     property var propertyState: []; /// All property states related to the current property.
 
     function setVisibleFromProperty() {
+        if (propertyType !== parentPropertyType && propertyType !== TextPropertyConfigModel.Mixed) {
+            visible = false;
+            return;
+        }
+
         let visibleState = visibilityState === TextPropertyConfigModel.FollowDefault? defaultVisibilityState: visibilityState;
         if (visibleState === TextPropertyConfigModel.AlwaysVisible) {
             visible = true;
@@ -58,16 +63,16 @@ Column {
         enabled = true;
     }
     Component.onCompleted: {
-        children.push(seperator);
+        Qt.createQmlObject("import org.krita.components 1.0 as Kis
+                Kis.ToolSeparatorBase {
+                id: separator;
+                orientation: Qt.Horizontal;
+                width: parent && typeof parent != 'undefined'? parent.width: 100;
+                topPadding: parent.padding;
+                }", root)
     }
 
-    property PaletteControl propertyBasePalette: PaletteControl {
-        colorGroup: enabled? SystemPalette.Active: SystemPalette.Disabled;
+    property Kis.ThemedControl propertyBasePalette: Kis.ThemedControl {
     }
 
-    MenuSeparator {
-        id: seperator;
-        width: parent.width;
-        topPadding: parent.padding;
-    }
 }

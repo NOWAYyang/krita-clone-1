@@ -5,6 +5,7 @@
  */
 
 #include "kis_selection_decoration.h"
+#include "kis_selection_actions_panel.h"
 
 #include <QPainter>
 #include <QVarLengthArray>
@@ -53,7 +54,6 @@ KisSelectionDecoration::KisSelectionDecoration(QPointer<KisView>_view)
 
     connect(KisConfigNotifier::instance(), SIGNAL(configChanged()), SLOT(slotConfigChanged()));
     connect(KisImageConfigNotifier::instance(), SIGNAL(configChanged()), SLOT(slotConfigChanged()));
-    slotConfigChanged();
 
     m_antsTimer = new QTimer(this);
     m_antsTimer->setInterval(150);
@@ -64,6 +64,10 @@ KisSelectionDecoration::KisSelectionDecoration(QPointer<KisView>_view)
 
     // selections should be at the top of the stack
     setPriority(100);
+
+    m_selectionActionsPanel = new KisSelectionActionsPanel(this->view()->viewManager(), this->view());
+
+    slotConfigChanged();
 }
 
 KisSelectionDecoration::~KisSelectionDecoration()
@@ -113,7 +117,7 @@ void KisSelectionDecoration::selectionChanged()
 
     KisSelectionSP selection = view()->selection();
 
-    if (!mask && selection && selectionIsActive()) {
+    if (!mask && selectionIsActive()) {
         if ((m_mode == Ants && selection->outlineCacheValid()) ||
             (m_mode == Mask && selection->thumbnailImageValid())) {
 
@@ -127,10 +131,13 @@ void KisSelectionDecoration::selectionChanged()
                 m_thumbnailImageTransform = selection->thumbnailImageTransform();
                 m_antsTimer->stop();
             }
+
             if (view() && view()->canvasBase()) {
                 view()->canvasBase()->updateCanvas();
             }
 
+
+            m_selectionActionsPanel->setVisible(true);
         } else {
             m_signalCompressor.start();
         }
@@ -141,6 +148,10 @@ void KisSelectionDecoration::selectionChanged()
         m_thumbnailImageTransform = QTransform();
         view()->canvasBase()->updateCanvas();
         m_antsTimer->stop();
+    }
+
+    if (!selection && !selectionIsActive()) {
+        m_selectionActionsPanel->setVisible(false);
     }
 }
 
@@ -160,6 +171,7 @@ void KisSelectionDecoration::slotConfigChanged()
     m_opacity = imageConfig.selectionOutlineOpacity();
     m_maskColor = imageConfig.selectionOverlayMaskColor();
     m_antialiasSelectionOutline = cfg.antialiasSelectionOutline();
+    m_selectionActionsPanel->setEnabled(cfg.selectionActionBar());
 }
 
 void KisSelectionDecoration::slotCanvasResourcesChanged(int key, const QVariant &v)
@@ -187,7 +199,6 @@ void KisSelectionDecoration::drawDecoration(QPainter& gc, const QRectF& updateRe
     Q_UNUSED(updateRect);
     Q_UNUSED(canvas);
 
-    if (!selectionIsActive()) return;
     if ((m_mode == Ants && m_outlinePath.isEmpty()) ||
         (m_mode == Mask && m_thumbnailImage.isNull())) return;
 
@@ -230,12 +241,16 @@ void KisSelectionDecoration::drawDecoration(QPainter& gc, const QRectF& updateRe
         gc.drawPath(m_outlinePath);
     }
     gc.restore();
+
+    // render Selection Action Bar
+    m_selectionActionsPanel->draw(gc);
 }
 
 void KisSelectionDecoration::setVisible(bool v)
 {
     KisCanvasDecoration::setVisible(v);
     selectionChanged();
+    m_selectionActionsPanel->setVisible(v);
 }
 
 void KisSelectionDecoration::notifyWindowMinimized(bool minimized)

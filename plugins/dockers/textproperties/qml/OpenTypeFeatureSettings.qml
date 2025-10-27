@@ -7,6 +7,7 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.12
 import org.krita.flake.text 1.0
+import org.krita.components 1.0 as Kis
 
 TextPropertyBase {
     id: root;
@@ -27,14 +28,41 @@ TextPropertyBase {
         }
     }
 
-    onPropertiesUpdated: {
+    Connections {
+        target: properties;
+        function onFontFeatureSettingsChanged() {
+            updateFontFeatures();
+            updateVisibility();
+        }
+        function onFontFamiliesChanged() {
+            updateFontFeatureModel();
+            updateVisibility();
+        }
+        function onFontFeatureSettingsStateChanged() {
+            updateVisibility();
+        }
+    }
+    onPropertiesChanged: {
+        updateFontFeatureModel();
+        updateVisibility();
+    }
+
+    function updateFontFeatureModel() {
         blockSignals = true;
         // Setting text properties model will also set the opentype features.
         fontFeatureModel.setFromTextPropertiesModel(properties);
+        blockSignals = false;
+    }
 
+    function updateFontFeatures() {
+        blockSignals = true;
+        fontFeatureModel.openTypeFeatures = properties.fontFeatureSettings;
+        blockSignals = false;
+    }
+
+    function updateVisibility() {
         propertyState = [properties.fontFeatureSettingsState];
         setVisibleFromProperty();
-        blockSignals = false;
     }
 
     onEnableProperty: properties.fontFeatureSettingsState = KoSvgTextPropertiesModel.PropertySet;
@@ -98,7 +126,7 @@ TextPropertyBase {
                     currentIndex: activeFeatureDelegate.model.edit;
 
                     contentItem: OpenTypeFeatureDelegate {
-                        display: activeFeatureControl.currentText;
+                        name: activeFeatureControl.currentText;
                         toolTip: activeFeatureDelegate.toolTip;
                         sample: activeFeatureDelegate.sample;
                         tag: activeFeatureDelegate.tag;
@@ -112,14 +140,18 @@ TextPropertyBase {
                         enableMouseEvents: false;
                     }
 
-                    ToolTip.text: activeFeatureDelegate.toolTip;
-                    ToolTip.visible: activeFeatureControl.hovered;
-                    ToolTip.delay: Qt.styleHints.mousePressAndHoldInterval;
+                    Kis.ToolTipBase {
+                        parent: activeFeatureControl;
+                        text: activeFeatureDelegate.toolTip;
+                        visible: activeFeatureControl.hovered;
+                    }
 
                     delegate: OpenTypeFeatureDelegate {
                         width: ListView.view.width;
-                        display: modelData.display;
-                        toolTip: display;
+                        required property var modelData;
+                        required property int index;
+                        name: modelData.display;
+                        toolTip: name;
                         sample: activeFeatureDelegate.sample;
                         tag: activeFeatureDelegate.tag;
                         fontFamilies: properties.fontFamilies;
@@ -133,6 +165,7 @@ TextPropertyBase {
                             activeFeatureControl.currentIndex = index;
                             activeFeatureControl.popup.close();
                         }
+                        highlighted: activeFeatureControl.highlightedIndex === index;
                     }
 
                     onCurrentValueChanged: {
@@ -174,7 +207,7 @@ TextPropertyBase {
             delegate: OpenTypeFeatureDelegate {
                 required property var model;
                 required property int index;
-                display: model.display;
+                name: model.display;
                 toolTip: model.toolTip;
                 sample: model.sample;
                 width: ListView.view.width;
@@ -186,11 +219,12 @@ TextPropertyBase {
                 fontWidth: properties.fontWidth;
                 fontAxesValues: properties.axisValues;
                 featureValue: 0;
-                onFeatureClicked: (mouse) => {
+                onFeatureClicked: {
                     cmbAvailableFeatures.currentIndex = index;
                     fontFeatureModel.addFeature(tag);
                     cmbAvailableFeatures.popup.close();
                 }
+                highlighted: cmbAvailableFeatures.highlightedIndex === index;
             }
 
             contentItem: TextField {
@@ -214,10 +248,24 @@ TextPropertyBase {
                 onTextChanged: {
                     if (text !== "") {
                         filterModel.setFilterRegularExpression(text);
+                        if (!completerPopup.visible) {
+                            completerListView.currentIndex = 0;
+                        }
                         completerPopup.open();
                     } else {
                         completerPopup.close();
                         filterModel.setFilterRegularExpression(text);
+                    }
+                }
+
+                Keys.onDownPressed: {
+                    if (completerPopup.visible) {
+                        completerListView.currentIndex += 1;
+                    }
+                }
+                Keys.onUpPressed: {
+                    if (completerPopup.visible) {
+                        completerListView.currentIndex -= 1;
                     }
                 }
 
@@ -241,12 +289,14 @@ TextPropertyBase {
                     x: 0;
                     padding: 0;
                     width: featureTxtEdit.width;
-                    height: Math.min(contentItem.implicitHeight, 300);
+                    height: contentItem.implicitHeight;
+                    palette: cmbAvailableFeatures.palette;
                     property string highlightedTag;
                     contentItem: ListView {
+                        id: completerListView;
                         model: featureTxtEdit.filterModel;
                         clip: true;
-                        implicitHeight: contentHeight;
+                        implicitHeight: Math.min(contentHeight, 300);
                         width: completerPopup.width;
 
                         ScrollBar.vertical: ScrollBar {
@@ -255,7 +305,7 @@ TextPropertyBase {
                         delegate: OpenTypeFeatureDelegate {
                             required property var model;
                             required property int index;
-                            display: model.display;
+                            name: model.display;
                             toolTip: model.toolTip;
                             sample: model.sample;
                             width: ListView.view.width;
@@ -267,10 +317,16 @@ TextPropertyBase {
                             fontWidth: properties.fontWidth;
                             fontAxesValues: properties.axisValues;
                             featureValue: 0;
-                            onFeatureClicked: (mouse) => {
+                            onFeatureClicked: {
                                                   fontFeatureModel.addFeature(tag);
                                                   featureTxtEdit.finalize();
                                               }
+                            onHoveredChanged: {
+                                if (hovered) {
+                                    completerListView.currentIndex = index;
+                                }
+                            }
+                            highlighted: completerListView.currentIndex === index;
                         }
                     }
                 }

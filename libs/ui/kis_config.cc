@@ -26,6 +26,7 @@
 #include <KoColorSpaceRegistry.h>
 #include <KoColorModelStandardIds.h>
 #include <KoColorProfile.h>
+#include <KoPointerEvent.h>
 
 #include <kis_debug.h>
 #include <kis_types.h>
@@ -133,14 +134,35 @@ void KisConfig::logImportantSettings() const
 
 }
 
-bool KisConfig::disableTouchOnCanvas(bool defaultValue) const
+KisConfig::TouchPainting KisConfig::touchPainting(bool defaultValue) const
 {
-    return (defaultValue ? false : m_cfg.readEntry("disableTouchOnCanvas", false));
+    if (defaultValue) {
+        return TOUCH_PAINTING_AUTO;
+    } else {
+        int value = m_cfg.readEntry("touchPainting", int(TOUCH_PAINTING_AUTO));
+        return TouchPainting(value);
+    }
 }
 
-void KisConfig::setDisableTouchOnCanvas(bool value) const
+void KisConfig::setTouchPainting(TouchPainting value) const
 {
-    m_cfg.writeEntry("disableTouchOnCanvas", value);
+    m_cfg.writeEntry("touchPainting", int(value));
+    KisConfigNotifier::instance()->notifyTouchPaintingChanged();
+}
+
+bool KisConfig::disableTouchOnCanvas() const
+{
+    switch (touchPainting()) {
+    case TOUCH_PAINTING_ENABLED:
+        return false;
+    case TOUCH_PAINTING_DISABLED:
+        return true;
+    default:
+        // Automatic detection: enable or disable touch input based on whether
+        // we've received a tablet input during this session and therefore know
+        // that the user has a pen available.
+        return KoPointerEvent::tabletInputReceived();
+    }
 }
 
 bool KisConfig::useProjections(bool defaultValue) const
@@ -357,7 +379,7 @@ void KisConfig::setNewCursorStyle(CursorStyle style)
 QColor KisConfig::getCursorMainColor(bool defaultValue) const
 {
     QColor col;
-    col.setRgbF(0.501961, 1.0, 0.501961);
+    col.setRgbF(1.0, 0.0, 1.0);
     return (defaultValue ? col : m_cfg.readEntry("cursorMaincColor", col));
 }
 
@@ -573,6 +595,54 @@ void KisConfig::setMDIBackgroundImage(const QString &filename) const
     m_cfg.writeEntry("mdiBackgroundImage", filename);
 }
 
+bool KisConfig::enableCanvasSurfaceColorSpaceManagement(bool defaultValue) const
+{
+    return (defaultValue ? true : m_cfg.readEntry("enableCanvasSurfaceColorSpaceManagement",true));
+}
+
+void KisConfig::setEnableCanvasSurfaceColorSpaceManagement(bool value)
+{
+    m_cfg.writeEntry("enableCanvasSurfaceColorSpaceManagement", value);
+}
+
+KisConfig::CanvasSurfaceMode KisConfig::canvasSurfaceColorSpaceManagementMode(bool defaultValue) const {
+    QString modeStr = defaultValue ? "preferred" : m_cfg.readEntry("canvasSurfaceColorSpaceManagementMode", "preferred");
+
+    if (modeStr == "preferred") {
+        return CanvasSurfaceMode::Preferred;
+    } else if (modeStr == "rec709g22") {
+        return CanvasSurfaceMode::Rec709g22;
+    } else if (modeStr == "rec709g10") {
+        return CanvasSurfaceMode::Rec709g10;
+    } else if (modeStr == "unmanaged") {
+        return CanvasSurfaceMode::Unmanaged;
+    } else {
+        return CanvasSurfaceMode::Preferred;
+    }
+}
+
+void KisConfig::setCanvasSurfaceColorSpaceManagementMode(KisConfig::CanvasSurfaceMode value) {
+    QString modeStr;
+
+    switch (value) {
+        case CanvasSurfaceMode::Preferred:
+            modeStr = "preferred";
+            break;
+        case CanvasSurfaceMode::Rec709g22:
+            modeStr = "rec709g22";
+            break;
+        case CanvasSurfaceMode::Rec709g10:
+            modeStr = "rec709g10";
+            break;
+        case CanvasSurfaceMode::Unmanaged:
+            modeStr = "unmanaged";
+            break;
+    }
+
+    m_cfg.writeEntry("canvasSurfaceColorSpaceManagementMode", modeStr);
+}
+
+
 QString KisConfig::monitorProfile(int screen) const
 {
     // Note: keep this in sync with the default profile for the RGB colorspaces!
@@ -584,7 +654,7 @@ QString KisConfig::monitorProfile(int screen) const
 
     /**
      * Screen identifier may be empty (e.g. on macOS), so the identifier
-     * key will be plain 'monitorProfile', which is the key fot the **first**
+     * key will be plain 'monitorProfile', which is the key for the **first**
      * display's profile, so we shouldn't fall into this trap...
      */
     if (!screenIdentifier.isEmpty() && m_cfg.hasKey(screenIdentifierKey)) {
@@ -2500,6 +2570,16 @@ void KisConfig::setZoomHorizontal(bool value)
     m_cfg.writeEntry("zoomHorizontal", value);
 }
 
+bool KisConfig::selectionActionBar(bool defaultValue) const
+{
+    return defaultValue ? true : m_cfg.readEntry("selectionActionBar", true);
+}
+
+void KisConfig::setSelectionActionBar(bool value)
+{
+    m_cfg.writeEntry("selectionActionBar", value);
+}
+
 KisConfig::RootSurfaceFormat KisConfig::rootSurfaceFormat(bool defaultValue) const
 {
     const QString configPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
@@ -2622,6 +2702,26 @@ KisConfig::AssistantsDrawMode KisConfig::assistantsDrawMode(bool defaultValue) c
 void  KisConfig::setAssistantsDrawMode(AssistantsDrawMode value)
 {
     m_cfg.writeEntry("assistantsDrawMode", static_cast<int>(value));
+}
+
+bool KisConfig::longPressEnabled(bool defaultValue) const
+{
+#ifdef Q_OS_ANDROID
+    bool defaultEnabled = true;
+#else
+    bool defaultEnabled = false;
+#endif
+    if (defaultValue) {
+        return defaultEnabled;
+    } else {
+        return m_cfg.readEntry("longPressEnabled", defaultEnabled);
+    }
+}
+
+void KisConfig::setLongPressEnabled(bool value)
+{
+    m_cfg.writeEntry("longPressEnabled", value);
+    KisConfigNotifier::instance()->notifyLongPressChanged(value);
 }
 
 #include <QDomDocument>

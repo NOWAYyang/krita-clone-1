@@ -8,6 +8,7 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.12
 import QtQuick.Window 2.15
 import org.krita.flake.text 1.0
+import org.krita.components 1.0 as Kis
 
 TextPropertyBase {
     propertyTitle: i18nc("@title:group", "Language");
@@ -30,12 +31,31 @@ TextPropertyBase {
         onLanguageChanged: languageCmb.currentIndex = languageCmb.indexOfValue(language);
     }
 
-    onPropertiesUpdated: {
+    Connections {
+        target: properties;
+        function onLanguageChanged() {
+            updateBcpTags();
+            updateVisibility();
+        }
+
+        function onLanguageStateChanged() {
+            updateVisibility();
+        }
+    }
+    onPropertiesChanged: {
+        updateBcpTags();
+        updateVisibility();
+    }
+
+    function updateBcpTags() {
         blockSignals = true;
-        localeHandler.bcp47Tag = properties.language;
+        localeHandler.bcp47Tag = properties.language
+        blockSignals = false;
+    }
+
+    function updateVisibility() {
         propertyState = [properties.languageState];
         setVisibleFromProperty();
-        blockSignals = false;
     }
 
     onEnableProperty: properties.languageState = KoSvgTextPropertiesModel.PropertySet;
@@ -85,6 +105,9 @@ TextPropertyBase {
                     if (!blockSignals) {
                         localeHandler.searchString = text;
                         if (text !== "") {
+                            if (!filterPopup.visible) {
+                                filteredLanguages.currentIndex = 0;
+                            }
                             filterPopup.open();
                         }
                     }
@@ -99,6 +122,17 @@ TextPropertyBase {
                     blockSignals = false;
                 }
 
+                Keys.onDownPressed: {
+                    if (filterPopup.visible) {
+                        filteredLanguages.currentIndex += 1;
+                    }
+                }
+                Keys.onUpPressed: {
+                    if (filterPopup.visible) {
+                        filteredLanguages.currentIndex -= 1;
+                    }
+                }
+
                 function finalize() {
                     localeHandler.searchString = "";
                     filterPopup.close();
@@ -111,6 +145,7 @@ TextPropertyBase {
                     padding: 0;
                     width: languageTxtEdit.width;
                     height: Math.min(contentItem.implicitHeight, 300);
+                    palette: languageCmb.palette;
 
                     contentItem: ListView {
                         id: filteredLanguages;
@@ -125,16 +160,22 @@ TextPropertyBase {
                             text: model.display + " ("+model.code+")";
                             width: filterPopup.width;
                             hoverEnabled: true;
-                            highlighted: hovered;
+                            highlighted: filteredLanguages.currentIndex === model.index;
+                            onHoveredChanged: {
+                                if (hovered) {
+                                    filteredLanguages.currentIndex = model.index;
+                                }
+                            }
 
                             background: Rectangle {
                                 color: languageDelegate.highlighted? languageDelegate.palette.highlight: "transparent";
                             }
                             palette: filterPopup.palette;
 
-                            ToolTip.text: text;
-                            ToolTip.visible: hovered;
-                            ToolTip.delay: Qt.styleHints.mousePressAndHoldInterval;
+                            Kis.ToolTipBase {
+                                text: languageDelegate.text;
+                                visible: languageDelegate.hovered
+                            }
 
                             onClicked: {
                                 localeHandler.language = model.code;
@@ -164,6 +205,7 @@ TextPropertyBase {
 
                 contentItem: RowLayout {
                     CheckBox {
+                        id: languageCbx;
                         Component.onCompleted: {
                             checked = favoriteDelegate.model.favorite;
                         }
@@ -172,9 +214,10 @@ TextPropertyBase {
                         hoverEnabled: true;
                         padding: 0;
 
-                        ToolTip.text: i18nc("@info:tooltip", "Store this language between sessions.");
-                        ToolTip.visible: hovered;
-                        ToolTip.delay: Qt.styleHints.mousePressAndHoldInterval;
+                        Kis.ToolTipBase {
+                            text: i18nc("@info:tooltip", "Store this language between sessions.");
+                            visible: languageCbx.hovered
+                        }
                     }
                     Label {
                         text: favoriteDelegate.model.display + " ("+favoriteDelegate.model.code+")";
@@ -218,9 +261,8 @@ TextPropertyBase {
 
             editable: true;
 
-            PaletteControl {
+            Kis.ThemedControl {
                 id: scriptPalette;
-                colorGroup: scriptCmb.enabled? SystemPalette.Active: SystemPalette.Disabled;
             }
             palette: scriptPalette.palette;
 

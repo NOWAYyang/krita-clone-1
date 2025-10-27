@@ -13,25 +13,39 @@
 #include <KisTagResourceModel.h>
 #include <kis_signal_compressor.h>
 #include <KisResourceSearchBoxFilter.h>
+#include <KisResourceUserOperations.h>
+#include <KisResourceLoaderRegistry.h>
+
+#include <KoFileDialog.h>
+#include <QStandardPaths>
+#include <QApplication>
 
 #include <resources/KoFontFamily.h>
 
 struct TagFilterProxyModelQmlWrapper::Private {
     Private(QObject *parent = nullptr)
-        : tagFilterProxyModel(new FontFamilyTagFilterModel(parent))
-        , tagModel(new KisTagModel(ResourceType::FontFamilies, parent))
+        : parent(parent)
         , compressor(KisSignalCompressor(100, KisSignalCompressor::POSTPONE, parent))
     {
-        allResourceModel = KisResourceModelProvider::resourceModel(ResourceType::FontFamilies);
+    }
+
+    void setupNewResourceType() {
+        tagFilterProxyModel = resourceType == ResourceType::FontFamilies? new FontFamilyTagFilterModel(parent)
+                                                                        : new KisTagFilterResourceProxyModel(resourceType, parent);
+        tagModel = new KisTagModel(resourceType, parent);
+        allResourceModel = KisResourceModelProvider::resourceModel(resourceType);
         tagFilterProxyModel->sort(KisAbstractResourceModel::Name);
         tagFilterProxyModel->setTagFilter(tagModel->tagForIndex(tagModel->index(0, 0)));
     }
-    FontFamilyTagFilterModel *tagFilterProxyModel {nullptr};
+
+    QObject *parent;
+    KisTagFilterResourceProxyModel *tagFilterProxyModel {nullptr};
     KisAllResourcesModel *allResourceModel {nullptr};
     KisTagModel *tagModel {nullptr};
     KisSignalCompressor compressor;
     QString currentSearchText;
     KoResourceSP currentResource;
+    QString resourceType;
 };
 
 TagFilterProxyModelQmlWrapper::TagFilterProxyModelQmlWrapper(QObject *parent)
@@ -56,8 +70,45 @@ QAbstractItemModel *TagFilterProxyModelQmlWrapper::tagModel() const
     return d->tagModel;
 }
 
+QString TagFilterProxyModelQmlWrapper::resourceType() const
+{
+    return d->resourceType;
+}
+
+void TagFilterProxyModelQmlWrapper::setResourceType(const QString &type)
+{
+    if (d->resourceType == type) return;
+
+    d->resourceType = type;
+    d->setupNewResourceType();
+    d->currentSearchText = "";
+    d->currentResource.reset();
+
+    emit resourceTypeChanged();
+    emit tagModelChanged();
+    emit modelChanged();
+    emit searchTextChanged();
+    emit searchInTagChanged();
+    emit activeTagChanged();
+    emit modelSortUpdated();
+    emit currentResourceChanged();
+}
+
+QString TagFilterProxyModelQmlWrapper::resourceTypeName() const
+{
+    if (d->resourceType.isEmpty()) return i18n("Resource");
+    // TODO: We should have separate translated entries for singular.
+    return ResourceName::resourceTypeToName(d->resourceType);
+}
+
+bool TagFilterProxyModelQmlWrapper::importEnabled() const
+{
+    return KisResourceLoaderRegistry::instance()->resourceTypes().contains(d->resourceType);
+}
+
 void TagFilterProxyModelQmlWrapper::tagActivated(const int &row)
 {
+    if (!d->tagModel || !d->tagFilterProxyModel) return;
     QModelIndex idx = d->tagModel->index(row, 0);
     if (idx.isValid()) {
         KisTagSP tag = d->tagModel->tagForIndex(idx);
@@ -69,6 +120,7 @@ void TagFilterProxyModelQmlWrapper::tagActivated(const int &row)
 
 int TagFilterProxyModelQmlWrapper::currentTag() const
 {
+    if (!d->tagModel) return 0;
     return d->tagModel->indexForTag(d->tagFilterProxyModel->currentTagFilter()).row();
 }
 
@@ -89,6 +141,7 @@ void TagFilterProxyModelQmlWrapper::setSearchText(const QString &text)
 
 void TagFilterProxyModelQmlWrapper::setSearchInTag(const bool &newSearchInTag)
 {
+    if (!d->tagFilterProxyModel) return;
     if (d->tagFilterProxyModel->filterInCurrentTag() != newSearchInTag) {
         d->tagFilterProxyModel->setFilterInCurrentTag(newSearchInTag);
         emit searchInTagChanged();
@@ -97,11 +150,13 @@ void TagFilterProxyModelQmlWrapper::setSearchInTag(const bool &newSearchInTag)
 
 bool TagFilterProxyModelQmlWrapper::searchInTag()
 {
+    if (! d->tagFilterProxyModel) return false;
     return d->tagFilterProxyModel->filterInCurrentTag();
 }
 
 void TagFilterProxyModelQmlWrapper::addNewTag(const QString &newTagName, const int &resourceIndex)
 {
+    if (!d->tagModel || !d->tagFilterProxyModel) return;
     KisTagSP tagsp = d->tagModel->tagForUrl(newTagName);
     QModelIndex resourceIdx = d->tagFilterProxyModel->index(resourceIndex, 0);
     if (tagsp.isNull()) {
@@ -119,6 +174,7 @@ void TagFilterProxyModelQmlWrapper::addNewTag(const QString &newTagName, const i
 
 void TagFilterProxyModelQmlWrapper::tagResource(const int &tagIndex, const int &resourceIndex)
 {
+    if (!d->tagModel || !d->tagFilterProxyModel) return;
     QModelIndex idx = d->tagModel->index(tagIndex, 0);
     QModelIndex resourceIdx = d->tagFilterProxyModel->index(resourceIndex, 0);
     KisTagSP tagsp;
@@ -133,6 +189,7 @@ void TagFilterProxyModelQmlWrapper::tagResource(const int &tagIndex, const int &
 
 void TagFilterProxyModelQmlWrapper::untagResource(const int &tagIndex, const int &resourceIndex)
 {
+    if (!d->tagModel || !d->tagFilterProxyModel) return;
     QModelIndex idx = d->tagModel->index(tagIndex, 0);
     QModelIndex resourceIdx = d->tagFilterProxyModel->index(resourceIndex, 0);
     KisTagSP tagsp;
@@ -145,58 +202,10 @@ void TagFilterProxyModelQmlWrapper::untagResource(const int &tagIndex, const int
     }
 }
 
-QString TagFilterProxyModelQmlWrapper::localizedNameFromMetadata(
-        const QMap<QString, QVariant> &metadata,
-        const QStringList &locales,
-        const QString &fallBack)
-{
-    const QVariantMap localizedNames = metadata.value("localized_font_family").toMap();
-    QString name = fallBack.isEmpty()? localizedNames.value("en").toString(): fallBack;
-
-    Q_FOREACH(const QString locale, locales) {
-        const QLocale l(locale);
-        bool found = false;
-        Q_FOREACH(const QString key, localizedNames.keys()) {
-            if (QLocale(key) == l) {
-                name = localizedNames.value(key, name).toString();
-                found = true;
-                break;
-            }
-        }
-        if (found) break;
-    }
-    return name;
-}
-
-QVariantMap TagFilterProxyModelQmlWrapper::metadataForIndex(const int &resourceIndex) const
-{
-    QModelIndex resourceIdx = d->tagFilterProxyModel->index(resourceIndex, 0);
-    // NOTE: KisTagFilterProxyModel has this weird thing where it switches between source models depending
-    // on whether filtering by tag happens. This somehow causes index() to not always work.
-    return d->tagFilterProxyModel->data(resourceIdx, Qt::UserRole + KisResourceModel::MetaData).toMap();
-}
-
-#include <KoWritingSystemUtils.h>
-QString TagFilterProxyModelQmlWrapper::localizedSampleFromMetadata(const QMap<QString, QVariant> &metadata, const QStringList &locales, const QString &fallBack)
-{
-    QString sample = fallBack;
-    QVariantMap samples = metadata.value("sample_svg").toMap();
-    if (!samples.isEmpty()) sample = samples.value("s_Latn", samples.values().first()).toString();
-    if (!locales.isEmpty()) {
-        Q_FOREACH(const QString locale, locales) {
-            const QString tag = KoWritingSystemUtils::sampleTagForQLocale(QLocale (locale));
-            if (samples.keys().contains(tag) ) {
-                sample = samples.value(tag).toString();
-                break;
-            }
-        }
-    }
-    return sample;
-}
-
 QVariantList TagFilterProxyModelQmlWrapper::taggedResourceModel (const int &resourceIndex) const
 {
     QVariantList taggedResourceModel;
+    if (!d->tagModel || !d->tagFilterProxyModel) return taggedResourceModel;
     QModelIndex resourceIdx = d->tagFilterProxyModel->index(resourceIndex, 0);
     KisTagSP tagsp;
     for (int i = 0; i< d->tagModel->rowCount(); i++) {
@@ -216,6 +225,7 @@ QVariantList TagFilterProxyModelQmlWrapper::taggedResourceModel (const int &reso
 
 bool TagFilterProxyModelQmlWrapper::showResourceTagged(const int &tagIndex, const int &resourceIndex) const
 {
+    if (!d->tagModel || !d->tagFilterProxyModel) return false;
     QModelIndex idx = d->tagModel->index(tagIndex, 0);
     QModelIndex resourceIdx = d->tagFilterProxyModel->index(resourceIndex, 0);
     KisTagSP tagsp;
@@ -235,11 +245,13 @@ bool TagFilterProxyModelQmlWrapper::showResourceTagged(const int &tagIndex, cons
 
 int TagFilterProxyModelQmlWrapper::currentIndex() const
 {
+    if (!d->tagFilterProxyModel) return -1;
     return d->tagFilterProxyModel->indexForResource(d->currentResource).row();
 }
 
 void TagFilterProxyModelQmlWrapper::setCurrentIndex(const int &index)
 {
+    if (!d->tagFilterProxyModel) return;
     QModelIndex resourceIdx = d->tagFilterProxyModel->index(index, 0);
     if (!resourceIdx.isValid()) return;
     KoResourceSP newResource = d->tagFilterProxyModel->resourceForIndex(resourceIdx);
@@ -251,6 +263,8 @@ void TagFilterProxyModelQmlWrapper::setCurrentIndex(const int &index)
 
 void TagFilterProxyModelQmlWrapper::setResourceToFileName(const QString &filename)
 {
+    if (!d->allResourceModel) return;
+    if (d->currentResource && d->currentResource->filename() == filename) return;
     KoResourceSP resource = d->currentResource;
     QVector<KoResourceSP> resources = d->allResourceModel->resourcesForFilename(filename);
     if (!resources.isEmpty()) {
@@ -267,8 +281,51 @@ QString TagFilterProxyModelQmlWrapper::resourceFilename()
     return d->currentResource? d->currentResource->filename(): "";
 }
 
+KoResourceSP TagFilterProxyModelQmlWrapper::currentResource() const
+{
+    return d->currentResource;
+}
+
+void TagFilterProxyModelQmlWrapper::importResource()
+{
+    // Below copied from KisResourceItemChooser::slotButtonClicked
+    QStringList mimeTypes = KisResourceLoaderRegistry::instance()->mimeTypes(d->resourceType);
+    KoFileDialog dialog(QApplication::activeWindow(), KoFileDialog::OpenFiles, "OpenDocument");
+    dialog.setMimeTypeFilters(mimeTypes);
+    dialog.setDefaultDir(QStandardPaths::writableLocation(QStandardPaths::PicturesLocation));
+    dialog.setCaption(i18nc("@title:window", "Choose File to Add"));
+    Q_FOREACH(const QString &filename, dialog.filenames()) {
+        if (QFileInfo(filename).exists() && QFileInfo(filename).isReadable()) {
+
+            KoResourceSP previousResource = this->currentResource();
+            KoResourceSP newResource = KisResourceUserOperations::importResourceFileWithUserInput(QApplication::activeWindow(), "", d->resourceType, filename);
+
+            if (previousResource && newResource && !currentResource()) {
+                /// We have overridden the currently selected resource and
+                /// nothing is selected now
+                QModelIndex index = d->tagFilterProxyModel->indexForResource(newResource);
+                setCurrentIndex(index.row());
+            }
+        }
+    }
+}
+
+void TagFilterProxyModelQmlWrapper::removeResource()
+{
+    // Below copied from KisResourceItemChooser::slotButtonClicked
+    QModelIndex index = d->tagFilterProxyModel->indexForResource(d->currentResource);
+    if (index.isValid()) {
+        d->tagFilterProxyModel->setResourceInactive(index);
+    }
+    int row = index.row();
+    int rowMin = --row;
+    row = qBound(0, rowMin, row);
+    setCurrentIndex(row);
+}
+
 void TagFilterProxyModelQmlWrapper::setSearchTextOnModel()
 {
+    if (!d->tagFilterProxyModel) return;
     d->tagFilterProxyModel->setSearchText(d->currentSearchText);
     emit modelSortUpdated();
 }
@@ -276,6 +333,37 @@ void TagFilterProxyModelQmlWrapper::setSearchTextOnModel()
 FontFamilyTagFilterModel::FontFamilyTagFilterModel(QObject *parent)
     : KisTagFilterResourceProxyModel(ResourceType::FontFamilies, parent)
 {
+}
+
+QVariant FontFamilyTagFilterModel::data(const QModelIndex &index, int role) const
+{
+    QModelIndex sourceIdx = mapToSource(index);
+    if (sourceIdx.isValid()) {
+        if (role == (Qt::UserRole + KisAbstractResourceModel::Name)) {
+            const int resourceId = sourceModel()->data(sourceIdx, Qt::UserRole + KisAbstractResourceModel::Id).toInt();
+            const QVariantMap localizedNames = KisResourceModelProvider::resourceMetadataModel()->metaDataValue(resourceId, "localized_font_family").toMap();
+            const QString fallBack = sourceModel()->data(sourceIdx, Qt::UserRole + KisAbstractResourceModel::Name).toString();
+            QString name = fallBack.isEmpty()? localizedNames.value("en").toString(): fallBack;
+
+            // the return type of KLocalizedString::languages() is different
+            // between Qt5 and Qt6, so just use `auto` to ignore that
+            for (const auto &locale : KLocalizedString::languages()) {
+                bool found = false;
+                Q_FOREACH(const QString key, localizedNames.keys()) {
+                    if (QLocale(key) == QLocale(locale)) {
+                        name = localizedNames.value(key, name).toString();
+                        found = true;
+                        break;
+                    }
+                }
+                if (found) break;
+            }
+            return name;
+        } else {
+            return sourceModel()->data(sourceIdx, role);
+        }
+    }
+    return QVariant();
 }
 
 bool FontFamilyTagFilterModel::additionalResourceNameChecks(const QModelIndex &index, const KisResourceSearchBoxFilter *filter) const

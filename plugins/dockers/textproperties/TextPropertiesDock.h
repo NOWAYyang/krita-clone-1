@@ -12,9 +12,10 @@
 #include <QPointer>
 
 #include <kis_canvas2.h>
+#include <KoResource.h>
 
 class KoDialog;
-class QQuickWidget;
+class KisQQuickWidget;
 class KoSvgTextProperties;
 
 class TextPropertiesDock : public QDockWidget, public KisMainwindowObserver {
@@ -22,26 +23,20 @@ class TextPropertiesDock : public QDockWidget, public KisMainwindowObserver {
 public:
     TextPropertiesDock();
     ~TextPropertiesDock();
-    QString observerName() override { return "TextPropertiesDock"; }
+
+    QString observerName() override;
     void setViewManager(KisViewManager *kisview) override;
     void setCanvas(KoCanvasBase *canvas) override;
     void unsetCanvas() override;
 
 public Q_SLOTS:
-    void slotCanvasTextPropertiesChanged();
-    void slotTextPropertiesChanged();
-    void slotUpdateStylesModel();
-    void slotUpdateAxesValues();
-    QString wwsFontFamilyName(QString familyName);
-    void connectAutoEnabler(QObject *watched);
-
     QColor modalColorDialog(QColor oldColor);
 
-    void callModalTextPropertyConfigDialog();
+
 
 private:
     QPointer<KisCanvas2> m_canvas;
-    QQuickWidget *m_quickWidget {0};
+    KisQQuickWidget *m_quickWidget {0};
 
     struct Private;
     const QScopedPointer<Private> d;

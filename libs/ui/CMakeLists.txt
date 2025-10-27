@@ -47,6 +47,9 @@ set(kritaui_LIB_SRCS
     canvas/KisSnapPointStrategy.cpp
     canvas/KisSnapPixelStrategy.cpp
     canvas/KisMirrorAxisConfig.cpp
+    canvas/KoCanvasControllerWidget.cpp
+    canvas/KoCanvasControllerWidgetViewport_p.cpp
+    canvas/KisCanvasState.cpp
 
     dialogs/kis_about_application.cpp
     dialogs/kis_dlg_adj_layer_props.cc
@@ -138,6 +141,7 @@ set(kritaui_LIB_SRCS
     KisLayerThumbnailCache.cpp
     kis_painting_assistant.cc
     kis_painting_assistants_decoration.cpp
+    kis_selection_actions_panel.cpp
     KisDecorationsManager.cpp
     kis_paintop_box.cc
     kis_paintop_option.cpp
@@ -166,6 +170,7 @@ set(kritaui_LIB_SRCS
     KisIdleTaskStrokeStrategy.cpp
     KisImageThumbnailStrokeStrategy.cpp
     KisTextPropertiesManager.cpp
+    KisLongPressEventFilter.cpp
 
     opengl/kis_opengl.cpp
     opengl/kis_opengl_canvas2.cpp
@@ -409,6 +414,7 @@ set(kritaui_LIB_SRCS
     kcanvaspreview.cc
     kis_abstract_perspective_grid.cpp
 
+    KisPlatformPluginInterfaceFactory.cpp
     KisApplication.cpp
     KisAutoSaveRecoveryDialog.cpp
     KisDetailsPane.cpp
@@ -540,6 +546,10 @@ if(APPLE)
     )
 endif()
 
+if(ANDROID)
+    list(APPEND kritaui_LIB_SRCS KisAndroidDonations.cpp)
+endif()
+
 ki18n_wrap_ui(kritaui_LIB_SRCS
     widgets/KoFillConfigWidget.ui
     widgets/KoStrokeConfigWidget.ui
@@ -646,6 +656,15 @@ if(WIN32)
     )
 endif()
 
+if (KRITA_USE_SURFACE_COLOR_MANAGEMENT_API)
+    set(kritaui_LIB_SRCS
+        ${kritaui_LIB_SRCS}
+
+        KisSRGBSurfaceColorSpaceManager.cpp
+        KisCanvasSurfaceColorSpaceManager.cpp
+    )
+endif()
+
 
 kis_add_library(kritaui SHARED ${kritaui_HEADERS_MOC} ${kritaui_LIB_SRCS})
 
@@ -679,6 +698,13 @@ target_link_libraries(kritaui
         kritawidgetutils
         kritaresources
 )
+
+if (KRITA_USE_SURFACE_COLOR_MANAGEMENT_API)
+    target_link_libraries(kritaui
+        PRIVATE
+            kritasurfacecolormanagementapi
+    )
+endif()
 
 if(WIN32)
     # Private headers are needed for:

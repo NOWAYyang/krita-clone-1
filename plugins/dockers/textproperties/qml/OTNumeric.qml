@@ -15,7 +15,7 @@ TextPropertyBase {
     toolTip: i18nc("@info:tooltip",
                    "Enable number-related glyph forms on the text.");
     searchTerms: i18nc("comma separated search terms for the font-variant-numeric property, matching is case-insensitive",
-                       "font-variant-numeric, oldstyle numberals, lining numerals, ordinals, slashed zero, fractions");
+                       "font-variant-numeric, oldstyle numerals, lining numerals, ordinals, slashed zero, fractions");
 
     property int figureStyleType;
     property int figureSpacingType;
@@ -23,17 +23,34 @@ TextPropertyBase {
     property alias ordinals: ordinalsCbx.checked;
     property alias slashedZero: slashedZeroCbx.checked;
 
-    onPropertiesUpdated: {
+    Connections {
+        target: properties;
+        function onFontVariantNumericChanged() {
+            updateOTNumeric();
+            updateVisibility();
+        }
+
+        function onFontVariantNumericStateChanged() {
+            updateVisibility();
+        }
+    }
+    onPropertiesChanged: {
+        updateOTNumeric();
+        updateVisibility();
+    }
+    function updateOTNumeric() {
         blockSignals = true;
         figureStyleType = properties.fontVariantNumeric.figureStyle;
         figureSpacingType = properties.fontVariantNumeric.figureSpacing;
         fractionType = properties.fontVariantNumeric.fractions;
         ordinals = properties.fontVariantNumeric.ordinals;
         slashedZero = properties.fontVariantNumeric.slashedZero;
+        blockSignals = false;
+    }
 
+    function updateVisibility() {
         propertyState = [properties.fontVariantNumericState];
         setVisibleFromProperty();
-        blockSignals = false;
     }
 
     onFigureStyleTypeChanged: {

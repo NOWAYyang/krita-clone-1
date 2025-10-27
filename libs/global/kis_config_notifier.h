@@ -36,6 +36,10 @@ public:
     void notifyDropFramesModeChanged();
     void notifyPixelGridModeChanged();
     void notifyColorHistoryModeChanged();
+    void notifyTouchPaintingChanged();
+
+    void notifyColorThemeChanged(const QString &filename);
+    void notifyLongPressChanged(bool enabled);
 
 Q_SIGNALS:
     /**
@@ -45,6 +49,9 @@ Q_SIGNALS:
     void dropFramesModeChanged();
     void pixelGridModeChanged();
     void colorHistoryModeChanged();
+    void touchPaintingChanged();
+    void signalColorThemeChanged(const QString &filename);
+    void sigLongPressChanged(bool enabled);
 private:
     KisConfigNotifier(const KisConfigNotifier&);
     KisConfigNotifier operator=(const KisConfigNotifier&);

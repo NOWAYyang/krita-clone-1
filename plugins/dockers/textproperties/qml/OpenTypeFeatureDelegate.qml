@@ -7,18 +7,17 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import org.krita.flake.text 1.0
-import org.krita.components 1.0
+import org.krita.components 1.0 as Kis
 
-Control {
+ItemDelegate {
     id: root;
 
     height: implicitHeight;
-    implicitHeight: layout.height + padding*2;
     clip: true;
-    property string display;
-    property string tag;
-    property string sample;
-    property string toolTip;
+    required property string name;
+    required property string tag;
+    required property string sample;
+    required property string toolTip;
     property int featureValue: 0;
 
     onFeatureValueChanged: svgTextLabel.updateFeatureValue();
@@ -34,15 +33,18 @@ Control {
 
     property bool enableMouseEvents: true;
 
-    property alias containsMouse: mouseArea.containsMouse;
+    hoverEnabled: enableMouseEvents;
 
     background: Rectangle {
-        color: containsMouse? palette.highlight: "transparent";
+        color: root.palette.highlight;
+        visible: root.highlighted;
     }
 
-    signal featureClicked (QtObject mouse);
+    onClicked: featureClicked();
 
-    RowLayout {
+    signal featureClicked ();
+
+    contentItem: RowLayout {
         id: layout;
         width: parent.availableWidth;
 
@@ -54,11 +56,12 @@ Control {
             text: "`"+root.tag+"`";
             Layout.preferredHeight: implicitHeight;
             Layout.maximumWidth: contentWidth;
-            color: root.containsMouse? palette.highlightedText: palette.text;
+            color: root.highlighted? palette.highlightedText: palette.text;
         }
 
         ToolSeparator {
             Layout.fillHeight: true;
+            palette.window: root.highlighted? root.palette.highlight: root.palette.window;
         }
 
         ColumnLayout {
@@ -69,14 +72,14 @@ Control {
             Layout.bottomMargin: layout.spacing;
             Label {
                 id: displayLabel;
-                text: root.display;
+                text: root.name;
                 elide: Text.ElideRight;
                 Layout.fillWidth: true;
                 Layout.preferredHeight: implicitHeight
-                color: root.containsMouse? palette.highlightedText: palette.text;
+                color: root.highlighted? palette.highlightedText: palette.text;
             }
 
-            SvgTextLabel {
+            Kis.SvgTextLabel {
                 text: root.sample;
                 id: svgTextLabel;
                 implicitWidth: minimumRect.width;
@@ -84,7 +87,7 @@ Control {
                 Layout.preferredHeight: displayLabel.height * 2;
                 Layout.preferredWidth: (displayLabel.height * 2) * (implicitWidth/implicitHeight);
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter;
-                textColor: root.containsMouse? root.palette.highlightedText: root.palette.text;
+                textColor: root.highlighted? root.palette.highlightedText: root.palette.text;
                 fillColor: "transparent";
                 fontFamilies: root.fontFamilies;
                 fontSize: root.fontSize;
@@ -107,15 +110,9 @@ Control {
             }
         }
     }
-    MouseArea {
-        id: mouseArea;
-        anchors.fill: parent;
-        hoverEnabled: root.enableMouseEvents;
-        enabled: root.enableMouseEvents;
-        onClicked: (mouse)=>{ featureClicked(mouse); }
-
-        ToolTip.text: root.toolTip;
-        ToolTip.visible: containsMouse;
-        ToolTip.delay: Qt.styleHints.mousePressAndHoldInterval;
+    Kis.ToolTipBase {
+        parent: root;
+        text: root.toolTip;
+        visible: root.highlighted;
     }
 }

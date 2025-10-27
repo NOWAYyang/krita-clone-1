@@ -21,6 +21,7 @@ class SvgTextRemoveCommand;
 class KUndo2Command;
 class QKeyEvent;
 class QInputMethodEvent;
+class QAction;
 
 /**
  * @brief The SvgTextCursor class
@@ -190,12 +191,16 @@ public:
     /// Stops blinking cursor.
     void focusOut();
 
+    bool registerPropertyAction(QAction *action, const QString &name);
+
     KoSvgTextPropertiesInterface *textPropertyInterface();
 
 Q_SIGNALS:
 
     void updateCursorDecoration(QRectF updateRect);
     void selectionChanged();
+
+    void sigOpenGlyphPalette();
 private Q_SLOTS:
     void blinkCursor();
     void stopBlinkCursor();
@@ -203,6 +208,7 @@ private Q_SLOTS:
     void updateInputMethodItemTransform();
     void canvasResourceChanged(int key, const QVariant &value);
     void toggleProperty(KoSvgTextProperties::PropertyId property);
+    void propertyAction();
 
 private:
 

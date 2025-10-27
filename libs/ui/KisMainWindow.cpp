@@ -82,7 +82,6 @@
 #include <KoFileDialog.h>
 #include <kis_icon.h>
 #include <KoToolManager.h>
-#include <KoZoomController.h>
 #include "KoToolDocker.h"
 #include "toolbox/KoToolBoxFactory.h"
 #include <KoDockRegistry.h>
@@ -155,6 +154,15 @@
 #include "KisWidgetConnectionUtils.h"
 #include "KisToolBarStateModel.h"
 #include <config-qmdiarea-always-show-subwindow-title.h>
+
+
+#include <config-use-surface-color-management-api.h>
+
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+
+#include <KisSRGBSurfaceColorSpaceManager.h>
+
+#endif /* KRITA_USE_SURFACE_COLOR_MANAGEMENT_API */
 
 #include <mutex>
 
@@ -310,6 +318,11 @@ public:
 
     KateCommandBar *commandBar {nullptr};
 
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+    // lifetime is managed by the QObject hierarchy
+    QPointer<KisSRGBSurfaceColorSpaceManager> surfaceColorSpaceManager;
+#endif
+
     KisActionManager * actionManager() {
         return viewManager->actionManager();
     }
@@ -346,6 +359,10 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     : KXmlGuiWindow()
     , d(new Private(this, uuid))
 {
+    // Krita's main window handles sRGB space itself, exclude that
+    // from auto-srgb-assignment
+    setProperty("krita_skip_srgb_surface_manager_assignment", true);
+
     KAcceleratorManager::setNoAccel(this);
 
     d->workspacemodel = new KisResourceModel(ResourceType::Workspaces, this);
@@ -576,6 +593,7 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     setXMLFile(":/kxmlgui5/krita5.xmlgui");
 
     guiFactory()->addClient(this);
+    applyActionIconOverridesFromLocalXML();
     connect(guiFactory(), SIGNAL(makingChanges(bool)), SLOT(slotXmlGuiMakingChanges(bool)));
 
     // Create and plug toolbar list for Settings menu
@@ -655,6 +673,15 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     }
 
     applyMainWindowSettings(d->windowStateConfig);
+
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+    /**
+     * Load platform plugin for surface color management and set
+     * the surface color space to sRGB exactly
+     */
+
+    d->surfaceColorSpaceManager = KisSRGBSurfaceColorSpaceManager::tryCreateForCurrentPlatform(this);
+#endif /* KRITA_USE_SURFACE_COLOR_MANAGEMENT_API */
 
 }
 
@@ -914,6 +941,8 @@ void KisMainWindow::slotThemeChanged()
             }
         }
     }
+
+    applyActionIconOverridesFromLocalXML();
 
     Q_EMIT themeChanged();
 }
@@ -1635,7 +1664,7 @@ void KisMainWindow::adjustLayoutForWelcomePage()
     }
     QList<QToolBar *> toolbars = findChildren<QToolBar *>();
     for (QToolBar *toolbar : toolbars) {
-        if (toolbar->objectName() == "BrushesAndStuff" || toolbar->objectName() == "editToolBar") {
+        if (toolbar->objectName() != "mainToolBar") {
             toolbar->hide();
         }
     }
@@ -2290,6 +2319,13 @@ void KisMainWindow::slotNewToolbarConfig()
         return;
 
     plugActionList("toolbarlist", d->toolbarList);
+
+    /**
+     * First we should apply icon overrides, and only after that we
+     * should update the layout, since the function checks for the
+     * presence of the icons in the action.
+     */
+    applyActionIconOverridesFromLocalXML();
     applyToolBarLayout();
 }
 
@@ -3191,6 +3227,74 @@ bool KisMainWindow::checkPaintOpAvailable()
 {
     KisPaintOpPresetResourceServer * rserver = KisResourceServerProvider::instance()->paintOpPresetServer();
     return (rserver->resourceCount() > 0);
+}
+
+const KoColorProfile* KisMainWindow::managedSurfaceProfile() const
+{
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+    return d->surfaceColorSpaceManager ? KoColorSpaceRegistry::instance()->p709SRGBProfile() : nullptr;
+#else
+    return nullptr;
+#endif
+}
+
+QString KisMainWindow::colorManagementReport() const
+{
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+    return d->surfaceColorSpaceManager ?
+        d->surfaceColorSpaceManager->colorManagementReport() :
+        QString("Surface color management is not supported on this platform\n");
+#else
+    return "Surface color management is disabled\n";
+#endif
+}
+
+QString KisMainWindow::osPreferredColorSpaceReport() const
+{
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+    return d->surfaceColorSpaceManager ?
+        d->surfaceColorSpaceManager->osPreferredColorSpaceReport() :
+        QString("Surface color management is not supported on this platform\n");
+#else
+    return "Surface color management is disabled\n";
+#endif
+}
+
+// One action has only one icon override, local XML contains ActionIconOverrides like so:
+// <ActionIconOverrides>
+//    <Action name="erase_action" icon="wheel-sectors"/>
+//    <Action name="about_krita" icon="application-exit"/>
+// </ActionIconOverrides>
+// This function will rerender the actions with icons in UI (toolbars, shortcuts options etc.)
+void KisMainWindow::applyActionIconOverridesFromLocalXML()
+{
+    QString xmlPath = KoResourcePaths::locateLocal("data", "krita5.xmlgui");
+    QFile file(xmlPath);
+    if (!file.exists()) {
+        return;
+    }
+
+    QDomDocument doc;
+    if (!file.open(QIODevice::ReadOnly) || !doc.setContent(&file)) {
+        return;
+    }
+
+    QDomNodeList overridesList = doc.elementsByTagName(QStringLiteral("ActionIconOverrides"));
+    if (!overridesList.isEmpty()) {
+        QDomElement overridesElement = overridesList.at(0).toElement();
+        QDomNodeList actions = overridesElement.elementsByTagName(QStringLiteral("Action"));
+        for (int i = 0; i < actions.count(); ++i) {
+            QDomElement actionElement = actions.at(i).toElement();
+            QString name = actionElement.attribute(QStringLiteral("name"));
+            QString icon = actionElement.attribute(QStringLiteral("icon"));
+            if (!name.isEmpty() && !icon.isEmpty()) {
+                QAction *qa = actionCollection()->action(name);
+                if (qa) {
+                    qa->setIcon(KisIconUtils::loadIcon(icon));
+                }
+            }
+        }
+    }
 }
 
 #include <moc_KisMainWindow.cpp>

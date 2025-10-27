@@ -1,6 +1,7 @@
 [Desktop Entry]
 Icon=template_DIN_A4_portrait
 Name=Design presentation A4 portrait [ 2480x3508 , 300dpi RGB , 8bit ]
+Name[ar]=تصميم عرض A4 عمودي [ 2480×3508، 300 نقطة/بوصة، 8 بتّ ]
 Name[bs]=Design prezentacija A4 uspravno [ 2480x3508 , 300dpi RGB , 8bit ]
 Name[ca]=Disseny de presentació A4 vertical [2480x3508, 300 ppp amb RGB, 8 bits]
 Name[ca@valencia]=Disseny de presentació A4 vertical [2480x3508, 300 ppp amb RGB, 8 bits]
@@ -12,7 +13,7 @@ Name[en_GB]=Design presentation A4 portrait [ 2480x3508 , 300dpi RGB , 8bit ]
 Name[eo]=Dezajno prezentaĵa A4 portreto [ 2480x3508 , 300dpi RGB , 8bit ]
 Name[es]=Diseño de presentación A4 retrato [ 2480x3508 , 300dpi RGB , 8bit ]
 Name[et]=Disainesitlus A4 püstpaigutusega [ 2480x3508 , 300dpi RGB , 8bit ]
-Name[eu]=Aurkezpen-diseinua A4 erretratua [ 2480x3508, 300 dpi GBU , 8 bit ]
+Name[eu]=Diseinua aurkezpena A4 erretratua [ 2480x3508, 300 dpi GBU , 8 bit ]
 Name[fi]=Ruutusuunnitelma pysty-A4 [2480×3508, 300 dpi RGB, 8 bit]
 Name[fr]=Style présentation A4 portrait [ 2480x3508, 300dpi RGB, 8bit ]
 Name[gl]=Deseño de presentación A4 vertical (2480×3508, 300 dpi RGB, 8 bits)
@@ -36,7 +37,6 @@ Name[sl]=Oblikovanje predstavitev, A4, pokončno [ 2480x3508 , 300dpi RGB , 8-bi
 Name[sv]=Design presentation A4 porträtt [ 2480x3508, 300 punkter/tum RGB, 8 bitar ]
 Name[tr]=A4 dikey sunum tasarla [2480 × 3508, 300 dpi RGB, 8 bit]
 Name[uk]=Компонування презентації, A4, книжкова [2480x3508, 300 т./д., RGB, 8 бітів]
-Name[x-test]=xxDesign presentation A4 portrait [ 2480x3508 , 300dpi RGB , 8bit ]xx
 Name[zh_CN]=A4 竖版 [ 2480x3508 像素, 300dpi RGB , 8 位 ]
 Name[zh_TW]=設計圖像 A4 肖像 [ 2480x3508 , 300dpi RGB , 8bit ]
 Type=Link

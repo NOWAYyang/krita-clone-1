@@ -13,21 +13,41 @@ TextPropertyBase {
     propertyName: "alignment-baseline";
     propertyType: TextPropertyConfigModel.Character;
     toolTip: i18nc("@info:tooltip",
-                   "Alignment Baseline allows controling how this range of text is aligned to the parent text.");
+                   "Alignment Baseline allows controlling how this range of text is aligned to the parent text.");
     searchTerms: i18nc("comma separated search terms for the alignment-baseline property, matching is case-insensitive",
                        "alignment-baseline, mojisoroe");
     property int baselineSelection;
 
-    onPropertiesUpdated: {
+    Connections {
+        target: properties;
+        function onAlignmentBaselineChanged() {
+            updateAlignmentBaseline();
+            updateVisibility();
+        }
+
+        function onAlignmentBaselineStateChanged() {
+            updateAlignmentBaseline();
+            updateVisibility();
+        }
+    }
+    onPropertiesChanged: {
+        updateAlignmentBaseline();
+        updateVisibility();
+    }
+    function updateAlignmentBaseline() {
         blockSignals = true;
         baselineSelection = properties.alignmentBaseline;
-        propertyState = [properties.alignmentBaselineState];
-        setVisibleFromProperty();
         blockSignals = false;
     }
 
+    function updateVisibility() {
+        propertyState = [properties.alignmentBaselineState];
+        setVisibleFromProperty();
+    }
+
     onBaselineSelectionChanged: {
-        baselineCmb.currentIndex = baselineCmb.indexOfValue(baselineSelection);
+        let idx = baselineCmb.indexOfValue(baselineSelection);
+        baselineCmb.currentIndex = idx > 0? idx: 0;
         if (!blockSignals) {
             properties.alignmentBaseline = baselineSelection;
         }
@@ -59,7 +79,7 @@ TextPropertyBase {
         }
         SqueezedComboBox {
             model: [
-                {text: i18nc("@label:inlistbox", "Baseline"), value: KoSvgText.BaselineAuto, icon: "",
+                {text: i18nc("@label:inlistbox", "Baseline"), value: KoSvgText.BaselineDominant, icon: "",
                     toolTip: i18nc("@info:tooltip", "Align to the baseline defined by Dominant Baseline.")},
                 {text: i18nc("@label:inlistbox", "Alphabetic"), value: KoSvgText.BaselineAlphabetic, icon: "qrc:///baseline-alphabetic.svg",
                     toolTip: i18nc("@info:tooltip", "Align to the baseline for scripts that align at the bottom.")},

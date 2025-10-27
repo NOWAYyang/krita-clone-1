@@ -7,6 +7,7 @@ import QtQuick 2.0
 import QtQuick.Controls 2.0
 import QtQuick.Layouts 1.12
 import org.krita.flake.text 1.0
+import org.krita.components 1.0 as Kis
 
 TextPropertyBase {
     propertyTitle: i18nc("@label:listbox", "Direction");
@@ -20,16 +21,62 @@ TextPropertyBase {
     property int direction;
     property int unicodeBidi;
 
+    Connections {
+        target: properties;
+        function onDirectionChanged() {
+            updateDirection();
+            updateVisibility();
+        }
+        function onUnicodeBidiChanged() {
+            updateUnicodeBidi();
+            updateVisibility();
+        }
 
+        function onDirectionStateChanged() {
+            updateVisibility();
+        }
+        function onUnicodeBidiStateChanged() {
+            updateVisibility();
+        }
 
-    onPropertiesUpdated: {
+        function onSpanSelectionChanged() {
+            testEnabled();
+        }
+    }
+    onPropertiesChanged: {
+        updateDirection();
+        updateUnicodeBidi();
+        updateVisibility();
+        testEnabled();
+    }
+    onParentPropertyTypeChanged: {
+        unicodeBidiCmb.visible = parentPropertyType === TextPropertyConfigModel.Character;
+        testEnabled();
+    }
+
+    function testEnabled() {
+        if (parentPropertyType === TextPropertyConfigModel.Character) {
+            enabled = properties.spanSelection;
+        } else {
+            enabled = properties.spanSelection? false: true;
+        }
+    }
+
+    function updateDirection() {
         blockSignals = true;
         direction = properties.direction;
+        blockSignals = false;
+    }
+
+    function updateUnicodeBidi() {
+        blockSignals = true;
         unicodeBidi = properties.unicodeBidi;
-        enabled = parentPropertyType === TextPropertyBase.Paragraph? !properties.spanSelection: properties.spanSelection;
+        blockSignals = false;
+    }
+
+    function updateVisibility() {
         propertyState = [properties.directionState];
         setVisibleFromProperty();
-        blockSignals = false;
     }
 
     onDirectionChanged: {
@@ -81,15 +128,14 @@ TextPropertyBase {
             iconSize: 16;
             onActivated: direction = currentValue;
             wheelEnabled: true;
-            PaletteControl {
+            Kis.ThemedControl {
                 id: directionCmbPalette;
-                colorGroup: directionCmb.enabled? SystemPalette.Active: SystemPalette.Disabled;
             }
             palette: directionCmbPalette.palette;
         }
 
         RevertPropertyButton {
-            visible: parentPropertyType === TextPropertyBase.Character;
+            visible: unicodeBidiCmb.visible;
             revertState: properties.unicodeBidiState;
             onClicked: properties.unicodeBidiState = KoSvgTextPropertiesModel.PropertyUnset;
         }
@@ -98,14 +144,13 @@ TextPropertyBase {
             text: i18nc("@label:listbox", "Unicode-Bidi");
             elide: Text.ElideRight;
             Layout.fillWidth: true;
-            visible: parentPropertyType === TextPropertyBase.Character;
+            visible: unicodeBidiCmb.visible;
             font.italic: properties.unicodeBidiState === KoSvgTextPropertiesModel.PropertyTriState;
             palette: unicodeBidiCmbPalette.palette;
         }
 
         ComboBox {
-            id: unicodeBidiCmb
-            visible: parentPropertyType === TextPropertyBase.Character;
+            id: unicodeBidiCmb;
             Layout.fillWidth: true;
             model: [
                 {text: i18nc("@label:inlistbox", "Normal"), value: KoSvgText.BidiNormal},
@@ -120,9 +165,8 @@ TextPropertyBase {
             onActivated: unicodeBidi = currentValue;
             wheelEnabled: true;
 
-            PaletteControl {
+            Kis.ThemedControl {
                 id: unicodeBidiCmbPalette;
-                colorGroup: unicodeBidiCmb.enabled? SystemPalette.Active: SystemPalette.Disabled;
             }
             palette: unicodeBidiCmbPalette.palette;
         }

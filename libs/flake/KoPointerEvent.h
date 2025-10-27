@@ -187,7 +187,17 @@ public:
     /**
      * Returns if the event comes from a tablet
      */
-    bool isTabletEvent();
+    bool isTabletEvent() const;
+
+    /**
+     * Returns if the event comes from a touch
+     */
+    bool isTouchEvent() const;
+
+    /**
+     * Whether we ever had any tablet inputs this session
+     */
+    static bool tabletInputReceived();
 
 public:
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))

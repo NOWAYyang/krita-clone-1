@@ -1,6 +1,7 @@
 [Desktop Entry]
 Icon=template_dslr
 Name=Canon_550D_5184x3456
+Name[ar]=Canon_550D_5184x3456
 Name[bs]=Canon_550D_5184x3456
 Name[ca]=Canon_550D_5184x3456
 Name[ca@valencia]=Canon_550D_5184x3456
@@ -36,7 +37,6 @@ Name[sl]=Canon_550D_5184x3456
 Name[sv]=Canon_550D_5184x3456
 Name[tr]=Canon_550D_5184 × 3456
 Name[uk]=Canon 550D 5184⨯3456
-Name[x-test]=xxCanon_550D_5184x3456xx
 Name[zh_CN]=佳能 550D 5184x3456 像素
 Name[zh_TW]=Canon 550D 5184x3456
 Type=Link

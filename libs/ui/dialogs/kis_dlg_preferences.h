@@ -85,6 +85,7 @@ public:
     bool useZip64();
     bool toolOptionsInDocker();
     int zoomSteps();
+    bool longPressEnabled();
     bool kineticScrollingEnabled();
     int kineticScrollingGesture();
     int kineticScrollingSensitivity();
@@ -108,6 +109,7 @@ private Q_SLOTS:
     void clearBackgroundImage();
     void checkResourcePath();
     void enableSubWindowOptions(int);
+    void updateTouchPressureSensitivityEnabled(int);
     void showAdvancedCumulativeUndoSettings();
 
 public:
@@ -198,6 +200,12 @@ public:
     QList<QLabel*> m_monitorProfileLabels;
     QList<KisSqueezedComboBox*> m_monitorProfileWidgets;
     QScopedPointer<KisProofingConfigModel> m_proofModel;
+
+    using CanvasSurfaceMode = KisConfig::CanvasSurfaceMode;
+
+    bool m_colorManagedByOS {false};
+    QPointer<QCheckBox> m_chkEnableCanvasColorSpaceManagement;
+    QPointer<KisSqueezedComboBox> m_canvasSurfaceColorSpace;
 };
 
 //=======================

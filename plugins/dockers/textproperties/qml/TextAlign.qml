@@ -7,6 +7,7 @@ import QtQuick 2.0
 import QtQuick.Controls 2.0
 import QtQuick.Layouts 1.12
 import org.krita.flake.text 1.0
+import org.krita.components 1.0 as Kis
 
 CollapsibleGroupProperty {
     propertyTitle: i18nc("@title:group", "Text Align");
@@ -22,20 +23,69 @@ CollapsibleGroupProperty {
     property int textAlignLast: 0;
     property int textAnchor: 0;
 
-    onPropertiesUpdated: {
+    Connections {
+        target: properties;
+        function onTextAlignAllChanged() {
+            updateTextAlignAll();
+            setButtonsChecked();
+            updateVisibility();
+        }
+
+        function onTextAlignLastChanged() {
+            updateTextAlignLast();
+            setButtonsChecked();
+            updateVisibility();
+        }
+
+        function onTextAnchorChanged() {
+            updateTextAnchor();
+            setButtonsChecked();
+            updateVisibility();
+        }
+
+        function onTextAlignAllStateChanged() {
+            updateVisibility();
+        }
+        function onTextAlignLastStateChanged() {
+            updateVisibility();
+        }
+        function onTextAnchorStateChanged() {
+            updateVisibility();
+        }
+    }
+    onPropertiesChanged: {
+        updateTextAlignAll();
+        updateTextAlignLast();
+        updateTextAnchor();
+        setButtonsChecked();
+        updateVisibility();
+    }
+
+    function updateTextAlignAll() {
         blockSignals = true;
         textAlignAll = properties.textAlignAll;
-        textAlignLast = properties.textAlignLast;
-        textAnchor = properties.textAnchor;
-        setButtonsChecked();
+        blockSignals = false;
+    }
 
+    function updateTextAlignLast() {
+        blockSignals = true;
+        textAlignLast = properties.textAlignLast;
+        blockSignals = false;
+    }
+
+    function updateTextAnchor() {
+        blockSignals = true;
+        textAnchor = properties.textAnchor;
+        blockSignals = false;
+    }
+
+    function updateVisibility() {
         propertyState = [
             properties.textAlignAllState,
             properties.textAlignLastState,
             properties.textAnchorState
         ];
         setVisibleFromProperty();
-        blockSignals = false;
     }
 
     onTextAlignAllChanged: {
@@ -112,6 +162,11 @@ CollapsibleGroupProperty {
                     }
                 }
             }
+        } else {
+            // default to all being unset if nothing is set.
+            alignStartBtn.checked = false;
+            alignMiddleBtn.checked = false;
+            alignEndBtn.checked = false;
         }
     }
 
@@ -156,7 +211,6 @@ CollapsibleGroupProperty {
             id: propertyTitleLabel;
             text: propertyTitle;
             verticalAlignment: Text.AlignVCenter
-            color: sysPalette.text;
             elide: Text.ElideRight;
             Layout.maximumWidth: contentWidth;
         }
@@ -165,57 +219,64 @@ CollapsibleGroupProperty {
             id: alignGroup;
         }
 
-        Button {
-            id: alignStartBtn;
-            checkable: true;
-            icon.source: properties.direction === KoSvgText.DirectionLeftToRight? "qrc:///16_light_format-justify-left.svg"
-                                                                                : "qrc:///16_light_format-justify-right.svg";
-            icon.height: 16;
-            icon.width: 16;
-            icon.color: palette.text;
-            ButtonGroup.group: alignGroup;
-            Layout.preferredWidth: height;
-            onToggled: setAlignmentFromButtons();
-        }
-        Button {
-            id: alignMiddleBtn;
-            checkable: true;
-            icon.source: "qrc:///16_light_format-justify-center.svg";
-            icon.height: 16;
-            icon.width: 16;
-            icon.color: palette.text;
-            ButtonGroup.group: alignGroup;
-            Layout.preferredWidth: height;
-            onToggled: {
-                setAlignmentFromButtons();
+        RowLayout {
+            spacing: 0;
+
+            Kis.GroupButton {
+                groupPosition: Kis.GroupButton.GroupLeft;
+                id: alignStartBtn;
+                checkable: true;
+                icon.source: properties.direction === KoSvgText.DirectionLeftToRight? "qrc:///16_light_format-justify-left.svg"
+                                                                                    : "qrc:///16_light_format-justify-right.svg";
+                icon.height: 16;
+                icon.width: 16;
+                icon.color: palette.buttonText;
+                ButtonGroup.group: alignGroup;
+                Layout.preferredWidth: height;
+                onToggled: setAlignmentFromButtons();
             }
-        }
-        Button {
-            id: alignEndBtn;
-            checkable: true;
-            icon.source: properties.direction === KoSvgText.DirectionLeftToRight? "qrc:///16_light_format-justify-right.svg"
-                                                                                : "qrc:///16_light_format-justify-left.svg";
-            icon.height: 16;
-            icon.width: 16;
-            icon.color: palette.text;
-            ButtonGroup.group: alignGroup;
-            Layout.preferredWidth: height;
-            onToggled: setAlignmentFromButtons();
-        }
+            Kis.GroupButton {
+                id: alignMiddleBtn;
+                groupPosition: Kis.GroupButton.GroupCenter;
+                checkable: true;
+                icon.source: "qrc:///16_light_format-justify-center.svg";
+                icon.height: 16;
+                icon.width: 16;
+                icon.color: palette.buttonText;
+                ButtonGroup.group: alignGroup;
+                Layout.preferredWidth: height;
+                onToggled: {
+                    setAlignmentFromButtons();
+                }
+            }
+            Kis.GroupButton {
+                groupPosition: Kis.GroupButton.GroupRight;
+                id: alignEndBtn;
+                checkable: true;
+                icon.source: properties.direction === KoSvgText.DirectionLeftToRight? "qrc:///16_light_format-justify-right.svg"
+                                                                                    : "qrc:///16_light_format-justify-left.svg";
+                icon.height: 16;
+                icon.width: 16;
+                icon.color: palette.buttonText;
+                ButtonGroup.group: alignGroup;
+                Layout.preferredWidth: height;
+                onToggled: setAlignmentFromButtons();
+            }
         Item {
             Layout.fillWidth: true;
         }
 
-        Button {
+        Kis.GroupButton {
             id: alignJustifyBtn;
             checkable: true;
             checked: textAlignAll === KoSvgText.AlignJustify;
             icon.height: 16;
             icon.width: 16;
-            icon.color: palette.text;
+            icon.color: palette.buttonText;
             icon.source: "qrc:///16_light_format-justify-fill.svg";
             Layout.preferredWidth: height;
             onToggled: setAlignmentFromButtons();
+        }
         }
     }
 

@@ -13,6 +13,8 @@
 #include "KoSvgText.h"
 #include "KoSvgTextContentElement.h"
 
+#include "KoCssTextUtils.h"
+
 #include <kis_assert.h>
 #include <KisForest.h>
 
@@ -465,6 +467,11 @@ public:
         disableFontMatching = rhs.disableFontMatching;
     }
 
+    ~Private() {
+        qDeleteAll(shapesInside);
+        qDeleteAll(shapesSubtract);
+    }
+
     int xRes = 72;
     int yRes = 72;
     QList<KoShape*> shapesInside;
@@ -503,14 +510,15 @@ public:
                                                CharacterResult &charResult, const KoSvgText::TextRendering rendering);
 
     void clearAssociatedOutlines();
-    void resolveTransforms(KisForest<KoSvgTextContentElement>::child_iterator currentTextElement,
+    static void resolveTransforms(KisForest<KoSvgTextContentElement>::child_iterator currentTextElement,
                            QString text, QVector<CharacterResult> &result, int &currentIndex,
                            bool isHorizontal, bool wrapped, bool textInPath, QVector<KoSvgText::CharTransformation> &resolved,
-                           QVector<bool> collapsedChars, const KoSvgTextProperties resolvedProps);
+                           QVector<bool> collapsedChars, const KoSvgTextProperties resolvedProps, bool withControls = true);
 
     void applyTextLength(KisForest<KoSvgTextContentElement>::child_iterator currentTextElement, QVector<CharacterResult> &result, int &currentIndex, int &resolvedDescendentNodes, bool isHorizontal,
                          const KoSvgTextProperties resolvedProps, const KoSvgText::ResolutionHandler &resHandler);
     static void applyAnchoring(QVector<CharacterResult> &result, bool isHorizontal, const KoSvgText::ResolutionHandler resHandler);
+    static qreal anchoredChunkShift(const QVector<CharacterResult> &result, const bool isHorizontal, const int start, int &i);
     static qreal
     characterResultOnPath(CharacterResult &cr, qreal length, qreal offset, bool isHorizontal, bool isClosed);
     static QPainterPath stretchGlyphOnPath(const QPainterPath &glyph,
@@ -685,6 +693,372 @@ public:
     }
 
     /**
+     * @brief collapsedWhiteSpacesForText
+     * This returns the collapsed spaces for a given piece of text, without transforms.
+     * @param tree -- text data tree.
+     * @param allText -- some collapseMethods modify the text. This is a pointer that sets the modified text.
+     * @param alsoCollapseLowSurrogate -- whether to mark utf16 surrogates as collapsed too.
+     * @return list of collapsed characters
+     */
+    static QVector<bool> collapsedWhiteSpacesForText(KisForest<KoSvgTextContentElement> &tree, QString &allText, const bool alsoCollapseLowSurrogate = false) {
+        QMap<int, KoSvgText::TextSpaceCollapse> collapseModes;
+
+        QList<KoSvgTextProperties> parentProps = {KoSvgTextProperties::defaultProperties()};
+        for (auto it = tree.compositionBegin(); it != tree.compositionEnd(); it++) {
+            if (it.state() == KisForestDetail::Enter) {
+                KoSvgTextProperties ownProperties = it->properties;
+                ownProperties.inheritFrom(parentProps.last());
+                parentProps.append(ownProperties);
+
+                const int children = childCount(siblingCurrent(it));
+                if (children == 0) {
+                    QString text = it->text;
+                    KoSvgText::TextSpaceCollapse collapse = KoSvgText::TextSpaceCollapse(parentProps.last().propertyOrDefault(KoSvgTextProperties::TextCollapseId).toInt());
+                    collapseModes.insert(allText.size(), collapse);
+                    allText += text;
+                }
+            } else {
+                parentProps.pop_back();
+            }
+        }
+        QVector<bool> collapsed = KoCssTextUtils::collapseSpaces(&allText, collapseModes);
+
+        if (alsoCollapseLowSurrogate) {
+            for (int i = 0; i < allText.size(); i++) {
+                if (i > 0 && allText.at(i).isLowSurrogate() && allText.at(i-1).isHighSurrogate()) {
+                    collapsed[i] = true;
+                }
+            }
+        }
+        return collapsed;
+    }
+
+    /**
+     * @brief removeTransforms
+     * Remove all local SVG character transforms in a certain range.
+     * Local transforms are influenced by whitespace collapse and
+     * whether they are set to unicode codepoints, and they also accumulate
+     * from parent to child. This function removes all local transforms in
+     * a certain section.
+     * @param tree -- tree to remove transforms from.
+     * @param start -- start at which to remove transforms.
+     * @param length -- end to remove from.
+     */
+    static void removeTransforms(KisForest<KoSvgTextContentElement> &tree, const int start, const int length) {
+        QString all;
+        QVector<bool> collapsedCharacters = collapsedWhiteSpacesForText(tree, all, true);
+
+        auto root = tree.childBegin();
+        removeTransformsImpl(root, 0, start, length, collapsedCharacters);
+    }
+
+    /**
+     * @brief removeTransformsImpl
+     * recursive function that handles removing local transforms in a certain range.
+     * Used by removeTransform.
+     */
+    static int removeTransformsImpl(KisForest<KoSvgTextContentElement>::child_iterator currentTextElement, const int globalIndex, const int start, const int length, const QVector<bool> collapsedCharacters) {
+        int currentLength = 0;
+        auto it = childBegin(currentTextElement);
+        if (it != childEnd(currentTextElement)) {
+            for (; it != childEnd(currentTextElement); it++) {
+                currentLength += removeTransformsImpl(it, globalIndex + currentLength, start, length, collapsedCharacters);
+            }
+        } else {
+            currentLength = currentTextElement->text.size();
+        }
+
+        if (!currentTextElement->localTransformations.isEmpty()) {
+            int transformOffset = 0;
+            int transformOffsetEnd = 0;
+
+            for (int i = globalIndex; i < globalIndex + currentLength; i++) {
+                if (i < start) {
+                    transformOffset += collapsedCharacters.at(i)? 0: 1;
+                }
+                if (i < start + length) {
+                    transformOffsetEnd += collapsedCharacters.at(i)? 0: 1;
+                } else {
+                    break;
+                }
+            }
+            if (transformOffset < currentTextElement->localTransformations.size()) {
+                currentTextElement->localTransformations.remove(transformOffset, transformOffsetEnd-transformOffset);
+            }
+
+        }
+        return currentLength;
+    }
+
+    /**
+     * @brief insertTransforms
+     * Inserts empty transforms into tree recursively.
+     * @param tree -- tree to insert transforms on.
+     * @param start -- start index.
+     * @param length -- amount of transforms to insert.
+     * @param allowSkipFirst -- whether we're allowed to skip the first
+     * transform because it is at the start of a text element.
+     */
+    static void insertTransforms(KisForest<KoSvgTextContentElement> &tree, const int start, const int length, const bool allowSkipFirst) {
+        QString all;
+        QVector<bool> collapsedCharacters = collapsedWhiteSpacesForText(tree, all, true);
+
+        auto root = tree.childBegin();
+        insertTransformsImpl(root, 0, start, length, collapsedCharacters, allowSkipFirst);
+    }
+    /**
+     * @brief insertTransformsImpl
+     * Recursive function that handles inserting empty transforms into a given range.
+     * Used by insertTransforms.
+     */
+    static int insertTransformsImpl(KisForest<KoSvgTextContentElement>::child_iterator currentTextElement, const int globalIndex, const int start, const int length, const QVector<bool> collapsedCharacters, const bool allowSkipFirst) {
+        int currentLength = 0;
+        auto it = childBegin(currentTextElement);
+        if (it != childEnd(currentTextElement)) {
+            for (; it != childEnd(currentTextElement); it++) {
+                currentLength += insertTransformsImpl(it, globalIndex + currentLength, start, length, collapsedCharacters, allowSkipFirst);
+            }
+        } else {
+            currentLength = currentTextElement->text.size();
+        }
+
+        if (!currentTextElement->localTransformations.isEmpty()) {
+            int transformOffset = 0;
+            int transformOffsetEnd = 0;
+
+            for (int i = globalIndex; i < globalIndex + currentLength; i++) {
+                if (i < start) {
+                    transformOffset += collapsedCharacters.at(i)? 0: 1;
+                }
+                if (i < start + length) {
+                    transformOffsetEnd += collapsedCharacters.at(i)? 0: 1;
+                } else {
+                    break;
+                }
+            }
+
+            // When at the start, skip the first transform.
+            if (transformOffset == 0 && allowSkipFirst && currentTextElement->localTransformations.at(0).startsNewChunk()) {
+                transformOffset += 1;
+            }
+
+            if (transformOffset < currentTextElement->localTransformations.size()) {
+                for (int i = transformOffset; i < transformOffsetEnd; i++) {
+                    currentTextElement->localTransformations.insert(i, KoSvgText::CharTransformation());
+                }
+            }
+
+        }
+        return currentLength;
+    }
+
+    /**
+     * @brief applyWhiteSpace
+     * CSS Whitespace processes whitespaces so that duplicate white spaces and
+     * unecessary hard breaks get removed from the text. Within the text layout
+     * we avoid removing the white spaces. However, when converting between text
+     * types it can be useful to remove these spaces.
+     * This function actually applies the white space rule to the active text.
+     * @param tree -- tree to apply the whitespace rule onto.
+     * @param convertToPreWrapped -- switch all whitespace rules to pre-wrapped.
+     */
+    void applyWhiteSpace(KisForest<KoSvgTextContentElement> &tree, const bool convertToPreWrapped = false) {
+        QString allText;
+        QVector<bool> collapsed = collapsedWhiteSpacesForText(tree, allText, false);
+
+        auto end = std::make_reverse_iterator(tree.childBegin());
+        auto begin = std::make_reverse_iterator(tree.childEnd());
+
+        for (; begin != end; begin++) {
+            applyWhiteSpaceImpl(begin, collapsed, allText, convertToPreWrapped);
+        }
+        if (convertToPreWrapped) {
+            tree.childBegin()->properties.setProperty(KoSvgTextProperties::TextCollapseId, QVariant::fromValue(KoSvgText::Preserve));
+            tree.childBegin()->properties.setProperty(KoSvgTextProperties::TextWrapId, QVariant::fromValue(KoSvgText::Wrap));
+        }
+    }
+
+    void applyWhiteSpaceImpl(std::reverse_iterator<KisForest<KoSvgTextContentElement>::child_iterator> current, QVector<bool> &collapsed, QString &allText, const bool convertToPreWrapped) {
+        auto base = current.base();
+        // It seems that .base() refers to the next entry instead of the pointer,
+        // which is coherent with the template implementation of "operator*" here:
+        // https://en.cppreference.com/w/cpp/iterator/reverse_iterator.html
+        base--;
+        if(base != siblingEnd(base)) {
+            auto end = std::make_reverse_iterator(childBegin(base));
+            auto begin = std::make_reverse_iterator(childEnd(base));
+            for (; begin != end; begin++) {
+                applyWhiteSpaceImpl(begin, collapsed, allText, convertToPreWrapped);
+            }
+        }
+
+        if (!current->text.isEmpty()) {
+            const int total = current->text.size();
+            QString currentText = allText.right(total);
+
+            for (int i = 0; i < total; i++) {
+                const int j = total - (i+1);
+                const bool col = collapsed.takeLast();
+                if (col) {
+                    currentText.remove(j, 1);
+                }
+
+            }
+            current->text = currentText;
+            allText.chop(total);
+        }
+        if (convertToPreWrapped) {
+            current->properties.removeProperty(KoSvgTextProperties::TextCollapseId);
+            current->properties.removeProperty(KoSvgTextProperties::TextWrapId);
+        }
+    }
+
+    /**
+     * @brief insertNewLinesAtAnchors
+     * Resolves character transforms and then inserts new lines at each
+     * transform that creates a new chunk.
+     * @param tree -- tree to apply to.
+     * @param shapesInside -- whether we're wrapping in shape.
+     */
+    static void insertNewLinesAtAnchors(KisForest<KoSvgTextContentElement> &tree, bool shapesInside = false) {
+        QString all;
+        QVector<bool> collapsed = collapsedWhiteSpacesForText(tree, all, false);
+        QVector<CharacterResult> result(all.size());
+        int globalIndex = 0;
+        KoSvgTextProperties props = tree.childBegin()->properties;
+        props.inheritFrom(KoSvgTextProperties::defaultProperties(), true);
+        KoSvgText::WritingMode mode = KoSvgText::WritingMode(
+                    props.propertyOrDefault(KoSvgTextProperties::WritingModeId).toInt());
+        bool isHorizontal = mode == KoSvgText::HorizontalTB;
+        bool isWrapped = (props.hasProperty(KoSvgTextProperties::InlineSizeId)
+                          || shapesInside);
+        QVector<KoSvgText::CharTransformation> resolvedTransforms(all.size());
+        resolveTransforms(tree.childBegin(), all, result, globalIndex,
+                          isHorizontal, isWrapped, false, resolvedTransforms,
+                          collapsed, KoSvgTextProperties::defaultProperties(),
+                          false);
+
+        auto end = std::make_reverse_iterator(tree.childBegin());
+        auto begin = std::make_reverse_iterator(tree.childEnd());
+
+        bool inTextPath = false;
+        for (; begin != end; begin++) {
+            insertNewLinesAtAnchorsImpl(begin, resolvedTransforms, inTextPath);
+        }
+    }
+
+    static void insertNewLinesAtAnchorsImpl(std::reverse_iterator<KisForest<KoSvgTextContentElement>::child_iterator> current,
+                                            QVector<KoSvgText::CharTransformation> &resolvedTransforms,
+                                            bool &inTextPath) {
+
+        inTextPath = (!current->textPath.isNull());
+        auto base = current.base();
+        base--;
+        if(base != siblingEnd(base)) {
+            auto end = std::make_reverse_iterator(childBegin(base));
+            auto begin = std::make_reverse_iterator(childEnd(base));
+            for (; begin != end; begin++) {
+                insertNewLinesAtAnchorsImpl(begin,
+                                            resolvedTransforms,
+                                            inTextPath);
+            }
+        }
+
+        if (!current->text.isEmpty()) {
+            const int total = current->text.size();
+
+            for (int i = 0; i < total; i++) {
+                const int j = total - (i+1);
+                KoSvgText::CharTransformation transform = resolvedTransforms.takeLast();
+                /**
+                 * Because sometimes we have to deal with multiple transforms on a span
+                 * we only really want to insert newlines when at a content element start.
+                 * In theory the other transforms can be tested, but this is hard,
+                 * and semantically it doesn't make sense if a svg text does this.
+                 */
+                bool startsNewChunk = transform.startsNewChunk() && j == 0;
+
+                if (inTextPath) {
+                    // First transform in path is always absolute, so we don't insert a newline.
+                    startsNewChunk = false;
+                    inTextPath = false;
+                }
+                // When there's no new chunk, we're not at the start of the text and there isn't already a line feed, insert a line feed.
+                if (startsNewChunk && !resolvedTransforms.isEmpty() && current->text.at(j) != QChar::LineFeed) {
+                    current->text.insert(j, "\n");
+                }
+            }
+        }
+        current->localTransformations.clear();
+    }
+
+    void setTransformsFromLayout(KisForest<KoSvgTextContentElement> &tree, const QVector<CharacterResult> layout) {
+        for (int i = 0; i< layout.size(); i++) {
+            //split all anchored chunks, so we can set transforms on them.
+            if (layout.at(i).anchored_chunk) {
+                int plainTextIndex = layout.at(i).plaintTextIndex;
+                splitContentElement(tree, plainTextIndex);
+            }
+        }
+
+        int globalIndex = 0;
+        for (auto it = tree.childBegin(); it != tree.childEnd(); it++) {
+            KoSvgText::WritingMode mode = KoSvgText::WritingMode(
+                        it->properties.propertyOrDefault(KoSvgTextProperties::WritingModeId).toInt());
+            bool isHorizontal = mode == KoSvgText::HorizontalTB;
+            setTransformsFromLayoutImpl(it, KoSvgTextProperties::defaultProperties(), layout, globalIndex, isHorizontal);
+        }
+    }
+
+    void setTransformsFromLayoutImpl(KisForest<KoSvgTextContentElement>::child_iterator current,
+                                     const KoSvgTextProperties parentProps, const QVector<CharacterResult> layout,
+                                     int &globalIndex, bool isHorizontal) {
+        KoSvgTextProperties props = current->properties;
+        props.inheritFrom(parentProps);
+        if (current->textPath) return; // When we're doing text-on-path, we're already in preformatted mode.
+        for (auto it = childBegin(current); it!= childEnd(current); it++) {
+            setTransformsFromLayoutImpl(it, props, layout, globalIndex, isHorizontal);
+        }
+
+        if (current->text.isEmpty()) {
+            current->localTransformations.clear();
+        } else {
+            QVector<KoSvgText::CharTransformation> transforms;
+            const int length = current->numChars(true, props);
+
+            for (int i = globalIndex; i< globalIndex+length; i++) {
+                CharacterResult result = layout.value(i);
+
+                if (!result.addressable) {
+                    continue;
+                }
+                KoSvgText::CharTransformation transform;
+
+                //TODO: Also split up content element if multiple anchored chunks.
+                if (result.anchored_chunk) {
+                    int endIndex = 0;
+                    qreal shift = anchoredChunkShift(layout, isHorizontal, i, endIndex);
+                    QPointF offset = isHorizontal? QPointF(shift, 0): QPointF(0, shift);
+                    transform.xPos = result.finalPosition.x() - offset.x();
+                    transform.yPos = result.finalPosition.y() - offset.y();
+                } else if (i > 0) {
+                    CharacterResult resultPrev = layout.value(i-1);
+                    QPointF offset = (result.finalPosition - result.cssPosition) - (resultPrev.finalPosition - resultPrev.cssPosition);
+
+                    transform.dxPos = offset.x();
+                    transform.dyPos = offset.y();
+                }
+                transform.rotate = result.rotate;
+
+                transforms.append(transform);
+            }
+            current->localTransformations = transforms;
+            current->text = current->text.split("\n").join(" ");
+            globalIndex += length;
+        }
+    }
+
+    /**
      * @brief cleanUp
      * This cleans up the tree by...
      * - Removing empty text elements that are not the root or text paths.
@@ -739,6 +1113,40 @@ public:
             }
         }
     }
+
+    static KisForest<KoSvgTextContentElement>::child_iterator iteratorForTreeIndex(const QVector<int> treeIndex, KisForest<KoSvgTextContentElement>::child_iterator parent) {
+        if (treeIndex.isEmpty()) return parent;
+        QVector<int> idx = treeIndex;
+        int count = idx.takeFirst();
+        for (auto child = KisForestDetail::childBegin(parent); child != KisForestDetail::childEnd(parent); child++) {
+            if (count == 0) {
+                if ((KisForestDetail::childBegin(child) != KisForestDetail::childEnd(child))) {
+                    return iteratorForTreeIndex(idx, child);
+                } else {
+                    return child;
+                }
+            }
+            count -= 1;
+        }
+        return KisForestDetail::childEnd(parent);
+    }
+
+    static bool startIndexOfIterator(KisForest<KoSvgTextContentElement>::child_iterator parent, KisForest<KoSvgTextContentElement>::child_iterator target, int &currentIndex) {
+        for (auto child = KisForestDetail::childBegin(parent); child != KisForestDetail::childEnd(parent); child++) {
+            if (child == target) {
+                return true;
+            } else if ((KisForestDetail::childBegin(child) != KisForestDetail::childEnd(child))) {
+                if (startIndexOfIterator(child, target, currentIndex)) {
+                    return true;
+                }
+            } else {
+                currentIndex += numChars(child);
+            }
+        }
+        return false;
+    }
+
+    static KoSvgTextNodeIndex createTextNodeIndex(KisForest<KoSvgTextContentElement>::child_iterator textElement);
 };
 
 #endif // KO_SVG_TEXT_SHAPE_P_H

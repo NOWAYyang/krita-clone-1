@@ -106,7 +106,6 @@ private:
 private Q_SLOTS:
 
     void showEditor();
-    void showEditorSvgSource();
     void slotTextEditorClosed();
     void textUpdated(KoSvgTextShape *shape, const QString &svg, const QString &defs);
 
@@ -156,6 +155,9 @@ private Q_SLOTS:
      */
     void slotUpdateCursorDecoration(QRectF updateRect);
 
+    void slotTextTypeUpdated();
+    void slotConvertType(int index);
+
 
 private:
     enum class DragMode {
@@ -183,6 +185,7 @@ private:
     QButtonGroup *m_defAlignment {nullptr};
     QButtonGroup *m_defWritingMode {nullptr};
     QButtonGroup *m_defDirection {nullptr};
+    QButtonGroup *m_convertType {nullptr};
     KConfigGroup m_configGroup;
     SvgTextCursor m_textCursor;
     KisSignalAutoConnectionsStore m_canvasConnections;
@@ -191,6 +194,7 @@ private:
     QPainterPath m_hoveredShapeHighlightRect;
 
     Ui_WdgSvgTextOptionWidget optionUi;
+    bool m_optionUiInitialized {false};
 
     QCursor m_base_cursor;
     QCursor m_text_inline_horizontal;

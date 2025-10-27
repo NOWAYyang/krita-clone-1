@@ -1,6 +1,7 @@
 [Desktop Entry]
 Icon=template_texture
 Name=Texture 4k 8bit srgb
+Name[ar]=نسيج 4 ألف، 8 بت، srgb
 Name[bs]=Tekstura 4k 8bit srgb
 Name[ca]=Textura 4k de 8 bits amb SRGB
 Name[ca@valencia]=Textura 4k de 8 bits amb SRGB
@@ -36,7 +37,6 @@ Name[sl]=Tekstura 4k, 8-bitno, srgb
 Name[sv]=Struktur 4k 8-bitar SRGB
 Name[tr]=4 k 8 bit srgb doku
 Name[uk]=Текстура 4k, 8-бітова, srgb
-Name[x-test]=xxTexture 4k 8bit srgbxx
 Name[zh_CN]=4K 纹理 8 位 sRGB 色彩空间
 Name[zh_TW]=紋理 4k 8位元 srgb
 Type=Link

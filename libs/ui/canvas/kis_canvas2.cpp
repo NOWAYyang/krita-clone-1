@@ -31,6 +31,7 @@
 #include <KisDocument.h>
 #include <KoSelection.h>
 #include <KoShapeController.h>
+#include <KisReferenceImagesLayer.h>
 
 #include <KisUsageLogger.h>
 
@@ -81,7 +82,6 @@
 #include "kis_painting_assistants_decoration.h"
 
 #include "kis_canvas_updates_compressor.h"
-#include "KoZoomController.h"
 
 #include <KisStrokeSpeedMonitor.h>
 #include "opengl/kis_opengl_canvas_debugger.h"
@@ -94,6 +94,15 @@
 #include "KisDisplayConfig.h"
 #include "config-qt-patches-present.h"
 
+#include <config-use-surface-color-management-api.h>
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+
+#include <KoPluginLoader.h>
+#include <kpluginfactory.h>
+#include <KisCanvasSurfaceColorSpaceManager.h>
+#include <surfacecolormanagement/KisSurfaceColorManagerInterface.h>
+
+#endif
 
 class Q_DECL_HIDDEN KisCanvas2::KisCanvas2Private
 {
@@ -133,6 +142,7 @@ public:
         , displayColorConverter(resourceManager, view)
         , inputActionGroupsMaskInterface(new CanvasInputActionGroupsMaskInterface(this))
         , regionOfInterestUpdateCompressor(100, KisSignalCompressor::FIRST_INACTIVE)
+        , referencesBoundsUpdateCompressor(100, KisSignalCompressor::FIRST_INACTIVE)
     {
     }
 
@@ -157,7 +167,6 @@ public:
     int openGLFilterMode = 0;
     KisToolProxy toolProxy;
     KisPrescaledProjectionSP prescaledProjection;
-    bool vastScrolling = false;
 
 #if !KRITA_QT_HAS_UPDATE_COMPRESSION_PATCH
     KisSignalCompressor canvasUpdateCompressor;
@@ -186,11 +195,16 @@ public:
     KisSignalCompressor frameRenderStartCompressor;
 
     KisSignalCompressor regionOfInterestUpdateCompressor;
+    KisSignalCompressor referencesBoundsUpdateCompressor;
     QRect regionOfInterest;
     qreal regionOfInterestMargin = 0.25;
 
     QRect renderingLimit;
     int isBatchUpdateActive = 0;
+
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+    QScopedPointer<KisCanvasSurfaceColorSpaceManager> surfaceColorManager;
+#endif
 
     bool effectiveLodAllowedInImage() const {
         return lodPreferredInImage && !bootstrapLodBlocked;
@@ -263,7 +277,6 @@ void KisCanvas2::setup()
 {
     // a bit of duplication from slotConfigChanged()
     KisConfig cfg(true);
-    m_d->vastScrolling = cfg.vastScrolling();
     m_d->lodPreferredInImage = cfg.levelOfDetailEnabled();
     m_d->regionOfInterestMargin = KisImageConfig(true).animationCacheRegionOfInterestMargin();
 
@@ -271,7 +284,10 @@ void KisCanvas2::setup()
 
     setLodPreferredInCanvas(m_d->lodPreferredInImage);
     
-    connect(m_d->view->canvasController()->proxyObject, SIGNAL(moveDocumentOffset(QPoint)), SLOT(documentOffsetMoved(QPoint)));
+    connect(m_d->view->canvasController()->proxyObject, SIGNAL(moveViewportOffset(QPointF, QPointF)), SLOT(viewportOffsetMoved(QPointF, QPointF)));
+    connect(m_d->view->canvasController()->proxyObject, SIGNAL(effectiveZoomChanged(qreal)), SLOT(slotEffectiveZoomChanged(qreal)));
+    connect(m_d->view->canvasController()->proxyObject, &KoCanvasControllerProxyObject::canvasStateChanged, this, &KisCanvas2::slotCanvasStateChanged);
+
     connect(KisConfigNotifier::instance(), SIGNAL(configChanged()), SLOT(slotConfigChanged()));
 
     /**
@@ -307,8 +323,9 @@ void KisCanvas2::setup()
     connect(this, SIGNAL(sigContinueResizeImage(qint32,qint32)), SLOT(finishResizingImage(qint32,qint32)));
 
     connect(&m_d->regionOfInterestUpdateCompressor, SIGNAL(timeout()), SLOT(slotUpdateRegionOfInterest()));
+    connect(&m_d->referencesBoundsUpdateCompressor, SIGNAL(timeout()), SLOT(slotUpdateReferencesBounds()));
 
-    connect(m_d->view->document(), SIGNAL(sigReferenceImagesChanged()), this, SLOT(slotReferenceImagesChanged()));
+    connect(m_d->view->document(), SIGNAL(sigReferenceImagesChanged()), &m_d->referencesBoundsUpdateCompressor, SLOT(start()));
 
     initializeFpsDecoration();
 
@@ -380,6 +397,46 @@ void KisCanvas2::setCanvasWidget(KisAbstractCanvasWidget *widget)
     if (controller && controller->canvas() == this) {
         controller->changeCanvasWidget(widget->widget());
     }
+
+
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+    /**
+     * Load platform plugin for surface color management and set
+     * the surface color space to sRGB exactly
+     */
+    {
+        m_d->surfaceColorManager.reset();
+
+        KPluginFactory *factory = KoPluginLoader::instance()->loadSinglePlugin(
+            std::make_pair("X-Krita-PlatformId", QGuiApplication::platformName()),
+            "Krita/PlatformPlugin");
+
+        if (factory) {
+            QWindow *mainWindowNativeWindow = m_d->view->mainWindow()->windowHandle();
+            QWindow *nativeWindow = widget->widget()->windowHandle();
+
+            if (nativeWindow && nativeWindow != mainWindowNativeWindow) {
+                QVariantList args = {QVariant::fromValue(nativeWindow)};
+
+                std::unique_ptr<KisSurfaceColorManagerInterface> iface(
+                    factory->create<KisSurfaceColorManagerInterface>(nullptr, args));
+
+                if (iface) {
+                    m_d->surfaceColorManager.reset(new KisCanvasSurfaceColorSpaceManager(iface.release(), this));
+
+                    m_d->surfaceColorManager->setProofingConfiguration(m_d->proofingConfig);
+                    setDisplayConfig(m_d->surfaceColorManager->displayConfig());
+
+                    connect(m_d->surfaceColorManager.data(), &KisCanvasSurfaceColorSpaceManager::sigDisplayConfigChanged,
+                            this, &KisCanvas2::setDisplayConfig);
+                }
+            } else {
+                qWarning() << "WARNING: created non-native Krita canvas on managed platform,"
+                           << "its color space will be limited to sRGB";
+            }
+        }
+    }
+#endif
 }
 
 bool KisCanvas2::canvasIsOpenGL() const
@@ -583,7 +640,7 @@ void KisCanvas2::createCanvas(bool useOpenGL)
     }
 
     m_d->displayColorConverter.notifyOpenGLCanvasIsActive(useOpenGL && KisOpenGL::hasOpenGL());
-    m_d->displayColorConverter.setDisplayConfig(KisDisplayConfig(canvasScreenNumber, cfg));
+    m_d->displayColorConverter.setDisplayConfig(KisDisplayConfig(effectiveDisplayProfile(canvasScreenNumber, cfg), cfg));
 
     if (useOpenGL && !KisOpenGL::hasOpenGL()) {
         warnKrita << "Tried to create OpenGL widget when system doesn't have OpenGL\n";
@@ -672,15 +729,23 @@ void KisCanvas2::resetCanvas(bool useOpenGL)
     if (!m_d->canvasWidget) {
         return;
     }
+
     KisConfig cfg(true);
+
+    const bool canvasHasNativeSurface = bool(m_d->canvasWidget->widget()->windowHandle());
+    const bool canvasNeedsNativeSurface =
+        cfg.enableCanvasSurfaceColorSpaceManagement() &&
+        bool(m_d->view->mainWindow()->managedSurfaceProfile());
+
     bool needReset = (m_d->currentCanvasIsOpenGL != useOpenGL) ||
         (m_d->currentCanvasIsOpenGL &&
-         m_d->openGLFilterMode != cfg.openGLFilteringMode());
+         m_d->openGLFilterMode != cfg.openGLFilteringMode()) ||
+         canvasHasNativeSurface != canvasNeedsNativeSurface;
 
     if (needReset) {
         createCanvas(useOpenGL);
         connectCurrentCanvas();
-        notifyZoomChanged();
+        slotEffectiveZoomChanged(m_d->coordinatesConverter->effectiveZoom());
     }
     updateCanvasWidgetImpl();
 }
@@ -780,8 +845,13 @@ void KisCanvas2::updateProofingState()
         displayFlags.setFlag(KoColorConversionTransformation::GamutCheck, imageView()->gamutCheck());
     }
     m_d->proofingConfig->displayFlags = displayFlags;
-
     m_d->proofingConfigUpdated = true;
+
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+    if (m_d->surfaceColorManager) {
+        m_d->surfaceColorManager->setProofingConfiguration(m_d->proofingConfig);
+    }
+#endif /* KRITA_USE_SURFACE_COLOR_MANAGEMENT_API */
 }
 
 void KisCanvas2::slotSoftProofing()
@@ -1107,8 +1177,10 @@ void KisCanvas2::disconnectCanvasObserver(QObject *object)
     m_d->view->disconnect(object);
 }
 
-void KisCanvas2::notifyZoomChanged()
+void KisCanvas2::slotEffectiveZoomChanged(qreal newZoom)
 {
+    Q_UNUSED(newZoom)
+
     if (!m_d->currentCanvasIsOpenGL) {
         Q_ASSERT(m_d->prescaledProjection);
         m_d->prescaledProjection->notifyZoomChanged();
@@ -1141,9 +1213,15 @@ void KisCanvas2::slotUpdateRegionOfInterest()
     }
 }
 
-void KisCanvas2::slotReferenceImagesChanged()
+void KisCanvas2::slotUpdateReferencesBounds()
 {
-    canvasController()->resetScrollBars();
+    QRectF referencesRect;
+    KisReferenceImagesLayerSP layer = m_d->view->document()->referenceImagesLayer();
+    if (layer) {
+        referencesRect = layer->boundingImageRect();
+    }
+
+    m_d->view->canvasController()->syncOnReferencesChange(referencesRect);
 }
 
 void KisCanvas2::setRenderingLimit(const QRect &rc)
@@ -1216,37 +1294,27 @@ KisImageWSP KisCanvas2::currentImage() const
     return m_d->view->image();
 }
 
-void KisCanvas2::documentOffsetMoved(const QPoint &documentOffset)
+void KisCanvas2::viewportOffsetMoved(const QPointF &oldOffset, const QPointF &newOffset)
 {
-    QPointF offsetBefore = m_d->coordinatesConverter->imageRectInViewportPixels().topLeft();
+    if (!m_d->currentCanvasIsOpenGL) {
+        const QPointF moveOffset = oldOffset - newOffset;
+        m_d->prescaledProjection->viewportMoved(-moveOffset);
+        // we don't emit updateCanvas() here, because it will be emitted later
+        // in documentOffsetMoved()
+    }
+}
 
-    // The given offset is in widget logical pixels. In order to prevent fuzzy
-    // canvas rendering at 100% pixel-perfect zoom level when devicePixelRatio
-    // is not integral, we adjusts the offset to map to whole device pixels.
-    //
-    // FIXME: This is a temporary hack for fixing the canvas under fractional
-    //        DPI scaling before a new coordinate system is introduced.
-    QPointF offsetAdjusted = m_d->coordinatesConverter->snapToDevicePixel(documentOffset);
-
-    m_d->coordinatesConverter->setDocumentOffset(offsetAdjusted);
-    QPointF offsetAfter = m_d->coordinatesConverter->imageRectInViewportPixels().topLeft();
-
-    QPointF moveOffset = offsetAfter - offsetBefore;
-
-    if (!m_d->currentCanvasIsOpenGL)
-        m_d->prescaledProjection->viewportMoved(moveOffset);
-
-    Q_EMIT documentOffsetUpdateFinished();
-
+void KisCanvas2::slotCanvasStateChanged()
+{
     updateCanvas();
-
     m_d->regionOfInterestUpdateCompressor.start();
+
+    Q_EMIT sigCanvasStateChanged();
 }
 
 void KisCanvas2::slotConfigChanged()
 {
     KisConfig cfg(true);
-    m_d->vastScrolling = cfg.vastScrolling();
     m_d->regionOfInterestMargin = KisImageConfig(true).animationCacheRegionOfInterestMargin();
 
     resetCanvas(cfg.useOpenGL());
@@ -1262,21 +1330,56 @@ void KisCanvas2::slotConfigChanged()
     initializeFpsDecoration();
 }
 
+const KoColorProfile* KisCanvas2::effectiveDisplayProfile(int screenNumber, const KisConfig &config) const
+{
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+    if (m_d->surfaceColorManager) {
+        /// When the surface's color space is managed locally, the profile is
+        /// set by the surface color space manager
+        return m_d->surfaceColorManager->displayConfig().profile;
+
+    } else
+#endif /* KRITA_USE_SURFACE_COLOR_MANAGEMENT_API */
+
+    if (auto *managedProfile = m_d->view->mainWindow()->managedSurfaceProfile()) {
+        /// If surface color space is managed globally, just return the
+        /// globally managed profile
+        return managedProfile;
+    }
+
+    return config.displayProfile(screenNumber);
+}
+
 void KisCanvas2::slotScreenChanged(QScreen *screen)
 {
-    /**
-     * We cannot use KisPortingUtils::getScreenNumberForWidget(mainWindow) here,
-     * because this data is not yet ready when screenChanged signal is delivered.
-     */
+    bool shouldManageScreenMigrations = true;
 
-    const int canvasScreenNumber = qApp->screens().indexOf(screen);
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+    if (m_d->surfaceColorManager) {
+        /**
+         * In managed surface colorspace mode, the display screen migrations
+         * are managed by the manager itself
+         */
+        shouldManageScreenMigrations = false;
+    }
+#endif /* KRITA_USE_SURFACE_COLOR_MANAGEMENT_API */
 
-    if (canvasScreenNumber != -1) {
-        // If profile is the same, then setDisplayProfile does nothing
-        KisConfig cfg(true);
-        setDisplayConfig(KisDisplayConfig(canvasScreenNumber, cfg));
-    } else {
-        warnUI << "Failed to get screenNumber for updating display profile.";
+    if (shouldManageScreenMigrations) {
+        /**
+         * We cannot use KisPortingUtils::getScreenNumberForWidget(mainWindow) here,
+         * because this data is not yet ready when screenChanged signal is delivered.
+         */
+
+        const int canvasScreenNumber = qApp->screens().indexOf(screen);
+
+        if (canvasScreenNumber != -1) {
+            // If profile is the same, then setDisplayProfile does nothing
+            KisConfig cfg(true);
+            setDisplayConfig(
+                KisDisplayConfig(effectiveDisplayProfile(canvasScreenNumber, cfg), cfg));
+        } else {
+            warnUI << "Failed to get screenNumber for updating display profile.";
+        }
     }
 }
 
@@ -1339,8 +1442,7 @@ void KisCanvas2::setFavoriteResourceManager(KisFavoriteResourceManager* favorite
 }
 
 void KisCanvas2::slotPopupPaletteRequestedZoomChange(int zoom ) {
-    m_d->view->viewManager()->zoomController()->setZoom(KoZoomMode::ZOOM_CONSTANT, (qreal)(zoom/100.0)); // 1.0 is 100% zoom
-    notifyZoomChanged();
+    m_d->view->canvasController()->setZoom(KoZoomMode::ZOOM_CONSTANT, (qreal)(zoom/100.0)); // 1.0 is 100% zoom
 }
 
 void KisCanvas2::setCursor(const QCursor &cursor)
@@ -1444,4 +1546,15 @@ KisReferenceImagesDecorationSP KisCanvas2::referenceImagesDecoration() const
 KisInputActionGroupsMaskInterface::SharedInterface KisCanvas2::inputActionGroupsMaskInterface()
 {
     return m_d->inputActionGroupsMaskInterface;
+}
+
+QString KisCanvas2::colorManagementReport() const
+{
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+    return m_d->surfaceColorManager ?
+        m_d->surfaceColorManager->colorManagementReport() :
+        QString("Surface color management is not supported on this platform\n");
+#else
+    return "Surface color management is disabled\n";
+#endif
 }

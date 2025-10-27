@@ -1,6 +1,7 @@
 [Desktop Entry]
 Icon=template_texture
 Name=Texture 256x256 8bit srgb
+Name[ar]=نسيج 256×256، 8 بت، srgb
 Name[bs]=Tekstura 256x256 8bit srgb
 Name[ca]=Textura 256x256 de 8 bits amb SRGB
 Name[ca@valencia]=Textura 256x256 de 8 bits amb SRGB
@@ -35,7 +36,6 @@ Name[sl]=Tekstura 256x256, 8-bitno, srgb
 Name[sv]=Struktur 256 x 256 8-bitar SRGB
 Name[tr]=256 × 256 8 bit srgb doku
 Name[uk]=Текстура 256⨯256, 8-бітова, srgb
-Name[x-test]=xxTexture 256x256 8bit srgbxx
 Name[zh_CN]=256x256 纹理 8 位 sRGB 色彩空间
 Name[zh_TW]=紋理 256x256 8位元 srgb
 Type=Link

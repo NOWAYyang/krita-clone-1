@@ -18,6 +18,7 @@
 #include <QFlags>
 
 class KoSvgTextShapeMemento;
+class KoSvgTextNodeIndex;
 typedef QSharedPointer<KoSvgTextShapeMemento> KoSvgTextShapeMementoSP;
 
 #define KoSvgTextShape_SHAPEID "KoSvgTextShapeID"
@@ -64,6 +65,26 @@ public:
      * inside a KoShapeGroup.
      */
     KoShape * textOutline() const;
+
+    enum TextType {
+        PrePositionedText = 0, ///< SVG 1.1 text, white spaces are collapsed
+                               ///< or only spaces are preserved. Identical to PreformattedText otherwise.
+        PreformattedText, ///< No wrapping, but preserves spaces and linebreaks.
+                         ///< Text-on-Path falls under this or PrePositionedText depending on collapse of lines.
+        InlineWrap, ///< Uses inline size to wrap and preserves spaces.
+        TextInShape ///< Uses shape-inside to wrap and preserves spaces.
+    };
+    /**
+     * @brief textType
+     * This enum gives an indication of what kind of text this shape is.
+     * The different text types are a bit blurry as SVG allows a mixutre to
+     * provide fallback information. When such fallback is in place, this will
+     * only return the primary text type, that is, TextInShape before InlineWrap
+     * and InlineWrap before PrePositioned/Preformatted.
+     * This primarily exists to give UI feedback.
+     * @return estimated TextType
+     */
+    TextType textType() const;
 
     /**
      * @brief setShapesInside
@@ -246,14 +267,14 @@ public:
      * @param skipSynthetic -- whether to skip over synthetic cursorPositions.
      * @return the cursor -- position for an index.
      */
-    int posForIndex(int index, bool firstIndex = false, bool skipSynthetic = false);
+    int posForIndex(int index, bool firstIndex = false, bool skipSynthetic = false) const;
     /**
      * @brief indexForPos
      * get the string index for a given cursor position.
      * @param pos the cursor position.
      * @return the index in the string.
      */
-    int indexForPos(int pos);
+    int indexForPos(int pos) const;
 
     /**
      * @brief initialTextPosition
@@ -352,6 +373,33 @@ public:
     /// Cleans up the internal text data. Used by undo commands.
     void cleanUp();
 
+/*****************************************************************************
+ * KoSvgTextNodeIndex functions.
+ *
+ * SVG Text is internally a tree of nodes, with each node having text
+ * properties, and the child nodes furthest from the root having text content.
+ * While we can access the latter by using ranges, and we can easily access
+ * the root node by using -1, there's no way to access the nodes that may
+ * be inbetween. KoSvgTextNodeIndex allows accessing these nodes.
+ *
+ ****************************************************************************/
+
+    /**
+     * @brief findNodeIndexForPropertyId
+     * @return the nodeIndex of the first content element found with a given property id.
+     * @propertyId -- id to search for.
+     */
+    KoSvgTextNodeIndex findNodeIndexForPropertyId(KoSvgTextProperties::PropertyId propertyId);
+
+    /**
+     * @brief findRangeForNodeIndex
+     * Find the start and end cursor position for a given nodeIndex.
+     * @param node the tree index to find the range for.
+     * @return A QPair<int,int> describing cursor position range encompassed by the tree index and it's children.
+     * Will return {-1, -1} when the tree index is invalid.
+     */
+    QPair<int, int> findRangeForNodeIndex(const KoSvgTextNodeIndex &node) const;
+
     /*--------------- Properties ---------------*/
 
     KoSvgTextProperties textProperties() const;
@@ -361,6 +409,7 @@ public:
     void setStroke(KoShapeStrokeModelSP stroke) override;
     QVector<PaintOrder> paintOrder() const override;
     void setPaintOrder(PaintOrder first, PaintOrder second) override;
+
 
     /**
      * @brief plainText
@@ -387,6 +436,23 @@ public:
     void notifyCursorPosChanged(int pos, int anchor);
     /// Notify that the markup has changed.
     void notifyMarkupChanged();
+
+    /*--------------- Converter functions ---------------*/
+
+    /**
+     * @brief convertCharTransformsToPreformatted
+     * Converts the text to a preformatted SVG 2.0 text.
+     * This changes the textType();
+     * @param makeInlineSize -- whether to have inline size applied.
+     */
+    void convertCharTransformsToPreformatted(bool makeInlineSize = false);
+
+    /**
+     * @brief setCharacterTransformsFromLayout
+     * Converts the text to a prepositioned SVG 1.1 text.
+     * This changes the textType();
+     */
+    void setCharacterTransformsFromLayout();
 
     /*--------------- Loading / Saving ------------------*/
 
@@ -484,9 +550,54 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(KoSvgTextShape::DebugElements)
 class KRITAFLAKE_EXPORT KoSvgTextShapeMemento {
 public:
     KoSvgTextShapeMemento() {}
-    virtual ~KoSvgTextShapeMemento() {};
+    virtual ~KoSvgTextShapeMemento() {}
 private:
     friend class KoSvgTextShape;
+};
+
+/**
+ * @brief The KoSvgTextNodeIndex class
+ *
+ * Because SVG text is a tree, it is not always
+ * possible to edit nodes by range. This class can
+ * be used to access a node in the tree directly,
+ * allow the direct editing of properties or any
+ * text path on the given node.
+ */
+class KRITAFLAKE_EXPORT KoSvgTextNodeIndex {
+public:
+    KoSvgTextNodeIndex(const KoSvgTextNodeIndex &rhs);
+    ~KoSvgTextNodeIndex();
+
+    /**
+     * @brief properties
+     * The properties for this node as a pointer.
+     * @return properties for this node.
+     */
+    KoSvgTextProperties *properties();
+
+    /**
+     * @brief textPathInfo
+     * the text path info for this node as a pointer.
+     * @return the current text path info.
+     */
+    KoSvgText::TextOnPathInfo *textPathInfo();
+
+    /**
+     * @brief textPath
+     * @return the textPath of this node, may be null.
+     */
+    KoShape *textPath();
+
+private:
+    // for internal factory use only
+    KoSvgTextNodeIndex();
+
+private:
+    friend class KoSvgTextShape;
+    struct Private;
+    QScopedPointer<Private> d;
+
 };
 
 class KoSvgTextShapeFactory : public KoShapeFactoryBase

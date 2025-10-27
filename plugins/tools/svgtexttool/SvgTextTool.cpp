@@ -19,6 +19,8 @@
 #include "SvgTextChangeCommand.h"
 #include "SvgTextEditor.h"
 #include "SvgTextRemoveCommand.h"
+#include "SvgConvertTextTypeCommand.h"
+#include "SvgTextShortCuts.h"
 
 #include <QPainterPath>
 #include <QGridLayout>
@@ -88,6 +90,20 @@ SvgTextTool::SvgTextTool(KoCanvasBase *canvas)
                                  , cursorFlashLimit);
     connect(&m_textCursor, SIGNAL(updateCursorDecoration(QRectF)), this, SLOT(slotUpdateCursorDecoration(QRectF)));
 
+    Q_FOREACH(const QString name, SvgTextShortCuts::possibleActions()) {
+        QAction *a = action(name);
+        if(m_textCursor.registerPropertyAction(a, name)) {
+            qDebug() << "registered" << name << a->shortcut();
+        }
+    }
+
+    const QString glyphName = "svg_insert_special_character";
+    QAction *glyphAction = action(glyphName);
+    if (glyphAction) {
+        m_textCursor.registerPropertyAction(glyphAction, glyphName);
+        connect(&m_textCursor, SIGNAL(sigOpenGlyphPalette()), this, SLOT(showGlyphPalette()));
+    }
+
     m_base_cursor = QCursor(QPixmap(":/tool_text_basic.xpm"), 7, 7);
     m_text_inline_horizontal = QCursor(QPixmap(":/tool_text_inline_horizontal.xpm"), 7, 7);
     m_text_inline_vertical = QCursor(QPixmap(":/tool_text_inline_vertical.xpm"), 7, 7);
@@ -107,6 +123,9 @@ SvgTextTool::~SvgTextTool()
         m_glyphPalette->close();
     }
     delete m_defAlignment;
+    delete m_defWritingMode;
+    delete m_defDirection;
+    delete m_convertType;
 }
 
 void SvgTextTool::activate(const QSet<KoShape *> &shapes)
@@ -265,9 +284,16 @@ QWidget *SvgTextTool::createOptionWidget()
     connect(optionUi.defPointSize, SIGNAL(currentIndexChanged(int)), this, SLOT(storeDefaults()));
     connect(optionUi.defLetterSpacing, SIGNAL(valueChanged(double)), SLOT(storeDefaults()));
 
-    connect(optionUi.btnEdit, SIGNAL(clicked(bool)), SLOT(showEditor()));
-    connect(optionUi.btnEditSvg, SIGNAL(clicked(bool)), SLOT(showEditorSvgSource()));
+    connect(optionUi.btnEditSvg, SIGNAL(clicked(bool)), SLOT(showEditor()));
     connect(optionUi.btnGlyphPalette, SIGNAL(clicked(bool)), SLOT(showGlyphPalette()));
+
+    m_convertType = new QButtonGroup();
+    m_convertType->setExclusive(true);
+    m_convertType->addButton(optionUi.convertPreFormatBtn, KoSvgTextShape::PreformattedText);
+    m_convertType->addButton(optionUi.convertInlineBtn, KoSvgTextShape::InlineWrap);
+    m_convertType->addButton(optionUi.convertToSvg1_1, KoSvgTextShape::PrePositionedText);
+    connect(m_convertType, SIGNAL(idClicked(int)), this, SLOT(slotConvertType(int)));
+    slotTextTypeUpdated();
 
     return optionWidget;
 }
@@ -318,15 +344,6 @@ void SvgTextTool::showEditor()
 #endif
         m_editor->show();
     }
-}
-
-void SvgTextTool::showEditorSvgSource()
-{
-    KoSvgTextShape *shape = selectedShape();
-    if (!shape) {
-        return;
-    }
-    showEditor();
 }
 
 void SvgTextTool::textUpdated(KoSvgTextShape *shape, const QString &svg, const QString &defs)
@@ -466,6 +483,7 @@ void SvgTextTool::slotShapeSelectionChanged()
             setTextMode(false);
         }
     }
+    slotTextTypeUpdated();
 }
 
 void SvgTextTool::copy() const
@@ -533,6 +551,40 @@ void SvgTextTool::slotUpdateCursorDecoration(QRectF updateRect)
 {
     if (canvas()) {
         canvas()->updateCanvas(updateRect);
+    }
+}
+
+void SvgTextTool::slotTextTypeUpdated()
+{
+    if (!m_convertType) return;
+    if (selectedShape()) {
+        KoSvgTextShape::TextType type = selectedShape()->textType();
+        if (m_convertType->button(type)) {
+            m_convertType->button(type)->setChecked(true);
+        } else {
+            Q_FOREACH(QAbstractButton *button, m_convertType->buttons()) {
+                button->setChecked(false);
+            }
+        }
+    }
+}
+
+void SvgTextTool::slotConvertType(int index) {
+    if (selectedShape()) {
+        if (index == selectedShape()->textType()) return;
+        SvgConvertTextTypeCommand::ConversionType type = SvgConvertTextTypeCommand::ToPreFormatted;
+        if (index == KoSvgTextShape::InlineWrap) {
+            type = SvgConvertTextTypeCommand::ToInlineSize;
+        } else if (index == KoSvgTextShape::PrePositionedText) {
+            type = SvgConvertTextTypeCommand::ToCharTransforms;
+        }
+        KUndo2Command *parentCommand = new KUndo2Command();
+        new KoKeepShapesSelectedCommand({selectedShape()}, {}, canvas()->selectedShapesProxy(), KisCommandUtils::FlipFlopCommand::State::INITIALIZING, parentCommand);
+        SvgConvertTextTypeCommand *cmd = new SvgConvertTextTypeCommand(selectedShape(), type, m_textCursor.getPos(), parentCommand);
+        parentCommand->setText(cmd->text());
+        new KoKeepShapesSelectedCommand({}, {selectedShape()}, canvas()->selectedShapesProxy(), KisCommandUtils::FlipFlopCommand::State::FINALIZING, parentCommand);
+        canvas()->addCommand(parentCommand);
+        slotTextTypeUpdated();
     }
 }
 

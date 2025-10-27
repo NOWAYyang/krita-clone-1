@@ -246,7 +246,7 @@ void KoSvgTextShape::Private::relayout()
         resolvedTransforms[0].xPos = 0;
         resolvedTransforms[0].yPos = 0;
     }
-    this->resolveTransforms(textData.childBegin(), text, result, globalIndex, isHorizontal, wrapped, false, resolvedTransforms, collapseChars, KoSvgTextProperties::defaultProperties());
+    this->resolveTransforms(textData.childBegin(), text, result, globalIndex, isHorizontal, wrapped, false, resolvedTransforms, collapseChars, KoSvgTextProperties::defaultProperties(), true);
 
     // pass everything to a css-compatible text-layout algortihm.
     raqm_t_sp layout(raqm_create());
@@ -767,7 +767,8 @@ void KoSvgTextShape::Private::relayout()
     QVector<CursorPos> cursorPos;
     for (auto chunk = textChunks.begin(); chunk != textChunks.end(); chunk++) {
         const int j = chunk->text.size();
-        for (int i = globalIndex; i < globalIndex + j; i++) {
+        chunk->associatedLeaf->finalResultIndex = (globalIndex+j);
+        for (int i = globalIndex; i < chunk->associatedLeaf->finalResultIndex; i++) {
             if (result.at(i).addressable && !result.at(i).middle) {
 
                 if (result.at(i).plaintTextIndex > -1) {
@@ -829,6 +830,7 @@ void KoSvgTextShape::Private::relayout()
             cursorPos.append(pos);
             if (!textChunks.isEmpty()) {
                 textChunks.last().associatedLeaf->associatedOutline.addRect(result.at(dummyIndex).finalTransform().mapRect(result[dummyIndex].inkBoundingBox));
+                textChunks.last().associatedLeaf->finalResultIndex = result.size();
             }
         }
     }
@@ -844,6 +846,7 @@ void KoSvgTextShape::Private::clearAssociatedOutlines()
     for (auto it = textData.depthFirstTailBegin(); it != textData.depthFirstTailEnd(); it++) {
         it->associatedOutline = QPainterPath();
         it->textDecorations.clear();
+        it->finalResultIndex = -1;
     }
 }
 
@@ -851,24 +854,28 @@ void KoSvgTextShape::Private::clearAssociatedOutlines()
  * @brief KoSvgTextShape::Private::resolveTransforms
  * This resolves transforms and applies whitespace collapse.
  */
-void KoSvgTextShape::Private::resolveTransforms(KisForest<KoSvgTextContentElement>::child_iterator currentTextElement, QString text, QVector<CharacterResult> &result, int &currentIndex, bool isHorizontal, bool wrapped, bool textInPath, QVector<KoSvgText::CharTransformation> &resolved, QVector<bool> collapsedChars, const KoSvgTextProperties resolvedProps) {
-
+const QString bidiControls = "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069";
+void KoSvgTextShape::Private::resolveTransforms(KisForest<KoSvgTextContentElement>::child_iterator currentTextElement,
+                                                QString text, QVector<CharacterResult> &result, int &currentIndex,
+                                                bool isHorizontal, bool wrapped, bool textInPath,
+                                                QVector<KoSvgText::CharTransformation> &resolved, QVector<bool> collapsedChars,
+                                                const KoSvgTextProperties resolvedProps, bool withControls) {
     QVector<KoSvgText::CharTransformation> local = currentTextElement->localTransformations;
 
-    int i = 0;
 
     int index = currentIndex;
-    int j = index + numChars(currentTextElement, true, resolvedProps);
+    int j = index + numChars(currentTextElement, withControls, resolvedProps);
 
     if (currentTextElement->textPath) {
         textInPath = true;
     } else {
+        int i = 0;
         for (int k = index; k < j; k++ ) {
             if (k >= text.size()) {
                 continue;
             }
-            bool bidi = (text.at(k).unicode() >= 8234 && text.at(k).unicode() <= 8238)
-                    || (text.at(k).unicode() >= 8294 && text.at(k).unicode() <= 8297);
+
+            bool bidi = bidiControls.contains(text.at(k));
             bool softHyphen = text.at(k) == QChar::SoftHyphen;
 
             // Apparantly when there's bidi controls in the text, they participate in line-wrapping,
@@ -890,7 +897,7 @@ void KoSvgTextShape::Private::resolveTransforms(KisForest<KoSvgTextContentElemen
                 resolved[k] = newTransform;
                 i += 1;
             } else if (k > 0) {
-                if (resolved[k - 1].rotate) {
+                if (resolved[k - 1].rotate && !resolved[k].rotate) {
                     resolved[k].rotate = resolved[k - 1].rotate;
                 }
             }
@@ -900,7 +907,7 @@ void KoSvgTextShape::Private::resolveTransforms(KisForest<KoSvgTextContentElemen
     KoSvgTextProperties props = currentTextElement->properties;
     props.inheritFrom(resolvedProps, true);
     for (auto child = KisForestDetail::childBegin(currentTextElement); child != KisForestDetail::childEnd(currentTextElement); child++) {
-        resolveTransforms(child, text, result, currentIndex, isHorizontal, false, textInPath, resolved, collapsedChars, props);
+        resolveTransforms(child, text, result, currentIndex, isHorizontal, false, textInPath, resolved, collapsedChars, props, withControls);
 
     }
 
@@ -1676,39 +1683,8 @@ void KoSvgTextShape::Private::applyAnchoring(QVector<CharacterResult> &result, b
     int start = 0;
 
     while (start < result.size()) {
-        qreal a = 0;
-        qreal b = 0;
-        for (i = start; i < result.size(); i++) {
-            if (!result.at(i).addressable) {
-                continue;
-            }
-            if (result.at(i).anchored_chunk && i > start) {
-                break;
-            }
-            qreal pos = isHorizontal ? result.at(i).finalPosition.x() : result.at(i).finalPosition.y();
-            qreal advance = isHorizontal ? result.at(i).advance.x() : result.at(i).advance.y();
 
-            if (result.at(i).anchored_chunk) {
-                a = qMin(pos, pos + advance);
-                b = qMax(pos, pos + advance);
-            } else {
-                a = qMin(a, qMin(pos, pos + advance));
-                b = qMax(b, qMax(pos, pos + advance));
-            }
-        }
-
-        const bool rtl = result.at(start).direction == KoSvgText::DirectionRightToLeft;
-        qreal shift = isHorizontal ? result.at(start).finalPosition.x() : result.at(start).finalPosition.y();
-
-        if ((result.at(start).anchor == KoSvgText::AnchorStart && !rtl) || (result.at(start).anchor == KoSvgText::AnchorEnd && rtl)) {
-            shift = shift - a;
-
-        } else if ((result.at(start).anchor == KoSvgText::AnchorEnd && !rtl) || (result.at(start).anchor == KoSvgText::AnchorStart && rtl)) {
-            shift = shift - b;
-
-        } else {
-            shift = shift - (a + b) * 0.5;
-        }
+        qreal shift = anchoredChunkShift(result, isHorizontal, start, i);
 
         const QPointF shiftP = resHandler.adjust(isHorizontal ? QPointF(shift, 0) : QPointF(0, shift));
 
@@ -1717,6 +1693,44 @@ void KoSvgTextShape::Private::applyAnchoring(QVector<CharacterResult> &result, b
         }
         start = i;
     }
+}
+
+qreal KoSvgTextShape::Private::anchoredChunkShift(const QVector<CharacterResult> &result, const bool isHorizontal, const int start, int &i)
+{
+    qreal a = 0;
+    qreal b = 0;
+    for (i = start; i < result.size(); i++) {
+        if (!result.at(i).addressable) {
+            continue;
+        }
+        if (result.at(i).anchored_chunk && i > start) {
+            break;
+        }
+        qreal pos = isHorizontal ? result.at(i).finalPosition.x() : result.at(i).finalPosition.y();
+        qreal advance = isHorizontal ? result.at(i).advance.x() : result.at(i).advance.y();
+
+        if (result.at(i).anchored_chunk) {
+            a = qMin(pos, pos + advance);
+            b = qMax(pos, pos + advance);
+        } else {
+            a = qMin(a, qMin(pos, pos + advance));
+            b = qMax(b, qMax(pos, pos + advance));
+        }
+    }
+
+    const bool rtl = result.at(start).direction == KoSvgText::DirectionRightToLeft;
+    qreal shift = isHorizontal ? result.at(start).finalPosition.x() : result.at(start).finalPosition.y();
+
+    if ((result.at(start).anchor == KoSvgText::AnchorStart && !rtl) || (result.at(start).anchor == KoSvgText::AnchorEnd && rtl)) {
+        shift = shift - a;
+
+    } else if ((result.at(start).anchor == KoSvgText::AnchorEnd && !rtl) || (result.at(start).anchor == KoSvgText::AnchorStart && rtl)) {
+        shift = shift - b;
+
+    } else {
+        shift = shift - (a + b) * 0.5;
+    }
+    return shift;
 }
 
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)

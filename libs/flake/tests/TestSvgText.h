@@ -120,6 +120,25 @@ private Q_SLOTS:
 
     void testBcp47Parsing_data();
     void testBcp47Parsing();
+
+    void testSearchingTreeIndex();
+    void testRangeForTreeIndex();
+    void testSetPropertiesOnTreeIndex();
+
+    void testInsertTransforms_data();
+    void testInsertTransforms();
+
+    void testRemoveTransforms_data();
+    void testRemoveTransforms();
+
+    void testApplyWhiteSpace_data();
+    void testApplyWhiteSpace();
+
+    void testInsertNewLinesAtAnchors_data();
+    void testInsertNewLinesAtAnchors();
+
+    void testSetTransformsFromLayout_data();
+    void testSetTransformsFromLayout();
 };
 
 #endif // TESTSVGTEXT_H

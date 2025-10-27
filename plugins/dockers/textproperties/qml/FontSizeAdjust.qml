@@ -7,7 +7,7 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.12
 import org.krita.flake.text 1.0
-import org.krita.components 1.0
+import org.krita.components 1.0 as Kis
 
 TextPropertyBase {
     propertyTitle: i18nc("@label:spinbox", "Font Size Adjust");
@@ -18,18 +18,39 @@ TextPropertyBase {
     searchTerms: i18nc("comma separated search terms for the fontsize adjust property, matching is case-insensitive",
                        "size, small, big, medium, font-size-adjust");
 
-    property alias fontSizeAdjust: fontSizeAdjustSpn.value;
+    property alias fontSizeAdjust: fontSizeAdjustSpn.dValue;
 
-    onPropertiesUpdated: {
-        blockSignals = true;
-        fontSizeAdjust = properties.fontSizeAdjust * fontSizeAdjustSpn.multiplier;
+    Connections {
+        target: properties;
+        function onFontSizeAdjustChanged() {
+            updateFontSizeAdjust();
+            updateVisibility();
+        }
+
+        function onFontSizeAdjustStateChanged() {
+            updateVisibility();
+        }
+    }
+    onPropertiesChanged: {
+        updateFontSizeAdjust();
+        setVisibleFromProperty();
+    }
+
+    function updateFontSizeAdjust() {
+        if (!fontSizeAdjustSpn.isDragging) {
+            blockSignals = true;
+            fontSizeAdjust = properties.fontSizeAdjust;
+            blockSignals = false;
+        }
+    }
+    function updateVisibility() {
         propertyState = [properties.fontSizeAdjustState];
         setVisibleFromProperty();
-        blockSignals = false;
     }
+
     onFontSizeAdjustChanged: {
         if (!blockSignals) {
-            properties.fontSizeAdjust = fontSizeAdjust/fontSizeAdjustSpn.multiplier;
+            properties.fontSizeAdjust = fontSizeAdjust;
         }
     }
 
@@ -45,21 +66,18 @@ TextPropertyBase {
             onClicked: properties.fontSizeAdjustState = KoSvgTextPropertiesModel.PropertyUnset;
         }
 
-        Label {
-            text: propertyTitle;
-            elide: Text.ElideRight;
+        Kis.DoubleSliderSpinBox {
+            id: fontSizeAdjustSpn
+            prefix: propertyTitle+ ": "
+            softDFrom: 0;
+            softDTo: 1;
+            dFrom: 0;
+            dTo: 5;
+            softRangeActive: true
+            dStepSize: 0.1;
+            Layout.preferredWidth: implicitWidth;
             Layout.fillWidth: true;
-            font.italic: properties.fontSizeAdjustState === KoSvgTextPropertiesModel.PropertyTriState;
-        }
-
-        DoubleSpinBox {
-            id: fontSizeAdjustSpn;
-            editable: true;
-            Layout.fillWidth: true;
-
-            from: 0;
-            to: 999 * multiplier;
-            stepSize: 100;
+            blockUpdateSignalOnDrag: true;
         }
 
         Button {
@@ -67,7 +85,7 @@ TextPropertyBase {
             ToolTip.text: i18nc("@info:tooltip", "Calculate the x-height to font size ratio for the first font family.");
             onClicked: {
                 let ratio = properties.resolvedXHeight(true)/properties.resolvedFontSize(true);
-                fontSizeAdjust = ratio * fontSizeAdjustSpn.multiplier;
+                fontSizeAdjust = ratio;
             }
         }
     }

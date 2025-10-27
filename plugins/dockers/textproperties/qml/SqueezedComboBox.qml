@@ -6,6 +6,7 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
+import org.krita.components 1.0 as Kis
 /**
   This is a QML Interpretation of KisSqueezedComboBox, where the main combobox button is resized and elided,
   but the pop-up is scaled so all items fit inside.
@@ -35,9 +36,11 @@ ComboBox {
 
         background: Rectangle{ color:"transparent";}
 
-        ToolTip.text: tooltipText;
-        ToolTip.visible: highlighted && tooltipText.length > 0;
-        ToolTip.delay: Qt.styleHints.mousePressAndHoldInterval;
+        Kis.ToolTipBase {
+            parent: contentItemDelegate
+            visible: contentItemDelegate.hovered && contentItemDelegate.tooltipText.length > 0;
+            text: contentItemDelegate.tooltipText;
+        }
         onClicked: {
             squeezedComboBox.popup.visible? squeezedComboBox.popup.close(): squeezedComboBox.popup.open();
         }
@@ -73,7 +76,7 @@ ComboBox {
         }
 
         // To get the pop-up to be the same size as the maximum view, we first need to calculate
-        // the implict width via text-metrics, because icon label elides by default.
+        // the implicit width via text-metrics, because icon label elides by default.
         // then, on completed, we need to set the neededwidth to the max of all completed items.
         // then, we need to set the width to the max of implicit and parent width, so the item fills.
         Component.onCompleted: view.neededWidth = Math.max(view.neededWidth, implicitWidth);
@@ -83,9 +86,11 @@ ComboBox {
             font: squeezedComboDelegate.font;
         }
 
-        ToolTip.text: tooltipText;
-        ToolTip.visible: highlighted && tooltipText.length > 0;
-        ToolTip.delay: Qt.styleHints.mousePressAndHoldInterval;
+        Kis.ToolTipBase {
+            parent: squeezedComboDelegate;
+            visible: highlighted && squeezedComboDelegate.tooltipText.length > 0;
+            text: squeezedComboDelegate.tooltipText;
+        }
     }
 
     popup.palette: squeezedComboBox.palette;

@@ -3134,6 +3134,222 @@ void TestSvgText::testBcp47Parsing()
     QVERIFY(bcp.privateUseTags.join("-") == privateuse);
 }
 
+/**
+ * @brief TestSvgText::testSearchingTreeIndex
+ *
+ * This tests finding the treeIndex for a given property.
+ */
+void TestSvgText::testSearchingTreeIndex()
+{
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    QString ref ("<text style=\"font-size:10.0;font-family:Deja Vu Sans\">The quick <tspan style=\"font-style:italic\">brown</tspan> fox jumps over the lazy dog.</text>");
+    KoSvgTextShapeMarkupConverter converter(textShape);
+    converter.convertFromSvg(ref, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    KoSvgTextNodeIndex node = textShape->findNodeIndexForPropertyId(KoSvgTextProperties::FontStyleId);
+
+    QVERIFY(node.properties());
+}
+
+/**
+ * @brief TestSvgText::testRangeForTreeIndex
+ *
+ * This tests getting the range of a treeIndex.
+ */
+void TestSvgText::testRangeForTreeIndex()
+{
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    QString ref ("<text style=\"font-size:10.0;font-family:Deja Vu Sans\">The quick <tspan style=\"font-style:italic\">brown</tspan> fox jumps over the lazy dog.</text>");
+    KoSvgTextShapeMarkupConverter converter(textShape);
+    converter.convertFromSvg(ref, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    KoSvgTextNodeIndex node = textShape->findNodeIndexForPropertyId(KoSvgTextProperties::FontStyleId);
+    QPair<int, int> range = textShape->findRangeForNodeIndex(node);
+
+    QCOMPARE(range.first, 10);
+    QCOMPARE(range.second, 15);
+}
+
+/**
+ * @brief TestSvgText::testSetPropertiesOnTreeIndex
+ *
+ * This tests both setting and retrieving KoSvgTextProperties via a treeindex.
+ */
+void TestSvgText::testSetPropertiesOnTreeIndex()
+{
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    QString ref ("<text style=\"font-size:10.0;font-family:Deja Vu Sans\">The quick <tspan style=\"font-style:italic\">brown</tspan> fox jumps over the lazy dog.</text>");
+    KoSvgTextShapeMarkupConverter converter(textShape);
+    converter.convertFromSvg(ref, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    KoSvgTextNodeIndex node = textShape->findNodeIndexForPropertyId(KoSvgTextProperties::FontStyleId);
+
+    QVERIFY(node.properties()->hasProperty(KoSvgTextProperties::FontStyleId));
+
+    node.properties()->setProperty(KoSvgTextProperties::FontWeightId, 700);
+    node.properties()->removeProperty(KoSvgTextProperties::FontStyleId);
+
+    QVERIFY(!node.properties()->hasProperty(KoSvgTextProperties::FontStyleId));
+    QVERIFY(node.properties()->hasProperty(KoSvgTextProperties::FontWeightId));
+}
+
+void TestSvgText::testInsertTransforms_data()
+{
+    QTest::addColumn<QString>("svg");
+    QTest::addColumn<int>("pos");
+    QTest::addColumn<QString>("insert");
+    QTest::addColumn<QPoint>("caretp1");
+
+    QTest::addRow("no transforms") << "<text>Text</text>" << 3 << "test" << QPoint(12, 3);
+    QTest::addRow("base transform") << "<text x=\"20\" y=\"20\">Text</text>" << 3 << "test" << QPoint(32,23);
+    QTest::addRow("list transforms") << "<text x=\"20\" y=\"20 10 10 10 10 10\">Text</text>" << 3 << "test" << QPoint(27, 13);
+    QTest::addRow("nested transforms") << "<text x=\"20\" y=\"20 10 10 10 10 10\">Te<tspan dy=\"20 10 10 10 10 10\">xt</tspan></text>" << 3 << "test" << QPoint(27, 13);
+    QTest::addRow("nested transforms start") << "<text x=\"20\" y=\"20 10 10 10 10 10\">Te<tspan dy=\"20 10 10 10 10 10\">xt</tspan></text>" << 3 << "A" << QPoint(27, 13);
+}
+
+void TestSvgText::testInsertTransforms()
+{
+    QFETCH(QString, svg);
+    QFETCH(int, pos);
+    QFETCH(QString, insert);
+    QFETCH(QPoint, caretp1);
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    KoSvgTextShapeMarkupConverter converter(textShape);
+    converter.convertFromSvg(svg, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    textShape->insertText(pos, insert);
+    QLineF caret;
+    QColor color;
+    textShape->cursorForPos(2, caret, color);
+    QVERIFY(caret.p1().toPoint() == caretp1);
+}
+
+void TestSvgText::testRemoveTransforms_data()
+{
+    QTest::addColumn<QString>("svg");
+    QTest::addColumn<int>("pos");
+    QTest::addColumn<int>("length");
+    QTest::addColumn<QPoint>("caretp1");
+
+    QTest::addRow("no transforms") << "<text>Texttest</text>" << 3 << 4 << QPoint(12, 3);
+    QTest::addRow("base transform") << "<text x=\"20\" y=\"20\">Texttest</text>" << 3 << 4 << QPoint(32, 23);
+    QTest::addRow("list transforms") << "<text x=\"20\" y=\"20 10 10 10 10 10\">Texttest</text>" << 3 << 4 << QPoint(27, 13);
+    QTest::addRow("nested transforms") << "<text x=\"20\" y=\"20 10 10 10 10 10\">Text<tspan dy=\"20 10 10 10 10 10\">test</tspan></text>" << 3 << 4 << QPoint(27, 13);
+    QTest::addRow("nested transforms start") << "<text x=\"20\" y=\"20 10 10 10 10 10\">Text<tspan dy=\"20 10 10 10 10 10\">test</tspan></text>" << 3 << 1 << QPoint(27, 13);
+}
+
+void TestSvgText::testRemoveTransforms()
+{
+    QFETCH(QString, svg);
+    QFETCH(int, pos);
+    QFETCH(int, length);
+    QFETCH(QPoint, caretp1);
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    KoSvgTextShapeMarkupConverter converter(textShape);
+    converter.convertFromSvg(svg, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    textShape->removeText(pos, length);
+    QLineF caret;
+    QColor color;
+    textShape->cursorForPos(2, caret, color);
+    QVERIFY(caret.p1().toPoint() == caretp1);
+}
+
+void TestSvgText::testApplyWhiteSpace_data()
+{
+    QTest::addColumn<QString>("svg");
+    QTest::addColumn<QString>("result");
+
+    QTest::addRow("normal") << "<text style=\"white-space:normal\">   Text \n  test   </text>" << "Text test";
+    QTest::addRow("nowrap") << "<text style=\"white-space:nowrap\">   Text \n  test   </text>" << "Text test";
+    QTest::addRow("pre-line") << "<text style=\"white-space:pre-line\">   Text \n  test   </text>" << "Text \ntest ";
+    QTest::addRow("pre-wrap") << "<text style=\"white-space:pre-wrap\">   Text \n  test   </text>" << "   Text \n  test   ";
+    QTest::addRow("nested") << "<text style=\"white-space:pre-line\">   Text \n <tspan style=\"white-space:pre-wrap\">  test</tspan>   </text>" << "Text \n  test";
+    QTest::addRow("xml:preserve") << "<text xml:space=\"preserve\">   Text \n\ttest   </text>" << "   Text test   ";
+}
+
+void TestSvgText::testApplyWhiteSpace()
+{
+    QFETCH(QString, svg);
+    QFETCH(QString, result);
+
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    KoSvgTextShapeMarkupConverter converter(textShape);
+    converter.convertFromSvg(svg, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    textShape->d->applyWhiteSpace(textShape->d->textData);
+    textShape->relayout();
+    QVERIFY2(textShape->plainText() == result, QString("Apply whitespace result is incorrect: \"%1\"").arg(textShape->plainText()).toLatin1());
+}
+
+void TestSvgText::testInsertNewLinesAtAnchors_data()
+{
+    QTest::addColumn<QString>("svg");
+    QTest::addColumn<QString>("result");
+
+    QTest::addRow("Basic") <<"<text style=\"white-space:pre-wrap\"><tspan x=\"0\" y=\"0\">Text</tspan><tspan x=\"0\" y=\"12\">\ntest</tspan><tspan x=\"0\" y=\"24\">text</tspan></text>"
+                          << "Text\ntest\ntext";
+
+
+    QTest::addRow("Nested") <<"<text style=\"white-space:pre-wrap\" x=\"10 15 20 25\"><tspan x=\"0\" y=\"0\">Text</tspan><tspan x=\"0\" y=\"12\">\ntest</tspan><tspan x=\"0\" y=\"24\">text</tspan></text>"
+                          << "Text\ntest\ntext";
+
+    QTest::addRow("TextPath") <<"<text style=\"white-space:pre-wrap\"><tspan x=\"0\" y=\"0\">Text </tspan><textPath d=\"M0 12 L0 10\">test</textPath><tspan x=\"0\" y=\"24\">text</tspan></text>"
+                          << "Text test\ntext";
+
+    QTest::addRow("Mulitransform") <<"<text style=\"white-space:pre-wrap\"><tspan x=\"0\" y=\"0\">Text</tspan><tspan x=\"0 5 10 15\" y=\"12 12 13 11\">test</tspan><tspan x=\"0\" y=\"24\">text</tspan></text>"
+                          << "Text\ntest\ntext";
+
+    QTest::addRow("Single Dimension Absolute") <<"<text style=\"white-space:pre-wrap\"><tspan x=\"0\" y=\"0\">Text</tspan><tspan x=\"0 5 10 15\" dy=\"12 12 13 11\">\ntest</tspan><tspan x=\"0 5 10\" y=\"12\" dy=\"0 1 -1\">text</tspan></text>"
+                          << "Text\ntest\ntext";
+}
+
+void TestSvgText::testInsertNewLinesAtAnchors()
+{
+    QFETCH(QString, svg);
+    QFETCH(QString, result);
+
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    KoSvgTextShapeMarkupConverter converter(textShape);
+    converter.convertFromSvg(svg, QString(), QRectF(0, 0, 300, 300), 72.0);
+
+    textShape->convertCharTransformsToPreformatted();
+    QVERIFY2(textShape->plainText() == result, QString("Insert newlines result is incorrect: \"%1\"").arg(textShape->plainText()).toLatin1());
+}
+
+void TestSvgText::testSetTransformsFromLayout_data()
+{
+    QTest::addColumn<QString>("svg");
+    QTest::addColumn<QString>("result");
+    QTest::addColumn<int>("pos");
+    QTest::addColumn<QPoint>("caretp1");
+
+    QTest::addRow("Basic") <<"<text style=\"white-space:pre-wrap\">Text\ntest\ntext</text>"
+                          << "Text test text" << 6 << QPoint(0, 17);
+    QTest::addRow("Inline-Size") <<"<text style=\"white-space:pre-wrap; inline-size: 50;\">Text test\ntest test text</text>"
+                          << "Text test test test text" << 16 << QPoint(23, 32);
+}
+
+void TestSvgText::testSetTransformsFromLayout()
+{
+    QFETCH(QString, svg);
+    QFETCH(QString, result);
+    QFETCH(int, pos);
+    QFETCH(QPoint, caretp1);
+
+    KoSvgTextShape *textShape = new KoSvgTextShape();
+    KoSvgTextShapeMarkupConverter converter(textShape);
+    converter.convertFromSvg(svg, QString(), QRectF(0, 0, 300, 300), 72.0);
+    textShape->setCharacterTransformsFromLayout();
+
+    QLineF caret;
+    QColor color;
+    textShape->cursorForPos(pos, caret, color);
+
+    QVERIFY(caret.p1().toPoint() == caretp1);
+    QVERIFY2(textShape->plainText() == result, QString("Insert newlines result is incorrect: \"%1\"").arg(textShape->plainText()).toLatin1());
+}
+
 #include "kistest.h"
 
 

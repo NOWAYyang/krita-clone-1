@@ -447,31 +447,52 @@ QJsonObject KisFFMpegWrapper::findProcessPath(const QString &processName, const 
     QJsonObject resultJsonObj;
     QStringList proposedPaths;
 
+    // User-specified..
     if (!customLocation.isEmpty()) {
         proposedPaths << customLocation;
         proposedPaths << customLocation + '/' + processName;
     }
 
+    // Krita-bundled..
+    proposedPaths << KoResourcePaths::getApplicationRoot() + '/' + "bin" + '/' + processName;
+
+    // OS-specific..
+#ifdef Q_OS_WIN
+    // Look for winget-installed ffmpeg packages in C:\users\USERNAME\appdata\local\microsoft\winget\packages\FFMPEGVERSION\bin
+    QDir wingetPackageDir = QDir(QDir::homePath() + "/AppData/Local/Microsoft/WinGet/Packages/");
+    QStringList wingetPackageFolderNames = wingetPackageDir.entryList();
+    for (const auto &folderName : wingetPackageFolderNames) {
+        if (folderName.contains("ffmpeg", Qt::CaseInsensitive)) {
+            QDir ffmpegPackageFolder = QDir(wingetPackageDir.path() + "/" + folderName);
+            QStringList ffmpegRootNames = ffmpegPackageFolder.entryList();
+            for (const auto &ffmpegRootName : ffmpegRootNames) {
+                proposedPaths << ffmpegPackageFolder.path() + "/" + ffmpegRootName + "/bin/";
+            }
+        }
+    }
+#endif
+
 #ifdef Q_OS_MACOS
     proposedPaths << QCoreApplication::applicationDirPath() + '/' + processName;
 #endif
-    proposedPaths << KoResourcePaths::getApplicationRoot()
-                   + '/' + "bin" + '/' + processName;
 
 #ifndef Q_OS_WIN
     proposedPaths << QDir::homePath() + "/bin/" + processName;
     proposedPaths << "/usr/bin/" + processName;
     proposedPaths << "/usr/local/bin/" + processName;
 #endif
+
     dbgFile << proposedPaths;
     for (int i = 0; i != proposedPaths.size(); ++i) {
         if (proposedPaths[i].isEmpty()) continue;
 
 #ifdef Q_OS_WIN
         proposedPaths[i] = QDir::toNativeSeparators(QDir::cleanPath(proposedPaths[i]));
+
         if (proposedPaths[i].endsWith('/')) {
             continue;
         }
+
         if (!proposedPaths[i].endsWith(".exe", Qt::CaseInsensitive)) {
             if (!QFile::exists(proposedPaths[i])) {
                 proposedPaths[i] += ".exe";
@@ -597,7 +618,7 @@ QJsonObject KisFFMpegWrapper::findProcessInfo(const QString &processName, const 
 }
 
 QStringList KisFFMpegWrapper::getSupportedCodecs(const QJsonObject& ffmpegProcessInfo) {
-    // TODO: I really don't like having to deal with JSON in C++ code as fequently as we are here.
+    // TODO: I really don't like having to deal with JSON in C++ code as frequently as we are here.
     // We should make a proper datatype for FFMPEG Process Information!
     
     QStringList encodersToReturn = {};

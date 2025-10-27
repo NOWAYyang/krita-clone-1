@@ -72,8 +72,6 @@ public:
 
     ~KisCanvas2() override;
 
-    void notifyZoomChanged();
-
     void disconnectCanvasObserver(QObject *object) override;
 
 public: // KoCanvasBase implementation
@@ -216,13 +214,21 @@ public: // KisCanvas2 methods
      * @return a reference to alter this canvas' input action groups mask
      */
     KisInputActionGroupsMaskInterface::SharedInterface inputActionGroupsMaskInterface();
+
+    /**
+     * Return user-facing information about color management status of the
+     * main window surface. The information is intentionally left untranslated,
+     * since it is supposed to be used for bugreports.
+     */
+    QString colorManagementReport() const;
+
 Q_SIGNALS:
     void sigCanvasEngineChanged();
 
     void sigCanvasCacheUpdated();
     void sigContinueResizeImage(qint32 w, qint32 h);
 
-    void documentOffsetUpdateFinished();
+    void sigCanvasStateChanged();
 
     // emitted whenever the canvas widget thinks sketch should update
     void updateCanvasRequested(const QRect &rc);
@@ -279,13 +285,10 @@ private Q_SLOTS:
     void slotEndUpdatesBatch();
     void slotSetLodUpdatesBlocked(bool value);
 
-    /**
-     * Called whenever the view widget needs to show a different part of
-     * the document
-     *
-     * @param documentOffset the offset in widget pixels
-     */
-    void documentOffsetMoved(const QPoint &documentOffset);
+    void slotEffectiveZoomChanged(qreal newZoom);
+    void slotCanvasStateChanged();
+
+    void viewportOffsetMoved(const QPointF &oldOffset, const QPointF &newOffset);
 
     void slotSelectionChanged();
 
@@ -294,8 +297,7 @@ private Q_SLOTS:
     void bootstrapFinished();
 
     void slotUpdateRegionOfInterest();
-
-    void slotReferenceImagesChanged();
+    void slotUpdateReferencesBounds();
 
     void slotImageColorSpaceChanged();
 
@@ -327,6 +329,8 @@ private:
     void setCanvasWidget(KisAbstractCanvasWidget *widget);
     void resetCanvas(bool useOpenGL);
     void setDisplayConfig(const KisDisplayConfig &config);
+
+    const KoColorProfile* effectiveDisplayProfile(int screenNumber, const KisConfig &config) const;
 
     void notifyLevelOfDetailChange();
 

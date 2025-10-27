@@ -21,8 +21,9 @@ set (SvgTextTool_SRCS
     SvgTextCursor.cpp
     SvgTextTool.cpp
     SvgTextToolFactory.cpp
-    FontSizeAction.cpp
     SvgTextShapeManagerBlocker.cpp
+    SvgConvertTextTypeCommand.cpp
+    SvgTextShortCuts.cpp
 
     glyphpalette/GlyphPaletteDialog.cpp
     glyphpalette/GlyphPaletteProxyModel.cpp
@@ -52,6 +53,7 @@ generate_export_header(krita_tool_svgtext_static BASE_NAME kritatoolsvgtext)
 
 target_link_libraries(krita_tool_svgtext_static
     kritaui
+    kritaqmlwidgets
     Qt${QT_MAJOR_VERSION}::Quick
     Qt${QT_MAJOR_VERSION}::QuickWidgets
     Qt${QT_MAJOR_VERSION}::QuickControls2

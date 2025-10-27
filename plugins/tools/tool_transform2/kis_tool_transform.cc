@@ -131,6 +131,10 @@ KisToolTransform::KisToolTransform(KoCanvasBase * canvas)
     rotateNinetyCWAction = new KisAction(i18n("Rotate 90 degrees Clockwise"));
     rotateNinetyCCWAction = new KisAction(i18n("Rotate 90 degrees CounterClockwise"));
 
+    keepAspectRatioAction = new KisAction(i18n("Keep Aspect Ratio"));
+    keepAspectRatioAction->setCheckable(true);
+    keepAspectRatioAction->setChecked(false);
+
     applyTransformation = new KisAction(i18n("Apply"));
     resetTransformation = new KisAction(i18n("Reset"));
 
@@ -177,6 +181,7 @@ KisToolTransform::~KisToolTransform()
     delete mirrorVerticalAction;
     delete rotateNinetyCWAction;
     delete rotateNinetyCCWAction;
+    delete keepAspectRatioAction;
 }
 
 void KisToolTransform::outlineChanged()
@@ -218,7 +223,7 @@ void KisToolTransform::convexHullCalculationRequested()
 {
     if (m_strokeId && !m_transaction.rootNodes().isEmpty()) {
         /**
-         * Free transform strategy issues the recalcualtion request every time
+         * Free transform strategy issues the recalculation request every time
          * the user performs a bounds rotation action, so we should skip actual
          * recalculation, when it is not necessary anymore
          */
@@ -432,6 +437,10 @@ QMenu* KisToolTransform::popupActionsMenu()
             m_contextMenu->addAction(mirrorVerticalAction);
             m_contextMenu->addAction(rotateNinetyCWAction);
             m_contextMenu->addAction(rotateNinetyCCWAction);
+
+            m_contextMenu->addSeparator();
+            keepAspectRatioAction->setChecked(m_currentArgs.keepAspectRatio());
+            m_contextMenu->addAction(keepAspectRatioAction);
         }
 
         m_contextMenu->addSeparator();
@@ -496,6 +505,14 @@ void KisToolTransform::endAlternateAction(KoPointerEvent *event, AlternateAction
 
 void KisToolTransform::mousePressEvent(KoPointerEvent *event)
 {
+    // When using touch drawing, we only ever receive move events after the
+    // finger has pressed down. This confuses the strategies greatly, since they
+    // expect to receive a hover to tell which anchor the user wants to
+    // manipulate or similar. So in this case, we send an artificial hover.
+    if (event->isTouchEvent() && this->mode() != KisTool::PAINT_MODE) {
+        currentStrategy()->hoverActionCommon(event);
+        setFunctionalCursor();
+    }
     KisTool::mousePressEvent(event);
 }
 
@@ -1155,6 +1172,8 @@ QWidget* KisToolTransform::createOptionWidget()
     connect(mirrorVerticalAction, SIGNAL(triggered(bool)), m_optionsWidget, SLOT(slotFlipY()));
     connect(rotateNinetyCWAction, SIGNAL(triggered(bool)), m_optionsWidget, SLOT(slotRotateCW()));
     connect(rotateNinetyCCWAction, SIGNAL(triggered(bool)), m_optionsWidget, SLOT(slotRotateCCW()));
+
+    connect(keepAspectRatioAction, SIGNAL(triggered(bool)), m_optionsWidget, SLOT(slotSetKeepAspectRatio(bool)));
 
 
     connect(warpAction, SIGNAL(triggered(bool)), this, SLOT(slotUpdateToWarpType()));

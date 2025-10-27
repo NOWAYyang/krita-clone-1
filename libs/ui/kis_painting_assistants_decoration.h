@@ -36,6 +36,7 @@ struct AssistantEditorData {
     bool duplicateButtonActivated = true;
     bool deleteButtonActivated = true;
     bool widgetActivated = true;
+    const int widgetOffset = 10;
     //padding for dynamic positioning between buttons
     const int buttonPadding = 7;
     //button positions
@@ -76,6 +77,7 @@ public:
     KisPaintingAssistantsDecoration(QPointer<KisView> parent);
     ~KisPaintingAssistantsDecoration() override;
     void addAssistant(KisPaintingAssistantSP assistant);
+    void raiseAssistant(KisPaintingAssistantSP assistant);
     void removeAssistant(KisPaintingAssistantSP assistant);
     void removeAll();
     void setAssistants(const QList<KisPaintingAssistantSP> &assistants);

@@ -11,6 +11,7 @@
 #include "SvgTextMergePropertiesRangeCommand.h"
 #include "SvgTextRemoveCommand.h"
 #include "SvgTextShapeManagerBlocker.h"
+#include "SvgTextShortCuts.h"
 
 #include "KoSvgTextShapeMarkupConverter.h"
 #include "KoSvgPaste.h"
@@ -139,6 +140,8 @@ struct Q_DECL_HIDDEN SvgTextCursor::Private {
     bool blockQueryUpdates = false; ///< Block qApp->inputMethod->update(), enabled during the inputmethod event flow.
 
     SvgTextCursorPropertyInterface *interface{nullptr};
+
+    QList<QAction*> actions;
 };
 
 SvgTextCursor::SvgTextCursor(KoCanvasBase *canvas) :
@@ -691,7 +694,7 @@ void SvgTextCursor::inputMethodEvent(QInputMethodEvent *event)
                  << "length: " << attribute.length << "val: " << attribute.value;
         // Text Format is about setting the look of the preedit string, and there can be multiple per event
         // we primarily interpret the underline. When a background color is set, we increase the underline
-        // thickness, as that's what is actually supossed to happen according to the comments in the
+        // thickness, as that's what is actually supposed to happen according to the comments in the
         // platform input contexts for both macOS and Windows.
 
         if (attribute.type == QInputMethodEvent::TextFormat) {
@@ -788,7 +791,7 @@ void SvgTextCursor::inputMethodEvent(QInputMethodEvent *event)
             }
 
         // QInputMethodEvent::Language is about setting the locale on the given  preedit string, which is not possible yet.
-        // QInputMethodEvent::Ruby is supossedly ruby info for the preedit string, but none of the platform integrations
+        // QInputMethodEvent::Ruby is supposedly ruby info for the preedit string, but none of the platform integrations
         // actually implement this at time of writing, and it may have been something from a previous live of Qt's.
         } else if (attribute.type == QInputMethodEvent::Cursor) {
             if (d->preEditStart < 0) {
@@ -864,7 +867,7 @@ void SvgTextCursor::canvasResourceChanged(int key, const QVariant &value)
         return;
 
     KoSvgTextProperties props;
-    KoSvgTextProperties shapeProps = d->shape->propertiesForPos(d->pos, true);
+    KoSvgTextProperties shapeProps = hasSelection()? d->shape->propertiesForPos(d->pos, true): d->shape->textProperties();
     if (key == KoCanvasResource::ForegroundColor) {
         QSharedPointer<KoShapeBackground> bg(new KoColorBackground(value.value<KoColor>().toQColor()));
         if (bg != shapeProps.background()) {
@@ -926,6 +929,17 @@ void SvgTextCursor::toggleProperty(KoSvgTextProperties::PropertyId property)
         properties.setProperty(property, newVal);
         mergePropertiesIntoSelection(properties);
     }
+}
+
+void SvgTextCursor::propertyAction()
+{
+    QAction *action = dynamic_cast<QAction*>(QObject::sender());
+    if (!action || !d->shape) return;
+
+    QList<KoSvgTextProperties> p = d->shape->propertiesForRange(qMin(d->pos, d->anchor), qMax(d->pos, d->anchor));
+    KoSvgTextProperties properties = SvgTextShortCuts::getModifiedProperties(action, p);
+    if (properties.isEmpty()) return;
+    mergePropertiesIntoSelection(properties);
 }
 
 bool SvgTextCursor::hasSelection()
@@ -1082,15 +1096,12 @@ void SvgTextCursor::keyPressEvent(QKeyEvent *event)
     // keys, as one of the standard keys for deleting a line is ctrl+u
     // which would probably be expected to do underline before deleting.
 
-    if (testSequence == QKeySequence::Bold) {
-        toggleProperty(KoSvgTextProperties::FontWeightId);
-        event->accept();
-    } else if (testSequence == QKeySequence::Italic) {
-        toggleProperty(KoSvgTextProperties::FontStyleId);
-        event->accept();
-    } else if (testSequence == QKeySequence::Underline) {
-        toggleProperty(KoSvgTextProperties::TextDecorationLineId);
-        event->accept();
+    Q_FOREACH(QAction *action, d->actions) {
+        if (action->shortcut() == testSequence) {
+            event->accept();
+            action->trigger();
+            break;
+        }
     }
     if (event->isAccepted()) return;
 
@@ -1213,6 +1224,20 @@ void SvgTextCursor::focusOut()
     stopBlinkCursor();
 }
 
+bool SvgTextCursor::registerPropertyAction(QAction *action, const QString &name)
+{
+    if (SvgTextShortCuts::configureAction(action, name)) {
+        d->actions.append(action);
+        connect(action, SIGNAL(triggered(bool)), this, SLOT(propertyAction()));
+        return true;
+    } else if (name == "svg_insert_special_character") {
+        d->actions.append(action);
+        connect(action, SIGNAL(triggered(bool)), this, SIGNAL(sigOpenGlyphPalette()));
+        return true;
+    }
+    return false;
+}
+
 KoSvgTextPropertiesInterface *SvgTextCursor::textPropertyInterface()
 {
     return d->interface;
@@ -1240,7 +1265,7 @@ void SvgTextCursor::updateCursor(bool firstUpdate)
     }
     if (d->shape && !firstUpdate) {
         QRectF rect = d->shape->shapeToDocument(d->cursorShape.boundingRect());
-        d->canvas->canvasController()->ensureVisible(d->canvas->viewConverter()->documentToView(rect).adjusted(-1, -1, 1, 1));
+        d->canvas->canvasController()->ensureVisibleDoc(rect, false);
     }
     if (d->canvas->canvasWidget()->hasFocus()) {
         d->cursorFlash.start();
@@ -1422,7 +1447,7 @@ void SvgTextCursor::updateCanvasResources()
     // Only update canvas resources when there's no selection.
     // This relies on Krita not setting anything on the text when there's no selection.
     if (d->shape && d->canvas->resourceManager() && d->pos == d->anchor) {
-        KoSvgTextProperties props = d->shape->propertiesForPos(d->pos, true);
+        KoSvgTextProperties props = hasSelection()? d->shape->propertiesForPos(d->pos, true): d->shape->textProperties();
         KoColorBackground *bg = dynamic_cast<KoColorBackground *>(props.background().data());
         if (bg) {
             KoColor c;
@@ -1439,6 +1464,11 @@ void SvgTextCursor::updateCanvasResources()
             c.setOpacity(1.0);
             if (c != d->canvas->resourceManager()->backgroundColor()) {
                 d->canvas->resourceManager()->setBackgroundColor(c);
+            }
+        }
+        Q_FOREACH (QAction *action, d->actions) {
+            if (action->isCheckable()) {
+                action->setChecked(SvgTextShortCuts::actionEnabled(action, {props}));
             }
         }
     }

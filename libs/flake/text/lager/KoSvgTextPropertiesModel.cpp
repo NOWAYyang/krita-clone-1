@@ -58,7 +58,7 @@ auto simplifiedAutoLengthPropertyImpl = lager::lenses::getset(
                 return length.isAuto? KoSvgText::CssLengthPercentage(): length.length;
             },
             [](KoSvgText::AutoLengthPercentage length, const KoSvgText::CssLengthPercentage &val){
-                length = val; return length;
+                length.length = val; length.isAuto = false; return length;
             }
         );
 
@@ -86,7 +86,7 @@ auto autoValueSimplifiedImpl = lager::lenses::getset(
                 return value.isAuto? 0.0: value.customValue;
             },
             [](KoSvgText::AutoValue value, const qreal &val){
-                value.customValue = val;
+                value.customValue = val < 0? 0: val;
                 value.isAuto = value.customValue > 0? false: true;
                 return value;
             }
@@ -246,7 +246,7 @@ KoSvgTextPropertiesModel::KoSvgTextPropertiesModel(lager::cursor<KoSvgTextProper
     , LAGER_QT(fontFamilies) {textData.zoom(createTextProperty(KoSvgTextProperties::FontFamiliesId)).zoom(variant_to<QStringList>)}
     , LAGER_QT(fontFamiliesState) {textData.zoom(propertyModifyState(KoSvgTextProperties::FontFamiliesId))}
     , LAGER_QT(axisValues) {textData.zoom(createTextProperty(KoSvgTextProperties::FontVariationSettingsId)).zoom(variant_to<QVariantMap>)}
-    , LAGER_QT(axisValueState) {textData.zoom(propertyModifyState(KoSvgTextProperties::FontVariationSettingsId))}
+    , LAGER_QT(axisValuesState) {textData.zoom(propertyModifyState(KoSvgTextProperties::FontVariationSettingsId))}
     , LAGER_QT(textDecorationUnderline){textData.zoom(createTextProperty(KoSvgTextProperties::TextDecorationLineId)).zoom(textDecorLineProp(KoSvgText::DecorationUnderline))}
     , LAGER_QT(textDecorationOverline){textData.zoom(createTextProperty(KoSvgTextProperties::TextDecorationLineId)).zoom(textDecorLineProp(KoSvgText::DecorationOverline))}
     , LAGER_QT(textDecorationLineThrough){textData.zoom(createTextProperty(KoSvgTextProperties::TextDecorationLineId)).zoom(textDecorLineProp(KoSvgText::DecorationLineThrough))}

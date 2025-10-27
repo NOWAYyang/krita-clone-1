@@ -7,7 +7,7 @@ import QtQuick 2.15
 import QtQuick.Controls 2.0
 import QtQuick.Layouts 1.12
 import org.krita.flake.text 1.0
-import org.krita.components 1.0
+import org.krita.components 1.0 as Kis
 
 CollapsibleGroupProperty {
     propertyTitle: i18nc("@label", "Font Style");
@@ -23,6 +23,14 @@ CollapsibleGroupProperty {
     property alias fontWidth: fontStretchSpn.value;
     property alias fontSlantSlope: fontSlantSpn.value;
     property int fontSlant: CssFontStyleModel.StyleNormal;
+    property alias axisValues: axesModelId.axisValues;
+
+    property FontAxesModel axesModel: FontAxesModel {
+        id: axesModelId;
+    }
+    property FontStyleModel stylesModel: FontStyleModel {
+
+    }
 
     onFontSlantChanged: {
         fontSlantCmb.currentIndex = fontSlantCmb.indexOfValue(fontSlant);
@@ -34,29 +42,146 @@ CollapsibleGroupProperty {
     property alias fontSynthesizeWeight: synthesizeWeightCbx.checked;
     property alias fontSynthesizeSlant: synthesizeSlantCbx.checked;
 
-    onPropertiesUpdated: {
-        blockSignals = true;
-        fontWeight = properties.fontWeight;
-        fontWidth = properties.fontWidth;
-        fontOptical = properties.fontOpticalSizeLink;
-        fontSlant = properties.fontStyle.style;
-        fontSlantSlope = properties.fontStyle.value;
-        fontSynthesizeSlant = properties.fontSynthesisStyle;
-        fontSynthesizeWeight = properties.fontSynthesisWeight;
-        styleCmb.currentIndex = fontStylesModel.rowForStyle(properties.fontWeight, properties.fontWidth, properties.fontStyle.style, properties.fontStyle.value);
+    Connections {
+        target: properties;
+        function onFontWeightChanged() {
+            updateWeight();
+            updateVisibility();
+        }
+        function onFontStyleChanged() {
+            updateSlant();
+            updateVisibility();
+        }
+        function onFontWidthChanged() {
+            updateWidth();
+            updateVisibility();
+        }
+        function onFontOpticalSizeLinkChanged() {
+            updateOptical();
+            updateVisibility();
+        }
+        function onFontSynthesisStyleChanged() {
+            updateFontSynthesizeSlant();
+            updateVisibility();
+        }
+        function onFontSynthesisWeightChanged() {
+            updateFontSynthesizeWeight();
+            updateVisibility();
+        }
 
-        propertyState = [
-            properties.fontWeightState,
-            properties.fontStyleState,
-            properties.fontWidthState,
-            properties.fontOpticalSizeLinkState,
-            properties.axisValueState,
-            properties.fontSynthesisStyleState,
-            properties.fontSynthesisWeightState
-        ]
-        setVisibleFromProperty();
+        function onAxisValuesChanged() {
+            updateAxisValues();
+            updateVisibility();
+        }
+
+        function onFontFamiliesChanged() {
+            updateAxisAndStyle();
+        }
+
+        function onFontWeightStateChanged() {
+            updateVisibility();
+        }
+        function onFontStyleStateChanged() {
+            updateVisibility();
+        }
+        function onFontWidthStateChanged() {
+            updateVisibility();
+        }
+        function onFontOpticalSizeLinkStateChanged() {
+            updateVisibility();
+        }
+        function onFontSynthesisStyleStateChanged() {
+            updateVisibility();
+        }
+        function onFontSynthesisWeightStateChanged() {
+            updateVisibility();
+        }
+
+        function onAxisValuesStateChanged() {
+            updateAxisValues();
+            updateVisibility();
+        }
+    }
+    onPropertiesChanged: {
+        updateWeight();
+        updateSlant();
+        updateWidth();
+        updateOptical();
+        updateFontSynthesizeSlant();
+        updateFontSynthesizeWeight();
+        updateAxisAndStyle();
+        updateVisibility();
+    }
+
+    function updateWeight() {
+        if (!fontWeightSpn.dragging) {
+            blockSignals = true;
+            fontWeight = properties.fontWeight;
+            blockSignals = false;
+        }
+    }
+
+    function updateSlant() {
+        if (!fontSlantSpn.dragging) {
+            blockSignals = true;
+            fontSlant = properties.fontStyle.style;
+            fontSlantSlope = properties.fontStyle.value;
+            blockSignals = false;
+        }
+    }
+
+    function updateWidth() {
+        if (!fontStretchSpn.dragging) {
+            blockSignals = true;
+            fontWidth = properties.fontWidth;
+            blockSignals = false;
+        }
+    }
+
+    function updateOptical() {
+        blockSignals = true;
+        fontOptical = properties.fontOpticalSizeLink;
         blockSignals = false;
     }
+
+    function updateFontSynthesizeSlant() {
+        blockSignals = true;
+        fontSynthesizeSlant = properties.fontSynthesisStyle;
+        blockSignals = false;
+    }
+
+    function updateFontSynthesizeWeight() {
+        blockSignals = true;
+        fontSynthesizeWeight = properties.fontSynthesisWeight;
+        blockSignals = false;
+    }
+
+    function updateAxisValues() {
+        blockSignals = true;
+        axisValues = properties.axisValues;
+        blockSignals = false;
+    }
+
+    function updateAxisAndStyle() {
+        blockSignals = true;
+        axesModel.setFromTextPropertiesModel(properties);
+        stylesModel.setFromTextPropertiesModel(properties);
+        styleCmb.currentIndex = stylesModel.rowForStyle(properties.fontWeight, properties.fontWidth, properties.fontStyle.style, properties.fontStyle.value);
+        blockSignals = false;
+    }
+
+    function updateVisibility() {
+        propertyState = [properties.fontWeightState,
+                         properties.fontStyleState,
+                         properties.fontWidthState,
+                         properties.fontOpticalSizeLinkState,
+                         properties.fontSynthesisStyleState,
+                         properties.fontSynthesisWeightState,
+                         properties.axisValuesState
+                ];
+        setVisibleFromProperty();
+    }
+
     onFontWeightChanged: {
         if (!blockSignals) {
             properties.fontWeight = fontWeight;
@@ -93,12 +218,14 @@ CollapsibleGroupProperty {
         }
     }
 
-    onEnableProperty: {
-        properties.fontWeightState = KoSvgTextPropertiesModel.PropertySet;
+    onAxisValuesChanged: {
+        if (!blockSignals) {
+            properties.axisValues = axisValues;
+        }
     }
 
-    Component.onCompleted: {
-        mainWindow.connectAutoEnabler(fontSlantSpnArea);
+    onEnableProperty: {
+        properties.fontWeightState = KoSvgTextPropertiesModel.PropertySet;
     }
 
     titleItem: RowLayout{
@@ -108,8 +235,7 @@ CollapsibleGroupProperty {
         Label {
             id: propertyTitleLabel;
             text: propertyTitle;
-            verticalAlignment: Text.AlignVCenter
-            color: sysPalette.text;
+            verticalAlignment: Text.AlignVCenter;
             elide: Text.ElideRight;
             Layout.maximumWidth: contentWidth;
             Layout.preferredHeight: implicitHeight;
@@ -117,7 +243,7 @@ CollapsibleGroupProperty {
 
         SqueezedComboBox {
         id: styleCmb;
-        model: fontStylesModel;
+        model: stylesModel;
         textRole: "display";
         Layout.fillWidth: true;
         Layout.preferredHeight: implicitHeight;
@@ -125,11 +251,11 @@ CollapsibleGroupProperty {
             if (!blockSignals) {
                 // Because each change to propertiesModel causes signals to fire,
                 // we need to first store the vars and then apply them.
-                var weight = fontStylesModel.weightValue(currentIndex);
-                var width = fontStylesModel.widthValue(currentIndex);
-                var styleMode = fontStylesModel.styleModeValue(currentIndex);
-                var styleVal = fontStylesModel.slantValue(currentIndex);
-                var axesValues = fontStylesModel.axesValues(currentIndex);
+                var weight = stylesModel.weightValue(currentIndex);
+                var width = stylesModel.widthValue(currentIndex);
+                var styleMode = stylesModel.styleModeValue(currentIndex);
+                var styleVal = stylesModel.slantValue(currentIndex);
+                var axesValues = stylesModel.axesValues(currentIndex);
                 properties.fontWeight = weight;
                 properties.fontWidth = width;
                 properties.fontStyle.style = styleMode;
@@ -153,24 +279,14 @@ CollapsibleGroupProperty {
             onClicked: properties.fontWeightState = KoSvgTextPropertiesModel.PropertyUnset;
         }
 
-        Label {
-            text: i18nc("@label:spinbox", "Weight:")
-            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-            horizontalAlignment: Text.AlignRight;
-            Layout.preferredWidth: implicitWidth;
-            elide: Text.ElideRight;
-            font.italic: properties.fontWeightState === KoSvgTextPropertiesModel.PropertyTriState;
-        }
-
-
-        SpinBox {
+        Kis.IntSliderSpinBox {
             id: fontWeightSpn
+            prefix: i18nc("@label:slider", "Weight: ");
             from: 0;
             to: 1000;
-            editable: true;
             Layout.fillWidth: true;
-
-            wheelEnabled: true;
+            Layout.columnSpan: 2;
+            blockUpdateSignalOnDrag: true;
 
         }
         RevertPropertyButton {
@@ -193,22 +309,15 @@ CollapsibleGroupProperty {
             revertState: properties.fontWidthState;
             onClicked: properties.fontWidthState = KoSvgTextPropertiesModel.PropertyUnset;
         }
-        Label {
-            id: widthLabel;
-            text: i18nc("@label:spinbox", "Width:")
-            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-            horizontalAlignment: Text.AlignRight;
-            Layout.preferredWidth: implicitWidth;
-            elide: Text.ElideRight;
-            font.italic: properties.fontWidthState === KoSvgTextPropertiesModel.PropertyTriState;
-        }
-        SpinBox {
+
+        Kis.IntSliderSpinBox {
             id: fontStretchSpn
+            prefix: i18nc("@label:slider", "Width: ")
             from: 0;
             to: 200;
-            editable: true;
             Layout.fillWidth: true;
-            wheelEnabled: true;
+            Layout.columnSpan: 2;
+            blockUpdateSignalOnDrag: true;
         }
 
         RevertPropertyButton {
@@ -245,21 +354,29 @@ CollapsibleGroupProperty {
         }
         MouseArea {
             id: fontSlantSpnArea;
-            function autoEnable() {
-                fontSlant = CssFontStyleModel.StyleOblique;
-            }
+
             Layout.fillWidth: true;
-            Layout.fillHeight: true;
-            Layout.minimumHeight: fontSlantSpn.height;
-            SpinBox {
-                id: fontSlantSpn
+            Layout.preferredHeight: fontSlantSpn.implicitHeight;
+            Kis.IntSliderSpinBox {
+                id: fontSlantSpn;
+                suffix: i18nc("@item:valuesuffix", "°")
                 from: -90;
                 to: 90;
-                editable: true;
                 enabled: fontSlant == CssFontStyleModel.StyleOblique;
+                Kis.ThemedControl {
+                    id: slantSpnPal;
+                }
+                anchors.fill: parent;
+                palette: slantSpnPal.palette;
 
-                wheelEnabled: true;
+                blockUpdateSignalOnDrag: true;
+            }
 
+            onClicked: {
+                if (!fontSlantSpn.enabled) {
+                    fontSlant = CssFontStyleModel.StyleOblique;
+                    fontSlantSpn.forceActiveFocus();
+                }
             }
         }
 
@@ -295,8 +412,8 @@ CollapsibleGroupProperty {
 
         ColumnLayout {
             RevertPropertyButton {
-                revertState: properties.axisValueState;
-                onClicked: properties.axisValueState = KoSvgTextPropertiesModel.PropertyUnset;
+                revertState: properties.axisValuesState;
+                onClicked: properties.axisValuesState = KoSvgTextPropertiesModel.PropertyUnset;
             }
             Item {
                 Layout.fillHeight: true;
@@ -304,11 +421,12 @@ CollapsibleGroupProperty {
         }
         ListView {
             id: axesView;
-            model: fontAxesModel;
+            model: axesModel;
             Layout.columnSpan: 2;
             Layout.fillWidth: true;
             Layout.preferredHeight: contentHeight;
             spacing: parent.columnSpacing;
+            reuseItems: true;
 
             Label {
                 text: i18n("No extra variable axes in this font");
@@ -318,32 +436,24 @@ CollapsibleGroupProperty {
                 visible: parent.count === 0;
             }
 
-            delegate: RowLayout {
-                spacing: axesView.spacing;
-                width: axesView.width;
-                height: implicitHeight;
+            delegate: Kis.DoubleSliderSpinBox {
+                id: axisSpn;
                 required property string display;
                 required property double axismin;
                 required property double axismax;
                 required property bool axishidden;
                 required property var model;
 
-                Label {
-                    text: parent.display;
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    horizontalAlignment: Text.AlignRight;
-                    height: parent.height;
-                    elide: Text.ElideRight;
-                    Layout.preferredWidth: widthLabel.width+spacing;
-                }
-                DoubleSpinBox {
-                    id: axisSpn;
-                    from: parent.axismin * multiplier;
-                    to: parent.axismax * multiplier;
-                    value: model.edit * multiplier;
-                    onValueModified: model.edit = (value / axisSpn.multiplier);
-                    Layout.fillWidth: true;
-                }
+                // Somewhat complex, but data needs to be set on model.edit, and read from edit.
+                required property double edit;
+                onEditChanged: dValue = edit;
+
+                prefix: display + ": ";
+                dFrom: axismin;
+                dTo: axismax;
+                onDValueChanged: model.edit = dValue;
+
+                width: ListView.view.width;
             }
         }
 

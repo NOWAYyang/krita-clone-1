@@ -19,6 +19,10 @@
 #include "KisMacosEntitlements.h"
 #endif
 
+#ifdef Q_OS_ANDROID
+#include "KisAndroidDonations.h"
+#endif
+
 #include <QStandardPaths>
 #include <QScreen>
 #include <QDir>
@@ -57,6 +61,7 @@
 #include <kis_icon.h>
 #include "kis_splash_screen.h"
 #include "kis_config.h"
+#include "kis_config_notifier.h"
 #include "flake/kis_shape_selection.h"
 #include <filter/kis_filter.h>
 #include <filter/kis_filter_registry.h>
@@ -98,10 +103,11 @@
 #include <kis_workspace_resource.h>
 #include <KisSessionResource.h>
 #include <resources/KoSvgSymbolCollectionResource.h>
-#include <resources/KoFontFamily.h>
+#include <resources/KoCssStylePreset.h>
 
 #include "widgets/KisScreenColorSampler.h"
 #include "KisDlgInternalColorSelector.h"
+#include "KisLongPressEventFilter.h"
 
 #include <dialogs/KisAsyncAnimationFramesSaveDialog.h>
 #include <kis_image_animation_interface.h>
@@ -117,9 +123,18 @@
 #include <config-seexpr.h>
 #include <config-safe-asserts.h>
 
-#include <kpluginfactory.h>
 #include <input/KisExtendedModifiersMapperPluginInterface.h>
+#include <KisPlatformPluginInterfaceFactory.h>
 
+#include <config-use-surface-color-management-api.h>
+
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+
+#include <QWindow>
+#include <QPlatformSurfaceEvent>
+#include <KisSRGBSurfaceColorSpaceManager.h>
+
+#endif /* KRITA_USE_SURFACE_COLOR_MANAGEMENT_API */
 
 namespace {
 const QTime appStartTime(QTime::currentTime());
@@ -167,11 +182,15 @@ public:
     Private() {}
     QPointer<KisSplashScreen> splashScreen;
     KisAutoSaveRecoveryDialog *autosaveDialog {0};
+    KisLongPressEventFilter *longPressEventFilter {nullptr};
     QPointer<KisMainWindow> mainWindow; // The first mainwindow we create on startup
     bool batchRun {false};
     QVector<QByteArray> earlyRemoteArguments;
     QVector<QString> earlyFileOpenEvents;
     QScopedPointer<KisExtendedModifiersMapperPluginInterface> extendedModifiersPluginInterface;
+#ifdef Q_OS_ANDROID
+    KisAndroidDonations *androidDonations {nullptr};
+#endif
 };
 
 class KisApplication::ResetStarting
@@ -187,6 +206,7 @@ public:
 
         if (m_splash) {
             m_splash->hide();
+            m_splash->deleteLater();
         }
     }
 
@@ -260,18 +280,54 @@ KisApplication::KisApplication(const QString &key, int &argc, char **argv)
      * Load platform plugin for modifiers fetching
      */
     {
-        KPluginFactory *factory = KoPluginLoader::instance()->loadSinglePlugin(
-            std::make_pair("X-Krita-PlatformId", QGuiApplication::platformName()),
-            "Krita/PlatformPlugin");
-
-        if (factory) {
-            d->extendedModifiersPluginInterface.reset(factory->create<KisExtendedModifiersMapperPluginInterface>());
-        }
+        d->extendedModifiersPluginInterface.reset(KisPlatformPluginInterfaceFactory::createExtendedModifiersMapper());
     }
 
     // store the style name
     qApp->setProperty(currentUnderlyingStyleNameProperty, style()->objectName());
     KisSynchronizedConnectionBase::registerSynchronizedEventBarrier(std::bind(&KisApplication::processPostponedSynchronizationEvents, this));
+
+
+#if KRITA_USE_SURFACE_COLOR_MANAGEMENT_API
+
+    /**
+     * Automatically assign sRGB color space to all Krita windows,
+     * which are not marked with a special tag.
+     */
+    struct PlatformWindowCreationFilter : QObject
+    {
+        using QObject::QObject;
+
+        bool eventFilter(QObject *watched, QEvent *event) override {
+            if (event->type() == QEvent::PlatformSurface) {
+                QWidget *widget = qobject_cast<QWidget*>(watched);
+                if (!widget) return false;
+
+                /**
+                 * Check for the special tag that is set for the windows that handle
+                 * their color space themselves
+                 */
+                if (watched->property("krita_skip_srgb_surface_manager_assignment").toBool()) {
+                    return false;
+                }
+
+                QPlatformSurfaceEvent *surfaceEvent = static_cast<QPlatformSurfaceEvent*>(event);
+                if (surfaceEvent->surfaceEventType() == QPlatformSurfaceEvent::SurfaceCreated) {
+                    QWindow *nativeWindow = widget->windowHandle();
+                    KIS_SAFE_ASSERT_RECOVER_RETURN_VALUE(widget->windowHandle(), false);
+
+                    if (!nativeWindow->findChild<KisSRGBSurfaceColorSpaceManager*>()) {
+                        KisSRGBSurfaceColorSpaceManager::tryCreateForCurrentPlatform(widget);
+                    }
+                }
+            }
+
+            return false;
+        }
+    };
+
+    this->installEventFilter(new PlatformWindowCreationFilter(this));
+#endif /* KRITA_USE_SURFACE_COLOR_MANAGEMENT_API */
 }
 
 #if defined(Q_OS_WIN) && defined(ENV32BIT)
@@ -332,6 +388,7 @@ void KisApplication::addResourceTypes()
 
     // Make directories for all resources we can save, and tags
     KoResourcePaths::saveLocation("data", "/asl/", true);
+    KoResourcePaths::saveLocation("data", "/css_styles/", true);
     KoResourcePaths::saveLocation("data", "/input/", true);
     KoResourcePaths::saveLocation("data", "/pykrita/", true);
     KoResourcePaths::saveLocation("data", "/color-schemes/", true);
@@ -397,7 +454,7 @@ bool KisApplication::registerResources()
                                                      i18nc("Resource type name", "Layer styles"),
                                                      QStringList() << "application/x-photoshop-style"));
 
-    reg->add(new KisResourceLoader<KoFontFamily>(ResourceType::FontFamilies, ResourceType::FontFamilies, i18n("Font Families"), QStringList() << "application/x-font-ttf" << "application/x-font-otf"));
+    reg->add(new KisResourceLoader<KoCssStylePreset>(ResourceType::CssStyles, ResourceType::CssStyles, i18n("Style Presets"), QStringList() << "image/svg+xml"));
 
     reg->registerFixup(10, new KisBrushTypeMetaDataFixup());
 
@@ -585,6 +642,10 @@ bool KisApplication::start(const KisApplicationArguments &args)
     KisSpinBoxUnitManagerFactory::setDefaultUnitManagerBuilder(new KisDocumentAwareSpinBoxUnitManagerBuilder());
     connect(this, &KisApplication::aboutToQuit, &KisSpinBoxUnitManagerFactory::clearUnitManagerBuilder); //ensure the builder is destroyed when the application leave.
     //the new syntax slot syntax allow to connect to a non q_object static method.
+
+    // Long-press emulation.
+    connect(KisConfigNotifier::instance(), &KisConfigNotifier::sigLongPressChanged, this, &KisApplication::slotSetLongPress);
+    slotSetLongPress(cfg.longPressEnabled());
 
     // Create a new image, if needed
     if (doNewImage) {
@@ -870,7 +931,7 @@ bool KisApplication::isStoreApplication()
 #ifdef Q_OS_WIN
     // This is also true for user-installed MSIX, but that's
     // likely only true in institutional situations, where
-    // we don't want to show the beggin banner either.
+    // we don't want to show the beginning banner either.
     if (KisWindowsPackageUtils::isRunningInPackage()) {
         return true;
     }
@@ -889,7 +950,7 @@ bool KisApplication::isStoreApplication()
 void KisApplication::verifyMetatypeRegistration()
 {
     /**
-     * Veryfy that all our statically registered types are actually registered.
+     * Verify that all our statically registered types are actually registered.
      * This check is skipped in release builds, when HIDE_SAFE_ASSERTS is defined
      */
 #if !defined(HIDE_SAFE_ASSERTS) || defined(CRASH_ON_SAFE_ASSERTS)
@@ -1028,6 +1089,18 @@ void KisApplication::fileOpenRequested(const QString &url)
     d->mainWindow->openDocument(url, flags);
 }
 
+
+void KisApplication::slotSetLongPress(bool enabled)
+{
+    if (enabled && !d->longPressEventFilter) {
+        d->longPressEventFilter = new KisLongPressEventFilter(this);
+        installEventFilter(d->longPressEventFilter);
+    } else if (!enabled && d->longPressEventFilter) {
+        removeEventFilter(d->longPressEventFilter);
+        d->longPressEventFilter->deleteLater();
+        d->longPressEventFilter = nullptr;
+    }
+}
 
 void KisApplication::checkAutosaveFiles()
 {
@@ -1212,3 +1285,14 @@ KisExtendedModifiersMapperPluginInterface* KisApplication::extendedModifiersPlug
 {
     return d->extendedModifiersPluginInterface.data();
 }
+
+#ifdef Q_OS_ANDROID
+KisAndroidDonations *KisApplication::androidDonations()
+{
+    if (!d->androidDonations) {
+        d->androidDonations = new KisAndroidDonations(this);
+        d->androidDonations->syncState();
+    }
+    return d->androidDonations;
+}
+#endif

@@ -7,6 +7,7 @@
 
 #include "kis_painting_assistants_decoration.h"
 
+#include <cstdint>
 #include <limits>
 
 #include <QList>
@@ -104,6 +105,21 @@ void KisPaintingAssistantsDecoration::addAssistant(KisPaintingAssistantSP assist
     Q_EMIT assistantChanged();
 }
 
+// bring assistant to front of assistants list, effectively causing assistant to be rendered above the others
+void KisPaintingAssistantsDecoration::raiseAssistant(KisPaintingAssistantSP assistant)
+{
+    QList<KisPaintingAssistantSP> assistants = view()->document()->assistants();
+    assistants.removeOne(assistant);
+
+    if (!assistant) return;
+    assistants.append(assistant);
+
+    view()->document()->setAssistants(assistants);
+    setVisible(!assistants.isEmpty());
+    Q_EMIT assistantChanged();
+
+}
+
 void KisPaintingAssistantsDecoration::removeAssistant(KisPaintingAssistantSP assistant)
 {
     QList<KisPaintingAssistantSP> assistants = view()->document()->assistants();
@@ -172,7 +188,7 @@ QPointF KisPaintingAssistantsDecoration::adjustPosition(const QPointF& point, co
     qreal secondSquareDistance = std::numeric_limits<qreal>::max();
 
     if (!d->snapOnlyOneAssistant || !d->firstAssistant) {
-        // In these cases the best assistant meeds to be determined.
+        // In these cases the best assistant needs to be determined.
         int numSuitableAssistants = 0;
         KisPaintingAssistantSP bestAssistant;
 
@@ -544,7 +560,6 @@ QPointF KisPaintingAssistantsDecoration::snapToGuide(const QPointF& pt, const QP
 
 void KisPaintingAssistantsDecoration::drawEditorWidget(KisPaintingAssistantSP assistant, QPainter& gc, const KisCoordinatesConverter *converter)
 {
-    const int widgetOffset = 10;
     if (!assistant->isAssistantComplete() || !globalEditorWidgetData.widgetActivated) {
         return;
     }
@@ -554,7 +569,7 @@ void KisPaintingAssistantsDecoration::drawEditorWidget(KisPaintingAssistantSP as
 
     //draw editor widget background
     QBrush backgroundColor = d->m_canvas->viewManager()->mainWindowAsQWidget()->palette().window();
-    QPointF actionsBGRectangle(actionsPosition + QPointF(widgetOffset, widgetOffset));
+    QPointF actionsBGRectangle(actionsPosition + QPointF(globalEditorWidgetData.widgetOffset,globalEditorWidgetData.widgetOffset));
     QPen stroke(QColor(60, 60, 60, 80), 2);
 
     gc.setRenderHint(QPainter::Antialiasing);
@@ -573,22 +588,22 @@ void KisPaintingAssistantsDecoration::drawEditorWidget(KisPaintingAssistantSP as
 
         }
     }
-     
+
     gc.setPen(stroke);
     gc.drawPath(bgPath);
-    gc.fillPath(bgPath, backgroundColor);   
-   
+    gc.fillPath(bgPath, backgroundColor);
+
 
     //draw drag handle
     QColor dragDecorationColor(150,150,150,255);
 
     QPainterPath dragRect;
-    int width = actionsPosition.x()+globalEditorWidgetData.boundingSize.width()-globalEditorWidgetData.dragDecorationWidth+widgetOffset;
-    int height = actionsPosition.y()+globalEditorWidgetData.boundingSize.height()+widgetOffset;
-    dragRect.addRect(QRectF(width,actionsPosition.y()+widgetOffset,globalEditorWidgetData.dragDecorationWidth,globalEditorWidgetData.boundingSize.height()));
-    
+    int width = actionsPosition.x()+globalEditorWidgetData.boundingSize.width()-globalEditorWidgetData.dragDecorationWidth+globalEditorWidgetData.widgetOffset;
+    int height = actionsPosition.y()+globalEditorWidgetData.boundingSize.height()+globalEditorWidgetData.widgetOffset;
+    dragRect.addRect(QRectF(width,actionsPosition.y()+globalEditorWidgetData.widgetOffset,globalEditorWidgetData.dragDecorationWidth,globalEditorWidgetData.boundingSize.height()));
+
     gc.fillPath(bgPath.intersected(dragRect),dragDecorationColor);
-    
+
     //draw dot decoration on handle
     QPainterPath dragRectDots;
     QColor dragDecorationDotsColor(50,50,50,255);
@@ -601,7 +616,7 @@ void KisPaintingAssistantsDecoration::drawEditorWidget(KisPaintingAssistantSP as
     dragRectDots.addEllipse(-3,7.5,dotSize,dotSize);
     dragRectDots.addEllipse(-3,-2.5,dotSize,dotSize);
     dragRectDots.addEllipse(-3,-7.5,dotSize,dotSize);
-    dragRectDots.translate((globalEditorWidgetData.dragDecorationWidth/2)+width,(globalEditorWidgetData.boundingSize.height()/2)+actionsPosition.y()+widgetOffset);
+    dragRectDots.translate((globalEditorWidgetData.dragDecorationWidth/2)+width,(globalEditorWidgetData.boundingSize.height()/2)+actionsPosition.y()+globalEditorWidgetData.widgetOffset);
     gc.fillPath(dragRectDots,dragDecorationDotsColor);
 
 
@@ -646,7 +661,7 @@ void KisPaintingAssistantsDecoration::drawEditorWidget(KisPaintingAssistantSP as
         gc.drawPixmap(iconDeletePosition, globalEditorWidgetData.m_iconDelete);
     }
 
-    
+
 
 
 }
