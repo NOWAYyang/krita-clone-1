@@ -7,6 +7,17 @@ include(ECMMarkAsTest)
 include(ECMMarkNonGuiExecutable)
 include(KritaTestSuite)
 
+function(_snake_to_camel _camel_term_varname _snake_string)
+    string(REPLACE "_" ";" _terms ${_snake_string})
+    set(_camel_term)
+    foreach(_term ${_terms})
+        string(SUBSTRING ${_term} 0 1 _firstletter)
+        string(SUBSTRING ${_term} 1 -1 _otherletters)
+        string(TOUPPER ${_firstletter} _firstletter)
+        string(APPEND _camel_term ${_firstletter} ${_otherletters})
+    endforeach()
+    set(${_camel_term_varname} ${_camel_term} PARENT_SCOPE)
+endfunction()
 
 # modified version of ECMAddTests.cmake in cmake-extra-modules
 function(KRITA_ADD_UNIT_TEST)
@@ -43,6 +54,10 @@ function(KRITA_ADD_UNIT_TEST)
   endif()
   add_executable(${_targetname} ${gui_args} ${_sources})  
   set_test_sdk_compile_definitions(${_targetname})
+  # adjust executable name from old-style kis_some_test to KisSomeTest, where needed
+  # TODO: rename actual test sources instead, one by the time
+  _snake_to_camel(_CamelCastName ${_targetname})
+  set_target_properties(${_targetname} PROPERTIES OUTPUT_NAME ${_CamelCastName})
 
   if (KRITA_ENABLE_PCH AND ARG_PCH_FILE)
       set_property(TARGET ${_targetname} PROPERTY PCH_WARN_INVALID TRUE )
