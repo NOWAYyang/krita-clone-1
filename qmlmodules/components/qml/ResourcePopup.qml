@@ -177,15 +177,16 @@ Button {
     }
 
     //--- Pop up setup ---//
-    Popup {
+    Kis.PopupBase {
         id: resourceCmbPopup;
         y: resourceCmb.height - 1;
         x: resourceCmb.width - width;
-        width: Math.max(contentWidth, Math.max(resourceCmb.width, 200));
+        width: Math.max(implicitWidth, Math.max(resourceCmb.width, 200));
         height: Math.min(contentItem.implicitHeight, resourceCmb.maxPopupHeight - topMargin - bottomMargin)
         padding: 2;
 
         palette: resourceCmb.palette;
+        parent: resourceCmb;
 
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent;
 
