@@ -202,7 +202,7 @@ QList<QPointer<QWidget> > KoToolBase::optionWidgets()
 QAction *KoToolBase::action(const QString &name) const
 {
     Q_D(const KoToolBase);
-    if (d->canvas && d->canvas->canvasController() && d->canvas->canvasController()) {
+    if (d->canvas && d->canvas->canvasController() && d->canvas->canvasController()->actionCollection()) {
         return d->canvas->canvasController()->actionCollection()->action(name);
     }
     return 0;

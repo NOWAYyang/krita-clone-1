@@ -6,39 +6,40 @@
 
 #include "ToolReferenceImages.h"
 
+#include <QAction>
+#include <QApplication>
 #include <QDesktopServices>
 #include <QFile>
 #include <QLayout>
 #include <QMenu>
 #include <QMessageBox>
-#include <QAction>
-#include <QApplication>
 
-#include <KoSelection.h>
-#include <KoShapeRegistry.h>
-#include <KoShapeManager.h>
-#include <KoShapeController.h>
-#include <KoFileDialog.h>
 #include "KisMimeDatabase.h"
+#include <KoFileDialog.h>
+#include <KoSelection.h>
+#include <KoShapeController.h>
+#include <KoShapeManager.h>
+#include <KoShapeRegistry.h>
 
-#include <kis_action_registry.h>
-#include <kis_canvas2.h>
-#include <kis_canvas_resource_provider.h>
-#include <kis_node_manager.h>
-#include <KisViewManager.h>
-#include <KisDocument.h>
-#include <KisReferenceImagesLayer.h>
-#include <kis_image.h>
 #include "QClipboard"
 #include "kis_action.h"
 #include <KisCursorOverrideLock.h>
-#include <input/kis_input_manager.h>
+#include <KisDocument.h>
 #include <KisReferenceImagesCanvas.h>
+#include <KisReferenceImagesLayer.h>
+#include <KisViewManager.h>
+#include <input/kis_input_manager.h>
+#include <kis_action_registry.h>
+#include <kis_canvas2.h>
+#include <kis_canvas_resource_provider.h>
+#include <kis_image.h>
+#include <kis_node_manager.h>
 
-#include "ToolReferenceImagesWidget.h"
 #include "KisReferenceImageCollection.h"
+#include "ToolReferenceImagesWidget.h"
+#include "referenceimagestool/ReferenceImagesSelectionDecorator.h"
 
-ToolReferenceImages::ToolReferenceImages(KoCanvasBase * canvas)
+ToolReferenceImages::ToolReferenceImages(KoCanvasBase *canvas)
     : DefaultTool(canvas, false)
 {
     setObjectName("ToolReferenceImages");
@@ -48,14 +49,20 @@ ToolReferenceImages::~ToolReferenceImages()
 {
 }
 
-void ToolReferenceImages::activate(const QSet<KoShape*> &shapes)
+void ToolReferenceImages::activate(const QSet<KoShape *> &shapes)
 {
     DefaultTool::activate(shapes);
 
-    auto kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT(kisCanvas);
-    connect(kisCanvas->image(), SIGNAL(sigNodeAddedAsync(KisNodeSP, KisNodeAdditionFlags)), this, SLOT(slotNodeAdded(KisNodeSP, KisNodeAdditionFlags)));
-    connect(kisCanvas->imageView()->document(), &KisDocument::sigReferenceImagesLayerChanged, this, qOverload<KisNodeSP>(&ToolReferenceImages::slotNodeAdded));
+    connect(kisCanvas->image(),
+            SIGNAL(sigNodeAddedAsync(KisNodeSP, KisNodeAdditionFlags)),
+            this,
+            SLOT(slotNodeAdded(KisNodeSP, KisNodeAdditionFlags)));
+    connect(kisCanvas->imageView()->document(),
+            &KisDocument::sigReferenceImagesLayerChanged,
+            this,
+            qOverload<KisNodeSP>(&ToolReferenceImages::slotNodeAdded));
 
     auto referenceImageLayer = document()->referenceImagesLayer();
     if (referenceImageLayer) {
@@ -63,18 +70,25 @@ void ToolReferenceImages::activate(const QSet<KoShape*> &shapes)
     }
 
     auto view = kisCanvas->imageView();
-    // Resetting focus or the canvas widget won't receive events.
-    // Because CanvasSwitcher in KisInputManager would only remount the canvas
-    // when it receives FocusIn event.
     view->activateReferenceCanvas();
+    // auto tool = KoToolManager::instance()->toolById(view->referenceImagesCanvas(), "ToolReferenceImages");
+    // KIS_SAFE_ASSERT_RECOVER_RETURN(tool);
+    // view->referenceImagesCanvas()->toolProxy()->setActiveTool(tool);
+    KoToolManager::instance()->switchToolRequested("ToolReferenceImages");
+    m_alreadyDetached = false;
 }
 
 void ToolReferenceImages::deactivate()
 {
-    auto kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    if (m_alreadyDetached)
+        return;
+
+    m_alreadyDetached = true;
+    auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT(kisCanvas);
     auto view = kisCanvas->imageView();
     view->deactivateReferenceCanvas();
+    qDebug() << "ToolReferenceImages::deactivate: Deactivating reference canvas";
 
     DefaultTool::deactivate();
 }
@@ -88,7 +102,7 @@ void ToolReferenceImages::slotNodeAdded(KisNodeSP node, KisNodeAdditionFlags fla
 {
     Q_UNUSED(flags)
 
-    auto *referenceImagesLayer = dynamic_cast<KisReferenceImagesLayer*>(node.data());
+    auto *referenceImagesLayer = dynamic_cast<KisReferenceImagesLayer *>(node.data());
 
     if (referenceImagesLayer) {
         setReferenceImageLayer(referenceImagesLayer);
@@ -111,10 +125,10 @@ bool ToolReferenceImages::hasSelection()
 
 void ToolReferenceImages::addReferenceImage()
 {
-    auto kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT_RECOVER_RETURN(kisCanvas);
 
-            KoFileDialog dialog(kisCanvas->viewManager()->mainWindowAsQWidget(), KoFileDialog::OpenFile, "OpenReferenceImage");
+    KoFileDialog dialog(kisCanvas->viewManager()->mainWindowAsQWidget(), KoFileDialog::OpenFile, "OpenReferenceImage");
     dialog.setCaption(i18n("Select a Reference Image"));
 
     QStringList locations = QStandardPaths::standardLocations(QStandardPaths::PicturesLocation);
@@ -123,10 +137,13 @@ void ToolReferenceImages::addReferenceImage()
     }
 
     QString filename = dialog.filename();
-    if (filename.isEmpty()) return;
-    if (!QFileInfo(filename).exists()) return;
+    if (filename.isEmpty())
+        return;
+    if (!QFileInfo(filename).exists())
+        return;
 
-    auto *reference = KisReferenceImage::fromFile(filename, *kisCanvas->coordinatesConverter(), canvas()->canvasWidget());
+    auto *reference =
+        KisReferenceImage::fromFile(filename, *kisCanvas->coordinatesConverter(), canvas()->canvasWidget());
     if (reference) {
         if (document()->referenceImagesLayer()) {
             reference->setZIndex(document()->referenceImagesLayer()->shapes().size());
@@ -137,24 +154,24 @@ void ToolReferenceImages::addReferenceImage()
 
 void ToolReferenceImages::addReferenceImageFromLayer()
 {
-    KisCanvas2* kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    KisCanvas2 *kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT_RECOVER_RETURN(kisCanvas);
     kisCanvas->viewManager()->nodeManager()->createReferenceImageFromLayer();
 }
 
 void ToolReferenceImages::addReferenceImageFromVisible()
 {
-    KisCanvas2* kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    KisCanvas2 *kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT_RECOVER_RETURN(kisCanvas);
     kisCanvas->viewManager()->nodeManager()->createReferenceImageFromVisible();
 }
 
 void ToolReferenceImages::pasteReferenceImage()
 {
-    KisCanvas2* kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    KisCanvas2 *kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT_RECOVER_RETURN(kisCanvas);
 
-    KisReferenceImage* reference = KisReferenceImage::fromClipboard(*kisCanvas->coordinatesConverter());
+    KisReferenceImage *reference = KisReferenceImage::fromClipboard(*kisCanvas->coordinatesConverter());
     if (reference) {
         if (document()->referenceImagesLayer()) {
             reference->setZIndex(document()->referenceImagesLayer()->shapes().size());
@@ -162,7 +179,9 @@ void ToolReferenceImages::pasteReferenceImage()
         canvas()->addCommand(KisReferenceImagesLayer::addReferenceImages(document(), {reference}));
     } else {
         if (canvas()->canvasWidget()) {
-            QMessageBox::critical(canvas()->canvasWidget(), i18nc("@title:window", "Krita"), i18n("Could not load reference image from clipboard"));
+            QMessageBox::critical(canvas()->canvasWidget(),
+                                  i18nc("@title:window", "Krita"),
+                                  i18n("Could not load reference image from clipboard"));
         }
     }
 }
@@ -170,9 +189,12 @@ void ToolReferenceImages::pasteReferenceImage()
 void ToolReferenceImages::removeSelectedReferenceImages()
 {
     auto layer = m_layer.toStrongRef();
-    if (!layer) return;
-    if (!koSelection()) return;
-    if (koSelection()->selectedEditableShapes().isEmpty()) return;
+    if (!layer)
+        return;
+    if (!koSelection())
+        return;
+    if (koSelection()->selectedEditableShapes().isEmpty())
+        return;
 
     canvas()->addCommand(layer->removeReferenceImages(document(), koSelection()->selectedEditableShapes()));
 }
@@ -180,17 +202,20 @@ void ToolReferenceImages::removeSelectedReferenceImages()
 void ToolReferenceImages::removeAllReferenceImages()
 {
     auto layer = m_layer.toStrongRef();
-    if (!layer) return;
+    if (!layer)
+        return;
 
     canvas()->addCommand(layer->removeReferenceImages(document(), layer->shapes()));
 }
 
 void ToolReferenceImages::loadReferenceImages()
 {
-    auto kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT_RECOVER_RETURN(kisCanvas);
 
-            KoFileDialog dialog(kisCanvas->viewManager()->mainWindowAsQWidget(), KoFileDialog::OpenFile, "OpenReferenceImageCollection");
+    KoFileDialog dialog(kisCanvas->viewManager()->mainWindowAsQWidget(),
+                        KoFileDialog::OpenFile,
+                        "OpenReferenceImageCollection");
     dialog.setMimeTypeFilters(QStringList() << "application/x-krita-reference-images");
     dialog.setCaption(i18n("Load Reference Images"));
 
@@ -200,12 +225,16 @@ void ToolReferenceImages::loadReferenceImages()
     }
 
     QString filename = dialog.filename();
-    if (filename.isEmpty()) return;
-    if (!QFileInfo(filename).exists()) return;
+    if (filename.isEmpty())
+        return;
+    if (!QFileInfo(filename).exists())
+        return;
 
     QFile file(filename);
     if (!file.open(QIODevice::ReadOnly)) {
-        QMessageBox::critical(qApp->activeWindow(), i18nc("@title:window", "Krita"), i18n("Could not open '%1'.", filename));
+        QMessageBox::critical(qApp->activeWindow(),
+                              i18nc("@title:window", "Krita"),
+                              i18n("Could not open '%1'.", filename));
         return;
     }
 
@@ -217,8 +246,8 @@ void ToolReferenceImages::loadReferenceImages()
     }
 
     if (collection.load(&file)) {
-        QList<KoShape*> shapes;
-        Q_FOREACH(auto *reference, collection.referenceImages()) {
+        QList<KoShape *> shapes;
+        Q_FOREACH (auto *reference, collection.referenceImages()) {
             reference->setZIndex(currentZIndex);
             shapes.append(reference);
             currentZIndex += 1;
@@ -226,7 +255,9 @@ void ToolReferenceImages::loadReferenceImages()
 
         canvas()->addCommand(KisReferenceImagesLayer::addReferenceImages(document(), shapes));
     } else {
-        QMessageBox::critical(qApp->activeWindow(), i18nc("@title:window", "Krita"), i18n("Could not load reference images from '%1'.", filename));
+        QMessageBox::critical(qApp->activeWindow(),
+                              i18nc("@title:window", "Krita"),
+                              i18n("Could not load reference images from '%1'.", filename));
     }
     file.close();
 }
@@ -236,12 +267,15 @@ void ToolReferenceImages::saveReferenceImages()
     KisCursorOverrideLock cursorLock(Qt::BusyCursor);
 
     auto layer = m_layer.toStrongRef();
-    if (!layer || layer->shapeCount() == 0) return;
+    if (!layer || layer->shapeCount() == 0)
+        return;
 
-    auto kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT_RECOVER_RETURN(kisCanvas);
 
-            KoFileDialog dialog(kisCanvas->viewManager()->mainWindowAsQWidget(), KoFileDialog::SaveFile, "SaveReferenceImageCollection");
+    KoFileDialog dialog(kisCanvas->viewManager()->mainWindowAsQWidget(),
+                        KoFileDialog::SaveFile,
+                        "SaveReferenceImageCollection");
     QString mimetype = "application/x-krita-reference-images";
     dialog.setMimeTypeFilters(QStringList() << mimetype, mimetype);
     dialog.setCaption(i18n("Save Reference Images"));
@@ -252,7 +286,8 @@ void ToolReferenceImages::saveReferenceImages()
     }
 
     QString filename = dialog.filename();
-    if (filename.isEmpty()) return;
+    if (filename.isEmpty())
+        return;
 
     QString fileMime = KisMimeDatabase::mimeTypeForFile(filename, false);
     if (fileMime != "application/x-krita-reference-images") {
@@ -261,7 +296,9 @@ void ToolReferenceImages::saveReferenceImages()
 
     QFile file(filename);
     if (!file.open(QIODevice::WriteOnly)) {
-        QMessageBox::critical(qApp->activeWindow(), i18nc("@title:window", "Krita"), i18n("Could not open '%1' for saving.", filename));
+        QMessageBox::critical(qApp->activeWindow(),
+                              i18nc("@title:window", "Krita"),
+                              i18n("Could not open '%1' for saving.", filename));
         return;
     }
 
@@ -270,14 +307,17 @@ void ToolReferenceImages::saveReferenceImages()
     file.close();
 
     if (!ok) {
-        QMessageBox::critical(qApp->activeWindow(), i18nc("@title:window", "Krita"), i18n("Failed to save reference images."));
+        QMessageBox::critical(qApp->activeWindow(),
+                              i18nc("@title:window", "Krita"),
+                              i18n("Failed to save reference images."));
     }
 }
 
 void ToolReferenceImages::slotSelectionChanged()
 {
     auto layer = m_layer.toStrongRef();
-    if (!layer) return;
+    if (!layer)
+        return;
 
     m_optionsWidget->selectionChanged(layer->shapeManager()->selection());
     updateActions();
@@ -319,7 +359,7 @@ KoSelection *ToolReferenceImages::koSelection() const
     return manager ? manager->selection() : nullptr;
 }
 
-void ToolReferenceImages::updateDistinctiveActions(const QList<KoShape*> &)
+void ToolReferenceImages::updateDistinctiveActions(const QList<KoShape *> &)
 {
     action("object_group")->setEnabled(false);
     action("object_unite")->setEnabled(false);
@@ -332,7 +372,8 @@ void ToolReferenceImages::updateDistinctiveActions(const QList<KoShape*> &)
 void ToolReferenceImages::deleteSelection()
 {
     auto layer = m_layer.toStrongRef();
-    if (!layer) return;
+    if (!layer)
+        return;
 
     QList<KoShape *> shapes = koSelection()->selectedShapes();
 
@@ -341,7 +382,7 @@ void ToolReferenceImages::deleteSelection()
     }
 }
 
-QMenu* ToolReferenceImages::popupActionsMenu()
+QMenu *ToolReferenceImages::popupActionsMenu()
 {
     if (m_contextMenu) {
         m_contextMenu->clear();
@@ -386,8 +427,8 @@ void ToolReferenceImages::copy() const
 {
     QList<KoShape *> shapes = koSelection()->selectedShapes();
     if (!shapes.isEmpty()) {
-        KoShape* shape = shapes.at(0);
-        KisReferenceImage *reference = dynamic_cast<KisReferenceImage*>(shape);
+        KoShape *shape = shapes.at(0);
+        KisReferenceImage *reference = dynamic_cast<KisReferenceImage *>(shape);
         KIS_SAFE_ASSERT_RECOVER_RETURN(reference);
         QClipboard *cb = QApplication::clipboard();
         cb->setImage(reference->getImage());
@@ -402,8 +443,9 @@ bool ToolReferenceImages::paste()
 
 bool ToolReferenceImages::selectAll()
 {
-    Q_FOREACH(KoShape *shape, shapeManager()->shapes()) {
-        if (!shape->isSelectable()) continue;
+    Q_FOREACH (KoShape *shape, shapeManager()->shapes()) {
+        if (!shape->isSelectable())
+            continue;
         koSelection()->select(shape);
     }
     repaintDecorations();
@@ -419,9 +461,27 @@ void ToolReferenceImages::deselect()
 
 KisDocument *ToolReferenceImages::document() const
 {
-    auto kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT(kisCanvas);
     return kisCanvas->imageView()->document();
+}
+
+void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &converter)
+{
+    KisCanvas2 *kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
+    KIS_ASSERT_RECOVER_RETURN(kisCanvas);
+    qDebug() << &converter << canvas()->viewConverter() << kisCanvas->imageView()->referenceViewConverter();
+
+    KoSelection *selection = koSelection();
+    if (selection) {
+        m_decorator.reset(new ReferenceImagesSelectionDecorator(canvas()->resourceManager()));
+        m_decorator->setSelection(selection);
+        m_decorator->setHandleRadius(handleRadius());
+        m_decorator->setDecorationThickness(decorationThickness());
+        m_decorator->paint(painter, *kisCanvas->imageView()->referenceViewConverter());
+    }
+
+    KoInteractionTool::paint(painter, *kisCanvas->imageView()->referenceViewConverter());
 }
 
 QList<QAction *> ToolReferenceImagesFactory::createActionsImpl()
@@ -441,7 +501,7 @@ QList<QAction *> ToolReferenceImagesFactory::createActionsImpl()
                 << "object_transform_mirror_vertically"
                 << "object_transform_reset";
 
-    Q_FOREACH(QAction *action, defaultActions) {
+    Q_FOREACH (QAction *action, defaultActions) {
         if (actionNames.contains(action->objectName())) {
             actions << action;
         } else {

@@ -202,7 +202,6 @@ QVector<KisReferenceImage*> KisReferenceImagesLayer::referenceImages() const
 }
 
 void KisReferenceImagesLayer::paintReferences(QPainter &painter) {
-    painter.setTransform(converter()->documentToView(), true);
     shapeManager()->paint(painter);
 }
 

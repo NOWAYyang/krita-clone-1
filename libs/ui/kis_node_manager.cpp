@@ -862,6 +862,7 @@ void KisNodeManager::slotUiActivatedNode(KisNodeSP node)
         }
         else {
             if (vectorTools.contains(KoToolManager::instance()->activeToolId())) {
+                qDebug() << "Switching to pixel tool because the activated node has no vector abilities.";
                 KoToolManager::instance()->switchToolRequested("KritaShape/KisToolBrush");
             }
         }

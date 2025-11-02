@@ -19,6 +19,7 @@ public:
     ~KisReferenceImagesCanvas() override;
 
     KisPaintingAssistantsDecorationSP paintingAssistantsDecoration() const override;
+    void setCursor(const QCursor &cursor) override;
 
 private:
     class Private;

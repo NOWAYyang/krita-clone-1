@@ -237,6 +237,7 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     d->canvas.setup();
     d->refCanvas.setup();
     d->refCanvas.canvasWidget()->hide();
+    qDebug() << "Main canvas:" << &d->canvas << "Ref canvas:" << &d->refCanvas;
 
     KisConfig cfg(false);
 

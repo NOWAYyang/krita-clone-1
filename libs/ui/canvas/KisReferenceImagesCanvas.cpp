@@ -30,3 +30,8 @@ KisPaintingAssistantsDecorationSP KisReferenceImagesCanvas::paintingAssistantsDe
 {
     return d->parent->paintingAssistantsDecoration();
 }
+
+void KisReferenceImagesCanvas::setCursor(const QCursor &cursor)
+{
+    d->parent->setCursor(cursor);
+}

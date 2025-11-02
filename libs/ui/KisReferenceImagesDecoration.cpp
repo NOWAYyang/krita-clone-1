@@ -39,43 +39,44 @@ struct KisReferenceImagesDecoration::Private {
 
     void updateBufferByImageCoordinates(const QRectF &dirtyImageRect)
     {
-        QRectF dirtyWidgetRect = q->view()->viewConverter()->imageToWidget(dirtyImageRect);
+        QRectF dirtyWidgetRect = q->view()->referenceViewConverter()->imageToWidget(dirtyImageRect);
         updateBuffer(dirtyWidgetRect, dirtyImageRect);
     }
 
     void updateBufferByWidgetCoordinates(const QRectF &dirtyWidgetRect)
     {
-        QRectF dirtyImageRect = q->view()->viewConverter()->widgetToImage(dirtyWidgetRect);
+        QRectF dirtyImageRect = q->view()->referenceViewConverter()->widgetToImage(dirtyWidgetRect);
         updateBuffer(dirtyWidgetRect, dirtyImageRect);
     }
 
 private:
     void updateBuffer(QRectF widgetRect, QRectF imageRect)
     {
-        KisCoordinatesConverter *viewConverter = q->view()->viewConverter();
-        QTransform transform = viewConverter->imageToWidgetTransform();
+        KisCoordinatesConverter *viewConverter = q->view()->referenceViewConverter();
+        QTransform transform = viewConverter->documentToWidgetTransform();
 
         qreal devicePixelRatioF = q->view()->devicePixelRatioF();
-        if (buffer.image.isNull() || !buffer.bounds().contains(widgetRect)) {
-            const QRectF boundingImageRect = layer->boundingImageRect();
-            const QRectF boundingWidgetRect = q->view()->viewConverter()->imageToWidget(boundingImageRect);
-            widgetRect = boundingWidgetRect.intersected(q->view()->rect());
+        // if (buffer.image.isNull() || !buffer.bounds().contains(widgetRect)) {
+        //     const QRectF boundingImageRect = layer->boundingImageRect();
+        //     const QRectF boundingWidgetRect = viewConverter->imageToWidget(boundingImageRect);
+        //     widgetRect = boundingWidgetRect.intersected(q->view()->rect());
 
-            if (widgetRect.isNull()) return;
+        //     if (widgetRect.isNull()) return;
 
+            widgetRect = q->view()->rect();
             buffer.position = widgetRect.topLeft();
             // to ensure that buffer is big enough for all the pixels on high dpi displays
             // BUG 411118
             buffer.image = QImage((widgetRect.size()*devicePixelRatioF).toSize(), QImage::Format_ARGB32);
             buffer.image.setDevicePixelRatio(devicePixelRatioF);
 
-            imageRect = q->view()->viewConverter()->widgetToImage(widgetRect);
+            imageRect = viewConverter->widgetToImage(widgetRect);
 
-        }
+        // }
 
         QPainter gc(&buffer.image);
 
-        gc.translate(-buffer.position);
+        // gc.translate(-buffer.position);
         gc.setTransform(transform, true);
 
         gc.save();
@@ -183,7 +184,7 @@ void KisReferenceImagesDecoration::slotReferenceImagesChanged(const QRectF &dirt
 {
     d->updateBufferByImageCoordinates(dirtyRect);
 
-    QRectF documentRect = view()->viewConverter()->imageToDocument(dirtyRect);
+    QRectF documentRect = view()->referenceViewConverter()->imageToDocument(dirtyRect);
     view()->canvasBase()->updateCanvasDecorations(documentRect);
 }
 
