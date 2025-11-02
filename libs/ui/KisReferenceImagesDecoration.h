@@ -35,6 +35,7 @@ public:
     void addReferenceImage(KisReferenceImage *referenceImage);
 
     bool documentHasReferenceImages() const;
+    void updateEntireBuffer();
 
 private Q_SLOTS:
     void slotNodeAdded(KisNodeSP);

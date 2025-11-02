@@ -236,7 +236,7 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
 
     d->canvas.setup();
     d->refCanvas.setup();
-    d->refCanvas.canvasWidget()->hide();
+    d->refCanvas.actualCanvasWidget()->setParent(nullptr);
     qDebug() << "Main canvas:" << &d->canvas << "Ref canvas:" << &d->refCanvas;
 
     KisConfig cfg(false);
@@ -245,8 +245,6 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     d->canvasController.setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     d->canvasController.setCanvas(&d->canvas);
     d->canvasController.changeCanvasWidget(d->canvas.canvasWidget());
-    // d->canvasController.changeCanvasWidget(d->canvas.canvasWidget());
-    // d->canvasController.proxyObject->emitCanvasSet(&d->canvasController);
 
     d->zoomManager.setup(d->actionCollection);
 
@@ -310,10 +308,6 @@ void KisView::activateReferenceCanvas()
     auto im = d->viewManager->inputManager();
     im->overrideTrackedCanvas(&d->canvas, &d->refCanvas);
     d->canvasController.setCanvas(&d->refCanvas);
-    // d->canvasController.changeCanvasWidget(d->canvas.canvasWidget());
-    // d->refCanvas.setCanvasWidget(dynamic_cast<KisAbstractCanvasWidget*>(d->canvas.canvasWidget()));
-    // d->refCanvas.canvasWidget()->clearFocus();
-    // d->refCanvas.canvasWidget()->setFocus(Qt::OtherFocusReason);
 }
 
 void KisView::deactivateReferenceCanvas()
@@ -325,9 +319,6 @@ void KisView::deactivateReferenceCanvas()
     auto im = d->viewManager->inputManager();
     im->stopOverridingTrackedCanvas(&d->canvas);
     d->canvasController.setCanvas(&d->canvas);
-    // d->canvas.setCanvasWidget(dynamic_cast<KisAbstractCanvasWidget*>(d->canvas.canvasWidget()));
-    // d->canvas.canvasWidget()->clearFocus();
-    // d->canvas.canvasWidget()->setFocus(Qt::OtherFocusReason);
 }
 
 void KisView::notifyCurrentStateChanged(bool isCurrent)
@@ -1482,6 +1473,7 @@ void KisView::slotLoadingFinished()
     }
 
     canvasBase()->initializeImage();
+    referenceImagesCanvas()->initializeImage();
 
     connect(image(), SIGNAL(sigColorSpaceChanged(const KoColorSpace*)), this, SIGNAL(sigColorSpaceChanged(const KoColorSpace*)));
     connect(image(), SIGNAL(sigProfileChanged(const KoColorProfile*)), this, SIGNAL(sigProfileChanged(const KoColorProfile*)));

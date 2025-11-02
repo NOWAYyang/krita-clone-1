@@ -36,6 +36,7 @@ public:
         return 3;
     }
 
+    void mouseMoveEvent(KoPointerEvent *event) override;
     void mouseDoubleClickEvent(KoPointerEvent */*event*/) override {}
 
     bool hasSelection() override;

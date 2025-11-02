@@ -466,6 +466,15 @@ KisDocument *ToolReferenceImages::document() const
     return kisCanvas->imageView()->document();
 }
 
+void ToolReferenceImages::mouseMoveEvent(KoPointerEvent *event)
+{
+    DefaultTool::mouseMoveEvent(event);
+    KisCanvas2 *kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
+    KIS_ASSERT_RECOVER_RETURN(kisCanvas);
+    auto mainCanvas = kisCanvas->imageView()->canvasBase();
+    mainCanvas->canvasWidget()->update();
+}
+
 void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &converter)
 {
     KisCanvas2 *kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());

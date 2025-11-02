@@ -50,6 +50,7 @@ struct KisReferenceImagesDecoration::Private {
     }
 
 private:
+    // TODO: optimize this piece of trash
     void updateBuffer(QRectF widgetRect, QRectF imageRect)
     {
         KisCoordinatesConverter *viewConverter = q->view()->referenceViewConverter();
@@ -86,7 +87,7 @@ private:
 
         // to ensure that clipping rect is also big enough for all the pixels
         // BUG 411118
-        gc.setClipRect(QRectF(imageRect.topLeft(), imageRect.size()*devicePixelRatioF));
+        // gc.setClipRect(QRectF(imageRect.topLeft(), imageRect.size()*devicePixelRatioF));
         layer->paintReferences(gc);
     }
 };
@@ -141,6 +142,12 @@ void KisReferenceImagesDecoration::drawDecoration(QPainter &gc, const QRectF &/*
             gc.drawImage(d->buffer.position, d->buffer.image);
         }
     }
+}
+
+void KisReferenceImagesDecoration::updateEntireBuffer()
+{
+    d->buffer.image = QImage();
+    d->updateBufferByWidgetCoordinates(QRectF(QPointF(0,0), view()->size()));
 }
 
 void KisReferenceImagesDecoration::slotNodeAdded(KisNodeSP node)

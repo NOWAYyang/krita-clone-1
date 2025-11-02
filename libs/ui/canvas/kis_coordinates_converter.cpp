@@ -590,6 +590,7 @@ void KisCoordinatesConverter::rotate(const std::optional<KoViewTransformStillPoi
     KoViewTransformStillPoint effectiveStillPoint =
         stillPoint ? *stillPoint :
         KoViewTransformStillPoint(m_d->preferredTransformationCenterInDocumentPixels(), widgetCenterPoint());
+    qDebug() << "Rotating around" << effectiveStillPoint.docPoint() << "at widget point" << effectiveStillPoint.viewPoint();
 
     QTransform rot;
     rot.rotate(angle);

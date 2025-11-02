@@ -20,6 +20,16 @@ KisReferenceImagesCanvas::KisReferenceImagesCanvas(KisCoordinatesConverter *coor
     : KisCanvas2(coordConverter, resourceManager, mainWindow, view, sc)
     , d(new Private(parent))
 {
+    connect(this, &KisCanvas2::sigCanvasStateChanged, this, [this]() {
+        auto decoration =
+            dynamic_cast<KisReferenceImagesDecoration *>(d->parent->decoration("referenceImagesDecoration").data());
+        if (decoration) {
+            decoration->updateEntireBuffer();
+        }
+        d->parent->canvasWidget()->update();
+        const_cast<KisCoordinatesConverter *>(coordinatesConverter())
+            ->setCanvasWidgetSizeKeepZoom(d->parent->canvasWidget()->size());
+    });
 }
 
 KisReferenceImagesCanvas::~KisReferenceImagesCanvas()
@@ -34,4 +44,19 @@ KisPaintingAssistantsDecorationSP KisReferenceImagesCanvas::paintingAssistantsDe
 void KisReferenceImagesCanvas::setCursor(const QCursor &cursor)
 {
     d->parent->setCursor(cursor);
+}
+
+QWidget *KisReferenceImagesCanvas::canvasWidget()
+{
+    return d->parent->canvasWidget();
+}
+
+const QWidget *KisReferenceImagesCanvas::canvasWidget() const
+{
+    return d->parent->canvasWidget();
+}
+
+QWidget *KisReferenceImagesCanvas::actualCanvasWidget()
+{
+    return KisCanvas2::canvasWidget();
 }

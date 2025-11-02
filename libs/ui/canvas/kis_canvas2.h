@@ -122,9 +122,9 @@ public: // KoCanvasBase implementation
     const KoViewConverter *viewConverter() const override;
     KoViewConverter *viewConverter() override;
 
-    QWidget* canvasWidget() override;
+    virtual QWidget* canvasWidget() override;
 
-    const QWidget* canvasWidget() const override;
+    virtual const QWidget* canvasWidget() const override;
 
     KoUnit unit() const override;
 

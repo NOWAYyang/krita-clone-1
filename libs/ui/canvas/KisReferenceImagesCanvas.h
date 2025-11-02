@@ -20,6 +20,9 @@ public:
 
     KisPaintingAssistantsDecorationSP paintingAssistantsDecoration() const override;
     void setCursor(const QCursor &cursor) override;
+    QWidget *canvasWidget() override;
+    const QWidget *canvasWidget() const override;
+    QWidget *actualCanvasWidget();
 
 private:
     class Private;
