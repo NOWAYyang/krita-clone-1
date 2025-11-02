@@ -51,6 +51,8 @@ public:
 
     void addTrackedCanvas(KisCanvas2 *canvas);
     void removeTrackedCanvas(KisCanvas2 *canvas);
+    void overrideTrackedCanvas(KisCanvas2 *from, KisCanvas2 *to);
+    void stopOverridingTrackedCanvas(KisCanvas2 *from);
 
     void registerPopupWidget(KisPopupWidgetInterface *popupWidget);
 

@@ -13,6 +13,7 @@
 
 class KisDocument;
 class KoCanvasBase;
+class KisReferenceImagesCanvas;
 
 class KRITAUI_EXPORT KisReferenceImagesLayer : public KisShapeLayer
 {
@@ -47,6 +48,7 @@ public:
                                  KoColorConversionTransformation::Intent renderingIntent = KoColorConversionTransformation::internalRenderingIntent(),
                                  KoColorConversionTransformation::ConversionFlags conversionFlags = KoColorConversionTransformation::internalConversionFlags()) override;
 
+    KisReferenceImagesCanvas* referenceImagesCanvas() const;
 
 Q_SIGNALS:
     /**
@@ -60,6 +62,8 @@ private:
     friend struct AddReferenceImagesCommand;
     friend struct RemoveReferenceImagesCommand;
     friend class ReferenceImagesCanvas;
+
+    KisReferenceImagesCanvas* m_canvas; // TODO support multiple layers later.
 };
 
 typedef KisSharedPtr<KisReferenceImagesLayer> KisReferenceImagesLayerSP;

@@ -304,6 +304,30 @@ void KisInputManager::Private::CanvasSwitcher::removeCanvas(KisCanvas2 *canvas)
     }
 }
 
+void KisInputManager::Private::CanvasSwitcher::overrideCanvas(KisCanvas2 *from, KisCanvas2 *to)
+{
+    if (!from || !to) return;
+
+    canvasResolver.insert(from->canvasWidget(), to);
+    overriddenCanvases.insert(from, to);
+    if (d->canvas == from) {
+        d->canvas = to;
+        d->toolProxy = qobject_cast<KisToolProxy*>(to->toolProxy());
+    }
+}
+
+void KisInputManager::Private::CanvasSwitcher::stopOverridingCanvas(KisCanvas2 *from)
+{
+    if (!from) return;
+
+    canvasResolver.insert(from->canvasWidget(), from);
+    overriddenCanvases.remove(from);
+    if (d->canvas == overriddenCanvases.value(from)) {
+        d->canvas = from;
+        d->toolProxy = qobject_cast<KisToolProxy*>(from->toolProxy());
+    }
+}
+
 bool isInputWidget(QWidget *w)
 {
     if (!w) return false;

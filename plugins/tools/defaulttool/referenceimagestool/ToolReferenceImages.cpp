@@ -32,6 +32,8 @@
 #include "QClipboard"
 #include "kis_action.h"
 #include <KisCursorOverrideLock.h>
+#include <input/kis_input_manager.h>
+#include <KisReferenceImagesCanvas.h>
 
 #include "ToolReferenceImagesWidget.h"
 #include "KisReferenceImageCollection.h"
@@ -59,10 +61,21 @@ void ToolReferenceImages::activate(const QSet<KoShape*> &shapes)
     if (referenceImageLayer) {
         setReferenceImageLayer(referenceImageLayer);
     }
+
+    auto view = kisCanvas->imageView();
+    // Resetting focus or the canvas widget won't receive events.
+    // Because CanvasSwitcher in KisInputManager would only remount the canvas
+    // when it receives FocusIn event.
+    view->activateReferenceCanvas();
 }
 
 void ToolReferenceImages::deactivate()
 {
+    auto kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    KIS_ASSERT(kisCanvas);
+    auto view = kisCanvas->imageView();
+    view->deactivateReferenceCanvas();
+
     DefaultTool::deactivate();
 }
 

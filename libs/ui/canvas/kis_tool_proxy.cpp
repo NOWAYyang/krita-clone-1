@@ -221,14 +221,12 @@ bool KisToolProxy::alternateActionSupportsHiResEvents(KisTool::AlternateAction a
 
 void KisToolProxy::setActiveTool(KoToolBase *tool)
 {
+    KoToolProxy::setActiveTool(tool);
     if (!tool) return;
 
     if (m_isActionActivated) {
         deactivateToolAction(m_lastAction);
-        KoToolProxy::setActiveTool(tool);
         activateToolAction(m_lastAction);
-    } else {
-        KoToolProxy::setActiveTool(tool);
     }
 }
 

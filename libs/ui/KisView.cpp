@@ -87,6 +87,8 @@
 #include <KisScreenMigrationTracker.h>
 #include "kis_memory_statistics_server.h"
 #include "kformat.h"
+#include <KisReferenceImagesCanvas.h>
+#include <kis_abstract_canvas_widget.h>
 
 
 //static
@@ -106,10 +108,17 @@ public:
             KisDocument *document,
             KisViewManager *viewManager)
         : actionCollection(viewManager->actionCollection())
+
         , viewConverter()
         , canvasController(_q, viewManager->mainWindow(), viewManager->actionCollection())
         , canvas(&viewConverter, viewManager->canvasResourceProvider()->resourceManager(), viewManager->mainWindow(), _q, document->shapeController())
         , zoomManager(_q, &this->viewConverter, &this->canvasController)
+
+        , refViewConverter()
+        // , refCanvasController(_q, viewManager->mainWindow(), viewManager->actionCollection())
+        , refCanvas(&refViewConverter, viewManager->canvasResourceProvider()->resourceManager(), viewManager->mainWindow(), _q, document->shapeController(), &canvas)
+        // , refZoomManager(_q, &this->refViewConverter, &this->refCanvasController)
+
         , viewManager(viewManager)
         , floatingMessageCompressor(100, KisSignalCompressor::POSTPONE)
         , screenMigrationTracker(_q)
@@ -122,10 +131,17 @@ public:
     QWidget *tempActiveWidget {nullptr};
 
     KisKActionCollection* actionCollection {nullptr};
+
     KisCoordinatesConverter viewConverter;
     KisCanvasController canvasController;
     KisCanvas2 canvas;
     KisZoomManager zoomManager;
+
+    KisCoordinatesConverter refViewConverter;
+    // KisCanvasController refCanvasController;
+    KisReferenceImagesCanvas refCanvas;
+    // KisZoomManager refZoomManager;
+
     KisViewManager *viewManager {nullptr};
     KisNodeSP currentNode;
     KisPaintingAssistantsDecorationSP paintingAssistantsDecoration;
@@ -219,12 +235,17 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     }
 
     d->canvas.setup();
+    d->refCanvas.setup();
+    d->refCanvas.canvasWidget()->hide();
 
     KisConfig cfg(false);
 
     d->canvasController.setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     d->canvasController.setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     d->canvasController.setCanvas(&d->canvas);
+    d->canvasController.changeCanvasWidget(d->canvas.canvasWidget());
+    // d->canvasController.changeCanvasWidget(d->canvas.canvasWidget());
+    // d->canvasController.proxyObject->emitCanvasSet(&d->canvasController);
 
     d->zoomManager.setup(d->actionCollection);
 
@@ -277,6 +298,35 @@ KisView::~KisView()
 
     KisPart::instance()->removeView(this);
     delete d;
+}
+
+void KisView::activateReferenceCanvas()
+{
+    if (d->canvasController.canvas() == &d->refCanvas) {
+        return;
+    }
+
+    auto im = d->viewManager->inputManager();
+    im->overrideTrackedCanvas(&d->canvas, &d->refCanvas);
+    d->canvasController.setCanvas(&d->refCanvas);
+    // d->canvasController.changeCanvasWidget(d->canvas.canvasWidget());
+    // d->refCanvas.setCanvasWidget(dynamic_cast<KisAbstractCanvasWidget*>(d->canvas.canvasWidget()));
+    // d->refCanvas.canvasWidget()->clearFocus();
+    // d->refCanvas.canvasWidget()->setFocus(Qt::OtherFocusReason);
+}
+
+void KisView::deactivateReferenceCanvas()
+{
+    if (d->canvasController.canvas() == &d->canvas) {
+        return;
+    }
+
+    auto im = d->viewManager->inputManager();
+    im->stopOverridingTrackedCanvas(&d->canvas);
+    d->canvasController.setCanvas(&d->canvas);
+    // d->canvas.setCanvasWidget(dynamic_cast<KisAbstractCanvasWidget*>(d->canvas.canvasWidget()));
+    // d->canvas.canvasWidget()->clearFocus();
+    // d->canvas.canvasWidget()->setFocus(Qt::OtherFocusReason);
 }
 
 void KisView::notifyCurrentStateChanged(bool isCurrent)
@@ -339,6 +389,7 @@ void KisView::setViewManager(KisViewManager *view)
     d->viewManager = view;
 
     KoToolManager::instance()->addController(&d->canvasController);
+    // KoToolManager::instance()->addController(&d->refCanvasController);
     KisShapeController* shapeController = dynamic_cast<KisShapeController*>(d->document->shapeController());
     shapeController->setInitialShapeForCanvas(&d->canvas);
 
@@ -411,6 +462,11 @@ KisCanvasController *KisView::canvasController() const
     return &d->canvasController;
 }
 
+KisCanvasController *KisView::referenceCanvasController() const
+{
+    return 0;
+}
+
 KisCanvasResourceProvider *KisView::resourceProvider() const
 {
     if (d->viewManager) {
@@ -429,6 +485,11 @@ KisCanvas2 *KisView::canvasBase() const
     return &d->canvas;
 }
 
+KisReferenceImagesCanvas *KisView::referenceImagesCanvas() const
+{
+    return &d->refCanvas;
+}
+
 KisImageWSP KisView::image() const
 {
     if (d->document) {
@@ -441,6 +502,11 @@ KisImageWSP KisView::image() const
 KisCoordinatesConverter *KisView::viewConverter() const
 {
     return &d->viewConverter;
+}
+
+KisCoordinatesConverter *KisView::referenceViewConverter() const
+{
+    return &d->refViewConverter;
 }
 
 void KisView::dragEnterEvent(QDragEnterEvent *event)

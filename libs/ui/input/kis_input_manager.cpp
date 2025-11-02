@@ -102,6 +102,16 @@ void KisInputManager::removeTrackedCanvas(KisCanvas2 *canvas)
     d->canvasSwitcher.removeCanvas(canvas);
 }
 
+void KisInputManager::overrideTrackedCanvas(KisCanvas2 *from, KisCanvas2 *to)
+{
+    d->canvasSwitcher.overrideCanvas(from, to);
+}
+
+void KisInputManager::stopOverridingTrackedCanvas(KisCanvas2 *from)
+{
+    d->canvasSwitcher.stopOverridingCanvas(from);
+}
+
 void KisInputManager::registerPopupWidget(KisPopupWidgetInterface *popupWidget)
 {
     d->popupWidget = popupWidget;

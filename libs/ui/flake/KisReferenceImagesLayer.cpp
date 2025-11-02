@@ -17,6 +17,7 @@
 #include "KisReferenceImage.h"
 #include "KisDocument.h"
 #include <KoViewConverter.h>
+#include "KisReferenceImagesCanvas.h"
 
 struct AddReferenceImagesCommand : KoShapeCreateCommand
 {

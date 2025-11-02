@@ -110,6 +110,8 @@ public:
         CanvasSwitcher(Private *_d, QObject *p);
         void addCanvas(KisCanvas2 *canvas);
         void removeCanvas(KisCanvas2 *canvas);
+        void overrideCanvas(KisCanvas2 *from, KisCanvas2 *to);
+        void stopOverridingCanvas(KisCanvas2 *from);
         bool eventFilter(QObject* object, QEvent* event ) override;
 
     private:
@@ -118,6 +120,7 @@ public:
     private:
         KisInputManager::Private *d;
         QMap<QObject*, QPointer<KisCanvas2>> canvasResolver;
+        QMap<QPointer<KisCanvas2>, QPointer<KisCanvas2>> overriddenCanvases;
         int eatOneMouseStroke;
         KisTimedSignalThreshold focusSwitchThreshold;
         KisSignalAutoConnectionsStore thresholdConnections;

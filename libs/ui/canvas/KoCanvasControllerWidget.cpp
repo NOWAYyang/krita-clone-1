@@ -148,7 +148,7 @@ void KoCanvasControllerWidget::setCanvas(KoCanvasBase *canvas)
 
     if (d->canvas) {
         d->canvas->setCanvasController(this);
-        changeCanvasWidget(d->canvas->canvasWidget());
+        // changeCanvasWidget(d->canvas->canvasWidget());
 
         proxyObject->emitCanvasSet(this);
         QTimer::singleShot(0, this, SLOT(activate()));
