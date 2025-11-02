@@ -308,6 +308,7 @@ void KisView::activateReferenceCanvas()
     auto im = d->viewManager->inputManager();
     im->overrideTrackedCanvas(&d->canvas, &d->refCanvas);
     d->canvasController.setCanvas(&d->refCanvas);
+    KoToolManager::instance()->switchToolRequested("ToolReferenceImages");
 }
 
 void KisView::deactivateReferenceCanvas()
@@ -316,9 +317,11 @@ void KisView::deactivateReferenceCanvas()
         return;
     }
 
+    auto activeTool = KoToolManager::instance()->activeToolId();
     auto im = d->viewManager->inputManager();
     im->stopOverridingTrackedCanvas(&d->canvas);
     d->canvasController.setCanvas(&d->canvas);
+    KoToolManager::instance()->switchToolRequested(activeTool);
 }
 
 void KisView::notifyCurrentStateChanged(bool isCurrent)

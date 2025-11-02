@@ -21,6 +21,7 @@ KisReferenceImagesCanvas::KisReferenceImagesCanvas(KisCoordinatesConverter *coor
     , d(new Private(parent))
 {
     connect(this, &KisCanvas2::sigCanvasStateChanged, this, [this]() {
+        // TODO: disgusting, optimize this
         auto decoration =
             dynamic_cast<KisReferenceImagesDecoration *>(d->parent->decoration("referenceImagesDecoration").data());
         if (decoration) {

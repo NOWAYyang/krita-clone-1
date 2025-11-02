@@ -320,9 +320,11 @@ void KisInputManager::Private::CanvasSwitcher::stopOverridingCanvas(KisCanvas2 *
 {
     if (!from) return;
 
+    KisCanvas2 *to = overriddenCanvases.value(from, nullptr);
     canvasResolver.insert(from->canvasWidget(), from);
     overriddenCanvases.remove(from);
-    if (d->canvas == overriddenCanvases.value(from)) {
+
+    if (d->canvas == to || d->canvas == nullptr) {
         d->canvas = from;
         d->toolProxy = qobject_cast<KisToolProxy*>(from->toolProxy());
     }

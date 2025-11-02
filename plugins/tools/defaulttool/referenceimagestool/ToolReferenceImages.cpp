@@ -69,28 +69,21 @@ void ToolReferenceImages::activate(const QSet<KoShape *> &shapes)
         setReferenceImageLayer(referenceImageLayer);
     }
 
-    auto view = kisCanvas->imageView();
-    view->activateReferenceCanvas();
-    // auto tool = KoToolManager::instance()->toolById(view->referenceImagesCanvas(), "ToolReferenceImages");
-    // KIS_SAFE_ASSERT_RECOVER_RETURN(tool);
-    // view->referenceImagesCanvas()->toolProxy()->setActiveTool(tool);
-    KoToolManager::instance()->switchToolRequested("ToolReferenceImages");
-    m_alreadyDetached = false;
+    kisCanvas->imageView()->activateReferenceCanvas();
 }
 
 void ToolReferenceImages::deactivate()
 {
-    if (m_alreadyDetached)
-        return;
-
-    m_alreadyDetached = true;
-    auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
-    KIS_ASSERT(kisCanvas);
-    auto view = kisCanvas->imageView();
-    view->deactivateReferenceCanvas();
-    qDebug() << "ToolReferenceImages::deactivate: Deactivating reference canvas";
-
     DefaultTool::deactivate();
+
+    QMetaObject::invokeMethod(
+        this,
+        [this]() {
+            auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
+            KIS_ASSERT_RECOVER_RETURN(kisCanvas);
+            kisCanvas->imageView()->deactivateReferenceCanvas();
+        },
+        Qt::QueuedConnection);
 }
 
 void ToolReferenceImages::slotNodeAdded(KisNodeSP node)

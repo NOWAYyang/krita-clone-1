@@ -89,7 +89,6 @@ private:
 
     KisDocument *document() const;
     void setReferenceImageLayer(KisSharedPtr<KisReferenceImagesLayer> layer);
-    bool m_alreadyDetached = false;
     QScopedPointer<ReferenceImagesSelectionDecorator> m_decorator;
 };
 

@@ -508,7 +508,7 @@ void KoToolManager::Private::disconnectActiveTool()
 void KoToolManager::Private::switchTool(const QString &id)
 {
     if (!canvasData) return;
-    qDebug() << "Switching tool to" << id << "on canvas" << canvasData->canvas;
+    qDebug() << "Switching tool to" << id << "on canvas" << canvasData->canvas->canvas();
 
     canvasData->activeToolId = id;
     KoToolBase *tool = canvasData->allTools.value(id);
@@ -550,6 +550,8 @@ void KoToolManager::Private::postSwitchTool()
 #endif
     Q_ASSERT(canvasData);
     if (!canvasData) return;
+
+    qDebug() << "KoToolManager::Private::postSwitchTool: Activating tool on canvas" << canvasData->canvas->canvas();
 
     QSet<KoShape*> shapesToOperateOn;
     if (canvasData->activeTool
@@ -653,6 +655,7 @@ void KoToolManager::Private::switchCanvasData(CanvasData *cd)
 
 void KoToolManager::Private::detachCanvas(KoCanvasController *controller)
 {
+    qDebug() << "Detaching canvas" << controller->canvas() << "from tool manager";
     Q_ASSERT(controller);
     // check if we are removing the active canvas controller
     if (canvasData && canvasData->canvas == controller) {
