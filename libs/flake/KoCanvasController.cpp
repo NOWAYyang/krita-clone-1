@@ -37,7 +37,6 @@ KoCanvasController::KoCanvasController(KisKActionCollection* actionCollection)
 
 KoCanvasController::~KoCanvasController()
 {
-    KoToolManager::instance()->removeCanvasController(this);
     delete d;
     delete proxyObject;
 }

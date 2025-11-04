@@ -115,9 +115,7 @@ public:
         , zoomManager(_q, &this->viewConverter, &this->canvasController)
 
         , refViewConverter()
-        // , refCanvasController(_q, viewManager->mainWindow(), viewManager->actionCollection())
         , refCanvas(&refViewConverter, viewManager->canvasResourceProvider()->resourceManager(), viewManager->mainWindow(), _q, document->shapeController(), &canvas)
-        // , refZoomManager(_q, &this->refViewConverter, &this->refCanvasController)
 
         , viewManager(viewManager)
         , floatingMessageCompressor(100, KisSignalCompressor::POSTPONE)
@@ -138,9 +136,7 @@ public:
     KisZoomManager zoomManager;
 
     KisCoordinatesConverter refViewConverter;
-    // KisCanvasController refCanvasController;
     KisReferenceImagesCanvas refCanvas;
-    // KisZoomManager refZoomManager;
 
     KisViewManager *viewManager {nullptr};
     KisNodeSP currentNode;
@@ -292,16 +288,18 @@ KisView::~KisView()
         d->viewManager->mainWindow()->notifyChildViewDestroyed(this);
     }
 
+    KoToolManager::instance()->removeCanvasController(&d->canvasController);
+    d->canvasController.unsetAllCanvases();
+
     image()->requestStrokeCancellation();
+    d->viewManager->inputManager()->removeWidget(d->canvas.canvasWidget());
 
     /**
      * KisCanvas2 maintains direct connections to the image, so we should
      * disconnect it from the image before the destruction process starts
      */
     d->canvas.disconnectImage();
-
-    KoToolManager::instance()->removeCanvasController(&d->canvasController);
-    // d->canvasController.setCanvas(0);
+    d->refCanvas.disconnectImage();
 
     KisPart::instance()->removeView(this);
     delete d;
@@ -490,7 +488,8 @@ KisCanvas2 *KisView::canvasBase() const
 
 KisReferenceImagesCanvas *KisView::referenceImagesCanvas() const
 {
-    return &d->refCanvas;
+    // return &d->refCanvas;
+    return 0;
 }
 
 KisImageWSP KisView::image() const
@@ -509,7 +508,8 @@ KisCoordinatesConverter *KisView::viewConverter() const
 
 KisCoordinatesConverter *KisView::referenceViewConverter() const
 {
-    return &d->refViewConverter;
+    // return &d->refViewConverter;
+    return 0;
 }
 
 void KisView::dragEnterEvent(QDragEnterEvent *event)

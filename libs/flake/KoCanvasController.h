@@ -75,9 +75,7 @@ public:
 public:
 
     /**
-     * Add the new canvas to be shown as a child
-     * Calling this will Q_EMIT canvasRemoved() if there was a canvas before, and will emit
-     * canvasSet() with the new canvas.
+     * Add a new canvas to be shown as a child
      * @param canvas the new canvas. The KoCanvasBase::canvas() will be called to retrieve the
      *        actual widget which will then be added as child of this one.
      */
@@ -96,6 +94,8 @@ public:
     virtual KoCanvasBase *canvas() const;
 
     virtual QMap<KisCanvasRole, KoCanvasBase*> &canvases() const = 0;
+
+    virtual void unsetAllCanvases() = 0;
 
     /**
      * @brief Scrolls the content of the canvas so that the given rect is visible.

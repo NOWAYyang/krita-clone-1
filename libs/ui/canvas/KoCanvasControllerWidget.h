@@ -62,6 +62,8 @@ public:
 
     QMap<KisCanvasRole, KoCanvasBase*> &canvases() const override;
 
+    void unsetAllCanvases() override;
+
     /**
      * Change the actual canvas widget used by the current canvas. This allows the canvas widget
      * to be changed while keeping the current KoCanvasBase canvas and its associated resources as

@@ -677,6 +677,7 @@ void KoToolManager::Private::switchCanvasData(CanvasData *cd)
 
 void KoToolManager::Private::detachCanvas(KoCanvasBase *canvas)
 {
+    qDebug() << "Detaching canvas" << canvas;
     if (!canvasses.contains(canvas)) {
         return;
     }
