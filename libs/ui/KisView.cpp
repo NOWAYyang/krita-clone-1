@@ -243,10 +243,10 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     qDebug() << "main canvas added to controller";
     d->canvasController.addCanvas(&d->refCanvas);
     qDebug() << "reference canvas added to controller";
-    viewManager->inputManager()->activeCanvas(&d->canvas);
-    qDebug() << "activated main canvas";
     viewManager->inputManager()->addTrackedCanvas(&d->refCanvas);
     qDebug() << "added reference canvas";
+    viewManager->inputManager()->activeCanvas(&d->canvas);
+    qDebug() << "activated main canvas";
 
     d->zoomManager.setup(d->actionCollection);
 
@@ -399,6 +399,7 @@ void KisView::setViewManager(KisViewManager *view)
 
     KoToolManager::instance()->addController(&d->canvasController);
     d->canvasController.switchToCanvas(KisCanvasRole::MainCanvas);
+    KoToolManager::instance()->switchToolRequested("KritaShape/KisToolBrush");
     qDebug() << "switched to main canvas";
     KisShapeController* shapeController = dynamic_cast<KisShapeController*>(d->document->shapeController());
     shapeController->setInitialShapeForCanvas(&d->canvas);
