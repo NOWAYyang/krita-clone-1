@@ -286,11 +286,7 @@ KisView::~KisView()
         d->viewManager->mainWindow()->notifyChildViewDestroyed(this);
     }
 
-    KoToolManager::instance()->removeCanvasController(&d->canvasController);
-    d->canvasController.unsetAllCanvases();
-
     image()->requestStrokeCancellation();
-    d->viewManager->inputManager()->removeWidget(d->canvas.canvasWidget());
 
     /**
      * KisCanvas2 maintains direct connections to the image, so we should
@@ -298,6 +294,11 @@ KisView::~KisView()
      */
     d->canvas.disconnectImage();
     d->refCanvas.disconnectImage();
+
+    KoToolManager::instance()->removeCanvasController(&d->canvasController);
+    d->canvasController.unsetAllCanvases();
+
+    d->viewManager->inputManager()->removeWidget(d->canvas.canvasWidget());
 
     KisPart::instance()->removeView(this);
     delete d;
