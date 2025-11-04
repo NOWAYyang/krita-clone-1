@@ -488,8 +488,7 @@ KisCanvas2 *KisView::canvasBase() const
 
 KisReferenceImagesCanvas *KisView::referenceImagesCanvas() const
 {
-    // return &d->refCanvas;
-    return 0;
+    return &d->refCanvas;
 }
 
 KisImageWSP KisView::image() const
@@ -508,8 +507,7 @@ KisCoordinatesConverter *KisView::viewConverter() const
 
 KisCoordinatesConverter *KisView::referenceViewConverter() const
 {
-    // return &d->refViewConverter;
-    return 0;
+    return &d->refViewConverter;
 }
 
 void KisView::dragEnterEvent(QDragEnterEvent *event)
