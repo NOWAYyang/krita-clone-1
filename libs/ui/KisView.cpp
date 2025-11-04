@@ -243,8 +243,6 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     qDebug() << "main canvas added to controller";
     d->canvasController.addCanvas(&d->refCanvas);
     qDebug() << "reference canvas added to controller";
-    d->canvasController.switchToCanvas(KisCanvasRole::MainCanvas);
-    qDebug() << "switched to main canvas";
     viewManager->inputManager()->activeCanvas(&d->canvas);
     qDebug() << "activated main canvas";
     viewManager->inputManager()->addTrackedCanvas(&d->refCanvas);
@@ -307,12 +305,14 @@ KisView::~KisView()
 
 void KisView::activateReferenceCanvas()
 {
+    qDebug() << "KisView::activateReferenceCanvas() called";
     if (d->canvasController.canvas() == &d->refCanvas) {
         return;
     }
 
     auto im = d->viewManager->inputManager();
     im->activeCanvas(&d->refCanvas);
+    qDebug() << "Switched active canvas to reference canvas";
     d->canvasController.switchToCanvas(KisCanvasRole::ReferenceCanvas);
     KoToolManager::instance()->switchToolRequested("ToolReferenceImages");
 }
@@ -390,7 +390,8 @@ void KisView::setViewManager(KisViewManager *view)
     d->viewManager = view;
 
     KoToolManager::instance()->addController(&d->canvasController);
-    // KoToolManager::instance()->addController(&d->refCanvasController);
+    d->canvasController.switchToCanvas(KisCanvasRole::MainCanvas);
+    qDebug() << "switched to main canvas";
     KisShapeController* shapeController = dynamic_cast<KisShapeController*>(d->document->shapeController());
     shapeController->setInitialShapeForCanvas(&d->canvas);
 

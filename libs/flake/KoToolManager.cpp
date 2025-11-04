@@ -156,12 +156,7 @@ public:
 
         // qDebug() << "............... deactivating previous tool because activating" << activeToolId;
 
-        qDebug() << "=====================================================";
-        qDebug() << canvas;
-        qDebug() << canvas->canvasController();
-        qDebug() << canvas->canvasController()->actionCollection();
         KisKActionCollection *windowActionCollection = canvas->canvasController()->actionCollection();
-        qDebug() << "=====================================================";
 
         Q_FOREACH (const QString &action, toolActions) {
             // qDebug() << "disabling" << action;
@@ -397,9 +392,11 @@ KoToolManager::Private::~Private()
 
 void KoToolManager::Private::changeCanvas(KoCanvasController *controller, KoCanvasBase *old)
 {
+    qDebug() << "KoToolManager Changing canvas controller's canvas";
     Q_UNUSED(old);
     KoCanvasBase *current = controller->canvas();
     if (current) {
+        qDebug() << "KoToolManager Changing canvas to" << current;
         if (canvasses.contains(current)) {
             switchCanvasData(canvasses.value(current).first());
         } else {

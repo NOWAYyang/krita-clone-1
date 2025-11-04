@@ -216,7 +216,7 @@ void OverviewDockerPage::rotateCanvasView(qreal rotation)
 
 void OverviewDockerPage::updateRotationSlider(qreal angle)
 {
-    if (qAbs(m_rotateAngleSelector->angle() - angle) > 0.01) {
+    if (m_rotateAngleSelector && qAbs(m_rotateAngleSelector->angle() - angle) > 0.01) {
         KisSignalsBlocker l(m_rotateAngleSelector);
         m_rotateAngleSelector->setAngle(m_canvas->rotationAngle());
     }

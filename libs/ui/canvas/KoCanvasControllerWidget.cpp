@@ -156,9 +156,6 @@ void KoCanvasControllerWidget::addCanvas(KoCanvasBase *canvas)
 void KoCanvasControllerWidget::switchToCanvas(KisCanvasRole role)
 {
     qDebug() << "Switching to canvas role" << static_cast<int>(role);
-    if (d->canvas && d->canvas->canvasRole() == role) {
-        return;
-    }
 
     if (d->canvas) {
         if (d->canvas->canvasRole() == KisCanvasRole::MainCanvas) {
@@ -169,14 +166,14 @@ void KoCanvasControllerWidget::switchToCanvas(KisCanvasRole role)
 
     KoCanvasBase *previousCanvas = d->canvas;
     d->canvas = d->canvases.value(role, nullptr);
+    KIS_ASSERT_RECOVER_RETURN(d->canvas);
 
-    if (d->canvas) {
-        proxyObject->emitCanvasChanged(this, previousCanvas);
+    qDebug() << "Emitting canvas changed signal" << this << d->canvas << previousCanvas;
+    proxyObject->emitCanvasChanged(this, previousCanvas);
 
-        if (d->canvas->canvasRole() == KisCanvasRole::MainCanvas) {
-            changeCanvasWidget(d->canvas->canvasWidget());
-            QTimer::singleShot(0, this, SLOT(activate()));
-        }
+    if (d->canvas->canvasRole() == KisCanvasRole::MainCanvas) {
+        changeCanvasWidget(d->canvas->canvasWidget());
+        QTimer::singleShot(0, this, SLOT(activate()));
     }
 }
 
