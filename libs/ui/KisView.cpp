@@ -243,8 +243,16 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
 
     d->canvasController.setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     d->canvasController.setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
-    d->canvasController.setCanvas(&d->canvas);
-    d->canvasController.changeCanvasWidget(d->canvas.canvasWidget());
+    d->canvasController.addCanvas(&d->canvas);
+    qDebug() << "main canvas added to controller";
+    d->canvasController.addCanvas(&d->refCanvas);
+    qDebug() << "reference canvas added to controller";
+    d->canvasController.switchToCanvas(KisCanvasRole::MainCanvas);
+    qDebug() << "switched to main canvas";
+    viewManager->inputManager()->activeCanvas(&d->canvas);
+    qDebug() << "activated main canvas";
+    viewManager->inputManager()->addTrackedCanvas(&d->refCanvas);
+    qDebug() << "added reference canvas";
 
     d->zoomManager.setup(d->actionCollection);
 
@@ -293,7 +301,7 @@ KisView::~KisView()
     d->canvas.disconnectImage();
 
     KoToolManager::instance()->removeCanvasController(&d->canvasController);
-    d->canvasController.setCanvas(0);
+    // d->canvasController.setCanvas(0);
 
     KisPart::instance()->removeView(this);
     delete d;
@@ -306,8 +314,8 @@ void KisView::activateReferenceCanvas()
     }
 
     auto im = d->viewManager->inputManager();
-    im->overrideTrackedCanvas(&d->canvas, &d->refCanvas);
-    d->canvasController.setCanvas(&d->refCanvas);
+    im->activeCanvas(&d->refCanvas);
+    d->canvasController.switchToCanvas(KisCanvasRole::ReferenceCanvas);
     KoToolManager::instance()->switchToolRequested("ToolReferenceImages");
 }
 
@@ -319,8 +327,8 @@ void KisView::deactivateReferenceCanvas()
 
     auto activeTool = KoToolManager::instance()->activeToolId();
     auto im = d->viewManager->inputManager();
-    im->stopOverridingTrackedCanvas(&d->canvas);
-    d->canvasController.setCanvas(&d->canvas);
+    im->activeCanvas(&d->canvas);
+    d->canvasController.switchToCanvas(KisCanvasRole::MainCanvas);
     KoToolManager::instance()->switchToolRequested(activeTool);
 }
 

@@ -96,6 +96,10 @@ KoCanvasControllerWidget::KoCanvasControllerWidget(KisKActionCollection * action
 
 KoCanvasControllerWidget::~KoCanvasControllerWidget()
 {
+    d->unsetCanvas();
+    proxyObject->emitCanvasChanged(this, d->canvas);
+    d->canvas->setCanvasController(0);
+    d->canvas->canvasWidget()->removeEventFilter(this);
     delete d;
 }
 
@@ -135,23 +139,46 @@ void KoCanvasControllerWidget::resizeEvent(QResizeEvent *event)
     emitSignals(oldCanvasState, newCanvasState);
 }
 
-void KoCanvasControllerWidget::setCanvas(KoCanvasBase *canvas)
+void KoCanvasControllerWidget::addCanvas(KoCanvasBase *canvas)
 {
+    KIS_ASSERT_RECOVER_RETURN(canvas);
+    KIS_ASSERT(canvas->canvasRole() != KisCanvasRole::FakeCanvas);
+    KIS_SAFE_ASSERT_RECOVER_NOOP(!d->canvases.value(canvas->canvasRole(), nullptr));
+
+    d->canvases.insert(canvas->canvasRole(), canvas);
+    canvas->setCanvasController(this);
+    if (canvas->canvasRole() == KisCanvasRole::MainCanvas) {
+        switchToCanvas(KisCanvasRole::MainCanvas);
+    }
+}
+
+void KoCanvasControllerWidget::switchToCanvas(KisCanvasRole role)
+{
+    qDebug() << "Switching to canvas role" << static_cast<int>(role);
+    if (d->canvas && d->canvas->canvasRole() == role) {
+        return;
+    }
+
     if (d->canvas) {
-        d->unsetCanvas();
-        proxyObject->emitCanvasRemoved(this);
-        d->canvas->setCanvasController(0);
+        if (d->canvas->canvasRole() == KisCanvasRole::MainCanvas) {
+            d->unsetCanvas();
+        }
+        // d->canvas->setCanvasController(0);
         d->canvas->canvasWidget()->removeEventFilter(this);
     }
 
-    d->canvas = canvas;
+    KoCanvasBase *previousCanvas = d->canvas;
+    d->canvas = d->canvases.value(role, nullptr);
 
     if (d->canvas) {
-        d->canvas->setCanvasController(this);
-        // changeCanvasWidget(d->canvas->canvasWidget());
+        // d->canvas->setCanvasController(this);
 
-        proxyObject->emitCanvasSet(this);
-        QTimer::singleShot(0, this, SLOT(activate()));
+        proxyObject->emitCanvasChanged(this, previousCanvas);
+
+        if (d->canvas->canvasRole() == KisCanvasRole::MainCanvas) {
+            changeCanvasWidget(d->canvas->canvasWidget());
+            QTimer::singleShot(0, this, SLOT(activate()));
+        }
     }
 }
 
@@ -159,6 +186,11 @@ KoCanvasBase* KoCanvasControllerWidget::canvas() const
 {
     if (d->canvas.isNull()) return 0;
     return d->canvas;
+}
+
+QMap<KisCanvasRole, KoCanvasBase*> &KoCanvasControllerWidget::canvases() const
+{
+    return d->canvases;
 }
 
 void KoCanvasControllerWidget::changeCanvasWidget(QWidget *widget)

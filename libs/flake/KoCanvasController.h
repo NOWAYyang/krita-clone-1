@@ -30,6 +30,7 @@ class KoShape;
 class KoCanvasBase;
 class KoCanvasControllerProxyObject;
 class KoViewTransformStillPoint;
+enum class KisCanvasRole;
 
 /**
  * KoCanvasController is the base class for wrappers around your canvas
@@ -74,19 +75,27 @@ public:
 public:
 
     /**
-     * Set the new canvas to be shown as a child
+     * Add the new canvas to be shown as a child
      * Calling this will Q_EMIT canvasRemoved() if there was a canvas before, and will emit
      * canvasSet() with the new canvas.
      * @param canvas the new canvas. The KoCanvasBase::canvas() will be called to retrieve the
      *        actual widget which will then be added as child of this one.
      */
-    virtual void setCanvas(KoCanvasBase *canvas) = 0;
+    virtual void addCanvas(KoCanvasBase *canvas) = 0;
+
+    /**
+     * Switch to another canvas for controlling.
+     * @param role the role of the canvas to switch to
+     */
+    virtual void switchToCanvas(KisCanvasRole role) = 0;
 
     /**
      * Return the currently set canvas. The default implementation will return Null
      * @return the currently set canvas
      */
     virtual KoCanvasBase *canvas() const;
+
+    virtual QMap<KisCanvasRole, KoCanvasBase*> &canvases() const = 0;
 
     /**
      * @brief Scrolls the content of the canvas so that the given rect is visible.
@@ -215,8 +224,7 @@ public:
 
     // Convenience methods to invoke the signals from subclasses
 
-    void emitCanvasRemoved(KoCanvasController *canvasController) { Q_EMIT canvasRemoved(canvasController); }
-    void emitCanvasSet(KoCanvasController *canvasController) { Q_EMIT canvasSet(canvasController); }
+    void emitCanvasChanged(KoCanvasController *controller, KoCanvasBase *old) { Q_EMIT canvasChanged(controller, old); }
     void emitCanvasOffsetChanged() { Q_EMIT canvasOffsetChanged(); }
     void emitCanvasMousePositionChanged(const QPoint &position) { Q_EMIT canvasMousePositionChanged(position); }
     void emitDocumentMousePositionChanged(const QPointF &position) { Q_EMIT documentMousePositionChanged(position); }
@@ -234,16 +242,9 @@ public:
 
 Q_SIGNALS:
     /**
-     * Emitted when a previously added canvas is about to be removed.
-     * @param canvasController this object
+     * Emitted when the active canvas changes
      */
-    void canvasRemoved(KoCanvasController *canvasController);
-
-    /**
-     * Emitted when a canvas is set on this widget
-     * @param canvasController this object
-     */
-    void canvasSet(KoCanvasController *canvasController);
+    void canvasChanged(KoCanvasController *controller, KoCanvasBase *old);
 
     /**
      * Emitted when canvasOffset() changes

@@ -49,10 +49,6 @@ Viewport::Viewport(KoCanvasControllerWidget *parent)
 
 void Viewport::setCanvas(QWidget *canvas)
 {
-    if (m_canvas) {
-        m_canvas->hide();
-        delete m_canvas;
-    }
     m_canvas = canvas;
     if (!canvas) return;
     m_canvas->setParent(this);

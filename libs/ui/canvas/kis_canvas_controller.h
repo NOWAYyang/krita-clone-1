@@ -18,6 +18,7 @@ class KisCanvasState;
 class KConfigGroup;
 class KisView;
 class KisCanvasState;
+enum class KisCanvasRole;
 
 
 class KRITAUI_EXPORT KisCanvasController : public KoCanvasControllerWidget
@@ -29,7 +30,7 @@ public:
     ~KisCanvasController() override;
 
     void ensureVisibleDoc(const QRectF &docRect, bool smooth) override;
-    void setCanvas(KoCanvasBase *canvas) override;
+    void switchToCanvas(KisCanvasRole role) override;
     void keyPressEvent(QKeyEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;

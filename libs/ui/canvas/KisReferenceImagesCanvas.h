@@ -18,6 +18,7 @@ public:
                              KisCanvas2 *parent);
     ~KisReferenceImagesCanvas() override;
 
+    KisCanvasRole canvasRole() const override;
     KisPaintingAssistantsDecorationSP paintingAssistantsDecoration() const override;
     void setCursor(const QCursor &cursor) override;
     QWidget *canvasWidget() override;

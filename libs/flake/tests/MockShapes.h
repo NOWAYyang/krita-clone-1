@@ -106,6 +106,9 @@ public:
     }
 
     ~MockCanvas() override {}
+    KisCanvasRole canvasRole() const override {
+        return KisCanvasRole::MainCanvas;
+    }
     void setHorz(qreal pHorz){
         m_horz = pHorz;
     }

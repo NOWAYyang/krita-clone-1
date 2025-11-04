@@ -31,6 +31,7 @@ public:
     KisShapeSelectionCanvas(KoShapeControllerBase *shapeController);
     ~KisShapeSelectionCanvas() override;
 
+    KisCanvasRole canvasRole() const override;
     void gridSize(QPointF *offset, QSizeF *spacing) const override;
     bool snapToGrid() const override;
     void addCommand(KUndo2Command *command) override;

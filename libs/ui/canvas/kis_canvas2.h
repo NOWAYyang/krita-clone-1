@@ -78,6 +78,8 @@ public: // KoCanvasBase implementation
 
     bool canvasIsOpenGL() const override;
 
+    virtual KisCanvasRole canvasRole() const override;
+
     KisOpenGL::FilterMode openGLFilterMode() const;
 
     void gridSize(QPointF *offset, QSizeF *spacing) const override;

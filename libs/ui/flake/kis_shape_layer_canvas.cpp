@@ -61,6 +61,11 @@ void KisShapeLayerCanvasBase::setImage(KisImageWSP image)
     m_viewConverter.setImage(image);
 }
 
+KisCanvasRole KisShapeLayerCanvasBase::canvasRole() const
+{
+    return KisCanvasRole::FakeCanvas;
+}
+
 KoShapeManager *KisShapeLayerCanvasBase::shapeManager() const
 {
     return m_shapeManager.data();

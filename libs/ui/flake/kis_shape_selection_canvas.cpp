@@ -26,6 +26,11 @@ KisShapeSelectionCanvas::~KisShapeSelectionCanvas()
 {
 }
 
+KisCanvasRole KisShapeSelectionCanvas::canvasRole() const
+{
+    return KisCanvasRole::FakeCanvas;
+}
+
 void KisShapeSelectionCanvas::gridSize(QPointF *offset, QSizeF *spacing) const
 {
     Q_ASSERT(false); // This should never be called as this canvas should have no tools.

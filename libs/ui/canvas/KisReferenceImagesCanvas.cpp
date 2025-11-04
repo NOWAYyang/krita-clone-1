@@ -37,6 +37,11 @@ KisReferenceImagesCanvas::~KisReferenceImagesCanvas()
 {
 }
 
+KisCanvasRole KisReferenceImagesCanvas::canvasRole() const
+{
+    return KisCanvasRole::ReferenceCanvas;
+}
+
 KisPaintingAssistantsDecorationSP KisReferenceImagesCanvas::paintingAssistantsDecoration() const
 {
     return d->parent->paintingAssistantsDecoration();

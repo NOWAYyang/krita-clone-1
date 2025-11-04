@@ -486,6 +486,11 @@ bool KisCanvas2::canvasIsOpenGL() const
     return m_d->currentCanvasIsOpenGL;
 }
 
+KisCanvasRole KisCanvas2::canvasRole() const
+{
+    return KisCanvasRole::MainCanvas;
+}
+
 KisOpenGL::FilterMode KisCanvas2::openGLFilterMode() const
 {
     return KisOpenGL::FilterMode(m_d->openGLFilterMode);

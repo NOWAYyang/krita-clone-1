@@ -42,6 +42,7 @@ public:
     KoCanvasControllerWidget *q;
     KoCanvasSupervisor *observerProvider;
     QPointer<KoCanvasBase> canvas;
+    QMap<KisCanvasRole, KoCanvasBase*> canvases;
     Viewport *viewportWidget;
     bool ignoreScrollSignals;
 };

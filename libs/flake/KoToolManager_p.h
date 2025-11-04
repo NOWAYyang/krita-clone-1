@@ -44,8 +44,9 @@ public:
 
     bool eventFilter(QObject *object, QEvent *event);
 
-    void detachCanvas(KoCanvasController *controller);
-    void attachCanvas(KoCanvasController *controller);
+    void detachCanvas(KoCanvasBase *canvas);
+    void attachCanvas(KoCanvasBase *canvas);
+    void changeCanvas(KoCanvasController *controller, KoCanvasBase *old);
     void movedFocus(QWidget *from, QWidget *to);
     void updateCursor(const QCursor &cursor);
     void switchBackRequested();
@@ -53,8 +54,8 @@ public:
     void currentLayerChanged(const KoShapeLayer *layer);
     void updateToolForProxy();
     void switchToolTemporaryRequested(const QString &id);
-    CanvasData *createCanvasData(KoCanvasController *controller, const KoInputDevice &device);
-    KoToolBase* createTool(KoCanvasController *controller, KoToolAction *toolAction);
+    CanvasData *createCanvasData(KoCanvasBase *canvas, const KoInputDevice &device);
+    KoToolBase* createTool(KoCanvasBase *canvas, KoToolAction *toolAction);
 
     /**
      * Request a switch from to the param input device.
@@ -75,7 +76,7 @@ public:
 
     QList<KoToolAction*> toolActionList; // list of all available tools via their actions.
 
-    QHash<KoCanvasController*, QList<CanvasData*> > canvasses;
+    QHash<KoCanvasBase*, QList<CanvasData*> > canvasses;
     QHash<KoCanvasBase*, KoToolProxy*> proxies;
 
     CanvasData *canvasData; // data about the active canvas.

@@ -102,14 +102,14 @@ void KisInputManager::removeTrackedCanvas(KisCanvas2 *canvas)
     d->canvasSwitcher.removeCanvas(canvas);
 }
 
-void KisInputManager::overrideTrackedCanvas(KisCanvas2 *from, KisCanvas2 *to)
+void KisInputManager::activeCanvas(KisCanvas2 *canvas)
 {
-    d->canvasSwitcher.overrideCanvas(from, to);
+    d->canvasSwitcher.activeCanvas(canvas);
 }
 
-void KisInputManager::stopOverridingTrackedCanvas(KisCanvas2 *from)
+void KisInputManager::removeWidget(QObject *widget)
 {
-    d->canvasSwitcher.stopOverridingCanvas(from);
+    d->canvasSwitcher.removeWidget(widget);
 }
 
 void KisInputManager::registerPopupWidget(KisPopupWidgetInterface *popupWidget)
