@@ -525,6 +525,7 @@ void KoToolManager::Private::disconnectActiveTool()
 
 void KoToolManager::Private::switchTool(const QString &id)
 {
+    qDebug() << "KoToolManager::Private::switchTool: Request to switch tool to" << id << canvasData;
     if (!canvasData)
         return;
     qDebug() << "Switching tool to" << id << "on canvas" << canvasData->canvas;

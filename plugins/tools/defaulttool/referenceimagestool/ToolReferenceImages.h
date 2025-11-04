@@ -90,6 +90,7 @@ private:
     KisDocument *document() const;
     void setReferenceImageLayer(KisSharedPtr<KisReferenceImagesLayer> layer);
     QScopedPointer<ReferenceImagesSelectionDecorator> m_decorator;
+    bool m_isJustActivatedInMainCanvas = false;
 };
 
 

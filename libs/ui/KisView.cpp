@@ -319,6 +319,7 @@ void KisView::activateReferenceCanvas()
 
 void KisView::deactivateReferenceCanvas()
 {
+    qDebug() << "KisView::deactivateReferenceCanvas() called";
     if (d->canvasController.canvas() == &d->canvas) {
         return;
     }
@@ -327,7 +328,13 @@ void KisView::deactivateReferenceCanvas()
     auto im = d->viewManager->inputManager();
     im->activeCanvas(&d->canvas);
     d->canvasController.switchToCanvas(KisCanvasRole::MainCanvas);
-    KoToolManager::instance()->switchToolRequested(activeTool);
+    QMetaObject::invokeMethod(
+        KoToolManager::instance(),
+        [activeTool]() {
+            KoToolManager::instance()->switchToolRequested(activeTool);
+        },
+        Qt::QueuedConnection
+    );
 }
 
 void KisView::notifyCurrentStateChanged(bool isCurrent)

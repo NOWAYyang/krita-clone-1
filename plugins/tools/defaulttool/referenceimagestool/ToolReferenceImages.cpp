@@ -51,10 +51,20 @@ ToolReferenceImages::~ToolReferenceImages()
 
 void ToolReferenceImages::activate(const QSet<KoShape *> &shapes)
 {
-    DefaultTool::activate(shapes);
-
+    if (m_isJustActivatedInMainCanvas) {
+        m_isJustActivatedInMainCanvas = false;
+        return;
+    }
     auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT(kisCanvas);
+    if (canvas()->canvasRole() != KisCanvasRole::ReferenceCanvas) {
+        kisCanvas->imageView()->activateReferenceCanvas();
+        m_isJustActivatedInMainCanvas = true;
+        return;
+    }
+
+    DefaultTool::activate(shapes);
+
     connect(kisCanvas->image(),
             SIGNAL(sigNodeAddedAsync(KisNodeSP, KisNodeAdditionFlags)),
             this,
@@ -68,17 +78,13 @@ void ToolReferenceImages::activate(const QSet<KoShape *> &shapes)
     if (referenceImageLayer) {
         setReferenceImageLayer(referenceImageLayer);
     }
-
-    if (canvas()->canvasRole() == KisCanvasRole::MainCanvas) {
-        kisCanvas->imageView()->activateReferenceCanvas();
-    }
 }
 
 void ToolReferenceImages::deactivate()
 {
-    DefaultTool::deactivate();
-
+    qDebug() << "Deactivating Reference Images Tool on canvas role" << static_cast<int>(canvas()->canvasRole());
     if (canvas()->canvasRole() == KisCanvasRole::ReferenceCanvas) {
+        DefaultTool::deactivate();
         auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
         KIS_ASSERT_RECOVER_RETURN(kisCanvas);
         kisCanvas->imageView()->deactivateReferenceCanvas();
