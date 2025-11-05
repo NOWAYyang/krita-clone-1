@@ -193,6 +193,7 @@ void KoCanvasControllerWidget::unsetAllCanvases()
         canvas->setCanvasController(nullptr);
     }
     d->canvas->canvasWidget()->removeEventFilter(this);
+    d->viewportWidget->setCanvas(nullptr);
 }
 
 KoCanvasBase *KoCanvasControllerWidget::canvas() const

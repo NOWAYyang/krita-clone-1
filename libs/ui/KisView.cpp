@@ -302,9 +302,8 @@ KisView::~KisView()
     d->refCanvas.disconnectImage();
 
     KoToolManager::instance()->removeCanvasController(&d->canvasController);
-    d->canvasController.unsetAllCanvases();
-
     d->viewManager->inputManager()->removeWidget(d->canvas.canvasWidget());
+    d->canvasController.unsetAllCanvases();
 
     KisPart::instance()->removeView(this);
     delete d;
