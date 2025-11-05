@@ -135,6 +135,7 @@ const QString COLORHISTORY = "ColorHistory";
 const QString COLORLIST = "ColorList";
 const QString SIMPLECOLORDATA = "SimpleColorData"; // easier 8-bit color data that works well with XML
 const QString GLOBALASSISTANTSCOLOR = "GlobalAssistantsColor";
+const QString REFERENCE_IMAGES_SETTINGS = "ReferenceImagesSettings";
 const QString PALETTES = "Palettes"; // ResourceType::Palettes is lowercase, while the tag is uppercase
 const QString RESOURCES = "resources";
 const QString MIRROR_AXIS = "MirrorAxis";

@@ -1,9 +1,11 @@
 #include <KoCanvasController.h>
 #include <KoViewTransformStillPoint.h>
 #include <kundo2command.h>
+#include <KoToolProxy.h>
+#include <kis_canvas_controller.h>
+#include <KoToolManager.h>
 
 #include "KisReferenceImagesCanvas.h"
-#include <kis_canvas_controller.h>
 
 class SetLinkedToMainCanvasCommand : public KUndo2Command
 {
@@ -119,7 +121,9 @@ void KisReferenceImagesCanvas::setLinkedToMainCanvas(bool linked)
         converter->copyFrom(*d->parent->coordinatesConverter());
     }
     KIS_ASSERT(dynamic_cast<KisCanvasController *>(canvasController()));
-    canvasController()->switchToCanvas(canvasRole());
+    if (KoToolManager::instance()->activeToolId() == "ToolReferenceImages") {
+        canvasController()->switchToCanvas(KisCanvasRole::ReferenceCanvas);
+    }
 
     Q_EMIT sigLinkedToMainCanvasChanged(linked);
 }

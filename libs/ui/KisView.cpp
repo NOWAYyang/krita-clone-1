@@ -89,6 +89,7 @@
 #include "kformat.h"
 #include <KisReferenceImagesCanvas.h>
 #include <kis_abstract_canvas_widget.h>
+#include <KisReferenceImagesLayer.h>
 
 
 //static
@@ -275,6 +276,8 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     connect(document, SIGNAL(modified(bool)), this, SLOT(setWindowModified(bool)));
     slotUpdateDocumentTitle();
     setWindowModified(document->isModified());
+
+    d->document->referenceImagesLayer()->setCanvas(&d->refCanvas);
 }
 
 KisView::~KisView()

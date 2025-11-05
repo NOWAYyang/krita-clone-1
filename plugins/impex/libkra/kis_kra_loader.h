@@ -73,6 +73,7 @@ public:
     QString imageName() const;
 
 private:
+    void loadReferenceImagesSettings(const QDomElement &elem, KisImageSP image);
 
     // this needs to be private, for neatness sake
     void loadAssistants(KoStore* store, const QString & uri, bool external);

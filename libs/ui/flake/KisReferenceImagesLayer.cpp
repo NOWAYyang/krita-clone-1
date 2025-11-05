@@ -4,30 +4,41 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#include <KoShapeCreateCommand.h>
-#include <KoShapeDeleteCommand.h>
 #include <KoKeepShapesSelectedCommand.h>
 #include <KoSelection.h>
+#include <KoShapeCreateCommand.h>
+#include <KoShapeDeleteCommand.h>
 #include <kis_node_visitor.h>
 #include <kis_processing_visitor.h>
 #include <kis_shape_layer_canvas.h>
 
-#include "kis_default_bounds.h"
-#include "KisReferenceImagesLayer.h"
-#include "KisReferenceImage.h"
 #include "KisDocument.h"
-#include <KoViewConverter.h>
+#include "KisReferenceImage.h"
 #include "KisReferenceImagesCanvas.h"
+#include "KisReferenceImagesLayer.h"
+#include "kis_default_bounds.h"
+#include <KoCanvasController.h>
+#include <KoViewConverter.h>
+#include <KoViewTransformStillPoint.h>
+#include <kis_dom_utils.h>
 
-struct AddReferenceImagesCommand : KoShapeCreateCommand
-{
-    AddReferenceImagesCommand(KisDocument *document, KisSharedPtr<KisReferenceImagesLayer> layer, const QList<KoShape*> referenceImages, KUndo2Command *parent = nullptr)
-        : KoShapeCreateCommand(layer->shapeController(), referenceImages, layer.data(), parent, kundo2_i18n("Add reference image"))
+struct AddReferenceImagesCommand : KoShapeCreateCommand {
+    AddReferenceImagesCommand(KisDocument *document,
+                              KisSharedPtr<KisReferenceImagesLayer> layer,
+                              const QList<KoShape *> referenceImages,
+                              KUndo2Command *parent = nullptr)
+        : KoShapeCreateCommand(layer->shapeController(),
+                               referenceImages,
+                               layer.data(),
+                               parent,
+                               kundo2_i18n("Add reference image"))
         , m_document(document)
         , m_layer(layer)
-    {}
+    {
+    }
 
-    void redo() override {
+    void redo() override
+    {
         auto layer = m_document->referenceImagesLayer();
         KIS_SAFE_ASSERT_RECOVER_NOOP(!layer || layer == m_layer);
 
@@ -38,7 +49,8 @@ struct AddReferenceImagesCommand : KoShapeCreateCommand
         KoShapeCreateCommand::redo();
     }
 
-    void undo() override {
+    void undo() override
+    {
         KoShapeCreateCommand::undo();
 
         if (m_layer->shapeCount() == 0) {
@@ -51,16 +63,19 @@ private:
     KisSharedPtr<KisReferenceImagesLayer> m_layer;
 };
 
-struct RemoveReferenceImagesCommand : KoShapeDeleteCommand
-{
-    RemoveReferenceImagesCommand(KisDocument *document, KisSharedPtr<KisReferenceImagesLayer> layer, QList<KoShape *> referenceImages, KUndo2Command *parent = nullptr)
+struct RemoveReferenceImagesCommand : KoShapeDeleteCommand {
+    RemoveReferenceImagesCommand(KisDocument *document,
+                                 KisSharedPtr<KisReferenceImagesLayer> layer,
+                                 QList<KoShape *> referenceImages,
+                                 KUndo2Command *parent = nullptr)
         : KoShapeDeleteCommand(layer->shapeController(), referenceImages, parent)
         , m_document(document)
         , m_layer(layer)
-    {}
+    {
+    }
 
-
-    void redo() override {
+    void redo() override
+    {
         KoShapeDeleteCommand::redo();
 
         if (m_layer->shapeCount() == 0) {
@@ -68,7 +83,8 @@ struct RemoveReferenceImagesCommand : KoShapeDeleteCommand
         }
     }
 
-    void undo() override {
+    void undo() override
+    {
         auto layer = m_document->referenceImagesLayer();
         KIS_SAFE_ASSERT_RECOVER_NOOP(!layer || layer == m_layer);
 
@@ -88,7 +104,9 @@ class ReferenceImagesShapeLayerCanvas : public KisShapeLayerCanvasBase
 {
     Q_OBJECT
 public:
-    ReferenceImagesShapeLayerCanvas(const KoColorSpace *cs, KisDefaultBoundsBaseSP defaultBounds, KisReferenceImagesLayer *parent)
+    ReferenceImagesShapeLayerCanvas(const KoColorSpace *cs,
+                                    KisDefaultBoundsBaseSP defaultBounds,
+                                    KisReferenceImagesLayer *parent)
         : KisShapeLayerCanvasBase(parent)
         , m_layer(parent)
         , m_fallbackProjection(new KisPaintDevice(parent, cs, defaultBounds))
@@ -128,17 +146,22 @@ public:
         return m_hasUpdateInCompressor;
     }
 
-    void rerenderAfterBeingInvisible() override {}
-
-    void resetCache(const KoColorSpace *colorSpace) override { 
-        Q_UNUSED(colorSpace); 
+    void rerenderAfterBeingInvisible() override
+    {
     }
 
-    KisPaintDeviceSP projection() const override {
+    void resetCache(const KoColorSpace *colorSpace) override
+    {
+        Q_UNUSED(colorSpace);
+    }
+
+    KisPaintDeviceSP projection() const override
+    {
         return m_fallbackProjection;
     }
 private Q_SLOTS:
-    void slotAsyncRepaint() {
+    void slotAsyncRepaint()
+    {
         QRectF r = viewConverter()->documentToView(m_dirtyRect);
         m_layer->signalUpdate(r);
         m_dirtyRect = QRectF();
@@ -153,20 +176,86 @@ private:
     volatile bool m_hasUpdateInCompressor = false;
 };
 
-KisReferenceImagesLayer::KisReferenceImagesLayer(KoShapeControllerBase* shapeController, KisImageWSP image)
-    : KisShapeLayer(shapeController, image, i18n("Reference images"), OPACITY_OPAQUE_U8,
-                    [&] () { return new ReferenceImagesShapeLayerCanvas(image->colorSpace(), new KisDefaultBounds(image), this); })
-{}
+class KisReferenceImagesLayer::Private
+{
+public:
+    KisReferenceImagesCanvas *canvas = nullptr;
+
+    // These values are cached before the canvas is created
+    // Don't used them when saving to xml!
+    bool linkedToMainCanvas = true;
+    float documentOffsetX = 0.0f;
+    float documentOffsetY = 0.0f;
+    float rotation = 0.0f;
+    float scale = 1.0f;
+};
+
+KisReferenceImagesLayer::KisReferenceImagesLayer(KoShapeControllerBase *shapeController, KisImageWSP image)
+    : KisShapeLayer(
+          shapeController,
+          image,
+          i18n("Reference images"),
+          OPACITY_OPAQUE_U8,
+          [&]() {
+              return new ReferenceImagesShapeLayerCanvas(image->colorSpace(), new KisDefaultBounds(image), this);
+          })
+    , d(new Private())
+{
+}
 
 KisReferenceImagesLayer::KisReferenceImagesLayer(const KisReferenceImagesLayer &rhs)
-    : KisShapeLayer(rhs, rhs.shapeController(),
-                    [&] () {
-                            const ReferenceImagesShapeLayerCanvas* referenceImagesCanvas = dynamic_cast<const ReferenceImagesShapeLayerCanvas*>(rhs.canvas());
-                            KIS_ASSERT(referenceImagesCanvas);
-                            return new ReferenceImagesShapeLayerCanvas(*referenceImagesCanvas, this); })
-{}
+    : KisShapeLayer(rhs,
+                    rhs.shapeController(),
+                    [&]() {
+                        const ReferenceImagesShapeLayerCanvas *referenceImagesCanvas =
+                            dynamic_cast<const ReferenceImagesShapeLayerCanvas *>(rhs.canvas());
+                        KIS_ASSERT(referenceImagesCanvas);
+                        return new ReferenceImagesShapeLayerCanvas(*referenceImagesCanvas, this);
+                    })
+    , d(new Private(*rhs.d))
+{
+}
 
-KUndo2Command * KisReferenceImagesLayer::addReferenceImages(KisDocument *document, const QList<KoShape*> referenceImages)
+KisReferenceImagesLayer::~KisReferenceImagesLayer()
+{
+    delete d;
+}
+
+void KisReferenceImagesLayer::toXml(QDomElement &layerElement) const
+{
+    KIS_ASSERT(d->canvas);
+    layerElement.setAttribute("linkedToMainCanvas", d->canvas->isLinkedToMainCanvas());
+    if (!d->canvas->isLinkedToMainCanvas()) {
+        layerElement.setAttribute("documentOffsetX", d->canvas->coordinatesConverter()->documentOffset().x());
+        layerElement.setAttribute("documentOffsetY", d->canvas->coordinatesConverter()->documentOffset().y());
+        layerElement.setAttribute("rotation", d->canvas->coordinatesConverter()->rotationAngle());
+        layerElement.setAttribute("scale", d->canvas->coordinatesConverter()->zoom());
+    }
+}
+
+void KisReferenceImagesLayer::applyXml(const QDomElement &layerElement)
+{
+    d->linkedToMainCanvas = KisDomUtils::toBool(layerElement.attribute("linkedToMainCanvas", "true"));
+    if (!d->linkedToMainCanvas) {
+        d->documentOffsetX = KisDomUtils::toDouble(layerElement.attribute("documentOffsetX", "0.0"));
+        d->documentOffsetY = KisDomUtils::toDouble(layerElement.attribute("documentOffsetY", "0.0"));
+        d->rotation = KisDomUtils::toDouble(layerElement.attribute("rotation", "0.0"));
+        d->scale = KisDomUtils::toDouble(layerElement.attribute("scale", "1.0"));
+    }
+}
+
+void KisReferenceImagesLayer::setCanvas(KisReferenceImagesCanvas *canvas)
+{
+    d->canvas = canvas;
+    d->canvas->setLinkedToMainCanvas(d->linkedToMainCanvas);
+    KisCoordinatesConverter *c = const_cast<KisCoordinatesConverter *>(d->canvas->coordinatesConverter());
+    c->setZoom(d->scale);
+    c->rotate(std::nullopt, d->rotation);
+    c->setDocumentOffset(QPointF(d->documentOffsetX, d->documentOffsetY));
+}
+
+KUndo2Command *KisReferenceImagesLayer::addReferenceImages(KisDocument *document,
+                                                           const QList<KoShape *> referenceImages)
 {
     KisSharedPtr<KisReferenceImagesLayer> layer = document->referenceImagesLayer();
     if (!layer) {
@@ -175,25 +264,33 @@ KUndo2Command * KisReferenceImagesLayer::addReferenceImages(KisDocument *documen
 
     KUndo2Command *parentCommand = new KUndo2Command();
 
-    new KoKeepShapesSelectedCommand(layer->shapeManager()->selection()->selectedShapes(), {}, layer->selectedShapesProxy(), KisCommandUtils::FlipFlopCommand::State::INITIALIZING, parentCommand);
+    new KoKeepShapesSelectedCommand(layer->shapeManager()->selection()->selectedShapes(),
+                                    {},
+                                    layer->selectedShapesProxy(),
+                                    KisCommandUtils::FlipFlopCommand::State::INITIALIZING,
+                                    parentCommand);
     AddReferenceImagesCommand *cmd = new AddReferenceImagesCommand(document, layer, referenceImages, parentCommand);
     parentCommand->setText(cmd->text());
-    new KoKeepShapesSelectedCommand({}, referenceImages, layer->selectedShapesProxy(), KisCommandUtils::FlipFlopCommand::State::FINALIZING, parentCommand);
+    new KoKeepShapesSelectedCommand({},
+                                    referenceImages,
+                                    layer->selectedShapesProxy(),
+                                    KisCommandUtils::FlipFlopCommand::State::FINALIZING,
+                                    parentCommand);
 
     return parentCommand;
 }
 
-KUndo2Command * KisReferenceImagesLayer::removeReferenceImages(KisDocument *document, QList<KoShape*> referenceImages)
+KUndo2Command *KisReferenceImagesLayer::removeReferenceImages(KisDocument *document, QList<KoShape *> referenceImages)
 {
     return new RemoveReferenceImagesCommand(document, this, referenceImages);
 }
 
-QVector<KisReferenceImage*> KisReferenceImagesLayer::referenceImages() const
+QVector<KisReferenceImage *> KisReferenceImagesLayer::referenceImages() const
 {
-    QVector<KisReferenceImage*> references;
+    QVector<KisReferenceImage *> references;
 
-    Q_FOREACH(auto shape, shapes()) {
-        KisReferenceImage *referenceImage = dynamic_cast<KisReferenceImage*>(shape);
+    Q_FOREACH (auto shape, shapes()) {
+        KisReferenceImage *referenceImage = dynamic_cast<KisReferenceImage *>(shape);
         if (referenceImage) {
             references.append(referenceImage);
         }
@@ -201,7 +298,8 @@ QVector<KisReferenceImage*> KisReferenceImagesLayer::referenceImages() const
     return references;
 }
 
-void KisReferenceImagesLayer::paintReferences(QPainter &painter) {
+void KisReferenceImagesLayer::paintReferences(QPainter &painter)
+{
     shapeManager()->paint(painter);
 }
 
@@ -232,7 +330,9 @@ KUndo2Command *KisReferenceImagesLayer::setProfile(const KoColorProfile *profile
     return 0;
 }
 
-KUndo2Command *KisReferenceImagesLayer::convertTo(const KoColorSpace *dstColorSpace, KoColorConversionTransformation::Intent renderingIntent, KoColorConversionTransformation::ConversionFlags conversionFlags)
+KUndo2Command *KisReferenceImagesLayer::convertTo(const KoColorSpace *dstColorSpace,
+                                                  KoColorConversionTransformation::Intent renderingIntent,
+                                                  KoColorConversionTransformation::ConversionFlags conversionFlags)
 {
     // references should not be converted with the image
     Q_UNUSED(dstColorSpace);
@@ -258,7 +358,7 @@ QColor KisReferenceImagesLayer::getPixel(QPointF position) const
     KoShape *shape = shapeManager()->shapeAt(docPoint);
 
     if (shape) {
-        auto *reference = dynamic_cast<KisReferenceImage*>(shape);
+        auto *reference = dynamic_cast<KisReferenceImage *>(shape);
         KIS_SAFE_ASSERT_RECOVER_RETURN_VALUE(reference, QColor());
 
         return reference->getPixel(docPoint);
