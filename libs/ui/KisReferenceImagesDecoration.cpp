@@ -115,6 +115,10 @@ KisReferenceImagesDecoration::KisReferenceImagesDecoration(QPointer<KisView> par
             &KisReferenceImagesCanvas::sigLinkedToMainCanvasChanged,
             this,
             &KisReferenceImagesDecoration::updateEntireBuffer);
+    connect(view()->referenceImagesCanvas(),
+            &KisReferenceImagesCanvas::sigCanvasStateChanged,
+            this,
+            &KisReferenceImagesDecoration::updateEntireBuffer);
 
     auto referenceImageLayer = document->referenceImagesLayer();
     if (referenceImageLayer) {
