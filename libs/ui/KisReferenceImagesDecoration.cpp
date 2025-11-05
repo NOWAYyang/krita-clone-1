@@ -13,6 +13,7 @@
 #include "KisReferenceImagesLayer.h"
 #include "kis_algebra_2d.h"
 #include "kis_layer_utils.h"
+#include <kis_canvas_controller.h>
 
 struct KisReferenceImagesDecoration::Private {
     KisReferenceImagesDecoration *q;
@@ -92,12 +93,15 @@ KisReferenceImagesDecoration::KisReferenceImagesDecoration(QPointer<KisView> par
             &KisReferenceImagesCanvas::sigLinkedToMainCanvasChanged,
             this,
             &KisReferenceImagesDecoration::updateEntireBuffer);
-    connect(view()->referenceImagesCanvas(),
-            &KisReferenceImagesCanvas::sigCanvasStateChanged,
-            this,
-            &KisReferenceImagesDecoration::updateEntireBuffer);
+    connect(view()->referenceImagesCanvas(), &KisReferenceImagesCanvas::sigCanvasStateChanged, this, [this]() {
+        if (view()->referenceImagesCanvas()->isLinkedToMainCanvas()
+            || view()->canvasController()->canvas() == view()->referenceImagesCanvas()) {
+            updateEntireBuffer();
+        }
+    });
     connect(view()->canvasBase(), &KisCanvas2::sigCanvasStateChanged, this, [this]() {
-        if (view()->referenceImagesCanvas()->isLinkedToMainCanvas()) {
+        if (view()->referenceImagesCanvas()->isLinkedToMainCanvas()
+            && view()->canvasController()->canvas() == view()->canvasBase()) {
             updateEntireBuffer();
         }
     });
