@@ -88,7 +88,6 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     d->ui->bnAddReferenceImageFromVisible->setIcon(KisIconUtils::loadIcon("all-layers"));
 
     d->ui->chkLinkToMainCanvas->setToolTip(i18n("Link Reference Images to Main Canvas View"));
-    d->ui->chkLinkToMainCanvas->setIcon(KisIconUtils::loadIcon("object-linked"));
     d->ui->chkLinkToMainCanvas->setChecked(refCanvas->isLinkedToMainCanvas());
 
     d->ui->bnDelete->setToolTip(i18n("Delete all Reference Images"));
@@ -109,6 +108,8 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     connect(d->ui->bnPasteReferenceImage, SIGNAL(clicked()), tool, SLOT(pasteReferenceImage()));
     connect(d->ui->bnAddReferenceImageFromCurrentLayer, SIGNAL(clicked()), tool, SLOT(addReferenceImageFromLayer()));
     connect(d->ui->bnAddReferenceImageFromVisible, SIGNAL(clicked()), tool, SLOT(addReferenceImageFromVisible()));
+    connect(d->ui->chkLinkToMainCanvas, &QCheckBox::toggled, tool, &ToolReferenceImages::setLinkedToMainCanvas);
+    connect(refCanvas, &KisReferenceImagesCanvas::sigLinkedToMainCanvasChanged, d->ui->chkLinkToMainCanvas, &QCheckBox::setChecked);
 
     connect(KisClipboard::instance(), &KisClipboard::clipChanged, this, [&]() {
         d->ui->bnPasteReferenceImage->setEnabled(KisClipboard::instance()->hasClip() || KisClipboard::instance()->hasUrls());
@@ -119,7 +120,6 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     connect(d->ui->bnLoad, SIGNAL(clicked()), tool, SLOT(loadReferenceImages()));
 
     connect(d->ui->chkKeepAspectRatio, SIGNAL(stateChanged(int)), this, SLOT(slotKeepAspectChanged()));
-    connect(d->ui->chkLinkToMainCanvas, &QCheckBox::toggled, refCanvas, &KisReferenceImagesCanvas::setLinkedToMainCanvas);
 
     KisSignalCompressor *compressor = new KisSignalCompressor(100 /* ms */, KisSignalCompressor::POSTPONE, this);
     connect(compressor, SIGNAL(timeout()), this, SLOT(slotImageValuesChanged()));

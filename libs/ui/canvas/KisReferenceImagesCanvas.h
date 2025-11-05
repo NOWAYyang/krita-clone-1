@@ -7,6 +7,7 @@
 class KisCoordinatesConverter;
 class KoCanvasResourceProvider;
 class KisMainWindow;
+class KUndo2Command;
 
 class KRITAUI_EXPORT KisReferenceImagesCanvas : public KisCanvas2
 {
@@ -28,6 +29,7 @@ public:
     const KisCoordinatesConverter *coordinatesConverter() const override;
     const KoViewConverter *viewConverter() const override;
     KoViewConverter *viewConverter() override;
+    KUndo2Command *setLinkedToMainCanvasCommand(bool linked);
     void setLinkedToMainCanvas(bool linked);
     bool isLinkedToMainCanvas() const;
 

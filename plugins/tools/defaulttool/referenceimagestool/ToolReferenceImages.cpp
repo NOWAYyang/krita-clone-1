@@ -325,6 +325,20 @@ void ToolReferenceImages::slotSelectionChanged()
     updateActions();
 }
 
+void ToolReferenceImages::setLinkedToMainCanvas(bool linked)
+{
+    auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
+    KIS_ASSERT_RECOVER_RETURN(kisCanvas);
+
+    KisReferenceImagesCanvas *refCanvas = dynamic_cast<KisReferenceImagesCanvas *>(kisCanvas);
+    KIS_ASSERT_RECOVER_RETURN(refCanvas);
+
+    KUndo2Command *cmd = refCanvas->setLinkedToMainCanvasCommand(linked);
+    if (cmd) {
+        canvas()->addCommand(cmd);
+    }
+}
+
 QList<QPointer<QWidget>> ToolReferenceImages::createOptionWidgets()
 {
     // Instead of inheriting DefaultTool's multi-tab implementation, inherit straight from KoToolBase

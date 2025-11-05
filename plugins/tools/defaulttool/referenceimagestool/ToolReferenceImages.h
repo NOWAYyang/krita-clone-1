@@ -69,6 +69,7 @@ public Q_SLOTS:
     void removeAllReferenceImages();
     void saveReferenceImages();
     void loadReferenceImages();
+    void setLinkedToMainCanvas(bool linked);
 
     void slotNodeAdded(KisNodeSP node);
     void slotNodeAdded(KisNodeSP node, KisNodeAdditionFlags flags);

@@ -1,17 +1,48 @@
 #include <KoCanvasController.h>
 #include <KoViewTransformStillPoint.h>
+#include <kundo2command.h>
 
 #include "KisReferenceImagesCanvas.h"
 #include <kis_canvas_controller.h>
 
+class SetLinkedToMainCanvasCommand : public KUndo2Command
+{
+public:
+    SetLinkedToMainCanvasCommand(KisReferenceImagesCanvas *canvas, bool newValue, KUndo2Command *parent = nullptr)
+        : KUndo2Command(parent)
+        , m_canvas(canvas)
+        , m_newValue(newValue)
+        , m_oldValue(canvas->isLinkedToMainCanvas())
+    {
+        setText(kundo2_i18n("Set reference images canvas link to main canvas"));
+    }
+
+    void redo() override
+    {
+        m_canvas->setLinkedToMainCanvas(m_newValue);
+    }
+
+    void undo() override
+    {
+        m_canvas->setLinkedToMainCanvas(m_oldValue);
+    }
+
+private:
+    friend class KisReferenceImagesCanvas;
+    KisReferenceImagesCanvas *m_canvas;
+    bool m_newValue;
+    bool m_oldValue;
+};
+
 class KisReferenceImagesCanvas::Private
 {
 public:
-    Private(KisCanvas2 *parent)
+    Private(KisReferenceImagesCanvas *q, KisCanvas2 *parent)
         : parent(parent)
     {
     }
 
+    KisReferenceImagesCanvas *q;
     KisCanvas2 *parent;
     bool linkedToMainCanvas{true};
 };
@@ -23,7 +54,7 @@ KisReferenceImagesCanvas::KisReferenceImagesCanvas(KisCoordinatesConverter *coor
                                                    KoShapeControllerBase *sc,
                                                    KisCanvas2 *parent)
     : KisCanvas2(coordConverter, resourceManager, mainWindow, view, sc)
-    , d(new Private(parent))
+    , d(new Private(this, parent))
 {
 }
 
@@ -69,12 +100,16 @@ KoViewConverter *KisReferenceImagesCanvas::viewConverter()
     // return KisCanvas2::viewConverter();
 }
 
-void KisReferenceImagesCanvas::setLinkedToMainCanvas(bool linked)
+KUndo2Command *KisReferenceImagesCanvas::setLinkedToMainCanvasCommand(bool linked)
 {
     if (d->linkedToMainCanvas == linked) {
-        return;
+        return nullptr;
     }
+    return new SetLinkedToMainCanvasCommand(this, linked);
+}
 
+void KisReferenceImagesCanvas::setLinkedToMainCanvas(bool linked)
+{
     d->linkedToMainCanvas = linked;
     KisCoordinatesConverter *converter = const_cast<KisCoordinatesConverter *>(KisCanvas2::coordinatesConverter());
     if (linked) {
