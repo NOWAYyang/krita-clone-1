@@ -12,6 +12,7 @@
 #include "KisDocument.h"
 #include "KisReferenceImagesLayer.h"
 #include "kis_layer_utils.h"
+#include "KisReferenceImagesCanvas.h"
 
 struct KisReferenceImagesDecoration::Private {
     struct Buffer
@@ -39,13 +40,13 @@ struct KisReferenceImagesDecoration::Private {
 
     void updateBufferByImageCoordinates(const QRectF &dirtyImageRect)
     {
-        QRectF dirtyWidgetRect = q->view()->referenceViewConverter()->imageToWidget(dirtyImageRect);
+        QRectF dirtyWidgetRect = q->view()->referenceImagesCanvas()->coordinatesConverter()->imageToWidget(dirtyImageRect);
         updateBuffer(dirtyWidgetRect, dirtyImageRect);
     }
 
     void updateBufferByWidgetCoordinates(const QRectF &dirtyWidgetRect)
     {
-        QRectF dirtyImageRect = q->view()->referenceViewConverter()->widgetToImage(dirtyWidgetRect);
+        QRectF dirtyImageRect = q->view()->referenceImagesCanvas()->coordinatesConverter()->widgetToImage(dirtyWidgetRect);
         updateBuffer(dirtyWidgetRect, dirtyImageRect);
     }
 
@@ -53,7 +54,7 @@ private:
     // TODO: optimize this piece of trash
     void updateBuffer(QRectF widgetRect, QRectF imageRect)
     {
-        KisCoordinatesConverter *viewConverter = q->view()->referenceViewConverter();
+        const KisCoordinatesConverter *viewConverter = q->view()->referenceImagesCanvas()->coordinatesConverter();
         QTransform transform = viewConverter->documentToWidgetTransform();
 
         qreal devicePixelRatioF = q->view()->devicePixelRatioF();

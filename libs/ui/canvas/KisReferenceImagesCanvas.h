@@ -24,6 +24,9 @@ public:
     QWidget *canvasWidget() override;
     const QWidget *canvasWidget() const override;
     QWidget *actualCanvasWidget();
+    const KisCoordinatesConverter* coordinatesConverter() const override;
+    const KoViewConverter *viewConverter() const override;
+    KoViewConverter *viewConverter() override;
 
 private:
     class Private;

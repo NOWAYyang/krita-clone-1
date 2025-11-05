@@ -120,9 +120,9 @@ public: // KoCanvasBase implementation
 
     void updateCanvas(const QRectF& rc) override;
 
-    const KisCoordinatesConverter* coordinatesConverter() const;
-    const KoViewConverter *viewConverter() const override;
-    KoViewConverter *viewConverter() override;
+    virtual const KisCoordinatesConverter* coordinatesConverter() const;
+    virtual const KoViewConverter *viewConverter() const override;
+    virtual KoViewConverter *viewConverter() override;
 
     virtual QWidget* canvasWidget() override;
 
