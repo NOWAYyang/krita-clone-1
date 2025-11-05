@@ -248,10 +248,16 @@ void KisReferenceImagesLayer::setCanvas(KisReferenceImagesCanvas *canvas)
 {
     d->canvas = canvas;
     d->canvas->setLinkedToMainCanvas(d->linkedToMainCanvas);
-    KisCoordinatesConverter *c = const_cast<KisCoordinatesConverter *>(d->canvas->coordinatesConverter());
-    c->setZoom(d->scale);
-    c->rotate(std::nullopt, d->rotation);
-    c->setDocumentOffset(QPointF(d->documentOffsetX, d->documentOffsetY));
+    if (!d->linkedToMainCanvas) {
+        KisCoordinatesConverter *c = const_cast<KisCoordinatesConverter *>(d->canvas->coordinatesConverter());
+        c->setZoom(1.0);
+        c->resetRotation(std::nullopt);
+        c->setDocumentOffset(QPointF(0.0, 0.0));
+
+        c->setZoom(d->scale);
+        c->rotate(std::nullopt, d->rotation);
+        c->setDocumentOffset(QPointF(d->documentOffsetX, d->documentOffsetY));
+    }
 }
 
 KUndo2Command *KisReferenceImagesLayer::addReferenceImages(KisDocument *document,
