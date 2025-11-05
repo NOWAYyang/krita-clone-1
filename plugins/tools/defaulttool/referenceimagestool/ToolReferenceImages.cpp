@@ -58,7 +58,9 @@ void ToolReferenceImages::activate(const QSet<KoShape *> &shapes)
     auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT(kisCanvas);
     if (canvas()->canvasRole() != KisCanvasRole::ReferenceCanvas) {
-        kisCanvas->imageView()->activateReferenceCanvas();
+        QTimer::singleShot(0, [this, kisCanvas]() {
+            kisCanvas->imageView()->activateReferenceCanvas();
+        });
         m_isJustActivatedInMainCanvas = true;
         return;
     }
@@ -87,7 +89,9 @@ void ToolReferenceImages::deactivate()
         DefaultTool::deactivate();
         auto kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
         KIS_ASSERT_RECOVER_RETURN(kisCanvas);
-        kisCanvas->imageView()->deactivateReferenceCanvas();
+        QTimer::singleShot(0, [kisCanvas]() {
+            kisCanvas->imageView()->deactivateReferenceCanvas();
+        });
     }
 }
 
@@ -329,6 +333,10 @@ QList<QPointer<QWidget>> ToolReferenceImages::createOptionWidgets()
 
 QWidget *ToolReferenceImages::createOptionWidget()
 {
+    if (canvas()->canvasRole() != KisCanvasRole::ReferenceCanvas) {
+        return nullptr;
+    }
+
     if (!m_optionsWidget) {
         m_optionsWidget = new ToolReferenceImagesWidget(this);
         // See https://bugs.kde.org/show_bug.cgi?id=316896

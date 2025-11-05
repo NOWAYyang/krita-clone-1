@@ -37,11 +37,14 @@ struct ToolReferenceImagesWidget::Private {
 
 ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, KisCanvasResourceProvider */*provider*/, QWidget *parent)
     : QWidget(parent),
-      d(new Private(tool))
+    d(nullptr)
 {
     KisReferenceImagesCanvas *refCanvas = dynamic_cast<KisReferenceImagesCanvas*>(tool->canvas());
-    KIS_SAFE_ASSERT_RECOVER_RETURN(refCanvas);
+    if (!refCanvas) {
+        return;
+    }
 
+    d.reset(new Private(tool));
     d->ui = new Ui_WdgToolOptions();
     d->ui->setupUi(this);
 
@@ -133,12 +136,16 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
 
 ToolReferenceImagesWidget::~ToolReferenceImagesWidget()
 {
+    if (!d) return;
+
     delete d->ui;
     d->ui = nullptr;
 }
 
 void ToolReferenceImagesWidget::selectionChanged(KoSelection *selection)
 {
+    if (!d) return;
+    
     QList<KoShape*> shapes = selection->selectedEditableShapes();
 
     d->ui->opacitySlider->setSelection(shapes);
@@ -185,6 +192,8 @@ void ToolReferenceImagesWidget::selectionChanged(KoSelection *selection)
 
 void ToolReferenceImagesWidget::slotKeepAspectChanged()
 {
+    if (!d) return;
+    
     KoSelection *selection = d->tool->koSelection();
     QList<KoShape*> shapes = selection->selectedEditableShapes();
 
@@ -196,6 +205,8 @@ void ToolReferenceImagesWidget::slotKeepAspectChanged()
 
 void ToolReferenceImagesWidget::slotOpacitySliderChanged(qreal newOpacity)
 {
+    if (!d) return;
+    
     QList<KoShape*> shapes = d->ui->opacitySlider->selection();
     if (shapes.isEmpty()) return;
 
@@ -207,6 +218,8 @@ void ToolReferenceImagesWidget::slotOpacitySliderChanged(qreal newOpacity)
 
 void ToolReferenceImagesWidget::slotSaturationSliderChanged(qreal newSaturation)
 {
+    if (!d) return;
+    
     QList<KoShape*> shapes = d->ui->saturationSlider->selection();
     if (shapes.isEmpty()) return;
 
@@ -218,6 +231,8 @@ void ToolReferenceImagesWidget::slotSaturationSliderChanged(qreal newSaturation)
 
 void ToolReferenceImagesWidget::slotSaveLocationChanged(int index)
 {
+    if (!d) return;
+    
     KoSelection *selection = d->tool->koSelection();
     QList<KoShape*> shapes = selection->selectedEditableShapes();
 
@@ -241,12 +256,16 @@ void ToolReferenceImagesWidget::slotSaveLocationChanged(int index)
 
 void ToolReferenceImagesWidget::slotImageValuesChanged()
 {
+    if (!d) return;
+    
     slotSaturationSliderChanged(d->ui->saturationSlider->value());
     slotOpacitySliderChanged(d->ui->opacitySlider->value());
 }
 
 void ToolReferenceImagesWidget::updateVisibility(bool hasSelection)
 {
+    if (!d) return;
+    
     // hide UI elements if nothing is selected.
     d->ui->referenceImageLocationCombobox->setVisible(hasSelection);
     d->ui->chkKeepAspectRatio->setVisible(hasSelection);

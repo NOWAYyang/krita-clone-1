@@ -10,6 +10,8 @@ class KisMainWindow;
 
 class KRITAUI_EXPORT KisReferenceImagesCanvas : public KisCanvas2
 {
+    Q_OBJECT
+
 public:
     KisReferenceImagesCanvas(KisCoordinatesConverter *coordConverter,
                              KoCanvasResourceProvider *resourceManager,
@@ -21,7 +23,6 @@ public:
 
     KisCanvasRole canvasRole() const override;
     KisPaintingAssistantsDecorationSP paintingAssistantsDecoration() const override;
-    void setCursor(const QCursor &cursor) override;
     QWidget *canvasWidget() override;
     const QWidget *canvasWidget() const override;
     const KisCoordinatesConverter *coordinatesConverter() const override;
@@ -29,6 +30,9 @@ public:
     KoViewConverter *viewConverter() override;
     void setLinkedToMainCanvas(bool linked);
     bool isLinkedToMainCanvas() const;
+
+Q_SIGNALS:
+    void sigLinkedToMainCanvasChanged(bool linked);
 
 private:
     class Private;

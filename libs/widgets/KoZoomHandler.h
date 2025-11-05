@@ -199,6 +199,8 @@ public:
      */
     void zoom(qreal *zoomX, qreal *zoomY) const override;
 
+    void copyFrom(const KoZoomHandler &other);
+
     using KoViewConverter::zoom;
 
 protected:

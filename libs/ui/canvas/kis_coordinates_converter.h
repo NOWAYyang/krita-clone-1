@@ -240,6 +240,8 @@ public:
     KoViewTransformStillPoint makeWidgetStillPoint(const QPointF &viewPoint) const override;
     KoViewTransformStillPoint makeDocStillPoint(const QPointF &docPoint) const override;
 
+    void copyFrom(const KisCoordinatesConverter &other);
+
 public:
     // overrides from KoViewConverter
     QTransform viewToWidget() const override;

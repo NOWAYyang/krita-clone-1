@@ -92,6 +92,8 @@ void KisCanvasController::switchToCanvas(KisCanvasRole role)
         KisCanvas2 *kritaCanvas = qobject_cast<KisCanvas2*>(canvas);
         m_d->coordinatesConverter =
             const_cast<KisCoordinatesConverter*>(kritaCanvas->coordinatesConverter());
+            qDebug() << "Canvas switched to role" << static_cast<int>(role)
+                     << "with coordinates converter" << m_d->coordinatesConverter;
     } else {
         m_d->coordinatesConverter = 0;
     }

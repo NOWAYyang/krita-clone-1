@@ -48,8 +48,6 @@ public:
                                  KoColorConversionTransformation::Intent renderingIntent = KoColorConversionTransformation::internalRenderingIntent(),
                                  KoColorConversionTransformation::ConversionFlags conversionFlags = KoColorConversionTransformation::internalConversionFlags()) override;
 
-    KisReferenceImagesCanvas* referenceImagesCanvas() const;
-
 Q_SIGNALS:
     /**
      * The content of the layer has changed, and the canvas decoration
@@ -62,8 +60,6 @@ private:
     friend struct AddReferenceImagesCommand;
     friend struct RemoveReferenceImagesCommand;
     friend class ReferenceImagesCanvas;
-
-    KisReferenceImagesCanvas* m_canvas; // TODO support multiple layers later.
 };
 
 typedef KisSharedPtr<KisReferenceImagesLayer> KisReferenceImagesLayerSP;

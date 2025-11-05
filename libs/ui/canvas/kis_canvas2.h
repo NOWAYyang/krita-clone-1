@@ -188,7 +188,7 @@ public: // KisCanvas2 methods
      */
     bool proofingConfigUpdated();
 
-    virtual void setCursor(const QCursor &cursor) override;
+    void setCursor(const QCursor &cursor) override;
     KisAnimationFrameCacheSP frameCache() const;
     KisCanvasAnimationState *animationState() const;
     void refetchDataFromImage();

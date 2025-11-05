@@ -162,6 +162,9 @@ void KoCanvasControllerWidget::addCanvas(KoCanvasBase *canvas)
 
 void KoCanvasControllerWidget::switchToCanvas(KisCanvasRole role)
 {
+    if (d->canvas && d->canvas->canvasRole() == role) {
+        return;
+    }
     qDebug() << "Switching to canvas role" << static_cast<int>(role);
 
     if (d->canvas) {

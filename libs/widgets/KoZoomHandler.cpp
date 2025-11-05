@@ -156,3 +156,14 @@ void KoZoomHandler::zoom(qreal *zoomX, qreal *zoomY) const
     *zoomX = zoomItX(100.0) / 100.0;
     *zoomY = zoomItY(100.0) / 100.0;
 }
+
+void KoZoomHandler::copyFrom(const KoZoomHandler &other)
+{
+    m_resolutionX = other.m_resolutionX;
+    m_resolutionY = other.m_resolutionY;
+    m_zoomedResolutionX = other.m_zoomedResolutionX;
+    m_zoomedResolutionY = other.m_zoomedResolutionY;
+    m_zoomMode = other.m_zoomMode;
+    m_zoomMarginSize = other.m_zoomMarginSize;
+    KoViewConverter::copyFrom(other);
+}

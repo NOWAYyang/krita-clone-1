@@ -8,15 +8,14 @@
 
 #include "KoShapeManager.h"
 
-#include "kis_algebra_2d.h"
 #include "KisDocument.h"
-#include "KisReferenceImagesLayer.h"
-#include "kis_layer_utils.h"
 #include "KisReferenceImagesCanvas.h"
+#include "KisReferenceImagesLayer.h"
+#include "kis_algebra_2d.h"
+#include "kis_layer_utils.h"
 
 struct KisReferenceImagesDecoration::Private {
-    struct Buffer
-    {
+    struct Buffer {
         /// Top left corner of the buffer relative to the viewport
         QPointF position;
         QImage image;
@@ -36,17 +35,20 @@ struct KisReferenceImagesDecoration::Private {
 
     explicit Private(KisReferenceImagesDecoration *q)
         : q(q)
-    {}
+    {
+    }
 
     void updateBufferByImageCoordinates(const QRectF &dirtyImageRect)
     {
-        QRectF dirtyWidgetRect = q->view()->referenceImagesCanvas()->coordinatesConverter()->imageToWidget(dirtyImageRect);
+        QRectF dirtyWidgetRect =
+            q->view()->referenceImagesCanvas()->coordinatesConverter()->imageToWidget(dirtyImageRect);
         updateBuffer(dirtyWidgetRect, dirtyImageRect);
     }
 
     void updateBufferByWidgetCoordinates(const QRectF &dirtyWidgetRect)
     {
-        QRectF dirtyImageRect = q->view()->referenceImagesCanvas()->coordinatesConverter()->widgetToImage(dirtyWidgetRect);
+        QRectF dirtyImageRect =
+            q->view()->referenceImagesCanvas()->coordinatesConverter()->widgetToImage(dirtyWidgetRect);
         updateBuffer(dirtyWidgetRect, dirtyImageRect);
     }
 
@@ -65,14 +67,14 @@ private:
 
         //     if (widgetRect.isNull()) return;
 
-            widgetRect = q->view()->rect();
-            buffer.position = widgetRect.topLeft();
-            // to ensure that buffer is big enough for all the pixels on high dpi displays
-            // BUG 411118
-            buffer.image = QImage((widgetRect.size()*devicePixelRatioF).toSize(), QImage::Format_ARGB32);
-            buffer.image.setDevicePixelRatio(devicePixelRatioF);
+        widgetRect = q->view()->rect();
+        buffer.position = widgetRect.topLeft();
+        // to ensure that buffer is big enough for all the pixels on high dpi displays
+        // BUG 411118
+        buffer.image = QImage((widgetRect.size() * devicePixelRatioF).toSize(), QImage::Format_ARGB32);
+        buffer.image.setDevicePixelRatio(devicePixelRatioF);
 
-            imageRect = viewConverter->widgetToImage(widgetRect);
+        imageRect = viewConverter->widgetToImage(widgetRect);
 
         // }
 
@@ -93,14 +95,26 @@ private:
     }
 };
 
-KisReferenceImagesDecoration::KisReferenceImagesDecoration(QPointer<KisView> parent, KisDocument *document, bool viewReady)
+KisReferenceImagesDecoration::KisReferenceImagesDecoration(QPointer<KisView> parent,
+                                                           KisDocument *document,
+                                                           bool viewReady)
     : KisCanvasDecoration("referenceImagesDecoration", parent)
     , d(new Private(this))
 {
-    connect(document->image().data(), SIGNAL(sigNodeAddedAsync(KisNodeSP, KisNodeAdditionFlags)), this, SLOT(slotNodeAdded(KisNodeSP, KisNodeAdditionFlags)));
+    connect(document->image().data(),
+            SIGNAL(sigNodeAddedAsync(KisNodeSP, KisNodeAdditionFlags)),
+            this,
+            SLOT(slotNodeAdded(KisNodeSP, KisNodeAdditionFlags)));
     connect(document->image().data(), SIGNAL(sigRemoveNodeAsync(KisNodeSP)), this, SLOT(slotNodeRemoved(KisNodeSP)));
     connect(document->image().data(), SIGNAL(sigLayersChangedAsync()), this, SLOT(slotLayersChanged()));
-    connect(document, &KisDocument::sigReferenceImagesLayerChanged, this, qOverload<KisNodeSP>(&KisReferenceImagesDecoration::slotNodeAdded));
+    connect(document,
+            &KisDocument::sigReferenceImagesLayerChanged,
+            this,
+            qOverload<KisNodeSP>(&KisReferenceImagesDecoration::slotNodeAdded));
+    connect(view()->referenceImagesCanvas(),
+            &KisReferenceImagesCanvas::sigLinkedToMainCanvasChanged,
+            this,
+            &KisReferenceImagesDecoration::updateEntireBuffer);
 
     auto referenceImageLayer = document->referenceImagesLayer();
     if (referenceImageLayer) {
@@ -109,7 +123,8 @@ KisReferenceImagesDecoration::KisReferenceImagesDecoration(QPointer<KisView> par
 }
 
 KisReferenceImagesDecoration::~KisReferenceImagesDecoration()
-{}
+{
+}
 
 void KisReferenceImagesDecoration::addReferenceImage(KisReferenceImage *referenceImage)
 {
@@ -122,7 +137,10 @@ bool KisReferenceImagesDecoration::documentHasReferenceImages() const
     return view()->document()->referenceImagesLayer() != nullptr;
 }
 
-void KisReferenceImagesDecoration::drawDecoration(QPainter &gc, const QRectF &/*updateRect*/, const KisCoordinatesConverter *converter, KisCanvas2 */*canvas*/)
+void KisReferenceImagesDecoration::drawDecoration(QPainter &gc,
+                                                  const QRectF & /*updateRect*/,
+                                                  const KisCoordinatesConverter *converter,
+                                                  KisCanvas2 * /*canvas*/)
 {
     // TODO: can we use partial updates here?
 
@@ -132,11 +150,12 @@ void KisReferenceImagesDecoration::drawDecoration(QPainter &gc, const QRectF &/*
         QSizeF viewSize = view()->size();
 
         QTransform transform = converter->imageToWidgetTransform();
-        if (d->previousViewSize != viewSize || !KisAlgebra2D::fuzzyMatrixCompare(transform, d->previousTransform, 1e-4)) {
+        if (d->previousViewSize != viewSize
+            || !KisAlgebra2D::fuzzyMatrixCompare(transform, d->previousTransform, 1e-4)) {
             d->previousViewSize = viewSize;
             d->previousTransform = transform;
             d->buffer.image = QImage();
-            d->updateBufferByWidgetCoordinates(QRectF(QPointF(0,0), viewSize));
+            d->updateBufferByWidgetCoordinates(QRectF(QPointF(0, 0), viewSize));
         }
 
         if (!d->buffer.image.isNull()) {
@@ -148,7 +167,7 @@ void KisReferenceImagesDecoration::drawDecoration(QPainter &gc, const QRectF &/*
 void KisReferenceImagesDecoration::updateEntireBuffer()
 {
     d->buffer.image = QImage();
-    d->updateBufferByWidgetCoordinates(QRectF(QPointF(0,0), view()->size()));
+    d->updateBufferByWidgetCoordinates(QRectF(QPointF(0, 0), view()->size()));
 }
 
 void KisReferenceImagesDecoration::slotNodeAdded(KisNodeSP node)
@@ -160,8 +179,7 @@ void KisReferenceImagesDecoration::slotNodeAdded(KisNodeSP node, KisNodeAddition
 {
     Q_UNUSED(flags)
 
-    KisReferenceImagesLayer *referenceImagesLayer =
-        dynamic_cast<KisReferenceImagesLayer*>(node.data());
+    KisReferenceImagesLayer *referenceImagesLayer = dynamic_cast<KisReferenceImagesLayer *>(node.data());
 
     if (referenceImagesLayer) {
         setReferenceImageLayer(referenceImagesLayer, /* updateCanvas = */ true);
@@ -170,8 +188,7 @@ void KisReferenceImagesDecoration::slotNodeAdded(KisNodeSP node, KisNodeAddition
 
 void KisReferenceImagesDecoration::slotNodeRemoved(KisNodeSP node)
 {
-    KisReferenceImagesLayer *referenceImagesLayer =
-        dynamic_cast<KisReferenceImagesLayer*>(node.data());
+    KisReferenceImagesLayer *referenceImagesLayer = dynamic_cast<KisReferenceImagesLayer *>(node.data());
 
     if (referenceImagesLayer && referenceImagesLayer == d->layer) {
         setReferenceImageLayer(0, true);
@@ -196,7 +213,8 @@ void KisReferenceImagesDecoration::slotReferenceImagesChanged(const QRectF &dirt
     view()->canvasBase()->updateCanvasDecorations(documentRect);
 }
 
-void KisReferenceImagesDecoration::setReferenceImageLayer(KisSharedPtr<KisReferenceImagesLayer> layer, bool updateCanvas)
+void KisReferenceImagesDecoration::setReferenceImageLayer(KisSharedPtr<KisReferenceImagesLayer> layer,
+                                                          bool updateCanvas)
 {
     if (d->layer != layer.data()) {
         KisSharedPtr<KisReferenceImagesLayer> oldLayer = d->layer.toStrongRef();
@@ -207,15 +225,15 @@ void KisReferenceImagesDecoration::setReferenceImageLayer(KisSharedPtr<KisRefere
         d->layer = layer;
 
         if (layer) {
-            connect(layer.data(), SIGNAL(sigUpdateCanvas(QRectF)),
-                    this, SLOT(slotReferenceImagesChanged(QRectF)));
+            connect(layer.data(), SIGNAL(sigUpdateCanvas(QRectF)), this, SLOT(slotReferenceImagesChanged(QRectF)));
 
             const QRectF dirtyRect = layer->boundingImageRect();
 
             // If the view is not ready yet (because this is being constructed
             // from view.d's ctor and thus view.d is not available now),
             // do not update canvas because it will lead to a crash.
-            if (updateCanvas && !dirtyRect.isEmpty()) { // in case the reference layer is just being loaded from the .kra file
+            if (updateCanvas
+                && !dirtyRect.isEmpty()) { // in case the reference layer is just being loaded from the .kra file
                 slotReferenceImagesChanged(dirtyRect);
             }
         }
