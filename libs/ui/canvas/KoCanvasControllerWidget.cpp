@@ -109,6 +109,8 @@ KoCanvasControllerWidget::KoCanvasControllerWidget(KisKActionCollection *actionC
 
 KoCanvasControllerWidget::~KoCanvasControllerWidget()
 {
+    qDebug() << "Destroying KoCanvasControllerWidget" << this;
+    d->viewportWidget->setCanvas(nullptr);
     delete d;
 }
 
@@ -193,7 +195,6 @@ void KoCanvasControllerWidget::unsetAllCanvases()
         canvas->setCanvasController(nullptr);
     }
     d->canvas->canvasWidget()->removeEventFilter(this);
-    d->viewportWidget->setCanvas(nullptr);
 }
 
 KoCanvasBase *KoCanvasControllerWidget::canvas() const
@@ -210,12 +211,15 @@ QMap<KisCanvasRole, KoCanvasBase *> &KoCanvasControllerWidget::canvases() const
 
 void KoCanvasControllerWidget::changeCanvasWidget(QWidget *widget)
 {
-    if (d->viewportWidget->canvas()) {
+    bool isNewWidget = !d->viewportWidget->canvas() || d->viewportWidget->canvas() != widget;
+    if (d->viewportWidget->canvas() && isNewWidget) {
         widget->setCursor(d->viewportWidget->canvas()->cursor());
         d->viewportWidget->canvas()->removeEventFilter(this);
     }
 
-    d->viewportWidget->setCanvas(widget);
+    if (isNewWidget) {
+        d->viewportWidget->setCanvas(widget);
+    }
     setFocusProxy(d->canvas->canvasWidget());
 }
 
