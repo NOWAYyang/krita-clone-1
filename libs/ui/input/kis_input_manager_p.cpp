@@ -289,6 +289,7 @@ void KisInputManager::Private::CanvasSwitcher::addCanvas(KisCanvas2 *canvas)
 
 void KisInputManager::Private::CanvasSwitcher::removeCanvas(KisCanvas2 *canvas)
 {
+    if (!canvas) return;
     QObject *widget = canvas->canvasWidget();
 
     TrackedCanvasWidget &tcw = canvasResolver[widget];
@@ -302,6 +303,7 @@ void KisInputManager::Private::CanvasSwitcher::removeCanvas(KisCanvas2 *canvas)
 
 void KisInputManager::Private::CanvasSwitcher::activeCanvas(KisCanvas2 *canvas)
 {
+    if (!canvas) return;
     QObject *widget = canvas->canvasWidget();
     if (!canvasResolver.contains(widget)) {
         return;

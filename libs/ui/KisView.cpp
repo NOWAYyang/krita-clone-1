@@ -155,6 +155,7 @@ public:
     KisSynchronizedConnection<KisNodeSP> removeNodeConnection;
 
     KisScreenMigrationTracker screenMigrationTracker;
+    bool destructing {false}; // This prevents reference image canvas (de)activation during destruction
 
     // Hmm sorry for polluting the private class with such a big inner class.
     // At the beginning it was a little struct :)
@@ -278,6 +279,7 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
 
 KisView::~KisView()
 {
+    d->destructing = true;
     if (d->viewManager) {
         if (d->viewManager->filterManager()->isStrokeRunning()) {
             d->viewManager->filterManager()->cancelDialog();
@@ -306,6 +308,7 @@ KisView::~KisView()
 
 void KisView::activateReferenceCanvas()
 {
+    if (d->destructing) return;
     qDebug() << "KisView::activateReferenceCanvas() called";
     if (d->canvasController.canvas() == &d->refCanvas) {
         return;
@@ -320,6 +323,7 @@ void KisView::activateReferenceCanvas()
 
 void KisView::deactivateReferenceCanvas()
 {
+    if (d->destructing) return;
     qDebug() << "KisView::deactivateReferenceCanvas() called";
     if (d->canvasController.canvas() == &d->canvas) {
         return;
