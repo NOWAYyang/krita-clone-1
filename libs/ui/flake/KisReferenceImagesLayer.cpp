@@ -84,11 +84,11 @@ private:
     KisSharedPtr<KisReferenceImagesLayer> m_layer;
 };
 
-class ReferenceImagesCanvas : public KisShapeLayerCanvasBase
+class ReferenceImagesShapeLayerCanvas : public KisShapeLayerCanvasBase
 {
     Q_OBJECT
 public:
-    ReferenceImagesCanvas(const KoColorSpace *cs, KisDefaultBoundsBaseSP defaultBounds, KisReferenceImagesLayer *parent)
+    ReferenceImagesShapeLayerCanvas(const KoColorSpace *cs, KisDefaultBoundsBaseSP defaultBounds, KisReferenceImagesLayer *parent)
         : KisShapeLayerCanvasBase(parent)
         , m_layer(parent)
         , m_fallbackProjection(new KisPaintDevice(parent, cs, defaultBounds))
@@ -97,7 +97,7 @@ public:
         connect(&m_compressor, SIGNAL(timeout()), this, SLOT(slotAsyncRepaint()));
     }
 
-    ReferenceImagesCanvas(const ReferenceImagesCanvas &rhs, KisReferenceImagesLayer *parent)
+    ReferenceImagesShapeLayerCanvas(const ReferenceImagesShapeLayerCanvas &rhs, KisReferenceImagesLayer *parent)
         : KisShapeLayerCanvasBase(rhs, parent)
         , m_layer(parent)
         , m_fallbackProjection(new KisPaintDevice(*rhs.m_fallbackProjection))
@@ -155,15 +155,15 @@ private:
 
 KisReferenceImagesLayer::KisReferenceImagesLayer(KoShapeControllerBase* shapeController, KisImageWSP image)
     : KisShapeLayer(shapeController, image, i18n("Reference images"), OPACITY_OPAQUE_U8,
-                    [&] () { return new ReferenceImagesCanvas(image->colorSpace(), new KisDefaultBounds(image), this); })
+                    [&] () { return new ReferenceImagesShapeLayerCanvas(image->colorSpace(), new KisDefaultBounds(image), this); })
 {}
 
 KisReferenceImagesLayer::KisReferenceImagesLayer(const KisReferenceImagesLayer &rhs)
     : KisShapeLayer(rhs, rhs.shapeController(),
                     [&] () {
-                            const ReferenceImagesCanvas* referenceImagesCanvas = dynamic_cast<const ReferenceImagesCanvas*>(rhs.canvas());
+                            const ReferenceImagesShapeLayerCanvas* referenceImagesCanvas = dynamic_cast<const ReferenceImagesShapeLayerCanvas*>(rhs.canvas());
                             KIS_ASSERT(referenceImagesCanvas);
-                            return new ReferenceImagesCanvas(*referenceImagesCanvas, this); })
+                            return new ReferenceImagesShapeLayerCanvas(*referenceImagesCanvas, this); })
 {}
 
 KUndo2Command * KisReferenceImagesLayer::addReferenceImages(KisDocument *document, const QList<KoShape*> referenceImages)

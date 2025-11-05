@@ -59,7 +59,7 @@ private:
     void signalUpdate(const QRectF &rect);
     friend struct AddReferenceImagesCommand;
     friend struct RemoveReferenceImagesCommand;
-    friend class ReferenceImagesCanvas;
+    friend class ReferenceImagesShapeLayerCanvas;
 };
 
 typedef KisSharedPtr<KisReferenceImagesLayer> KisReferenceImagesLayerSP;
