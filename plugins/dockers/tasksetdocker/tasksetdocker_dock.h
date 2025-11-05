@@ -11,7 +11,7 @@
 #include <QModelIndex>
 #include <QPointer>
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include <KoResourceServer.h>
 
 #include <kis_canvas2.h>
@@ -21,7 +21,7 @@
 
 class TasksetModel;
 
-class TasksetDockerDock : public QDockWidget, public KoCanvasObserverBase, public Ui_WdgTasksetDocker {
+class TasksetDockerDock : public QDockWidget, public KoMainCanvasObserverBase, public Ui_WdgTasksetDocker {
     Q_OBJECT
 public:
     TasksetDockerDock();

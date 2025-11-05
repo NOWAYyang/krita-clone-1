@@ -16,7 +16,7 @@ class QDockWidget;
 /**
  * Base class for factories used to create new dock widgets.
  * @see KoDockRegistry
- * @see KoCanvasObserverBase
+ * @see KoMainCanvasObserverBase
  */
 class KRITAFLAKE_EXPORT KoDockFactoryBase
 {

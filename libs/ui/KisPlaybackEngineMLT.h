@@ -9,7 +9,7 @@
 #define KISPLAYBACKENGINEMLT_H
 
 #include <QObject>
-#include "KoCanvasObserverBase.h"
+#include "KoMainCanvasObserverBase.h"
 #include "KisPlaybackEngine.h"
 #include <kritaui_export.h>
 

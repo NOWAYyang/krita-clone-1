@@ -9,14 +9,14 @@
 
 #include <QDockWidget>
 #include <QPointer>
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include "kis_signal_auto_connection.h"
 
 class KisCanvas2;
 class ArrangeDockerWidget;
 class KisSignalAutoConnection;
 
-class ArrangeDockerDock : public QDockWidget, public KoCanvasObserverBase {
+class ArrangeDockerDock : public QDockWidget, public KoMainCanvasObserverBase {
     Q_OBJECT
 public:
     ArrangeDockerDock();

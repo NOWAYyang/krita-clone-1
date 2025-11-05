@@ -15,12 +15,12 @@
 class QWidget;
 
 #include <kritawidgets_export.h>
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 /**
  * The tool docker shows the tool option widget associated with the
  * current tool and the current canvas.
  */
-class KRITAWIDGETS_EXPORT KoToolDocker : public QDockWidget, public KoCanvasObserverBase
+class KRITAWIDGETS_EXPORT KoToolDocker : public QDockWidget, public KoMainCanvasObserverBase
 {
     Q_OBJECT
 public:

@@ -8,7 +8,7 @@
 #define KOCANVASOBSERVERBASE_H
 
 class KoCanvasBase;
-class KoCanvasObserverBasePrivate;
+class KoMainCanvasObserverBasePrivate;
 
 #include "kritaflake_export.h"
 #include <QString>
@@ -16,15 +16,15 @@ class KoCanvasObserverBasePrivate;
 
 /**
  * An abstract canvas observer interface class.
- * Dockers that want to be notified of active canvas changes
+ * Dockers that want to be notified of the active main canvas changes
  * should implement that interface so that the tool controller
- * can give them the active canvas.
+ * can give them the active main canvas.
  */
-class KRITAFLAKE_EXPORT KoCanvasObserverBase
+class KRITAFLAKE_EXPORT KoMainCanvasObserverBase
 {
 public:
-    KoCanvasObserverBase();
-    virtual ~KoCanvasObserverBase();
+    KoMainCanvasObserverBase();
+    virtual ~KoMainCanvasObserverBase();
 
     virtual QString observerName() { return ""; }
 
@@ -48,7 +48,7 @@ public:
 protected:
     /**
      * re-implement this method in your canvas observer. It will be called
-     * whenever a canvas becomes active. Note that you are responsible for
+     * whenever a main canvas becomes active. Note that you are responsible for
      * not connecting more than one time to the signals of a canvas or any
      * of the QObjects you can access through the canvas.
      */
@@ -69,7 +69,7 @@ protected:
     virtual void unsetCanvas() = 0;
 
 private:
-    KoCanvasObserverBasePrivate * const d;
+    KoMainCanvasObserverBasePrivate * const d;
 };
 
 #endif // KOCANVASOBSERVERBASE_H

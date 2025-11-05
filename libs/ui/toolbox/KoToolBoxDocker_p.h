@@ -26,7 +26,7 @@ class KoToolBoxDocker : public QDockWidget, public KisMainwindowObserver
 public:
     explicit KoToolBoxDocker(KoToolBox *toolBox);
 
-    /// reimplemented from KoCanvasObserverBase
+    /// reimplemented from KoMainCanvasObserverBase
     void setCanvas(KoCanvasBase *canvas) override;
     void unsetCanvas() override;
     QString observerName() override { return "KoToolBoxDocker"; }

@@ -10,7 +10,7 @@
 
 #include "KisUndoView.h"
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include <klocalizedstring.h>
 #include <kundo2stack.h>
 
@@ -22,7 +22,7 @@
 #include "kis_image.h"
 #include "kis_paint_device.h"
 
-class HistoryDock : public QDockWidget, public KoCanvasObserverBase
+class HistoryDock : public QDockWidget, public KoMainCanvasObserverBase
 {
     Q_OBJECT
 public:

@@ -12,7 +12,7 @@
 #include <QPointer>
 #include <KisKineticScroller.h>
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include <KisResourceModel.h>
 
 #include <kis_canvas2.h>
@@ -30,7 +30,7 @@ Q_SIGNALS:
     void mouseReleased(QListWidgetItem *item);
 };
 
-class PresetHistoryDock : public QDockWidget, public KoCanvasObserverBase {
+class PresetHistoryDock : public QDockWidget, public KoMainCanvasObserverBase {
     Q_OBJECT
 public:
     enum HistoryDataRole {

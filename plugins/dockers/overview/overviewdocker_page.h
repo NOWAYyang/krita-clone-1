@@ -11,7 +11,7 @@
 #include <QPointer>
 #include <QVariantAnimation>
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include <kis_canvas2.h>
 
 class QVBoxLayout;

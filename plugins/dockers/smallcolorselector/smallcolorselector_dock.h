@@ -11,18 +11,18 @@
 #include <QDockWidget>
 
 #include <KoCanvasBase.h>
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 
 class KoColor;
 class KisSmallColorWidget;
 
-class SmallColorSelectorDock : public QDockWidget, public KoCanvasObserverBase
+class SmallColorSelectorDock : public QDockWidget, public KoMainCanvasObserverBase
 {
     Q_OBJECT
 public:
     SmallColorSelectorDock();
     QString observerName() override { return "SmallColorSelectorDock"; }
-    /// reimplemented from KoCanvasObserverBase
+    /// reimplemented from KoMainCanvasObserverBase
     void setCanvas(KoCanvasBase *canvas) override;
     void unsetCanvas() override { m_canvas = 0; setEnabled(false); }
 public Q_SLOTS:

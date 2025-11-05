@@ -9,7 +9,7 @@
 
 #include <QDockWidget>
 #include <QPointer>
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include "kis_signal_auto_connection.h"
 
 class QVBoxLayout;
@@ -19,7 +19,7 @@ class KisSignalAutoConnection;
 class KisGridConfig;
 class KisGuidesConfig;
 
-class GridDockerDock : public QDockWidget, public KoCanvasObserverBase {
+class GridDockerDock : public QDockWidget, public KoMainCanvasObserverBase {
     Q_OBJECT
 public:
     GridDockerDock();

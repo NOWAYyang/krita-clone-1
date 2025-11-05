@@ -15,7 +15,7 @@
 
 #include "KoCanvasBase.h"
 #include "KoCanvasControllerWidgetViewport_p.h"
-#include "KoCanvasObserverBase.h"
+#include "KoMainCanvasObserverBase.h"
 #include "KoCanvasSupervisor.h"
 #include "KoShape.h"
 #include "KoToolManager_p.h"
@@ -43,8 +43,8 @@ void KoCanvasControllerWidget::Private::activate()
     }
     KoCanvasBase *canvas = q->canvas();
     if (canvas) {
-        Q_FOREACH (KoCanvasObserverBase *docker, observerProvider->canvasObservers()) {
-            KoCanvasObserverBase *observer = dynamic_cast<KoCanvasObserverBase *>(docker);
+        Q_FOREACH (KoMainCanvasObserverBase *docker, observerProvider->canvasObservers()) {
+            KoMainCanvasObserverBase *observer = dynamic_cast<KoMainCanvasObserverBase *>(docker);
             if (observer) {
                 observer->setObservedCanvas(canvas);
             }
@@ -57,8 +57,8 @@ void KoCanvasControllerWidget::Private::unsetCanvas()
     if (!observerProvider) {
         return;
     }
-    Q_FOREACH (KoCanvasObserverBase *docker, observerProvider->canvasObservers()) {
-        KoCanvasObserverBase *observer = dynamic_cast<KoCanvasObserverBase *>(docker);
+    Q_FOREACH (KoMainCanvasObserverBase *docker, observerProvider->canvasObservers()) {
+        KoMainCanvasObserverBase *observer = dynamic_cast<KoMainCanvasObserverBase *>(docker);
         if (observer) {
             if (observer->observedCanvas() == q->canvas()) {
                 observer->unsetObservedCanvas();

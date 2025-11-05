@@ -11,7 +11,7 @@
 
 #include "kritaflake_export.h"
 
-class KoCanvasObserverBase;
+class KoMainCanvasObserverBase;
 
 /**
  * KoCanvasSupervisor is an abstract class that can return a
@@ -22,7 +22,7 @@ class KRITAFLAKE_EXPORT KoCanvasSupervisor
 public:
     KoCanvasSupervisor();
     virtual ~KoCanvasSupervisor();
-    virtual QList<KoCanvasObserverBase*> canvasObservers() const = 0;
+    virtual QList<KoMainCanvasObserverBase*> canvasObservers() const = 0;
 };
 
 #endif

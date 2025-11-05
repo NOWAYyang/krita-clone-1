@@ -11,12 +11,12 @@
 #include <QPointer>
 #include <QDockWidget>
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include <kis_canvas2.h>
 
 class TouchDockerWidget;
 
-class TouchDockerDock : public QDockWidget, public KoCanvasObserverBase {
+class TouchDockerDock : public QDockWidget, public KoMainCanvasObserverBase {
     Q_OBJECT
 public:
     TouchDockerDock();

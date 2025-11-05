@@ -20,7 +20,7 @@
  * Note that adding your KoDockFactoryBase to this registry will mean it will automatically be
  * added to an application, no extra code is required for that.
  *
- * @see KoCanvasObserverBase
+ * @see KoMainCanvasObserverBase
  */
 class KRITAFLAKE_EXPORT KoDockRegistry : public KoGenericRegistry<KoDockFactoryBase*>
 {

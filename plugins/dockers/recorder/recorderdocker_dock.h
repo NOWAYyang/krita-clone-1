@@ -10,13 +10,13 @@
 
 #include <QScroller>
 #include <QDockWidget>
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 
 
 class KisMainWindow;
 struct RecorderExportSettings;
 
-class RecorderDockerDock : public QDockWidget, public KoCanvasObserverBase
+class RecorderDockerDock : public QDockWidget, public KoMainCanvasObserverBase
 {
     Q_OBJECT
 public:

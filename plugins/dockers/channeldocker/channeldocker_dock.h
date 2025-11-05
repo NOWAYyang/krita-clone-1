@@ -10,12 +10,12 @@
 #include <QPointer>
 #include <QDockWidget>
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 
 #include <kis_canvas2.h>
 #include "ChannelDockerWidget.h"
 
-class ChannelDockerDock : public QDockWidget, public KoCanvasObserverBase {
+class ChannelDockerDock : public QDockWidget, public KoMainCanvasObserverBase {
     Q_OBJECT
 public:
     ChannelDockerDock();

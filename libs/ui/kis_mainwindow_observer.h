@@ -5,7 +5,7 @@
 #ifndef KIS_MAINWINDOW_OBSERVER_H
 #define KIS_MAINWINDOW_OBSERVER_H
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include <kritaui_export.h>
 
 class KisViewManager;
@@ -14,7 +14,7 @@ class KisViewManager;
  * @brief The KisMainwindowObserver class is an interface for dock widgets
  * that want to keep track of the main window as well as the canvas.
  */
-class KRITAUI_EXPORT KisMainwindowObserver : public KoCanvasObserverBase
+class KRITAUI_EXPORT KisMainwindowObserver : public KoMainCanvasObserverBase
 {
 public:
     KisMainwindowObserver();

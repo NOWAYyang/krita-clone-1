@@ -16,7 +16,7 @@
 #include <QUrl>
 
 #include <xmlgui/kxmlguiwindow.h>
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include <KoCanvasSupervisor.h>
 #include "KisView.h"
 #include <kis_workspace_resource.h>
@@ -125,7 +125,7 @@ public:
 
     QDockWidget* dockWidget(const QString &id);
 
-    QList<KoCanvasObserverBase*> canvasObservers() const override;
+    QList<KoMainCanvasObserverBase*> canvasObservers() const override;
 
     KoCanvasResourceProvider *resourceManager() const;
 

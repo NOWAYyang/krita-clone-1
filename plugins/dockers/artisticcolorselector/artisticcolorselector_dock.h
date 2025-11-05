@@ -9,7 +9,7 @@
 
 #include <QDockWidget>
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include <KoResourceServerProvider.h>
 #include <KoResourceServer.h>
 #include <resources/KoGamutMask.h>

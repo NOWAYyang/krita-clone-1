@@ -8,7 +8,7 @@
 #ifndef KISPLAYBACKENGINE_H
 #define KISPLAYBACKENGINE_H
 
-#include "KoCanvasObserverBase.h"
+#include "KoMainCanvasObserverBase.h"
 #include <QObject>
 
 #include <kritaui_export.h>
@@ -39,7 +39,7 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(SeekOptionFlags)
  *  at compile time depending on available dependencies. Specific implementations may or may not support
  *  certain features (audio, speed, dropping frames, etc.) and have other different characteristics.
  */
-class KRITAUI_EXPORT KisPlaybackEngine : public QObject, public KoCanvasObserverBase
+class KRITAUI_EXPORT KisPlaybackEngine : public QObject, public KoMainCanvasObserverBase
 {
     Q_OBJECT
 public:

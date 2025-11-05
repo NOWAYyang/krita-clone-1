@@ -10,7 +10,7 @@
 #ifndef _KO_TOOLBOX_H_
 #define _KO_TOOLBOX_H_
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 
 #include <QWidget>
 #include <QList>
