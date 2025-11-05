@@ -256,6 +256,7 @@ void KisReferenceImage::paint(QPainter &gc) const
     gc.setClipRect(QRectF(QPointF(), shapeSize), Qt::IntersectClip);
     gc.setTransform(transform, true);
     gc.drawImage(QPoint(), prescaled);
+    qDebug() << "KisReferenceImage::paint called";
 
     gc.restore();
 }

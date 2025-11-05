@@ -46,15 +46,15 @@ private:
         QTransform transform = viewConverter->documentToWidgetTransform();
         qDebug() << "Updating reference images buffer for rect" << widgetRect;
 
+        // to ensure that buffer is big enough for all the pixels on high dpi displays
+        // BUG 411118
         qreal devicePixelRatioF = q->view()->devicePixelRatioF();
         QSize minimumRequiredSize = widgetRect.size().toSize() * devicePixelRatioF;
         if (buffer.isNull() || buffer.size().width() < minimumRequiredSize.width()
             || buffer.size().height() < minimumRequiredSize.height()) {
             qDebug() << "Reallocating reference images buffer to size" << minimumRequiredSize << buffer.size();
             widgetRect = q->view()->rect();
-            // to ensure that buffer is big enough for all the pixels on high dpi displays
-            // BUG 411118
-            buffer = QImage(minimumRequiredSize, QImage::Format_ARGB32);
+            buffer = QImage(q->view()->size(), QImage::Format_ARGB32);
             buffer.setDevicePixelRatio(devicePixelRatioF);
         }
 
