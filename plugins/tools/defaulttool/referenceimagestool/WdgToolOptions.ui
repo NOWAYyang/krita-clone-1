@@ -50,18 +50,15 @@
    <item>
     <widget class="QComboBox" name="referenceImageLocationCombobox"/>
    </item>
-
-
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout3">
      <property name="spacing">
       <number>0</number>
      </property>
-
      <item>
       <spacer name="horizontalSpacer">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
@@ -73,22 +70,19 @@
      </item>
      <item>
       <widget class="QPushButton" name="bnDeleteSelectedImages">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
         <string>Delete Selected Images</string>
        </property>
-       <property name="sizePolicy">
-          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
       </widget>
      </item>
     </layout>
    </item>
-
-
-
    <item>
     <widget class="QLabel" name="referenceImageOptionsLabel">
      <property name="text">
@@ -102,10 +96,10 @@
    <item>
     <spacer name="verticalSpacer">
      <property name="orientation">
-      <enum>Qt::Vertical</enum>
+      <enum>Qt::Orientation::Vertical</enum>
      </property>
      <property name="sizeType">
-      <enum>QSizePolicy::MinimumExpanding</enum>
+      <enum>QSizePolicy::Policy::MinimumExpanding</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>
@@ -118,11 +112,20 @@
    <item>
     <widget class="Line" name="line">
      <property name="orientation">
-      <enum>Qt::Horizontal</enum>
+      <enum>Qt::Orientation::Horizontal</enum>
      </property>
     </widget>
    </item>
-   
+   <item>
+    <widget class="QCheckBox" name="chkLinkToMainCanvas">
+     <property name="text">
+      <string>Link movement to main canvas</string>
+     </property>
+     <property name="checked">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
    <item>
     <widget class="QLabel" name="label">
      <property name="text">
@@ -201,7 +204,6 @@
        </property>
       </widget>
      </item>
-     
      <item>
       <widget class="QToolButton" name="bnAddReferenceImageFromVisible">
        <property name="sizePolicy">
@@ -224,11 +226,10 @@
        </property>
       </widget>
      </item>
-     
      <item>
       <spacer name="horizontalSpacer_2">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
@@ -238,47 +239,20 @@
        </property>
       </spacer>
      </item>
-     
     </layout>
    </item>
-   
    <item>
     <widget class="Line" name="line">
      <property name="orientation">
-      <enum>Qt::Horizontal</enum>
+      <enum>Qt::Orientation::Horizontal</enum>
      </property>
     </widget>
    </item>
-   <!--item>
-    <widget class="QLabel" name="label1">
-     <property name="text">
-      <string>Other options:</string>
-     </property>
-    </widget>
-   </item-->
-   
-   
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout2">
      <property name="spacing">
       <number>0</number>
      </property>
-     
-     <!--item>
-      <spacer name="horizontalSpacer">
-       <property name="orientation">
-        <enum>Qt::Horizontal</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>20</width>
-         <height>20</height>
-        </size>
-       </property>
-      </spacer>
-     </item-->
-     
-     
      <item>
       <widget class="QToolButton" name="bnLoad">
        <property name="sizePolicy">
@@ -326,7 +300,7 @@
      <item>
       <spacer name="horizontalSpacer_2">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>

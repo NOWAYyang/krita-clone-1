@@ -9,6 +9,7 @@ public:
     }
 
     KisCanvas2 *parent;
+    bool linkedToMainCanvas {true};
 };
 
 KisReferenceImagesCanvas::KisReferenceImagesCanvas(KisCoordinatesConverter *coordConverter,
@@ -64,15 +65,25 @@ const QWidget *KisReferenceImagesCanvas::canvasWidget() const
 
 const KisCoordinatesConverter* KisReferenceImagesCanvas::coordinatesConverter() const
 {
-    return d->parent->coordinatesConverter();
+    return d->linkedToMainCanvas ? d->parent->coordinatesConverter() : KisCanvas2::coordinatesConverter();
 }
 
 const KoViewConverter *KisReferenceImagesCanvas::viewConverter() const
 {
-    return d->parent->viewConverter();
+    return d->linkedToMainCanvas ? d->parent->viewConverter() : KisCanvas2::viewConverter();
 }
 
 KoViewConverter *KisReferenceImagesCanvas::viewConverter()
 {
-    return d->parent->viewConverter();
+    return d->linkedToMainCanvas ? d->parent->viewConverter() : KisCanvas2::viewConverter();
+}
+
+void KisReferenceImagesCanvas::setLinkedToMainCanvas(bool linked)
+{
+    d->linkedToMainCanvas = linked;
+}
+
+bool KisReferenceImagesCanvas::isLinkedToMainCanvas() const
+{
+    return d->linkedToMainCanvas;
 }

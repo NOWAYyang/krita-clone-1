@@ -18,6 +18,7 @@
 #include <KisReferenceImage.h>
 #include <KisSpinBoxI18nHelper.h>
 #include <kis_clipboard.h>
+#include <KisReferenceImagesCanvas.h>
 
 #include <QApplication>
 #include <QStandardItemModel>
@@ -38,6 +39,9 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     : QWidget(parent),
       d(new Private(tool))
 {
+    KisReferenceImagesCanvas *refCanvas = dynamic_cast<KisReferenceImagesCanvas*>(tool->canvas());
+    KIS_SAFE_ASSERT_RECOVER_RETURN(refCanvas);
+
     d->ui = new Ui_WdgToolOptions();
     d->ui->setupUi(this);
 
@@ -80,6 +84,10 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     d->ui->bnAddReferenceImageFromVisible->setToolTip(i18n("Create Reference Image from Visible Canvas"));
     d->ui->bnAddReferenceImageFromVisible->setIcon(KisIconUtils::loadIcon("all-layers"));
 
+    d->ui->chkLinkToMainCanvas->setToolTip(i18n("Link Reference Images to Main Canvas View"));
+    d->ui->chkLinkToMainCanvas->setIcon(KisIconUtils::loadIcon("object-linked"));
+    d->ui->chkLinkToMainCanvas->setChecked(refCanvas->isLinkedToMainCanvas());
+
     d->ui->bnDelete->setToolTip(i18n("Delete all Reference Images"));
     d->ui->bnDelete->setIcon(KisIconUtils::loadIcon("edit-delete"));
     d->ui->bnDelete->setIconSize(QSize(16, 16));
@@ -108,6 +116,7 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     connect(d->ui->bnLoad, SIGNAL(clicked()), tool, SLOT(loadReferenceImages()));
 
     connect(d->ui->chkKeepAspectRatio, SIGNAL(stateChanged(int)), this, SLOT(slotKeepAspectChanged()));
+    connect(d->ui->chkLinkToMainCanvas, &QCheckBox::toggled, refCanvas, &KisReferenceImagesCanvas::setLinkedToMainCanvas);
 
     KisSignalCompressor *compressor = new KisSignalCompressor(100 /* ms */, KisSignalCompressor::POSTPONE, this);
     connect(compressor, SIGNAL(timeout()), this, SLOT(slotImageValuesChanged()));

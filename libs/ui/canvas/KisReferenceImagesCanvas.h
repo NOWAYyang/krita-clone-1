@@ -2,12 +2,13 @@
 #define KIS_REFERENCE_IMAGE_CANVAS_H
 
 #include <kis_canvas2.h>
+#include <kritaui_export.h>
 
 class KisCoordinatesConverter;
 class KoCanvasResourceProvider;
 class KisMainWindow;
 
-class KisReferenceImagesCanvas : public KisCanvas2
+class KRITAUI_EXPORT KisReferenceImagesCanvas : public KisCanvas2
 {
 public:
     KisReferenceImagesCanvas(KisCoordinatesConverter *coordConverter,
@@ -23,9 +24,11 @@ public:
     void setCursor(const QCursor &cursor) override;
     QWidget *canvasWidget() override;
     const QWidget *canvasWidget() const override;
-    const KisCoordinatesConverter* coordinatesConverter() const override;
+    const KisCoordinatesConverter *coordinatesConverter() const override;
     const KoViewConverter *viewConverter() const override;
     KoViewConverter *viewConverter() override;
+    void setLinkedToMainCanvas(bool linked);
+    bool isLinkedToMainCanvas() const;
 
 private:
     class Private;
