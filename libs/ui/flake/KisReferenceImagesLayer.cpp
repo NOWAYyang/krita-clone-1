@@ -120,7 +120,7 @@ public:
 
     void forceRepaint() override
     {
-        m_layer->signalUpdate(m_layer->boundingImageRect());
+        m_layer->signalUpdate(m_layer->boundingRect());
     }
 
     bool hasPendingUpdates() const override

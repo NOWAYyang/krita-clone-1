@@ -1281,7 +1281,7 @@ void KisCanvas2::slotUpdateReferencesBounds()
     QRectF referencesRect;
     KisReferenceImagesLayerSP layer = m_d->view->document()->referenceImagesLayer();
     if (layer) {
-        referencesRect = layer->boundingImageRect();
+        referencesRect = layer->boundingRect();
     }
 
     m_d->view->canvasController()->syncOnReferencesChange(referencesRect);
