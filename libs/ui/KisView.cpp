@@ -157,6 +157,7 @@ public:
 
     KisScreenMigrationTracker screenMigrationTracker;
     bool destructing {false}; // This prevents reference image canvas (de)activation during destruction
+    bool switchedOutWithRefImgTool {false};
 
     // Hmm sorry for polluting the private class with such a big inner class.
     // At the beginning it was a little struct :)
@@ -347,6 +348,15 @@ void KisView::deactivateReferenceCanvas()
 
 void KisView::notifyCurrentStateChanged(bool isCurrent)
 {
+    if (isCurrent) {
+        if (d->switchedOutWithRefImgTool) {
+            activateReferenceCanvas();
+        }
+    } else {
+        d->switchedOutWithRefImgTool = d->canvasController.canvas() == &d->refCanvas;
+        deactivateReferenceCanvas();
+    }
+
     d->isCurrent = isCurrent;
 
     if (!d->isCurrent && d->savedFloatingMessage) {
