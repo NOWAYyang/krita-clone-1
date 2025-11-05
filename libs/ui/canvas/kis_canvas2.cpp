@@ -1248,6 +1248,9 @@ void KisCanvas2::disconnectCanvasObserver(QObject *object)
 
 void KisCanvas2::slotEffectiveZoomChanged(qreal newZoom)
 {
+    if (canvasController()->canvas() != this) {
+        return;
+    }
     Q_UNUSED(newZoom)
 
 
@@ -1359,6 +1362,10 @@ KisImageWSP KisCanvas2::currentImage() const
 
 void KisCanvas2::slotCanvasStateChanged()
 {
+    if (canvasController()->canvas() != this) {
+        return;
+    }
+
     if (!m_d->currentCanvasIsOpenGL) {
         Q_ASSERT(m_d->prescaledProjection);
         auto state = KisCanvasState::fromConverter(*m_d->coordinatesConverter);

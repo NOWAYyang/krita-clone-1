@@ -31,30 +31,30 @@ struct KisReferenceImagesDecoration::Private {
     {
         QRectF dirtyWidgetRect =
             q->view()->referenceImagesCanvas()->coordinatesConverter()->documentToWidget(dirtyCanvasRect);
-        updateBufferImage(dirtyWidgetRect);
+        updateBufferImpl(dirtyWidgetRect);
     }
 
     void updateBuffer()
     {
-        updateBufferImage(q->view()->rect());
+        updateBufferImpl(q->view()->rect());
     }
 
 private:
-    void updateBufferImage(QRectF widgetRect)
+    void updateBufferImpl(QRectF widgetRect)
     {
         const KisCoordinatesConverter *viewConverter = q->view()->referenceImagesCanvas()->coordinatesConverter();
         QTransform transform = viewConverter->documentToWidgetTransform();
         qDebug() << "Updating reference images buffer for rect" << widgetRect;
 
         qreal devicePixelRatioF = q->view()->devicePixelRatioF();
-        QSize minimumSize = widgetRect.size().toSize() * devicePixelRatioF;
-        if (buffer.isNull() || buffer.size().width() < minimumSize.width()
-            || buffer.size().height() < minimumSize.height()) {
-            qDebug() << "Reallocating reference images buffer to size" << minimumSize << buffer.size();
+        QSize minimumRequiredSize = widgetRect.size().toSize() * devicePixelRatioF;
+        if (buffer.isNull() || buffer.size().width() < minimumRequiredSize.width()
+            || buffer.size().height() < minimumRequiredSize.height()) {
+            qDebug() << "Reallocating reference images buffer to size" << minimumRequiredSize << buffer.size();
             widgetRect = q->view()->rect();
             // to ensure that buffer is big enough for all the pixels on high dpi displays
             // BUG 411118
-            buffer = QImage(minimumSize, QImage::Format_ARGB32);
+            buffer = QImage(minimumRequiredSize, QImage::Format_ARGB32);
             buffer.setDevicePixelRatio(devicePixelRatioF);
         }
 
@@ -96,6 +96,11 @@ KisReferenceImagesDecoration::KisReferenceImagesDecoration(QPointer<KisView> par
             &KisReferenceImagesCanvas::sigCanvasStateChanged,
             this,
             &KisReferenceImagesDecoration::updateEntireBuffer);
+    connect(view()->canvasBase(), &KisCanvas2::sigCanvasStateChanged, this, [this]() {
+        if (view()->referenceImagesCanvas()->isLinkedToMainCanvas()) {
+            updateEntireBuffer();
+        }
+    });
 
     auto referenceImageLayer = document->referenceImagesLayer();
     if (referenceImageLayer) {
