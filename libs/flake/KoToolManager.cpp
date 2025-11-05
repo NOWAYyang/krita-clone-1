@@ -228,6 +228,9 @@ void KoToolManager::addController(KoCanvasController *controller)
     Q_FOREACH (KoCanvasBase *canvas, controller->canvases().values()) {
         d->attachCanvas(canvas);
     }
+    if (controller->canvas()) {
+        d->changeCanvas(controller, nullptr);
+    }
     connect(controller->proxyObject,
             SIGNAL(destroyed(QObject *)),
             this,
@@ -331,8 +334,7 @@ void KoToolManager::initializeCurrentToolForCanvas()
     KIS_ASSERT_RECOVER_RETURN(d->canvasData);
 
     // make a full reconnect cycle for the currently active tool
-    qDebug() << "Reinitializing current tool for canvas"
-             << d->canvasData->canvas;
+    qDebug() << "Reinitializing current tool for canvas" << d->canvasData->canvas;
     d->disconnectActiveTool();
     d->connectActiveTool();
     d->postSwitchTool();
@@ -541,7 +543,7 @@ void KoToolManager::Private::switchTool(const QString &id)
     if (canvasData->activeTool == tool && tool->toolId() != KoInteractionTool_ID)
         return;
 
-        qDebug() << "Tool to switch to found, proceeding with switch.";
+    qDebug() << "Tool to switch to found, proceeding with switch.";
     disconnectActiveTool();
 
     if (canvasData->activeTool) {
@@ -645,9 +647,7 @@ void KoToolManager::Private::switchCanvasData(CanvasData *cd)
         oldInputDevice = canvasData->inputDevice;
 
         if (canvasData->activeTool) {
-            qDebug() << "Switching away from canvas"
-                     << canvasData->canvas
-                     << "disconnecting active tool";
+            qDebug() << "Switching away from canvas" << canvasData->canvas << "disconnecting active tool";
             disconnectActiveTool();
         }
 

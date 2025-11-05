@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#ifndef KOCANVASOBSERVERBASE_H
-#define KOCANVASOBSERVERBASE_H
+#ifndef KO_MAIN_CANVAS_OBSERVER_BASE_H
+#define KO_MAIN_CANVAS_OBSERVER_BASE_H
 
 class KoCanvasBase;
 class KoMainCanvasObserverBasePrivate;
@@ -19,6 +19,9 @@ class KoMainCanvasObserverBasePrivate;
  * Dockers that want to be notified of the active main canvas changes
  * should implement that interface so that the tool controller
  * can give them the active main canvas.
+ * 
+ * If you only want to observe the canvases not only the main canvas changes,
+ * please inherit from KoGeneralCanvasObserverBase instead.
  */
 class KRITAFLAKE_EXPORT KoMainCanvasObserverBase
 {
@@ -72,4 +75,4 @@ private:
     KoMainCanvasObserverBasePrivate * const d;
 };
 
-#endif // KOCANVASOBSERVERBASE_H
+#endif // KO_MAIN_CANVAS_OBSERVER_BASE_H

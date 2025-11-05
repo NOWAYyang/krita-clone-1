@@ -15,8 +15,9 @@
 
 #include "KoCanvasBase.h"
 #include "KoCanvasControllerWidgetViewport_p.h"
-#include "KoMainCanvasObserverBase.h"
 #include "KoCanvasSupervisor.h"
+#include "KoGeneralCanvasObserverBase.h"
+#include "KoMainCanvasObserverBase.h"
 #include "KoShape.h"
 #include "KoToolManager_p.h"
 #include "KoViewConverter.h"
@@ -38,16 +39,20 @@
 
 void KoCanvasControllerWidget::Private::activate()
 {
+    qDebug() << "Activating canvas controller widget observers" << observerProvider;
     if (!observerProvider) {
         return;
     }
     KoCanvasBase *canvas = q->canvas();
-    if (canvas) {
-        Q_FOREACH (KoMainCanvasObserverBase *docker, observerProvider->canvasObservers()) {
-            KoMainCanvasObserverBase *observer = dynamic_cast<KoMainCanvasObserverBase *>(docker);
-            if (observer) {
-                observer->setObservedCanvas(canvas);
-            }
+    qDebug() << "Activating canvas" << canvas << "with role" << static_cast<int>(canvas->canvasRole());
+    Q_FOREACH (KoMainCanvasObserverBase *docker, observerProvider->mainCanvasObservers()) {
+        KoMainCanvasObserverBase *observer = docker;
+        if (canvas->canvasRole() != KisCanvasRole::MainCanvas) {
+            observer = dynamic_cast<KoGeneralCanvasObserverBase *>(docker);
+        }
+        if (observer) {
+            qDebug() << "Setting observed canvas for observer" << observer->observerName();
+            observer->setObservedCanvas(canvas);
         }
     }
 }
@@ -57,12 +62,16 @@ void KoCanvasControllerWidget::Private::unsetCanvas()
     if (!observerProvider) {
         return;
     }
-    Q_FOREACH (KoMainCanvasObserverBase *docker, observerProvider->canvasObservers()) {
-        KoMainCanvasObserverBase *observer = dynamic_cast<KoMainCanvasObserverBase *>(docker);
+    KoCanvasBase *canvas = q->canvas();
+    qDebug() << "Unsetting canvas" << canvas << "with role" << static_cast<int>(canvas->canvasRole());
+    Q_FOREACH (KoMainCanvasObserverBase *docker, observerProvider->mainCanvasObservers()) {
+        KoMainCanvasObserverBase *observer = docker;
+        if (canvas->canvasRole() != KisCanvasRole::MainCanvas) {
+            observer = dynamic_cast<KoGeneralCanvasObserverBase *>(docker);
+        }
         if (observer) {
-            if (observer->observedCanvas() == q->canvas()) {
-                observer->unsetObservedCanvas();
-            }
+            qDebug() << "Unsetting observed canvas for observer" << observer->observerName();
+            observer->unsetObservedCanvas();
         }
     }
 }
@@ -105,6 +114,7 @@ KoCanvasControllerWidget::~KoCanvasControllerWidget()
 
 void KoCanvasControllerWidget::activate()
 {
+    qDebug() << "Activating KoCanvasControllerWidget";
     d->activate();
 }
 
@@ -148,9 +158,6 @@ void KoCanvasControllerWidget::addCanvas(KoCanvasBase *canvas)
 
     d->canvases.insert(canvas->canvasRole(), canvas);
     canvas->setCanvasController(this);
-    if (canvas->canvasRole() == KisCanvasRole::MainCanvas) {
-        switchToCanvas(KisCanvasRole::MainCanvas);
-    }
 }
 
 void KoCanvasControllerWidget::switchToCanvas(KisCanvasRole role)
@@ -158,9 +165,7 @@ void KoCanvasControllerWidget::switchToCanvas(KisCanvasRole role)
     qDebug() << "Switching to canvas role" << static_cast<int>(role);
 
     if (d->canvas) {
-        if (d->canvas->canvasRole() == KisCanvasRole::MainCanvas) {
-            d->unsetCanvas();
-        }
+        d->unsetCanvas();
         d->canvas->canvasWidget()->removeEventFilter(this);
     }
 
@@ -173,8 +178,8 @@ void KoCanvasControllerWidget::switchToCanvas(KisCanvasRole role)
 
     if (d->canvas->canvasRole() == KisCanvasRole::MainCanvas) {
         changeCanvasWidget(d->canvas->canvasWidget());
-        QTimer::singleShot(0, this, SLOT(activate()));
     }
+    QTimer::singleShot(0, this, SLOT(activate()));
 }
 
 void KoCanvasControllerWidget::unsetAllCanvases()

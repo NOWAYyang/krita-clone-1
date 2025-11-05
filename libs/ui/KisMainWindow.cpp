@@ -472,7 +472,15 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         }
     }
 
-    Q_FOREACH (KoMainCanvasObserverBase* observer, canvasObservers()) {
+    Q_FOREACH (KoMainCanvasObserverBase* observer, mainCanvasObservers()) {
+        observer->setObservedCanvas(0);
+        KisMainwindowObserver* mainwindowObserver = dynamic_cast<KisMainwindowObserver*>(observer);
+        if (mainwindowObserver) {
+            mainwindowObserver->setViewManager(d->viewManager);
+        }
+    }
+
+    Q_FOREACH (KoGeneralCanvasObserverBase* observer, generalCanvasObservers()) {
         observer->setObservedCanvas(0);
         KisMainwindowObserver* mainwindowObserver = dynamic_cast<KisMainwindowObserver*>(observer);
         if (mainwindowObserver) {
@@ -2484,7 +2492,21 @@ QDockWidget* KisMainWindow::dockWidget(const QString &id)
     return d->dockWidgetsMap[id];
 }
 
-QList<KoMainCanvasObserverBase*> KisMainWindow::canvasObservers() const
+QList<KoGeneralCanvasObserverBase*> KisMainWindow::generalCanvasObservers() const
+{
+    QList<KoGeneralCanvasObserverBase*> observers;
+
+    Q_FOREACH (QDockWidget *docker, dockWidgets()) {
+        KoGeneralCanvasObserverBase *observer = dynamic_cast<KoGeneralCanvasObserverBase*>(docker);
+        if (observer) {
+            observers << observer;
+        }
+    }
+
+    return observers;
+}
+
+QList<KoMainCanvasObserverBase*> KisMainWindow::mainCanvasObservers() const
 {
     QList<KoMainCanvasObserverBase*> observers;
 
@@ -2494,9 +2516,6 @@ QList<KoMainCanvasObserverBase*> KisMainWindow::canvasObservers() const
         KoMainCanvasObserverBase *observer = dynamic_cast<KoMainCanvasObserverBase*>(docker);
         if (observer) {
             observers << observer;
-        }
-        else {
-            warnKrita << docker << "is not a canvas observer";
         }
     }
 

@@ -40,6 +40,7 @@ set(kritaflake_SRCS
     KoCanvasResourceProvider.cpp
     KoDocumentResourceManager.cpp
     KoMainCanvasObserverBase.cpp
+    KoGeneralCanvasObserverBase.cpp
     KoCanvasSupervisor.cpp
     KoDockFactoryBase.cpp
     KoDockRegistry.cpp
