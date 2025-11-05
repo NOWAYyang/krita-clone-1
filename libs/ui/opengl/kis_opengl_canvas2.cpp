@@ -79,14 +79,13 @@ public:
 };
 
 KisOpenGLCanvas2::KisOpenGLCanvas2(KisCanvas2 *canvas,
-                                   KisCoordinatesConverter *coordinatesConverter,
                                    QWidget *parent,
                                    KisImageWSP image,
                                    const KisDisplayConfig &displayConfig,
                                    QSharedPointer<KisDisplayFilter> displayFilter,
                                    BitDepthMode bitDepthRequest)
     : QOpenGLWidget(parent)
-    , KisCanvasWidgetBase(canvas, coordinatesConverter)
+    , KisCanvasWidgetBase(canvas)
     , d(new Private())
 {
     setProperty("krita_skip_srgb_surface_manager_assignment", true);

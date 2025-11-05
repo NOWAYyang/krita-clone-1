@@ -337,7 +337,7 @@ private:
     // To be called by KisView in its constructor, once it has been setup enough
     // (to be defined what that means) for things KisCanvas2 expects from KisView
     // TODO: see to avoid that
-    void setup();
+    void setup(KisAbstractCanvasWidget *parentWidget = nullptr);
 
     void initializeFpsDecoration();
 

@@ -36,7 +36,6 @@ class KRITAUI_EXPORT KisOpenGLCanvas2
 public:
 
     KisOpenGLCanvas2(KisCanvas2 *canvas,
-        KisCoordinatesConverter *coordinatesConverter,
         QWidget *parent, KisImageWSP image,
         const KisDisplayConfig &displayConfig,
         QSharedPointer<KisDisplayFilter> displayFilter,

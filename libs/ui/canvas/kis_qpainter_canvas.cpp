@@ -54,9 +54,9 @@ public:
     KisRepaintDebugger repaintDbg;
 };
 
-KisQPainterCanvas::KisQPainterCanvas(KisCanvas2 *canvas, KisCoordinatesConverter *coordinatesConverter, QWidget * parent)
+KisQPainterCanvas::KisQPainterCanvas(KisCanvas2 *canvas, QWidget * parent)
         : QWidget(parent)
-        , KisCanvasWidgetBase(canvas, coordinatesConverter)
+        , KisCanvasWidgetBase(canvas)
         , m_d(new Private())
 {
     setAutoFillBackground(true);

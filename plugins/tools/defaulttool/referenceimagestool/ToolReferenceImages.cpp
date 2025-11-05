@@ -477,7 +477,6 @@ void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &conver
 {
     KisCanvas2 *kisCanvas = dynamic_cast<KisCanvas2 *>(canvas());
     KIS_ASSERT_RECOVER_RETURN(kisCanvas);
-    qDebug() << &converter << canvas()->viewConverter() << kisCanvas->imageView()->referenceViewConverter();
 
     KoSelection *selection = koSelection();
     if (selection) {
@@ -485,10 +484,10 @@ void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &conver
         m_decorator->setSelection(selection);
         m_decorator->setHandleRadius(handleRadius());
         m_decorator->setDecorationThickness(decorationThickness());
-        m_decorator->paint(painter, *kisCanvas->imageView()->referenceViewConverter());
+        m_decorator->paint(painter, *kisCanvas->viewConverter());
     }
 
-    KoInteractionTool::paint(painter, *kisCanvas->imageView()->referenceViewConverter());
+    KoInteractionTool::paint(painter, *kisCanvas->viewConverter());
 }
 
 QList<QAction *> ToolReferenceImagesFactory::createActionsImpl()

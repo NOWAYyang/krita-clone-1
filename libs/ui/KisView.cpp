@@ -231,8 +231,7 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     }
 
     d->canvas.setup();
-    d->refCanvas.setup();
-    d->refCanvas.actualCanvasWidget()->setParent(nullptr);
+    d->refCanvas.setup(dynamic_cast<KisAbstractCanvasWidget*>(d->canvas.canvasWidget()));
     qDebug() << "Main canvas:" << &d->canvas << "Ref canvas:" << &d->refCanvas;
 
     KisConfig cfg(false);

@@ -62,11 +62,6 @@ const QWidget *KisReferenceImagesCanvas::canvasWidget() const
     return d->parent->canvasWidget();
 }
 
-QWidget *KisReferenceImagesCanvas::actualCanvasWidget()
-{
-    return KisCanvas2::canvasWidget();
-}
-
 const KisCoordinatesConverter* KisReferenceImagesCanvas::coordinatesConverter() const
 {
     return d->parent->coordinatesConverter();
