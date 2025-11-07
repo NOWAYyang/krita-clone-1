@@ -70,8 +70,7 @@ KisVisualColorSelector::KisVisualColorSelector(QWidget *parent, KisVisualColorMo
 
     m_d->screenMigrationTracker = new KisScreenMigrationTracker(this, this);
     connect(m_d->screenMigrationTracker, &KisScreenMigrationTracker::sigScreenOrResolutionChanged,
-            this, [this] (QScreen *screen) {
-                Q_UNUSED(screen);
+            this, [this] () {
                 Q_FOREACH(KisVisualColorSelectorShape *shape, m_d->widgetlist) {
                     shape->notifyDevicePixelRationChanged();
                 }
