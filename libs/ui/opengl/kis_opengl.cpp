@@ -944,6 +944,37 @@ KisOpenGL::RendererConfig KisOpenGL::selectSurfaceConfig(KisOpenGL::OpenGLRender
                                               shouldInhibitCompatibilityProfile);
         info = KisOpenGLModeProber::instance()->probeFormat(defaultConfig);
     }
+
+    if (!info) {
+        dbgOpenGL << "Failed again.. Trying DesktopGL with compatibility enabled...";
+        shouldInhibitCompatibilityProfile = false;
+        defaultConfig = generateSurfaceConfig(KisOpenGL::RendererDesktopGL,
+                                              makeDefaultSurfaceFormatPair(),
+                                              false,
+                                              shouldInhibitCompatibilityProfile);
+        info = KisOpenGLModeProber::instance()->probeFormat(defaultConfig);
+    }
+
+    if (!info) {
+        dbgOpenGL << "Failed again.. Trying DesktopGL with compatibility disabled...";
+        shouldInhibitCompatibilityProfile = true;
+        defaultConfig = generateSurfaceConfig(KisOpenGL::RendererDesktopGL,
+                                              makeDefaultSurfaceFormatPair(),
+                                              false,
+                                              shouldInhibitCompatibilityProfile);
+        info = KisOpenGLModeProber::instance()->probeFormat(defaultConfig);
+    }
+
+    if (!info) {
+        dbgOpenGL << "Failed again.. Trying OpenGLES...";
+        shouldInhibitCompatibilityProfile = false;
+        defaultConfig = generateSurfaceConfig(KisOpenGL::RendererOpenGLES,
+                                              makeDefaultSurfaceFormatPair(),
+                                              false,
+                                              shouldInhibitCompatibilityProfile);
+        info = KisOpenGLModeProber::instance()->probeFormat(defaultConfig);
+    }
+
 #endif /* Q_OS_MACOS */
 
 #ifdef Q_OS_WIN
