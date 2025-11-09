@@ -425,18 +425,21 @@ KisDocument *ToolReferenceImages::document() const
 
 void ToolReferenceImages::mousePressEvent(KoPointerEvent *event)
 {
+    canvas()->canvasWidget()->update();
     KoPointerEvent e = transferDocumentPoint(event);
     DefaultTool::mousePressEvent(&e);
 }
 
 void ToolReferenceImages::mouseMoveEvent(KoPointerEvent *event)
 {
+    canvas()->canvasWidget()->update();
     KoPointerEvent e = transferDocumentPoint(event);
     DefaultTool::mouseMoveEvent(&e);
 }
 
 void ToolReferenceImages::mouseReleaseEvent(KoPointerEvent *event)
 {
+    canvas()->canvasWidget()->update();
     KoPointerEvent e = transferDocumentPoint(event);
     DefaultTool::mouseReleaseEvent(&e);
 }

@@ -145,7 +145,7 @@ public:
 
     void cancelInteraction() override
     {
-        tool()->canvas()->updateCanvas(selectedRectangle() | tool()->decorationsRect());
+        updateCanvas();
     }
 
     void finishInteraction(Qt::KeyboardModifiers modifiers = QFlags<Qt::KeyboardModifier>()) override
@@ -168,7 +168,16 @@ public:
                 selection->select(shape);
             }
 
-        tool()->canvas()->updateCanvas(selectedRectangle() | tool()->decorationsRect());
+        updateCanvas();
+    }
+
+    void updateCanvas()
+    {
+        QRectF rect = selectedRectangle() | tool()->decorationsRect();
+        KoCanvasBase *canvas = tool()->canvas();
+        const KisCoordinatesConverter *canvasConverter = dynamic_cast<KisCoordinatesConverter *>(canvas->viewConverter());
+        KIS_SAFE_ASSERT_RECOVER_RETURN(canvasConverter);
+        canvas->updateCanvas(canvasConverter->widgetToDocument(m_viewConverter->documentToWidget(rect)));
     }
 
 private:
