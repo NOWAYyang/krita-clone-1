@@ -31,6 +31,7 @@ public:
         : q(qq)
         , observerProvider(observerProvider)
         , canvas(0)
+        , zoomHandler(0)
         , viewportWidget(0)
         , ignoreScrollSignals(false)
     {
@@ -42,6 +43,7 @@ public:
     KoCanvasControllerWidget *q;
     KoCanvasSupervisor *observerProvider;
     QPointer<KoCanvasBase> canvas;
+    const KoZoomHandler *zoomHandler;
     Viewport *viewportWidget;
     bool ignoreScrollSignals;
 };

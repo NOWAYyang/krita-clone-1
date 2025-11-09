@@ -13,6 +13,9 @@
 
 class KisDocument;
 class KoCanvasBase;
+class KisCoordinatesConverter;
+class KisCanvasController;
+class KisCanvas2;
 
 class KRITAUI_EXPORT KisReferenceImagesLayer : public KisShapeLayer
 {
@@ -21,6 +24,7 @@ class KRITAUI_EXPORT KisReferenceImagesLayer : public KisShapeLayer
 public:
     KisReferenceImagesLayer(KoShapeControllerBase* shapeController, KisImageWSP image);
     KisReferenceImagesLayer(const KisReferenceImagesLayer &rhs);
+    ~KisReferenceImagesLayer() override;
 
     static KUndo2Command * addReferenceImages(KisDocument *document, QList<KoShape*> referenceImages);
     KUndo2Command * removeReferenceImages(KisDocument *document, QList<KoShape*> referenceImages);
@@ -48,6 +52,12 @@ public:
                                  KoColorConversionTransformation::ConversionFlags conversionFlags = KoColorConversionTransformation::internalConversionFlags()) override;
 
 
+    KisCanvasController* viewController();
+    KisCoordinatesConverter* viewConverter();
+    void setActive(bool active);
+    bool isActive() const;
+    void setCanvas(KisCanvas2* canvas);
+
 Q_SIGNALS:
     /**
      * The content of the layer has changed, and the canvas decoration
@@ -60,6 +70,9 @@ private:
     friend struct AddReferenceImagesCommand;
     friend struct RemoveReferenceImagesCommand;
     friend class ReferenceImagesCanvas;
+
+    class Private;
+    Private* d;
 };
 
 typedef KisSharedPtr<KisReferenceImagesLayer> KisReferenceImagesLayerSP;

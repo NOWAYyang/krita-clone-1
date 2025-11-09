@@ -11,6 +11,9 @@
 #include <kis_node_visitor.h>
 #include <kis_processing_visitor.h>
 #include <kis_shape_layer_canvas.h>
+#include <kis_coordinates_converter.h>
+#include <kis_canvas_controller.h>
+#include <kis_canvas2.h>
 
 #include "kis_default_bounds.h"
 #include "KisReferenceImagesLayer.h"
@@ -119,7 +122,7 @@ public:
 
     void forceRepaint() override
     {
-        m_layer->signalUpdate(m_layer->boundingImageRect());
+        m_layer->signalUpdate(m_layer->boundingRect());
     }
 
     bool hasPendingUpdates() const override
@@ -152,9 +155,25 @@ private:
     volatile bool m_hasUpdateInCompressor = false;
 };
 
+class KisReferenceImagesLayer::Private
+{
+public:
+    Private()
+        : viewController(QPointer<KisView>(), nullptr, nullptr)
+    {
+        viewController.setCoordinatesConverter(&viewConverter);
+        viewController.setZoomHandler(&viewConverter);
+    }
+
+    KisCanvasController viewController;
+    KisCoordinatesConverter viewConverter;
+    bool isActive = false;
+};
+
 KisReferenceImagesLayer::KisReferenceImagesLayer(KoShapeControllerBase* shapeController, KisImageWSP image)
     : KisShapeLayer(shapeController, image, i18n("Reference images"), OPACITY_OPAQUE_U8,
                     [&] () { return new ReferenceImagesCanvas(image->colorSpace(), new KisDefaultBounds(image), this); })
+    , d(new Private())
 {}
 
 KisReferenceImagesLayer::KisReferenceImagesLayer(const KisReferenceImagesLayer &rhs)
@@ -163,7 +182,13 @@ KisReferenceImagesLayer::KisReferenceImagesLayer(const KisReferenceImagesLayer &
                             const ReferenceImagesCanvas* referenceImagesCanvas = dynamic_cast<const ReferenceImagesCanvas*>(rhs.canvas());
                             KIS_ASSERT(referenceImagesCanvas);
                             return new ReferenceImagesCanvas(*referenceImagesCanvas, this); })
+    , d(new Private())
 {}
+
+KisReferenceImagesLayer::~KisReferenceImagesLayer()
+{
+    delete d;
+}
 
 KUndo2Command * KisReferenceImagesLayer::addReferenceImages(KisDocument *document, const QList<KoShape*> referenceImages)
 {
@@ -265,6 +290,42 @@ QColor KisReferenceImagesLayer::getPixel(QPointF position) const
     }
 
     return QColor();
+}
+
+void KisReferenceImagesLayer::setActive(bool active)
+{
+    d->isActive = active;
+}
+
+bool KisReferenceImagesLayer::isActive() const
+{
+    return d->isActive;
+}
+
+KisCanvasController* KisReferenceImagesLayer::viewController()
+{
+    return &d->viewController;
+}
+
+KisCoordinatesConverter* KisReferenceImagesLayer::viewConverter()
+{
+    return &d->viewConverter;
+}
+
+void KisReferenceImagesLayer::setCanvas(KisCanvas2* canvas)
+{
+    connect(d->viewController.proxyObject, &KoCanvasControllerProxyObject::canvasStateChanged, canvas, [canvas]() {
+        canvas->updateCanvasDecorations();
+    });
+    connect(
+        canvas->canvasController()->proxyObject,
+        &KoCanvasControllerProxyObject::sizeChanged,
+        this,
+        [this](const QSize& size) {
+            d->viewConverter.setCanvasWidgetSizeKeepZoom(size);
+        }
+    );
+    d->viewConverter.setImage(canvas->image());
 }
 
 #include "KisReferenceImagesLayer.moc"

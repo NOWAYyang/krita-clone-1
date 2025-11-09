@@ -145,6 +145,7 @@ void KoCanvasControllerWidget::setCanvas(KoCanvasBase *canvas)
     }
 
     d->canvas = canvas;
+    d->zoomHandler = static_cast<KoZoomHandler*>(canvas->viewConverter());
 
     if (d->canvas) {
         d->canvas->setCanvasController(this);
@@ -286,16 +287,12 @@ void KoCanvasControllerWidget::dragLeaveEvent(QDragLeaveEvent *event)
 
 void KoCanvasControllerWidget::setZoom(KoZoomMode::Mode mode, qreal zoom)
 {
-    KoZoomHandler *zoomHandler = dynamic_cast<KoZoomHandler*>(d->canvas->viewConverter());
-    KIS_SAFE_ASSERT_RECOVER_RETURN(zoomHandler);
-    setZoom(mode, zoom, zoomHandler->resolutionX(), zoomHandler->resolutionY(), std::nullopt);
+    setZoom(mode, zoom, d->zoomHandler->resolutionX(), d->zoomHandler->resolutionY(), std::nullopt);
 }
 
 void KoCanvasControllerWidget::setZoom(KoZoomMode::Mode mode, qreal zoom, const KoViewTransformStillPoint &stillPoint)
 {
-    KoZoomHandler *zoomHandler = dynamic_cast<KoZoomHandler*>(d->canvas->viewConverter());
-    KIS_SAFE_ASSERT_RECOVER_RETURN(zoomHandler);
-    setZoom(mode, zoom, zoomHandler->resolutionX(), zoomHandler->resolutionY(), stillPoint);
+    setZoom(mode, zoom, d->zoomHandler->resolutionX(), d->zoomHandler->resolutionY(), stillPoint);
 }
 
 void KoCanvasControllerWidget::setZoom(KoZoomMode::Mode mode, qreal zoom, qreal resolutionX, qreal resolutionY)
@@ -344,6 +341,11 @@ void KoCanvasControllerWidget::setScrollBarValue(const QPoint &value)
 
     hBar->setValue(value.x());
     vBar->setValue(value.y());
+}
+
+void KoCanvasControllerWidget::setZoomHandler(const KoZoomHandler *handler)
+{
+    d->zoomHandler = handler;
 }
 
 KoCanvasControllerWidget::Private *KoCanvasControllerWidget::priv()

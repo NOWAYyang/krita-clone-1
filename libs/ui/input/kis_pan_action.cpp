@@ -35,7 +35,7 @@ public:
 
 KisPanAction::KisPanAction()
     : KisAbstractInputAction("Pan Canvas")
-    , d(new Private)
+    , d(new Private())
 {
     setName(i18n("Pan Canvas"));
     setDescription(i18n("The <i>Pan Canvas</i> action pans the canvas."));
@@ -76,6 +76,7 @@ void KisPanAction::begin(int shortcut, QEvent *event)
     KisAbstractInputAction::begin(shortcut, event);
 
     bool overrideCursor = true;
+    KoCanvasController* canvasController = KisAbstractInputAction::canvasController();
 
     switch (shortcut) {
         case PanModeShortcut: {
@@ -89,26 +90,26 @@ void KisPanAction::begin(int shortcut, QEvent *event)
             // "Wheel events are generated for both mouse wheels and trackpad scroll gestures."
             QWheelEvent *wheelEvent = dynamic_cast<QWheelEvent*>(event);
             if (wheelEvent) {
-                inputManager()->canvas()->canvasController()->pan(-wheelEvent->pixelDelta());
+                canvasController->pan(-wheelEvent->pixelDelta());
                 overrideCursor = false;
                 break;
             }
 
-            d->originalPreferredCenter = inputManager()->canvas()->canvasController()->preferredCenter();
+            d->originalPreferredCenter = canvasController->preferredCenter();
 
             break;
         }
         case PanLeftShortcut:
-            inputManager()->canvas()->canvasController()->pan(QPoint(d->panDistance, 0));
+            canvasController->pan(QPoint(d->panDistance, 0));
             break;
         case PanRightShortcut:
-            inputManager()->canvas()->canvasController()->pan(QPoint(-d->panDistance, 0));
+            canvasController->pan(QPoint(-d->panDistance, 0));
             break;
         case PanUpShortcut:
-            inputManager()->canvas()->canvasController()->pan(QPoint(0, d->panDistance));
+            canvasController->pan(QPoint(0, d->panDistance));
             break;
         case PanDownShortcut:
-            inputManager()->canvas()->canvasController()->pan(QPoint(0, -d->panDistance));
+            canvasController->pan(QPoint(0, -d->panDistance));
             break;
     }
 
@@ -125,12 +126,14 @@ void KisPanAction::end(QEvent *event)
 
 void KisPanAction::inputEvent(QEvent *event)
 {
+    KoCanvasController *canvasController = KisAbstractInputAction::canvasController();
+
     switch (event->type()) {
         case QEvent::Gesture: {
             QGestureEvent *gevent = static_cast<QGestureEvent*>(event);
             if (gevent->activeGestures().at(0)->gestureType() == Qt::PanGesture) {
                 QPanGesture *pan = static_cast<QPanGesture*>(gevent->activeGestures().at(0));
-                inputManager()->canvas()->canvasController()->pan(-pan->delta().toPoint() * 0.2);
+                canvasController->pan(-pan->delta().toPoint() * 0.2);
             }
             return;
         }
@@ -145,7 +148,7 @@ void KisPanAction::inputEvent(QEvent *event)
             // points have not changed.
             if (newTouchPointsCount == d->touchPointsCount) {
                 QPointF delta = newPos - d->lastPosition;
-                inputManager()->canvas()->canvasController()->pan(-delta.toPoint());
+                canvasController->pan(-delta.toPoint());
             }
             d->lastPosition = newPos;
             d->touchPointsCount = newTouchPointsCount;
@@ -159,7 +162,7 @@ void KisPanAction::inputEvent(QEvent *event)
 
 void KisPanAction::cursorMovedAbsolute(const QPointF &startPos, const QPointF &pos)
 {
-    inputManager()->canvas()->canvasController()->setPreferredCenter(-pos + startPos + d->originalPreferredCenter);
+    KisAbstractInputAction::canvasController()->setPreferredCenter(-pos + startPos + d->originalPreferredCenter);
 }
 
 QPointF KisPanAction::Private::averagePoint( QTouchEvent* event, int *outCount )

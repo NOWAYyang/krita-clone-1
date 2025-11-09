@@ -35,6 +35,7 @@
 
 #include "ToolReferenceImagesWidget.h"
 #include "KisReferenceImageCollection.h"
+#include "ReferenceImagesSelectionDecorator.h"
 
 ToolReferenceImages::ToolReferenceImages(KoCanvasBase * canvas)
     : DefaultTool(canvas, false)
@@ -59,11 +60,15 @@ void ToolReferenceImages::activate(const QSet<KoShape*> &shapes)
     if (referenceImageLayer) {
         setReferenceImageLayer(referenceImageLayer);
     }
+    m_layer->setActive(true);
 }
 
 void ToolReferenceImages::deactivate()
 {
     DefaultTool::deactivate();
+    if (m_layer) {
+        m_layer->setActive(false);
+    }
 }
 
 void ToolReferenceImages::slotNodeAdded(KisNodeSP node)
@@ -409,6 +414,20 @@ KisDocument *ToolReferenceImages::document() const
     auto kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
     KIS_ASSERT(kisCanvas);
     return kisCanvas->imageView()->document();
+}
+
+void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &converter)
+{
+    KoSelection *selection = koSelection();
+    if (selection) {
+        m_decorator.reset(new ReferenceImagesSelectionDecorator(canvas()->resourceManager()));
+        m_decorator->setSelection(selection);
+        m_decorator->setHandleRadius(handleRadius());
+        m_decorator->setDecorationThickness(decorationThickness());
+        m_decorator->paint(painter, converter);
+    }
+
+    KoInteractionTool::paint(painter, converter);
 }
 
 QList<QAction *> ToolReferenceImagesFactory::createActionsImpl()

@@ -18,6 +18,7 @@
 #include <QPointer>
 #include "KoCanvasController.h"
 #include <KoZoomMode.h>
+#include <KoZoomHandler.h>
 
 class KoShape;
 class KoCanvasBase;
@@ -137,6 +138,13 @@ protected:
 
 private:
     Q_PRIVATE_SLOT(d, void activate())
+
+    // HACK: In the KisZoomAction, we may zoom the KisReferenceImagesLayer,
+    // which doesn't have a canvas. So the setZoom function, which uses the
+    // canvas to get the KoZoomHandler, will fail.
+    // To avoid that, we use this function to set the KoZoomHandler directly.
+    void setZoomHandler(const KoZoomHandler *handler);
+    friend class KisReferenceImagesLayer;
 
     Private * const d;
 };

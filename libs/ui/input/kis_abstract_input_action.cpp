@@ -13,6 +13,9 @@
 
 #include <input/kis_input_manager.h>
 #include <kis_canvas2.h>
+#include <KisDocument.h>
+#include <KisReferenceImagesLayer.h>
+#include <kis_canvas_controller.h>
 
 
 class Q_DECL_HIDDEN KisAbstractInputAction::Private
@@ -259,4 +262,26 @@ QPointF KisAbstractInputAction::eventPosF(const QEvent *event) {
 bool KisAbstractInputAction::isAvailable() const
 {
     return true;
+}
+
+
+KoCanvasController* KisAbstractInputAction::canvasController() const
+{
+    KisCanvas2* canvas = d->inputManager->canvas();
+    auto refLayer = canvas->imageView()->document()->referenceImagesLayer();
+    KoCanvasController *canvasController = refLayer && refLayer->isActive()
+        ? refLayer->viewController()
+        : canvas->canvasController();
+    return canvasController;
+}
+
+const KisCoordinatesConverter* KisAbstractInputAction::coordinatesConverter() const
+{
+    KisCanvas2* canvas = d->inputManager->canvas();
+    auto refLayer = canvas->imageView()->document()->referenceImagesLayer();
+    if (!refLayer) return canvas->coordinatesConverter();
+    const KisCoordinatesConverter* converter = refLayer && refLayer->isActive()
+        ? refLayer->viewConverter()
+        : canvas->coordinatesConverter();
+    return converter;
 }

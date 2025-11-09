@@ -16,6 +16,8 @@
 class QPointF;
 class QEvent;
 class KisInputManager;
+class KoCanvasController;
+class KisCoordinatesConverter;
 
 /**
  * \brief Abstract base class for input actions.
@@ -168,6 +170,23 @@ protected:
      * The input manager this action belongs to.
      */
     KisInputManager *inputManager() const;
+
+    /**
+     * The canvas controller this action is working with. This method
+     * exists because of reference images layer. If the reference images
+     * layer is active, then the canvas controller of the that layer
+     * instead of the main canvas controller.
+     */
+    KoCanvasController* canvasController() const;
+
+    /**
+     * The coordinates converter of the canvas this action is working with.
+     * This method exists because of reference images layer. If the reference images
+     * layer is active, then the coordinates converter of the that layer
+     * instead of the main canvas converter.
+     */
+    const KisCoordinatesConverter* coordinatesConverter() const;
+
     /**
      * Set the name of this action.
      *

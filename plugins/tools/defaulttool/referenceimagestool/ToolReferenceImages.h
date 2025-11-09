@@ -22,6 +22,7 @@
 
 class ToolReferenceImagesWidget;
 class KisReferenceImagesLayer;
+class ReferenceImagesSelectionDecorator;
 
 class ToolReferenceImages : public DefaultTool
 {
@@ -42,6 +43,8 @@ public:
     void deleteSelection() override;
 
     QMenu* popupActionsMenu() override;
+
+    void paint(QPainter &painter, const KoViewConverter &converter) override;
 
 protected:
     QList<QPointer<QWidget>> createOptionWidgets() override;
@@ -85,6 +88,7 @@ private:
 
     KisDocument *document() const;
     void setReferenceImageLayer(KisSharedPtr<KisReferenceImagesLayer> layer);
+    QScopedPointer<ReferenceImagesSelectionDecorator> m_decorator;
 };
 
 

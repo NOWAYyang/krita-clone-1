@@ -39,26 +39,26 @@ struct KisReferenceImagesDecoration::Private {
 
     void updateBufferByImageCoordinates(const QRectF &dirtyImageRect)
     {
-        QRectF dirtyWidgetRect = q->view()->viewConverter()->imageToWidget(dirtyImageRect);
+        QRectF dirtyWidgetRect = layer->viewConverter()->imageToWidget(dirtyImageRect);
         updateBuffer(dirtyWidgetRect, dirtyImageRect);
     }
 
     void updateBufferByWidgetCoordinates(const QRectF &dirtyWidgetRect)
     {
-        QRectF dirtyImageRect = q->view()->viewConverter()->widgetToImage(dirtyWidgetRect);
+        QRectF dirtyImageRect = layer->viewConverter()->widgetToImage(dirtyWidgetRect);
         updateBuffer(dirtyWidgetRect, dirtyImageRect);
     }
 
 private:
     void updateBuffer(QRectF widgetRect, QRectF imageRect)
     {
-        KisCoordinatesConverter *viewConverter = q->view()->viewConverter();
+        KisCoordinatesConverter *viewConverter = layer->viewConverter();
         QTransform transform = viewConverter->imageToWidgetTransform();
 
         qreal devicePixelRatioF = q->view()->devicePixelRatioF();
         if (buffer.image.isNull() || !buffer.bounds().contains(widgetRect)) {
             const QRectF boundingImageRect = layer->boundingImageRect();
-            const QRectF boundingWidgetRect = q->view()->viewConverter()->imageToWidget(boundingImageRect);
+            const QRectF boundingWidgetRect = layer->viewConverter()->imageToWidget(boundingImageRect);
             widgetRect = boundingWidgetRect.intersected(q->view()->rect());
 
             if (widgetRect.isNull()) return;
@@ -69,7 +69,7 @@ private:
             buffer.image = QImage((widgetRect.size()*devicePixelRatioF).toSize(), QImage::Format_ARGB32);
             buffer.image.setDevicePixelRatio(devicePixelRatioF);
 
-            imageRect = q->view()->viewConverter()->widgetToImage(widgetRect);
+            imageRect = layer->viewConverter()->widgetToImage(widgetRect);
 
         }
 
@@ -128,7 +128,7 @@ void KisReferenceImagesDecoration::drawDecoration(QPainter &gc, const QRectF &/*
     if (!layer.isNull()) {
         QSizeF viewSize = view()->size();
 
-        QTransform transform = converter->imageToWidgetTransform();
+        QTransform transform = layer->viewConverter()->imageToWidgetTransform();
         if (d->previousViewSize != viewSize || !KisAlgebra2D::fuzzyMatrixCompare(transform, d->previousTransform, 1e-4)) {
             d->previousViewSize = viewSize;
             d->previousTransform = transform;
@@ -200,6 +200,7 @@ void KisReferenceImagesDecoration::setReferenceImageLayer(KisSharedPtr<KisRefere
         if (layer) {
             connect(layer.data(), SIGNAL(sigUpdateCanvas(QRectF)),
                     this, SLOT(slotReferenceImagesChanged(QRectF)));
+            layer->setCanvas(view()->canvasBase());
 
             const QRectF dirtyRect = layer->boundingImageRect();
 
