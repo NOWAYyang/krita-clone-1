@@ -242,7 +242,7 @@ private:
                 globalHandle == KoFlake::NoHandle ?
                     HANDLE_DISTANCE_SQ : 0.25 * HANDLE_DISTANCE_SQ;
 
-            const KoViewConverter *converter = q->canvas()->viewConverter();
+            const KoViewConverter *converter = q->viewConverter();
             const QPointF viewPoint = converter->documentToView(pos);
             qreal minDistanceSq = std::numeric_limits<qreal>::max();
 
@@ -365,7 +365,7 @@ private:
                 globalHandle == KoFlake::NoHandle ?
                     HANDLE_DISTANCE_SQ : 0.25 * HANDLE_DISTANCE_SQ;
 
-            const KoViewConverter *converter = q->canvas()->viewConverter();
+            const KoViewConverter *converter = q->viewConverter();
             const QPointF viewPoint = converter->documentToView(pos);
             qreal minDistanceSq = std::numeric_limits<qreal>::max();
 
@@ -945,11 +945,11 @@ QRectF DefaultTool::handlesSize()
     QRectF bound = m_selectionOutline.boundingRect();
 
     // expansion Border
-    if (!canvas() || !canvas()->viewConverter()) {
+    if (!viewConverter()) {
         return bound;
     }
 
-    QPointF border = canvas()->viewConverter()->viewToDocument(QPointF(HANDLE_DISTANCE, HANDLE_DISTANCE));
+    QPointF border = viewConverter()->viewToDocument(QPointF(HANDLE_DISTANCE, HANDLE_DISTANCE));
     bound.adjust(-border.x(), -border.y(), border.x(), border.y());
     return bound;
 }
@@ -1110,6 +1110,11 @@ KoSelection *DefaultTool::koSelection() const
     return canvas()->selectedShapesProxy()->selection();
 }
 
+KoViewConverter *DefaultTool::viewConverter() const
+{
+    return canvas()->viewConverter();
+}
+
 KoFlake::SelectionHandle DefaultTool::handleAt(const QPointF &point, bool *innerHandleMeaning)
 {
     // check for handles in this order; meaning that when handles overlap the one on top is chosen
@@ -1125,7 +1130,7 @@ KoFlake::SelectionHandle DefaultTool::handleAt(const QPointF &point, bool *inner
         KoFlake::NoHandle
     };
 
-    const KoViewConverter *converter = canvas()->viewConverter();
+    const KoViewConverter *converter = viewConverter();
     KoSelection *selection = koSelection();
 
     if (!selection || !selection->count() || !converter) {
@@ -1724,7 +1729,7 @@ KoInteractionStrategy *DefaultTool::createStrategy(KoPointerEvent *event)
         case KoFlake::NoHandle:
         default:
             // check if we had hit the center point
-            const KoViewConverter *converter = canvas()->viewConverter();
+            const KoViewConverter *converter = viewConverter();
             QPointF pt = converter->documentToView(event->point);
 
             // TODO: use calculated values instead!

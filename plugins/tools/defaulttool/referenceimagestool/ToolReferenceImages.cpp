@@ -311,6 +311,12 @@ KoSelection *ToolReferenceImages::koSelection() const
     return manager ? manager->selection() : nullptr;
 }
 
+KoViewConverter *ToolReferenceImages::viewConverter() const
+{
+    auto layer = m_layer.toStrongRef();
+    return layer ? layer->viewConverter() : nullptr;
+}
+
 void ToolReferenceImages::updateDistinctiveActions(const QList<KoShape*> &)
 {
     action("object_group")->setEnabled(false);
@@ -416,18 +422,44 @@ KisDocument *ToolReferenceImages::document() const
     return kisCanvas->imageView()->document();
 }
 
-void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &converter)
+void ToolReferenceImages::mousePressEvent(KoPointerEvent *event)
+{
+    transferDocumentPoint(event);
+    DefaultTool::mousePressEvent(event);
+}
+
+void ToolReferenceImages::mouseMoveEvent(KoPointerEvent *event)
+{
+    transferDocumentPoint(event);
+    DefaultTool::mouseMoveEvent(event);
+}
+
+void ToolReferenceImages::mouseReleaseEvent(KoPointerEvent *event)
+{
+    transferDocumentPoint(event);
+    DefaultTool::mouseReleaseEvent(event);
+}
+
+void ToolReferenceImages::transferDocumentPoint(KoPointerEvent *event)
+{
+    KisCoordinatesConverter *originalConverter = dynamic_cast<KisCoordinatesConverter *>(canvas()->viewConverter());
+    KIS_SAFE_ASSERT_RECOVER_RETURN(originalConverter);
+    event->point = viewConverter()->viewToDocument(originalConverter->documentToView(event->point));
+}
+
+void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &)
 {
     KoSelection *selection = koSelection();
+    KisCoordinatesConverter *converter = m_layer->viewConverter();
     if (selection) {
         m_decorator.reset(new ReferenceImagesSelectionDecorator(canvas()->resourceManager()));
         m_decorator->setSelection(selection);
         m_decorator->setHandleRadius(handleRadius());
         m_decorator->setDecorationThickness(decorationThickness());
-        m_decorator->paint(painter, converter);
+        m_decorator->paint(painter, *converter);
     }
 
-    KoInteractionTool::paint(painter, converter);
+    KoInteractionTool::paint(painter, *converter);
 }
 
 QList<QAction *> ToolReferenceImagesFactory::createActionsImpl()

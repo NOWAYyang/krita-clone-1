@@ -53,8 +53,13 @@ protected:
     bool isValidForCurrentLayer() const override;
     KoShapeManager *shapeManager() const override;
     KoSelection *koSelection() const override;
+    KoViewConverter *viewConverter() const override;
 
     void updateDistinctiveActions(const QList<KoShape*> &editableShapes) override;
+
+    void mousePressEvent(KoPointerEvent *event) override;
+    void mouseMoveEvent(KoPointerEvent *event) override;
+    void mouseReleaseEvent(KoPointerEvent *event) override;
 
 public Q_SLOTS:
     void activate(const QSet<KoShape*> &shapes) override;
@@ -89,6 +94,13 @@ private:
     KisDocument *document() const;
     void setReferenceImageLayer(KisSharedPtr<KisReferenceImagesLayer> layer);
     QScopedPointer<ReferenceImagesSelectionDecorator> m_decorator;
+
+    // Reference images can have their own transform. So in this function,
+    // we convert the document point in event from the original canvas
+    // into the widget coord, then convert it back to document coord using
+    // the converter in reference images layer.
+    // This will be called in every mouse event handler.
+    void transferDocumentPoint(KoPointerEvent *event);
 };
 
 

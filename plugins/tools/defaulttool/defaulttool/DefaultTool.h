@@ -128,10 +128,10 @@ protected Q_SLOTS:
 
 public: // Events
 
-    void mousePressEvent(KoPointerEvent *event) override;
-    void mouseMoveEvent(KoPointerEvent *event) override;
-    void mouseReleaseEvent(KoPointerEvent *event) override;
-    void mouseDoubleClickEvent(KoPointerEvent *event) override;
+    virtual void mousePressEvent(KoPointerEvent *event) override;
+    virtual void mouseMoveEvent(KoPointerEvent *event) override;
+    virtual void mouseReleaseEvent(KoPointerEvent *event) override;
+    virtual void mouseDoubleClickEvent(KoPointerEvent *event) override;
 
     void keyPressEvent(QKeyEvent *event) override;
 
@@ -146,6 +146,7 @@ protected:
     virtual bool isValidForCurrentLayer() const;
     virtual KoShapeManager *shapeManager() const;
     virtual KoSelection *koSelection() const;
+    virtual KoViewConverter *viewConverter() const;
 
     /**
      * Enable/disable actions specific to the tool (vector vs. reference images)

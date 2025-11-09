@@ -43,7 +43,7 @@ void ReferenceImagesSelectionDecorator::setDecorationThickness(int thickness)
     m_decorationThickness = thickness;
 }
 
-void ReferenceImagesSelectionDecorator::paint(QPainter &painter, const KoViewConverter &converter)
+void ReferenceImagesSelectionDecorator::paint(QPainter &painter, const KisCoordinatesConverter &converter)
 {
     QList<KoShape *> selectedShapes = m_selection->selectedVisibleShapes();
     if (selectedShapes.isEmpty())
@@ -57,16 +57,13 @@ void ReferenceImagesSelectionDecorator::paint(QPainter &painter, const KoViewCon
 
     Q_FOREACH (KoShape *shape, KoShape::linearizeSubtree(selectedShapes)) {
         if (!haveOnlyOneEditableShape) {
-            KisHandlePainterHelper helper = KoShape::createHandlePainterHelperView(&painter,
-                                                                                   shape,
-                                                                                   converter,
-                                                                                   m_handleRadius,
-                                                                                   m_decorationThickness);
+            KisHandlePainterHelper helper =
+                createHandlePainterHelper(&painter, shape, converter);
 
             helper.setHandleStyle(KisHandleStyle::secondarySelection());
 
             // if (!m_forceShapeOutlines) {
-                helper.drawRubberLine(shape->outlineRect());
+            helper.drawRubberLine(shape->outlineRect());
             // } else {
             //     QList<QPolygonF> polys = shape->outline().toSubpathPolygons();
 
@@ -93,11 +90,8 @@ void ReferenceImagesSelectionDecorator::paint(QPainter &painter, const KoViewCon
 
     // draw extra rubber line around all the shapes
     if (selectedShapes.size() > 1 || forceBoundingRubberLine) {
-        KisHandlePainterHelper helper = KoShape::createHandlePainterHelperView(&painter,
-                                                                               m_selection,
-                                                                               converter,
-                                                                               m_handleRadius,
-                                                                               m_decorationThickness);
+        KisHandlePainterHelper helper =
+            createHandlePainterHelper(&painter, m_selection, converter);
 
         helper.setHandleStyle(KisHandleStyle::primarySelection());
         helper.drawRubberLine(handleArea);
@@ -106,11 +100,8 @@ void ReferenceImagesSelectionDecorator::paint(QPainter &painter, const KoViewCon
     // if we have no editable shape selected there
     // is no need drawing the selection handles
     if (editable) {
-        KisHandlePainterHelper helper = KoShape::createHandlePainterHelperView(&painter,
-                                                                               m_selection,
-                                                                               converter,
-                                                                               m_handleRadius,
-                                                                               m_decorationThickness);
+        KisHandlePainterHelper helper =
+            createHandlePainterHelper(&painter, m_selection, converter);
         helper.setHandleStyle(KisHandleStyle::primarySelection());
 
         QPolygonF outline = handleArea;
@@ -130,4 +121,17 @@ void ReferenceImagesSelectionDecorator::paint(QPainter &painter, const KoViewCon
             helper.drawHandleRect(hotPos);
         }
     }
+}
+
+KisHandlePainterHelper
+ReferenceImagesSelectionDecorator::createHandlePainterHelper(QPainter *painter,
+                                                                 KoShape *shape,
+                                                                 const KisCoordinatesConverter &converter)
+{
+    const QTransform originalPainterTransform = painter->transform();
+
+    painter->setTransform(shape->absoluteTransformation() * converter.documentToWidgetTransform());
+
+    // move c-tor
+    return KisHandlePainterHelper(painter, originalPainterTransform, m_handleRadius, m_decorationThickness);
 }
