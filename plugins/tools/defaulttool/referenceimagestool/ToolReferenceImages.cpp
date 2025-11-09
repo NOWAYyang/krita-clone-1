@@ -314,6 +314,7 @@ KoSelection *ToolReferenceImages::koSelection() const
 KoViewConverter *ToolReferenceImages::viewConverter() const
 {
     auto layer = m_layer.toStrongRef();
+    KIS_SAFE_ASSERT_RECOVER_NOOP(layer);
     return layer ? layer->viewConverter() : nullptr;
 }
 
@@ -444,7 +445,7 @@ void ToolReferenceImages::transferDocumentPoint(KoPointerEvent *event)
 {
     KisCoordinatesConverter *originalConverter = dynamic_cast<KisCoordinatesConverter *>(canvas()->viewConverter());
     KIS_SAFE_ASSERT_RECOVER_RETURN(originalConverter);
-    event->point = viewConverter()->viewToDocument(originalConverter->documentToView(event->point));
+    event->point = m_layer->viewConverter()->widgetToDocument(originalConverter->documentToWidget(event->point));
 }
 
 void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &)
