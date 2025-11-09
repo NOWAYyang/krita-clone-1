@@ -145,14 +145,17 @@ void KoCanvasControllerWidget::setCanvas(KoCanvasBase *canvas)
     }
 
     d->canvas = canvas;
-    d->zoomHandler = static_cast<KoZoomHandler*>(canvas->viewConverter());
-
+    
     if (d->canvas) {
+        // This individual variable is a hack, see documentation in setZoomHandler()
+        d->zoomHandler = static_cast<KoZoomHandler*>(canvas->viewConverter());
         d->canvas->setCanvasController(this);
         changeCanvasWidget(d->canvas->canvasWidget());
 
         proxyObject->emitCanvasSet(this);
         QTimer::singleShot(0, this, SLOT(activate()));
+    } else {
+        d->zoomHandler = nullptr;
     }
 }
 
