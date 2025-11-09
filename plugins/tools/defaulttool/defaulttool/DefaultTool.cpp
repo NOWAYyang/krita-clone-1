@@ -130,13 +130,17 @@ public:
 class SelectionInteractionStrategy : public KoShapeRubberSelectStrategy
 {
 public:
-    explicit SelectionInteractionStrategy(KoToolBase *parent, const QPointF &clicked, bool useSnapToGrid)
+    explicit SelectionInteractionStrategy(KoToolBase *parent, const QPointF &clicked, bool useSnapToGrid, KisCoordinatesConverter *converter)
         : KoShapeRubberSelectStrategy(parent, clicked, useSnapToGrid)
+        , m_viewConverter(converter)
     {
     }
 
-    void paint(QPainter &painter, const KoViewConverter &converter) override {
-        KoShapeRubberSelectStrategy::paint(painter, converter);
+    void paint(QPainter &painter, const KoViewConverter &) override {
+        painter.save();
+        painter.setTransform(m_viewConverter->flakeToWidgetTransform());
+        KoShapeRubberSelectStrategy::paint(painter, *m_viewConverter);
+        painter.restore();
     }
 
     void cancelInteraction() override
@@ -166,6 +170,9 @@ public:
 
         tool()->canvas()->updateCanvas(selectedRectangle() | tool()->decorationsRect());
     }
+
+private:
+    KisCoordinatesConverter *m_viewConverter;
 };
 #include <KoGradientBackground.h>
 #include "KoShapeGradientHandles.h"
@@ -1785,7 +1792,7 @@ KoInteractionStrategy *DefaultTool::createStrategy(KoPointerEvent *event)
         if (!selectMultiple) {
             selection->deselectAll();
         }
-        return new SelectionInteractionStrategy(this, event->point, false);
+        return new SelectionInteractionStrategy(this, event->point, false, dynamic_cast<KisCoordinatesConverter*>(viewConverter()));
     }
 
     if (selection->isSelected(shape)) {
