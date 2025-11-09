@@ -444,7 +444,7 @@ void ToolReferenceImages::mouseReleaseEvent(KoPointerEvent *event)
 KoPointerEvent ToolReferenceImages::transferDocumentPoint(KoPointerEvent *event)
 {
     KisCoordinatesConverter *originalConverter = dynamic_cast<KisCoordinatesConverter *>(canvas()->viewConverter());
-    KoPointerEvent e = event->deepCopyEvent().event;
+    KoPointerEvent e(*event);
     e.point = m_layer->viewConverter()->widgetToDocument(originalConverter->documentToWidget(e.point));
     return e;
 }
