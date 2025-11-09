@@ -153,13 +153,13 @@ void KisZoomAction::begin(int shortcut, QEvent *event)
                 if (pt.isNull()) {
                     controller->zoomIn();
                 } else {
-                    controller->zoomIn(inputManager()->canvas()->coordinatesConverter()->makeWidgetStillPoint(pt));
+                    controller->zoomIn(converter->makeWidgetStillPoint(pt));
                 }
             } else {
                 if (pt.isNull()) {
                     controller->zoomOut();
                 } else {
-                    controller->zoomOut(inputManager()->canvas()->coordinatesConverter()->makeWidgetStillPoint(pt));
+                    controller->zoomOut(converter->makeWidgetStillPoint(pt));
                 }
             }
             break;

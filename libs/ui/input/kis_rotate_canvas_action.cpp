@@ -87,6 +87,7 @@ void KisRotateCanvasAction::begin(int shortcut, QEvent *event)
 
     KisCanvasController *canvasController = dynamic_cast<KisCanvasController*>(KisAbstractInputAction::canvasController());
     KIS_SAFE_ASSERT_RECOVER_RETURN(canvasController);
+    const KisCoordinatesConverter *converter = KisAbstractInputAction::coordinatesConverter();
 
     d->mode = (Shortcut)shortcut;
 
@@ -96,10 +97,10 @@ void KisRotateCanvasAction::begin(int shortcut, QEvent *event)
             // If the canvas has been rotated to an angle that is not an exact multiple of DISCRETE_ANGLE_STEP,
             // we need to adjust the final discrete rotation by that angle difference.
             // trunc() is used to round the negative numbers towards zero.
-            const qreal startRotation = inputManager()->canvas()->rotationAngle();
+            const qreal startRotation = converter->rotationAngle();
             d->snapRotation = startRotation - std::trunc(startRotation / DISCRETE_ANGLE_STEP) * DISCRETE_ANGLE_STEP;
             canvasController->beginCanvasRotation();
-            d->actionStillPoint = inputManager()->canvas()->coordinatesConverter()->makeWidgetStillPoint(eventPosF(event));
+            d->actionStillPoint = converter->makeWidgetStillPoint(eventPosF(event));
             break;
         }
         case RotateLeftShortcut:
@@ -164,7 +165,6 @@ void KisRotateCanvasAction::cursorMovedAbsolute(const QPointF &startPos, const Q
 
 void KisRotateCanvasAction::inputEvent(QEvent* event)
 {
-    KisCanvas2 *canvas = inputManager()->canvas();
     KisCanvasController *canvasController = dynamic_cast<KisCanvasController*>(KisAbstractInputAction::canvasController());
     KIS_SAFE_ASSERT_RECOVER_RETURN(canvasController);
 
@@ -173,7 +173,7 @@ void KisRotateCanvasAction::inputEvent(QEvent* event)
             QNativeGestureEvent *gevent = static_cast<QNativeGestureEvent*>(event);
 
             const float angle = gevent->value();
-            QPoint widgetPos = canvas->canvasWidget()->mapFromGlobal(gevent->globalPos());
+            QPoint widgetPos = inputManager()->canvas()->canvasWidget()->mapFromGlobal(gevent->globalPos());
 
             KoViewTransformStillPoint adjustedStillPoint = d->actionStillPoint;
             adjustedStillPoint.second = widgetPos;
