@@ -53,16 +53,9 @@ private:
     void updateBuffer(QRectF widgetRect, QRectF imageRect)
     {
         KisCoordinatesConverter *viewConverter = layer->viewConverter();
-        QTransform transform = viewConverter->imageToWidgetTransform();
 
         qreal devicePixelRatioF = q->view()->devicePixelRatioF();
-        if (buffer.image.isNull() || !buffer.bounds().contains(widgetRect)) {
-            const QRectF boundingImageRect = layer->boundingImageRect();
-            const QRectF boundingWidgetRect = layer->viewConverter()->imageToWidget(boundingImageRect);
-            widgetRect = boundingWidgetRect.intersected(q->view()->rect());
-
-            if (widgetRect.isNull()) return;
-
+            widgetRect = q->view()->rect();
             buffer.position = widgetRect.topLeft();
             // to ensure that buffer is big enough for all the pixels on high dpi displays
             // BUG 411118
@@ -71,12 +64,10 @@ private:
 
             imageRect = layer->viewConverter()->widgetToImage(widgetRect);
 
-        }
-
         QPainter gc(&buffer.image);
 
-        gc.translate(-buffer.position);
-        gc.setTransform(transform, true);
+        // gc.translate(-buffer.position);
+        gc.setTransform(viewConverter->documentToWidgetTransform(), true);
 
         gc.save();
         gc.setCompositionMode(QPainter::CompositionMode_Source);
@@ -85,7 +76,7 @@ private:
 
         // to ensure that clipping rect is also big enough for all the pixels
         // BUG 411118
-        gc.setClipRect(QRectF(imageRect.topLeft(), imageRect.size()*devicePixelRatioF));
+        // gc.setClipRect(QRectF(imageRect.topLeft(), imageRect.size()*devicePixelRatioF));
         layer->paintReferences(gc);
     }
 };

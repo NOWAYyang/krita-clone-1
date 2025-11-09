@@ -100,7 +100,7 @@ private:
     // into the widget coord, then convert it back to document coord using
     // the converter in reference images layer.
     // This will be called in every mouse event handler.
-    void transferDocumentPoint(KoPointerEvent *event);
+    KoPointerEvent transferDocumentPoint(KoPointerEvent *event);
 };
 
 

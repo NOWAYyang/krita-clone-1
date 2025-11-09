@@ -425,27 +425,28 @@ KisDocument *ToolReferenceImages::document() const
 
 void ToolReferenceImages::mousePressEvent(KoPointerEvent *event)
 {
-    transferDocumentPoint(event);
-    DefaultTool::mousePressEvent(event);
+    KoPointerEvent e = transferDocumentPoint(event);
+    DefaultTool::mousePressEvent(&e);
 }
 
 void ToolReferenceImages::mouseMoveEvent(KoPointerEvent *event)
 {
-    transferDocumentPoint(event);
-    DefaultTool::mouseMoveEvent(event);
+    KoPointerEvent e = transferDocumentPoint(event);
+    DefaultTool::mouseMoveEvent(&e);
 }
 
 void ToolReferenceImages::mouseReleaseEvent(KoPointerEvent *event)
 {
-    transferDocumentPoint(event);
-    DefaultTool::mouseReleaseEvent(event);
+    KoPointerEvent e = transferDocumentPoint(event);
+    DefaultTool::mouseReleaseEvent(&e);
 }
 
-void ToolReferenceImages::transferDocumentPoint(KoPointerEvent *event)
+KoPointerEvent ToolReferenceImages::transferDocumentPoint(KoPointerEvent *event)
 {
     KisCoordinatesConverter *originalConverter = dynamic_cast<KisCoordinatesConverter *>(canvas()->viewConverter());
-    KIS_SAFE_ASSERT_RECOVER_RETURN(originalConverter);
-    event->point = m_layer->viewConverter()->widgetToDocument(originalConverter->documentToWidget(event->point));
+    KoPointerEvent e = event->deepCopyEvent().event;
+    e.point = m_layer->viewConverter()->widgetToDocument(originalConverter->documentToWidget(e.point));
+    return e;
 }
 
 void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &)

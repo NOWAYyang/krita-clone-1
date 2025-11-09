@@ -226,7 +226,6 @@ QVector<KisReferenceImage*> KisReferenceImagesLayer::referenceImages() const
 }
 
 void KisReferenceImagesLayer::paintReferences(QPainter &painter) {
-    painter.setTransform(converter()->documentToView(), true);
     shapeManager()->paint(painter);
 }
 
@@ -273,7 +272,7 @@ void KisReferenceImagesLayer::signalUpdate(const QRectF &rect)
 
 QRectF KisReferenceImagesLayer::boundingImageRect() const
 {
-    return converter()->documentToView(boundingRect());
+    return d->viewConverter.documentToView(boundingRect());
 }
 
 QColor KisReferenceImagesLayer::getPixel(QPointF position) const
