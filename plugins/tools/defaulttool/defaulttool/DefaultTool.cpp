@@ -130,7 +130,7 @@ public:
 class SelectionInteractionStrategy : public KoShapeRubberSelectStrategy
 {
 public:
-    explicit SelectionInteractionStrategy(KoToolBase *parent, const QPointF &clicked, bool useSnapToGrid, KisCoordinatesConverter *converter)
+    explicit SelectionInteractionStrategy(KoToolBase *parent, const QPointF &clicked, bool useSnapToGrid, const KisCoordinatesConverter *converter)
         : KoShapeRubberSelectStrategy(parent, clicked, useSnapToGrid)
         , m_viewConverter(converter)
     {
@@ -181,7 +181,7 @@ public:
     }
 
 private:
-    KisCoordinatesConverter *m_viewConverter;
+    const KisCoordinatesConverter *m_viewConverter;
 };
 #include <KoGradientBackground.h>
 #include "KoShapeGradientHandles.h"
@@ -1126,7 +1126,7 @@ KoSelection *DefaultTool::koSelection() const
     return canvas()->selectedShapesProxy()->selection();
 }
 
-KoViewConverter *DefaultTool::viewConverter() const
+const KoViewConverter *DefaultTool::viewConverter() const
 {
     return canvas()->viewConverter();
 }
@@ -1801,7 +1801,7 @@ KoInteractionStrategy *DefaultTool::createStrategy(KoPointerEvent *event)
         if (!selectMultiple) {
             selection->deselectAll();
         }
-        return new SelectionInteractionStrategy(this, event->point, false, dynamic_cast<KisCoordinatesConverter*>(viewConverter()));
+        return new SelectionInteractionStrategy(this, event->point, false, dynamic_cast<const KisCoordinatesConverter*>(viewConverter()));
     }
 
     if (selection->isSelected(shape)) {

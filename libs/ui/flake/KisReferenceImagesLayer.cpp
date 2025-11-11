@@ -165,9 +165,11 @@ public:
         viewController.setZoomHandler(&viewConverter);
     }
 
+    KisCanvas2 *mainCanvas = nullptr;
     KisCanvasController viewController;
     KisCoordinatesConverter viewConverter;
     bool isActive = false;
+    bool isLinkedToMainCanvas = true;
 };
 
 KisReferenceImagesLayer::KisReferenceImagesLayer(KoShapeControllerBase* shapeController, KisImageWSP image)
@@ -303,12 +305,12 @@ bool KisReferenceImagesLayer::isActive() const
 
 KisCanvasController* KisReferenceImagesLayer::viewController()
 {
-    return &d->viewController;
+    return d->isLinkedToMainCanvas ? static_cast<KisCanvasController*>(d->mainCanvas->canvasController()) : &d->viewController;
 }
 
-KisCoordinatesConverter* KisReferenceImagesLayer::viewConverter()
+const KisCoordinatesConverter* KisReferenceImagesLayer::viewConverter() const
 {
-    return &d->viewConverter;
+    return d->isLinkedToMainCanvas ? d->mainCanvas->coordinatesConverter() : &d->viewConverter;
 }
 
 void KisReferenceImagesLayer::setCanvas(KisCanvas2* canvas)
@@ -325,6 +327,23 @@ void KisReferenceImagesLayer::setCanvas(KisCanvas2* canvas)
         }
     );
     d->viewConverter.setImage(canvas->image());
+    d->mainCanvas = canvas;
+}
+
+void KisReferenceImagesLayer::setLinkedToMainCanvas(bool linked)
+{
+    if (d->isLinkedToMainCanvas == linked) {
+        return;
+    }
+
+    d->isLinkedToMainCanvas = linked;
+    d->mainCanvas->updateCanvas();
+    Q_EMIT sigLinkedToMainCanvasChanged(linked);
+}
+
+bool KisReferenceImagesLayer::isLinkedToMainCanvas() const
+{
+    return d->isLinkedToMainCanvas;
 }
 
 #include "KisReferenceImagesLayer.moc"

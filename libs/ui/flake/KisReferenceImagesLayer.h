@@ -53,10 +53,12 @@ public:
 
 
     KisCanvasController* viewController();
-    KisCoordinatesConverter* viewConverter();
+    const KisCoordinatesConverter* viewConverter() const;
     void setActive(bool active);
     bool isActive() const;
     void setCanvas(KisCanvas2* canvas);
+    void setLinkedToMainCanvas(bool linked);
+    bool isLinkedToMainCanvas() const;
 
 Q_SIGNALS:
     /**
@@ -64,6 +66,7 @@ Q_SIGNALS:
      * needs to update.
      */
     void sigUpdateCanvas(const QRectF &rect);
+    void sigLinkedToMainCanvasChanged(bool linked);
 
 private:
     void signalUpdate(const QRectF &rect);

@@ -53,7 +53,7 @@ protected:
     bool isValidForCurrentLayer() const override;
     KoShapeManager *shapeManager() const override;
     KoSelection *koSelection() const override;
-    KoViewConverter *viewConverter() const override;
+    const KoViewConverter *viewConverter() const override;
 
     void updateDistinctiveActions(const QList<KoShape*> &editableShapes) override;
 

@@ -89,7 +89,11 @@ void ToolReferenceImages::slotNodeAdded(KisNodeSP node, KisNodeAdditionFlags fla
 
 void ToolReferenceImages::setReferenceImageLayer(KisSharedPtr<KisReferenceImagesLayer> layer)
 {
+    auto oldLayer = m_layer.toStrongRef().data();
     m_layer = layer;
+    if (m_optionsWidget) {
+        m_optionsWidget->referenceImagesLayerChanged(oldLayer);
+    }
     connect(layer.data(), SIGNAL(selectionChanged()), this, SLOT(slotSelectionChanged()));
     connect(layer->shapeManager(), SIGNAL(selectionChanged()), this, SLOT(repaintDecorations()));
     connect(layer->shapeManager(), SIGNAL(selectionContentChanged()), this, SLOT(repaintDecorations()));
@@ -285,6 +289,9 @@ QWidget *ToolReferenceImages::createOptionWidget()
 {
     if (!m_optionsWidget) {
         m_optionsWidget = new ToolReferenceImagesWidget(this);
+        if (m_layer) {
+            m_optionsWidget->referenceImagesLayerChanged(nullptr);
+        }
         // See https://bugs.kde.org/show_bug.cgi?id=316896
         QWidget *specialSpacer = new QWidget(m_optionsWidget);
         specialSpacer->setObjectName("SpecialSpacer");
@@ -311,7 +318,7 @@ KoSelection *ToolReferenceImages::koSelection() const
     return manager ? manager->selection() : nullptr;
 }
 
-KoViewConverter *ToolReferenceImages::viewConverter() const
+const KoViewConverter *ToolReferenceImages::viewConverter() const
 {
     auto layer = m_layer.toStrongRef();
     KIS_SAFE_ASSERT_RECOVER_NOOP(layer);
@@ -455,7 +462,7 @@ KoPointerEvent ToolReferenceImages::transferDocumentPoint(KoPointerEvent *event)
 void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &)
 {
     KoSelection *selection = koSelection();
-    KisCoordinatesConverter *converter = m_layer->viewConverter();
+    const KisCoordinatesConverter *converter = m_layer->viewConverter();
     if (selection) {
         m_decorator.reset(new ReferenceImagesSelectionDecorator(canvas()->resourceManager()));
         m_decorator->setSelection(selection);

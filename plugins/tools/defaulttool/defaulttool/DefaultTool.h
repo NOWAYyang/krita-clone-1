@@ -146,7 +146,7 @@ protected:
     virtual bool isValidForCurrentLayer() const;
     virtual KoShapeManager *shapeManager() const;
     virtual KoSelection *koSelection() const;
-    virtual KoViewConverter *viewConverter() const;
+    virtual const KoViewConverter *viewConverter() const;
 
     /**
      * Enable/disable actions specific to the tool (vector vs. reference images)

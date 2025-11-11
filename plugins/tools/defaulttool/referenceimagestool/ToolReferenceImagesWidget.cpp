@@ -18,6 +18,7 @@
 #include <KisReferenceImage.h>
 #include <KisSpinBoxI18nHelper.h>
 #include <kis_clipboard.h>
+#include <KisReferenceImagesLayer.h>
 
 #include <QApplication>
 #include <QStandardItemModel>
@@ -80,6 +81,8 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     d->ui->bnAddReferenceImageFromVisible->setToolTip(i18n("Create Reference Image from Visible Canvas"));
     d->ui->bnAddReferenceImageFromVisible->setIcon(KisIconUtils::loadIcon("all-layers"));
 
+    d->ui->chkLinkToMainCanvas->setToolTip(i18n("Link Reference Images to Main Canvas View"));
+
     d->ui->bnDelete->setToolTip(i18n("Delete all Reference Images"));
     d->ui->bnDelete->setIcon(KisIconUtils::loadIcon("edit-delete"));
     d->ui->bnDelete->setIconSize(QSize(16, 16));
@@ -126,6 +129,17 @@ ToolReferenceImagesWidget::~ToolReferenceImagesWidget()
 {
     delete d->ui;
     d->ui = nullptr;
+}
+
+void ToolReferenceImagesWidget::referenceImagesLayerChanged(KisReferenceImagesLayer *oldLayer)
+{
+    if (oldLayer) {
+        oldLayer->disconnect(this);
+        d->ui->chkLinkToMainCanvas->disconnect(oldLayer);
+    }
+    d->ui->chkLinkToMainCanvas->setChecked(d->tool->m_layer->isLinkedToMainCanvas());
+    connect(d->ui->chkLinkToMainCanvas, &QCheckBox::toggled, d->tool->m_layer, &KisReferenceImagesLayer::setLinkedToMainCanvas);
+    connect(d->tool->m_layer, &KisReferenceImagesLayer::sigLinkedToMainCanvasChanged, d->ui->chkLinkToMainCanvas, &QCheckBox::setChecked);
 }
 
 void ToolReferenceImagesWidget::selectionChanged(KoSelection *selection)

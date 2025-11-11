@@ -17,6 +17,7 @@ class KoColor;
 class KoSelection;
 class KisCanvasResourceProvider;
 class ToolReferenceImages;
+class KisReferenceImagesLayer;
 
 class ToolReferenceImagesWidget : public QWidget
 {
@@ -37,9 +38,11 @@ private Q_SLOTS:
     void slotImageValuesChanged();
 
 private:
+    friend class ToolReferenceImages;
     struct Private;
     const QScopedPointer<Private> d;
     void updateVisibility(bool hasSelection);
+    void referenceImagesLayerChanged(KisReferenceImagesLayer *oldLayer);
 };
 
 #endif

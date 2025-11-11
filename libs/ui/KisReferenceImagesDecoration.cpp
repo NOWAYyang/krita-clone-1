@@ -52,7 +52,7 @@ struct KisReferenceImagesDecoration::Private {
 private:
     void updateBuffer(QRectF widgetRect, QRectF imageRect)
     {
-        KisCoordinatesConverter *viewConverter = layer->viewConverter();
+        const KisCoordinatesConverter *viewConverter = layer->viewConverter();
 
         qreal devicePixelRatioF = q->view()->devicePixelRatioF();
             widgetRect = q->view()->rect();
