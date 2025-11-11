@@ -43,7 +43,6 @@ private:
     {
         const KisCoordinatesConverter *viewConverter = layer->viewConverter();
         QTransform transform = viewConverter->documentToWidgetTransform();
-        qDebug() << "Updating reference images buffer for rect" << widgetRect;
 
         // to ensure that buffer is big enough for all the pixels on high dpi displays
         // BUG 411118
@@ -51,7 +50,6 @@ private:
         QSize minimumRequiredSize = (widgetRect.size() * devicePixelRatioF).toSize();
         if (buffer.isNull() || buffer.size().width() < minimumRequiredSize.width()
             || buffer.size().height() < minimumRequiredSize.height()) {
-            qDebug() << "Reallocating reference images buffer to size" << minimumRequiredSize << buffer.size();
             widgetRect = q->view()->rect();
             buffer = QImage((widgetRect.size() * devicePixelRatioF).toSize(), QImage::Format_ARGB32);
             buffer.setDevicePixelRatio(devicePixelRatioF);
