@@ -253,7 +253,7 @@ void KisReferenceImage::paint(QPainter &gc) const
     } else {
         gc.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
     }
-    gc.setClipRect(QRectF(QPointF(), shapeSize), Qt::IntersectClip);
+    // gc.setClipRect(QRectF(QPointF(), shapeSize), Qt::IntersectClip);
     gc.setTransform(transform, true);
     gc.drawImage(QPoint(), prescaled);
 

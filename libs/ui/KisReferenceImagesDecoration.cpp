@@ -14,22 +14,10 @@
 #include "kis_layer_utils.h"
 
 struct KisReferenceImagesDecoration::Private {
-    struct Buffer
-    {
-        /// Top left corner of the buffer relative to the viewport
-        QPointF position;
-        QImage image;
-
-        QRectF bounds() const
-        {
-            return QRectF(position, image.size() / image.devicePixelRatio());
-        }
-    };
-
     KisReferenceImagesDecoration *q;
 
     KisWeakSharedPtr<KisReferenceImagesLayer> layer;
-    Buffer buffer;
+    QImage buffer;
     QTransform previousTransform;
     QSizeF previousViewSize;
 
@@ -37,46 +25,48 @@ struct KisReferenceImagesDecoration::Private {
         : q(q)
     {}
 
-    void updateBufferByImageCoordinates(const QRectF &dirtyImageRect)
+    void updateBuffer(const QRectF &dirtyCanvasRect)
     {
-        QRectF dirtyWidgetRect = layer->viewConverter()->imageToWidget(dirtyImageRect);
-        updateBuffer(dirtyWidgetRect, dirtyImageRect);
+        if (auto layer = this->layer.toStrongRef()) {
+            QRectF dirtyWidgetRect = layer->viewConverter()->documentToWidget(dirtyCanvasRect);
+            updateBufferImpl(dirtyWidgetRect);
+        }
     }
 
-    void updateBufferByWidgetCoordinates(const QRectF &dirtyWidgetRect)
+    void updateBuffer()
     {
-        QRectF dirtyImageRect = layer->viewConverter()->widgetToImage(dirtyWidgetRect);
-        updateBuffer(dirtyWidgetRect, dirtyImageRect);
+        updateBufferImpl(q->view()->rect());
     }
 
 private:
-    void updateBuffer(QRectF widgetRect, QRectF imageRect)
+    void updateBufferImpl(QRectF widgetRect)
     {
         const KisCoordinatesConverter *viewConverter = layer->viewConverter();
+        QTransform transform = viewConverter->documentToWidgetTransform();
+        qDebug() << "Updating reference images buffer for rect" << widgetRect;
 
+        // to ensure that buffer is big enough for all the pixels on high dpi displays
+        // BUG 411118
         qreal devicePixelRatioF = q->view()->devicePixelRatioF();
+        QSize minimumRequiredSize = (widgetRect.size() * devicePixelRatioF).toSize();
+        if (buffer.isNull() || buffer.size().width() < minimumRequiredSize.width()
+            || buffer.size().height() < minimumRequiredSize.height()) {
+            qDebug() << "Reallocating reference images buffer to size" << minimumRequiredSize << buffer.size();
             widgetRect = q->view()->rect();
-            buffer.position = widgetRect.topLeft();
-            // to ensure that buffer is big enough for all the pixels on high dpi displays
-            // BUG 411118
-            buffer.image = QImage((widgetRect.size()*devicePixelRatioF).toSize(), QImage::Format_ARGB32);
-            buffer.image.setDevicePixelRatio(devicePixelRatioF);
+            buffer = QImage((widgetRect.size() * devicePixelRatioF).toSize(), QImage::Format_ARGB32);
+            buffer.setDevicePixelRatio(devicePixelRatioF);
+        }
 
-            imageRect = layer->viewConverter()->widgetToImage(widgetRect);
-
-        QPainter gc(&buffer.image);
-
-        // gc.translate(-buffer.position);
-        gc.setTransform(viewConverter->documentToWidgetTransform(), true);
+        QPainter gc(&buffer);
 
         gc.save();
         gc.setCompositionMode(QPainter::CompositionMode_Source);
-        gc.fillRect(imageRect, Qt::transparent);
+        gc.fillRect(widgetRect, Qt::transparent);
         gc.restore();
 
-        // to ensure that clipping rect is also big enough for all the pixels
-        // BUG 411118
-        // gc.setClipRect(QRectF(imageRect.topLeft(), imageRect.size()*devicePixelRatioF));
+        gc.setClipRect(QRectF(QPointF(), buffer.size()));
+        gc.setTransform(transform);
+
         layer->paintReferences(gc);
     }
 };
@@ -123,12 +113,12 @@ void KisReferenceImagesDecoration::drawDecoration(QPainter &gc, const QRectF &/*
         if (d->previousViewSize != viewSize || !KisAlgebra2D::fuzzyMatrixCompare(transform, d->previousTransform, 1e-4)) {
             d->previousViewSize = viewSize;
             d->previousTransform = transform;
-            d->buffer.image = QImage();
-            d->updateBufferByWidgetCoordinates(QRectF(QPointF(0,0), viewSize));
+            d->buffer = QImage();
+            d->updateBuffer();
         }
 
-        if (!d->buffer.image.isNull()) {
-            gc.drawImage(d->buffer.position, d->buffer.image);
+        if (!d->buffer.isNull()) {
+            gc.drawImage(QPointF(0, 0), d->buffer);
         }
     }
 }
@@ -172,10 +162,14 @@ void KisReferenceImagesDecoration::slotLayersChanged()
 
 void KisReferenceImagesDecoration::slotReferenceImagesChanged(const QRectF &dirtyRect)
 {
-    d->updateBufferByImageCoordinates(dirtyRect);
-
-    QRectF documentRect = view()->viewConverter()->imageToDocument(dirtyRect);
-    view()->canvasBase()->updateCanvasDecorations(documentRect);
+    d->updateBuffer(dirtyRect);
+    if (d->layer->isLinkedToMainCanvas()) {
+        view()->canvasBase()->updateCanvasDecorations(dirtyRect);
+    } else {
+        QRectF widgetRect = d->layer->viewConverter()->documentToWidget(dirtyRect);
+        QRectF documentRect = view()->canvasBase()->coordinatesConverter()->widgetToDocument(widgetRect);
+        view()->canvasBase()->updateCanvasDecorations(documentRect);
+    }
 }
 
 void KisReferenceImagesDecoration::setReferenceImageLayer(KisSharedPtr<KisReferenceImagesLayer> layer, bool updateCanvas)
