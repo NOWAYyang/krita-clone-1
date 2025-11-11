@@ -73,7 +73,7 @@ void KisZoomAndRotateAction::begin(int shortcut, QEvent *event)
         d->previousAngle = 0;
         d->initialReferenceAngle = 0;
         d->accumRotationAngle = 0;
-        d->actionStillPoint = inputManager()->canvas()->coordinatesConverter()->makeWidgetStillPoint(d->lastPosition);
+        d->actionStillPoint = coordinatesConverter()->makeWidgetStillPoint(d->lastPosition);
     }
 }
 
@@ -104,9 +104,10 @@ void KisZoomAndRotateAction::inputEvent(QEvent *event)
             const float dist = QLineF(p0, p1).length();
             const float scaleDelta = qFuzzyCompare(1.0f, 1.0f + d->lastDistance) ? 1.f : dist / d->lastDistance;
 
-            KisCanvas2 *canvas = inputManager()->canvas();
-            KisCanvasController *controller = static_cast<KisCanvasController *>(canvas->canvasController());
-            const qreal newZoom = canvas->viewConverter()->zoom() * scaleDelta;
+            const KisCoordinatesConverter *converter = coordinatesConverter();
+            KisCanvasController *controller = static_cast<KisCanvasController *>(canvasController());
+
+            const qreal newZoom = converter->zoom() * scaleDelta;
             KoViewTransformStillPoint adjustedStillPoint = d->actionStillPoint;
             adjustedStillPoint.second = p0;
             controller->setZoom(KoZoomMode::ZOOM_CONSTANT, newZoom, adjustedStillPoint);
@@ -144,8 +145,7 @@ qreal KisZoomAndRotateAction::canvasRotationAngle(QPointF p0, QPointF p1)
         qreal rotationAngle = (180 / M_PI) * (currentAngle - d->previousAngle);
         d->previousAngle = currentAngle;
 
-        KisCanvas2 *canvas = inputManager()->canvas();
-        KisCanvasController *controller = static_cast<KisCanvasController *>(canvas->canvasController());
+        KisCanvasController *controller = static_cast<KisCanvasController *>(canvasController());
         const qreal canvasAnglePostRotation = controller->rotation() + rotationAngle;
         const qreal snapDelta = angleForSnapping(canvasAnglePostRotation);
         // we snap the canvas to an angle that is a multiple of 45
