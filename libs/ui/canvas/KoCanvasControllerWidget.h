@@ -83,7 +83,7 @@ public:
     void setZoom(KoZoomMode::Mode mode, qreal zoom, qreal resolutionX, qreal resolutionY);
 
     void setZoom(KoZoomMode::Mode mode, qreal zoom, const KoViewTransformStillPoint &stillPoint);
-    void setZoom(KoZoomMode::Mode mode, qreal zoom, qreal resolutionX, qreal resolutionY, const std::optional<KoViewTransformStillPoint> &docStillPoint);
+    void setZoom(KoZoomMode::Mode mode, qreal zoom, std::optional<qreal> resolutionX, std::optional<qreal> resolutionY, const std::optional<KoViewTransformStillPoint> &docStillPoint);
 
 
     void pan(const QPoint &distance) override;
@@ -131,20 +131,13 @@ protected:
 
     virtual void updateCanvasOffsetInternal(const QPointF &newOffset) = 0;
     virtual void updateCanvasWidgetSizeInternal(const QSize &newSize) = 0;
-    virtual void updateCanvasZoomInternal(KoZoomMode::Mode mode, qreal zoom, qreal resolutionX, qreal resolutionY, const std::optional<KoViewTransformStillPoint> &docStillPoint) = 0;
+    virtual void updateCanvasZoomInternal(KoZoomMode::Mode mode, qreal zoom, std::optional<qreal> resolutionX, std::optional<qreal> resolutionY, const std::optional<KoViewTransformStillPoint> &docStillPoint) = 0;
     virtual void zoomToInternal(const QRect &viewRect) = 0;
 
     void emitSignals(const KisCanvasState &oldState, const KisCanvasState &newState);
 
 private:
     Q_PRIVATE_SLOT(d, void activate())
-
-    // HACK: In the KisZoomAction, we may zoom the KisReferenceImagesLayer,
-    // which doesn't have a canvas. So the setZoom function, which uses the
-    // canvas to get the KoZoomHandler, will fail.
-    // To avoid that, we use this function to set the KoZoomHandler directly.
-    void setZoomHandler(const KoZoomHandler *handler);
-    friend class KisReferenceImagesLayer;
 
     Private * const d;
 };

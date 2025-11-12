@@ -162,7 +162,6 @@ public:
         : viewController(QPointer<KisView>(), nullptr, nullptr)
     {
         viewController.setCoordinatesConverter(&viewConverter);
-        viewController.setZoomHandler(&viewConverter);
     }
 
     KisCanvas2 *mainCanvas = nullptr;

@@ -430,13 +430,15 @@ QSize KisCoordinatesConverter::viewportDevicePixelSize() const
         (m_d->canvasWidgetSize * m_d->devicePixelRatio).toSize();
 }
 
-void KisCoordinatesConverter::setZoom(KoZoomMode::Mode mode, qreal zoom, qreal resolutionX, qreal resolutionY, const std::optional<KoViewTransformStillPoint> &stillPoint)
+void KisCoordinatesConverter::setZoom(KoZoomMode::Mode mode, qreal zoom, std::optional<qreal> resolutionX, std::optional<qreal> resolutionY, const std::optional<KoViewTransformStillPoint> &stillPoint)
 {
     const int cfgMargin = zoomMarginSize();
 
     auto updateDisplayResolution = [&]() {
-        if (!qFuzzyCompare(resolutionX, this->resolutionX()) || !qFuzzyCompare(resolutionY, this->resolutionY())) {
-            setResolution(resolutionX, resolutionY);
+        if (!resolutionX && !resolutionY) return;
+
+        if (!qFuzzyCompare(resolutionX.value(), this->resolutionX()) || !qFuzzyCompare(resolutionY.value(), this->resolutionY())) {
+            setResolution(resolutionX.value(), resolutionY.value());
             recalculateZoomLevelLimits();
         }
     };

@@ -98,7 +98,7 @@ public Q_SLOTS:
 protected:
     void updateCanvasOffsetInternal(const QPointF &newOffset) override;
     void updateCanvasWidgetSizeInternal(const QSize &newSize) override;
-    void updateCanvasZoomInternal(KoZoomMode::Mode mode, qreal zoom, qreal resolutionX, qreal resolutionY, const std::optional<KoViewTransformStillPoint> &docStillPoint) override;
+    void updateCanvasZoomInternal(KoZoomMode::Mode mode, qreal zoom, std::optional<qreal> resolutionX, std::optional<qreal> resolutionY, const std::optional<KoViewTransformStillPoint> &docStillPoint) override;
     void zoomToInternal(const QRect &viewRect) override;
 
 private:

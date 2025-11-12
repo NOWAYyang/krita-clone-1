@@ -523,7 +523,7 @@ void KisCanvasController::updateCanvasWidgetSizeInternal(const QSize &newSize)
     m_d->coordinatesConverter->setCanvasWidgetSizeKeepZoom(newSize);
 }
 
-void KisCanvasController::updateCanvasZoomInternal(KoZoomMode::Mode mode, qreal zoom, qreal resolutionX, qreal resolutionY, const std::optional<KoViewTransformStillPoint> &docStillPoint)
+void KisCanvasController::updateCanvasZoomInternal(KoZoomMode::Mode mode, qreal zoom, std::optional<qreal> resolutionX, std::optional<qreal> resolutionY, const std::optional<KoViewTransformStillPoint> &docStillPoint)
 {
     m_d->coordinatesConverter->setZoom(mode, zoom, resolutionX, resolutionY, docStillPoint);
 }

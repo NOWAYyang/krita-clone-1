@@ -143,7 +143,7 @@ public:
      * preferredTransformationCenter(), which is basically the center of
      * canvas widget, but with some guards against the drifting.
      */
-    void setZoom(KoZoomMode::Mode mode, qreal zoom, qreal resolutionX, qreal resolutionY, const std::optional<KoViewTransformStillPoint> &stillPoint);
+    void setZoom(KoZoomMode::Mode mode, qreal zoom, std::optional<qreal> resolutionX, std::optional<qreal> resolutionY, const std::optional<KoViewTransformStillPoint> &stillPoint);
 
     void setCanvasWidgetSizeKeepZoom(const QSizeF &size);
 
