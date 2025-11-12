@@ -87,13 +87,17 @@ void KisCanvasController::setCanvas(KoCanvasBase *canvas)
 {
     if (canvas) {
         KisCanvas2 *kritaCanvas = qobject_cast<KisCanvas2*>(canvas);
-        m_d->coordinatesConverter =
-            const_cast<KisCoordinatesConverter*>(kritaCanvas->coordinatesConverter());
+        setCoordinatesConverter(const_cast<KisCoordinatesConverter*>(kritaCanvas->coordinatesConverter()));
     } else {
-        m_d->coordinatesConverter = 0;
+        setCoordinatesConverter(nullptr);
     }
 
     KoCanvasControllerWidget::setCanvas(canvas);
+}
+
+void KisCanvasController::setCoordinatesConverter(KisCoordinatesConverter* converter)
+{
+    m_d->coordinatesConverter = converter;
 }
 
 void KisCanvasController::updateScreenResolution(QWidget *parentWidget)
@@ -268,6 +272,7 @@ void KisCanvasController::mirrorCanvasAroundCanvas(bool enable)
 
 void KisCanvasController::Private::showRotationValueOnCanvas()
 {
+    if (!view) return;
     qreal rotationAngle = coordinatesConverter->rotationAngle();
     view->viewManager()->
         showFloatingMessage(

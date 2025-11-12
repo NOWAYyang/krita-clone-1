@@ -18,6 +18,8 @@ class KisCanvasState;
 class KConfigGroup;
 class KisView;
 class KisCanvasState;
+class KisReferenceImagesLayer;
+class KisCoordinatesConverter;
 
 
 class KRITAUI_EXPORT KisCanvasController : public KoCanvasControllerWidget
@@ -103,6 +105,9 @@ private:
     void zoomInImpl(const std::optional<KoViewTransformStillPoint> &stillPoint);
     void zoomOutImpl(const std::optional<KoViewTransformStillPoint> &stillPoint);
     void mirrorCanvasImpl(const std::optional<KoViewTransformStillPoint> &stillPoint, bool enable);
+
+    friend class KisReferenceImagesLayer;
+    void setCoordinatesConverter(KisCoordinatesConverter* converter);
 
 Q_SIGNALS:
     void documentSizeChanged();

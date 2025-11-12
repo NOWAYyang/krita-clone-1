@@ -115,30 +115,31 @@ void KisZoomAction::begin(int shortcut, QEvent *event)
     KisAbstractInputAction::begin(shortcut, event);
 
     d->lastDistance = 0.f;
+    const KisCoordinatesConverter *converter = KisAbstractInputAction::coordinatesConverter();
+    KoCanvasControllerWidget *controller =
+        dynamic_cast<KoCanvasControllerWidget *>(KisAbstractInputAction::canvasController());
+    KIS_SAFE_ASSERT_RECOVER_RETURN(controller);
 
     switch(shortcut) {
         case ZoomModeShortcut:
         case RelativeZoomModeShortcut: {
-            d->startZoom = inputManager()->canvas()->coordinatesConverter()->zoom();
+            d->startZoom = converter->zoom();
             d->mode = (Shortcuts)shortcut;
             d->lastPosition = QPoint();
-            d->actionStillPoint = inputManager()->canvas()->coordinatesConverter()->makeWidgetStillPoint(eventPosF(event));
+            d->actionStillPoint = converter->makeWidgetStillPoint(eventPosF(event));
             break;
         }
         case DiscreteZoomModeShortcut:
         case RelativeDiscreteZoomModeShortcut:
-            d->startZoom = inputManager()->canvas()->coordinatesConverter()->zoom();
+            d->startZoom = converter->zoom();
             d->lastDiscreteZoomDistance = 0;
             d->mode = (Shortcuts)shortcut;
-            d->actionStillPoint = inputManager()->canvas()->coordinatesConverter()->makeWidgetStillPoint(eventPosF(event));
+            d->actionStillPoint = converter->makeWidgetStillPoint(eventPosF(event));
             break;
         case ZoomInShortcut:
         case ZoomOutShortcut:
         case ZoomInToCursorShortcut:
         case ZoomOutFromCursorShortcut: {
-            KoCanvasControllerWidget *controller =
-                dynamic_cast<KoCanvasControllerWidget *>(inputManager()->canvas()->canvasController());
-            KIS_SAFE_ASSERT_RECOVER_RETURN(controller);
 
             QPoint pt;
             if (shortcut == ZoomInToCursorShortcut || shortcut == ZoomOutFromCursorShortcut) {
@@ -152,38 +153,30 @@ void KisZoomAction::begin(int shortcut, QEvent *event)
                 if (pt.isNull()) {
                     controller->zoomIn();
                 } else {
-                    controller->zoomIn(inputManager()->canvas()->coordinatesConverter()->makeWidgetStillPoint(pt));
+                    controller->zoomIn(converter->makeWidgetStillPoint(pt));
                 }
             } else {
                 if (pt.isNull()) {
                     controller->zoomOut();
                 } else {
-                    controller->zoomOut(inputManager()->canvas()->coordinatesConverter()->makeWidgetStillPoint(pt));
+                    controller->zoomOut(converter->makeWidgetStillPoint(pt));
                 }
             }
             break;
         }
         case Zoom100PctShortcut: {
-            KoCanvasControllerWidget *controller =
-                dynamic_cast<KoCanvasControllerWidget *>(inputManager()->canvas()->canvasController());
             controller->setZoom(KoZoomMode::ZOOM_CONSTANT, 1.0);
             break;
         }
         case FitToViewShortcut: {
-            KoCanvasControllerWidget *controller =
-                dynamic_cast<KoCanvasControllerWidget *>(inputManager()->canvas()->canvasController());
             controller->setZoom(KoZoomMode::ZOOM_PAGE, 1.0);
             break;
         }
         case FitToWidthShortcut: {
-            KoCanvasControllerWidget *controller =
-                dynamic_cast<KoCanvasControllerWidget *>(inputManager()->canvas()->canvasController());
             controller->setZoom(KoZoomMode::ZOOM_WIDTH, 1.0);
             break;
         }
         case FitToHeightShortcut: {
-            KoCanvasControllerWidget *controller =
-                dynamic_cast<KoCanvasControllerWidget *>(inputManager()->canvas()->canvasController());
             controller->setZoom(KoZoomMode::ZOOM_HEIGHT, 1.0);
             break;
         }
@@ -192,6 +185,8 @@ void KisZoomAction::begin(int shortcut, QEvent *event)
 
 void KisZoomAction::inputEvent( QEvent* event )
 {
+    KisCanvasController *controller = static_cast<KisCanvasController *>(KisAbstractInputAction::canvasController());
+
     switch (event->type()) {
         case QEvent::TouchUpdate: {
             QTouchEvent *tevent = static_cast<QTouchEvent*>(event);
@@ -255,7 +250,6 @@ void KisZoomAction::inputEvent( QEvent* event )
                 return;
             }
 
-            KisCanvasController *controller = static_cast<KisCanvasController *>(inputManager()->canvas()->canvasController());
             const qreal newZoom = controller->canvas()->viewConverter()->zoom() * delta;
             KoViewTransformStillPoint adjustedStillPoint = d->actionStillPoint;
             adjustedStillPoint.second = p0;
@@ -267,15 +261,10 @@ void KisZoomAction::inputEvent( QEvent* event )
         case QEvent::NativeGesture: {
             QNativeGestureEvent *gevent = static_cast<QNativeGestureEvent*>(event);
             if (gevent->gestureType() == Qt::ZoomNativeGesture) {
-                KisCanvas2 *canvas = inputManager()->canvas();
-                KisCanvasController *controller = static_cast<KisCanvasController*>(canvas->canvasController());
                 const qreal delta = 1.0f + gevent->value();
                 const qreal newZoom = controller->canvas()->viewConverter()->zoom() * delta;
                 controller->setZoom(KoZoomMode::ZOOM_CONSTANT, newZoom, d->actionStillPoint);
             } else if (gevent->gestureType() == Qt::SmartZoomNativeGesture) {
-                KisCanvas2 *canvas = inputManager()->canvas();
-                KoCanvasController *controller = canvas->canvasController();
-
                 if (controller->zoomState().mode != KoZoomMode::ZOOM_WIDTH) {
                     controller->setZoom(KoZoomMode::ZOOM_WIDTH, 1.0);
                 } else {
@@ -293,6 +282,9 @@ void KisZoomAction::inputEvent( QEvent* event )
 void KisZoomAction::cursorMovedAbsolute(const QPointF &startPos, const QPointF &pos)
 {
     QPointF diff = -(pos - startPos);
+    KoCanvasControllerWidget *controller =
+        dynamic_cast<KoCanvasControllerWidget *>(KisAbstractInputAction::canvasController());
+    KIS_SAFE_ASSERT_RECOVER_RETURN(controller);
 
     const int stepCont = 100;
     const int stepDisc = 50;
@@ -311,10 +303,6 @@ void KisZoomAction::cursorMovedAbsolute(const QPointF &startPos, const QPointF &
             newZoom = d->startZoom * logDistance;
         }
 
-        KoCanvasControllerWidget *controller =
-            dynamic_cast<KoCanvasControllerWidget *>(inputManager()->canvas()->canvasController());
-        KIS_SAFE_ASSERT_RECOVER_RETURN(controller);
-
         if (d->mode == ZoomModeShortcut) {
             controller->setZoom(KoZoomMode::ZOOM_CONSTANT, newZoom);
         } else {
@@ -323,10 +311,6 @@ void KisZoomAction::cursorMovedAbsolute(const QPointF &startPos, const QPointF &
 
     } else if (d->mode == DiscreteZoomModeShortcut ||
                d->mode == RelativeDiscreteZoomModeShortcut) {
-
-        KoCanvasControllerWidget *controller =
-            dynamic_cast<KoCanvasControllerWidget *>(inputManager()->canvas()->canvasController());
-        KIS_SAFE_ASSERT_RECOVER_RETURN(controller);
 
         KisConfig cfg(true);
 

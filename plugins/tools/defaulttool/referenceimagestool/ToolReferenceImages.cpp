@@ -35,6 +35,7 @@
 
 #include "ToolReferenceImagesWidget.h"
 #include "KisReferenceImageCollection.h"
+#include "ReferenceImagesSelectionDecorator.h"
 
 ToolReferenceImages::ToolReferenceImages(KoCanvasBase * canvas)
     : DefaultTool(canvas, false)
@@ -59,11 +60,15 @@ void ToolReferenceImages::activate(const QSet<KoShape*> &shapes)
     if (referenceImageLayer) {
         setReferenceImageLayer(referenceImageLayer);
     }
+    m_layer->setActive(true);
 }
 
 void ToolReferenceImages::deactivate()
 {
     DefaultTool::deactivate();
+    if (m_layer) {
+        m_layer->setActive(false);
+    }
 }
 
 void ToolReferenceImages::slotNodeAdded(KisNodeSP node)
@@ -306,6 +311,13 @@ KoSelection *ToolReferenceImages::koSelection() const
     return manager ? manager->selection() : nullptr;
 }
 
+KoViewConverter *ToolReferenceImages::viewConverter() const
+{
+    auto layer = m_layer.toStrongRef();
+    KIS_SAFE_ASSERT_RECOVER_NOOP(layer);
+    return layer ? layer->viewConverter() : nullptr;
+}
+
 void ToolReferenceImages::updateDistinctiveActions(const QList<KoShape*> &)
 {
     action("object_group")->setEnabled(false);
@@ -409,6 +421,50 @@ KisDocument *ToolReferenceImages::document() const
     auto kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
     KIS_ASSERT(kisCanvas);
     return kisCanvas->imageView()->document();
+}
+
+void ToolReferenceImages::mousePressEvent(KoPointerEvent *event)
+{
+    canvas()->canvasWidget()->update();
+    KoPointerEvent e = transferDocumentPoint(event);
+    DefaultTool::mousePressEvent(&e);
+}
+
+void ToolReferenceImages::mouseMoveEvent(KoPointerEvent *event)
+{
+    canvas()->canvasWidget()->update();
+    KoPointerEvent e = transferDocumentPoint(event);
+    DefaultTool::mouseMoveEvent(&e);
+}
+
+void ToolReferenceImages::mouseReleaseEvent(KoPointerEvent *event)
+{
+    canvas()->canvasWidget()->update();
+    KoPointerEvent e = transferDocumentPoint(event);
+    DefaultTool::mouseReleaseEvent(&e);
+}
+
+KoPointerEvent ToolReferenceImages::transferDocumentPoint(KoPointerEvent *event)
+{
+    KisCoordinatesConverter *originalConverter = dynamic_cast<KisCoordinatesConverter *>(canvas()->viewConverter());
+    KoPointerEvent e(*event);
+    e.point = m_layer->viewConverter()->widgetToDocument(originalConverter->documentToWidget(e.point));
+    return e;
+}
+
+void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &)
+{
+    KoSelection *selection = koSelection();
+    KisCoordinatesConverter *converter = m_layer->viewConverter();
+    if (selection) {
+        m_decorator.reset(new ReferenceImagesSelectionDecorator(canvas()->resourceManager()));
+        m_decorator->setSelection(selection);
+        m_decorator->setHandleRadius(handleRadius());
+        m_decorator->setDecorationThickness(decorationThickness());
+        m_decorator->paint(painter, *converter);
+    }
+
+    KoInteractionTool::paint(painter, *converter);
 }
 
 QList<QAction *> ToolReferenceImagesFactory::createActionsImpl()

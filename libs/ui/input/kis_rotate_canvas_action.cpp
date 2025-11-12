@@ -85,9 +85,9 @@ void KisRotateCanvasAction::begin(int shortcut, QEvent *event)
     d->snapRotation = 0;
     d->touchRotation = 0;
 
-    KisCanvasController *canvasController =
-        dynamic_cast<KisCanvasController*>(inputManager()->canvas()->canvasController());
+    KisCanvasController *canvasController = dynamic_cast<KisCanvasController*>(KisAbstractInputAction::canvasController());
     KIS_SAFE_ASSERT_RECOVER_RETURN(canvasController);
+    const KisCoordinatesConverter *converter = KisAbstractInputAction::coordinatesConverter();
 
     d->mode = (Shortcut)shortcut;
 
@@ -97,10 +97,10 @@ void KisRotateCanvasAction::begin(int shortcut, QEvent *event)
             // If the canvas has been rotated to an angle that is not an exact multiple of DISCRETE_ANGLE_STEP,
             // we need to adjust the final discrete rotation by that angle difference.
             // trunc() is used to round the negative numbers towards zero.
-            const qreal startRotation = inputManager()->canvas()->rotationAngle();
+            const qreal startRotation = converter->rotationAngle();
             d->snapRotation = startRotation - std::trunc(startRotation / DISCRETE_ANGLE_STEP) * DISCRETE_ANGLE_STEP;
             canvasController->beginCanvasRotation();
-            d->actionStillPoint = inputManager()->canvas()->coordinatesConverter()->makeWidgetStillPoint(eventPosF(event));
+            d->actionStillPoint = converter->makeWidgetStillPoint(eventPosF(event));
             break;
         }
         case RotateLeftShortcut:
@@ -119,8 +119,7 @@ void KisRotateCanvasAction::end(QEvent *event)
 {
     Q_UNUSED(event);
 
-    KisCanvasController *canvasController =
-        dynamic_cast<KisCanvasController*>(inputManager()->canvas()->canvasController());
+    KisCanvasController *canvasController = dynamic_cast<KisCanvasController*>(KisAbstractInputAction::canvasController());
     KIS_SAFE_ASSERT_RECOVER_RETURN(canvasController);
 
     switch(d->mode) {
@@ -139,7 +138,7 @@ void KisRotateCanvasAction::cursorMovedAbsolute(const QPointF &startPos, const Q
         return;
     }
 
-    const KisCoordinatesConverter *converter = inputManager()->canvas()->coordinatesConverter();
+    const KisCoordinatesConverter *converter = KisAbstractInputAction::coordinatesConverter();
     const QPointF centerPoint = converter->flakeToWidget(converter->flakeCenterPoint());
     const QPointF startPoint = startPos - centerPoint;
     const QPointF newPoint = pos - centerPoint;
@@ -159,27 +158,27 @@ void KisRotateCanvasAction::cursorMovedAbsolute(const QPointF &startPos, const Q
         }
     }
 
-    KisCanvasController *canvasController =
-        dynamic_cast<KisCanvasController*>(inputManager()->canvas()->canvasController());
+    KisCanvasController *canvasController = dynamic_cast<KisCanvasController*>(KisAbstractInputAction::canvasController());
     KIS_SAFE_ASSERT_RECOVER_RETURN(canvasController);
     canvasController->rotateCanvas(newRotation);
 }
 
 void KisRotateCanvasAction::inputEvent(QEvent* event)
 {
+    KisCanvasController *canvasController = dynamic_cast<KisCanvasController*>(KisAbstractInputAction::canvasController());
+    KIS_SAFE_ASSERT_RECOVER_RETURN(canvasController);
+
     switch (event->type()) {
         case QEvent::NativeGesture: {
             QNativeGestureEvent *gevent = static_cast<QNativeGestureEvent*>(event);
-            KisCanvas2 *canvas = inputManager()->canvas();
-            KisCanvasController *controller = static_cast<KisCanvasController*>(canvas->canvasController());
 
             const float angle = gevent->value();
-            QPoint widgetPos = canvas->canvasWidget()->mapFromGlobal(gevent->globalPos());
+            QPoint widgetPos = inputManager()->canvas()->canvasWidget()->mapFromGlobal(gevent->globalPos());
 
             KoViewTransformStillPoint adjustedStillPoint = d->actionStillPoint;
             adjustedStillPoint.second = widgetPos;
 
-            controller->rotateCanvas(angle, adjustedStillPoint, true);
+            canvasController->rotateCanvas(angle, adjustedStillPoint, true);
             return;
         }
         case QEvent::TouchUpdate: {
@@ -226,9 +225,7 @@ void KisRotateCanvasAction::inputEvent(QEvent* event)
                 // Rotate by the effective angle from the beginning of the action.
                 d->touchRotation += delta;
 
-                KisCanvas2 *canvas = inputManager()->canvas();
-                KisCanvasController *controller = static_cast<KisCanvasController*>(canvas->canvasController());
-                controller->rotateCanvas(d->touchRotation);
+                canvasController->rotateCanvas(d->touchRotation);
             }
             else
             {
