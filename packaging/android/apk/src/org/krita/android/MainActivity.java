@@ -193,4 +193,14 @@ public class MainActivity extends QtActivity {
             return 500;
         }
     }
+
+    @SuppressWarnings("unused")
+    public static String getInternalAppDataPath() {
+        try {
+            return QtNative.activity().getDir("files", 0).getAbsolutePath();
+        } catch (Exception e) {
+            Log.e(TAG, "Exception getting internal app data directory", e);
+            return "";
+        }
+    }
 }

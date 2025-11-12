@@ -60,6 +60,7 @@ public:
      * @return the configured location for the appdata folder
      */
     static QString s_overrideAppDataLocation; // This is set from KisApplicationArguments
+    static QString s_fallbackAppDataLocation; // This is set in KisApplication
     static QString getAppDataLocation();
 
     /**

@@ -24,6 +24,7 @@
 Q_GLOBAL_STATIC(KoResourcePaths, s_instance)
 
 QString KoResourcePaths::s_overrideAppDataLocation;
+QString KoResourcePaths::s_fallbackAppDataLocation;
 
 namespace {
 
@@ -143,9 +144,17 @@ QString getInstallationPrefix() {
 	return qApp->applicationDirPath() + "/";
 #elif defined(Q_OS_ANDROID)
     // qApp->applicationDirPath() isn't writable and android system won't allow
-    // any files other than libraries
-    // NOTE the subscript [1]. It points to the internal location.
-    return QStandardPaths::standardLocations(QStandardPaths::AppDataLocation)[1] + "/";
+    // any files other than libraries. We try to use the location at index 1 if
+    // available, which should be the internal location (really, that seems like
+    // an implementation detail and we should probably be retrieving this some
+    // other way, but that might lose data in existing installations.)
+    QStringList locations = QStandardPaths::standardLocations(QStandardPaths::AppDataLocation);
+    QString internalLocation;
+    int count = locations.size();
+    if (count > 0) {
+        internalLocation = locations[qMin(1, count - 1)];
+    }
+    return internalLocation + QStringLiteral("/");
 #else
     return qApp->applicationDirPath() + "/../";
 #endif
@@ -222,21 +231,28 @@ QString KoResourcePaths::getAppDataLocation()
         return s_overrideAppDataLocation;
     }
 
+    QString fallbackPath;
+    if (s_fallbackAppDataLocation.isEmpty()) {
+        fallbackPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    } else {
+        fallbackPath = s_fallbackAppDataLocation;
+    }
+
     QString path;
 
     KConfigGroup cfg(KSharedConfig::openConfig(), "");
-    path = cfg.readEntry(KisResourceLocator::resourceLocationKey, QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
+    path = cfg.readEntry(KisResourceLocator::resourceLocationKey, fallbackPath);
 
     QFileInfo fi(path);
 
     // Check whether an existing location is writable
     if (fi.exists() && !fi.isWritable()) {
-        path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        path = fallbackPath;
     }
     else if (!fi.exists()) {
         // Check whether a non-existing location can be created
         if (!QDir().mkpath(path)) {
-            path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+            path = fallbackPath;
         }
         QDir().rmpath(path);
     }

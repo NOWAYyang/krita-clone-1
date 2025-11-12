@@ -21,6 +21,7 @@
 
 #ifdef Q_OS_ANDROID
 #include "KisAndroidDonations.h"
+#include <QtAndroid>
 #endif
 
 #include <QStandardPaths>
@@ -379,6 +380,18 @@ bool KisApplication::registerResources()
 #else
     // Sqlite doesn't support content URIs (obviously). So, we make database location unconfigurable on android.
     QString databaseLocation = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (databaseLocation.isEmpty()) {
+        // We may not be able to get a handle on a proper storage directory if
+        // storage is "currently unavailable", whatever that means. Fall back to
+        // an internal directory instead in that case.
+        databaseLocation = QAndroidJniObject::callStaticObjectMethod("org/krita/android/MainActivity",
+                                                                     "getInternalAppDataPath",
+                                                                     "()Ljava/lang/String;")
+                               .toString();
+        // Gotta set this or else KoResourcePaths will also attempt to use the
+        // unavailable storage location.
+        KoResourcePaths::s_fallbackAppDataLocation = databaseLocation;
+    }
 #endif
 
     if (!KisResourceCacheDb::initialize(databaseLocation)) {
