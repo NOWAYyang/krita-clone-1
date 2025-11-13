@@ -261,6 +261,39 @@ void ToolReferenceImages::saveReferenceImages()
     }
 }
 
+void ToolReferenceImages::exportReferenceImages()
+{
+    KisCursorOverrideLock cursorLock(Qt::BusyCursor);
+
+    auto layer = m_layer.toStrongRef();
+    if (!layer || layer->shapeCount() == 0) return;
+
+    auto kisCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    KIS_ASSERT_RECOVER_RETURN(kisCanvas);
+
+            KoFileDialog dialog(kisCanvas->viewManager()->mainWindowAsQWidget(), KoFileDialog::SaveFile, "ExportReferenceImagesAsPNG");
+    QString mimetype = "image/png";
+    dialog.setMimeTypeFilters(QStringList() << mimetype, mimetype);
+    dialog.setCaption(i18n("Export Reference Images as PNG"));
+
+    QStringList locations = QStandardPaths::standardLocations(QStandardPaths::PicturesLocation);
+    if (!locations.isEmpty()) {
+        dialog.setDefaultDir(locations.first());
+    }
+
+    QString filename = dialog.filename();
+    if (filename.isEmpty()) return;
+
+    QString fileMime = KisMimeDatabase::mimeTypeForFile(filename, false);
+    if (fileMime != "image/png") {
+        filename.append(filename.endsWith(".") ? "png" : ".png");
+    }
+
+    if (!layer->exportAllReferenceImages(filename)) {
+        QMessageBox::critical(qApp->activeWindow(), i18nc("@title:window", "Krita"), i18n("Failed to export reference images."));
+    }
+}
+
 void ToolReferenceImages::slotSelectionChanged()
 {
     auto layer = m_layer.toStrongRef();

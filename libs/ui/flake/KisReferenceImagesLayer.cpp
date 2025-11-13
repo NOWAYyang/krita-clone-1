@@ -187,6 +187,31 @@ KUndo2Command * KisReferenceImagesLayer::removeReferenceImages(KisDocument *docu
     return new RemoveReferenceImagesCommand(document, this, referenceImages);
 }
 
+bool KisReferenceImagesLayer::exportAllReferenceImages(const QString &filename) const
+{
+    QImage exportImage;
+    QPainter painter;
+
+    QRectF rect = converter()->documentToView(boundingRect());
+
+    if (rect.isEmpty()) {
+        return false;
+    }
+
+    exportImage = QImage(rect.size().toSize(), QImage::Format_ARGB32_Premultiplied);
+    exportImage.fill(Qt::transparent);
+
+    painter.begin(&exportImage);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    painter.translate(-rect.topLeft());
+    painter.setTransform(converter()->documentToView(), true);
+    shapeManager()->paint(painter);
+    painter.end();
+
+    return exportImage.save(filename, "PNG");
+}
+
 QVector<KisReferenceImage*> KisReferenceImagesLayer::referenceImages() const
 {
     QVector<KisReferenceImage*> references;
