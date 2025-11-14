@@ -124,12 +124,7 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
 
     connect(d->ui->boxScale, &QDoubleSpinBox::valueChanged, this, &ToolReferenceImagesWidget::slotExportSizeChanged);
     connect(tool->m_layer, &KisReferenceImagesLayer::sigUpdateCanvas, this, &ToolReferenceImagesWidget::slotExportSizeChanged);
-    connect(d->ui->bnExportAll, &QPushButton::clicked, this, [this, tool]() {
-        tool->exportReferenceImages(
-            d->ui->boxScale->value(),
-            d->ui->boxQuality->value()
-        );
-    });
+    connect(d->ui->bnExportAll, &QPushButton::clicked, this, &ToolReferenceImagesWidget::slotExportReferenceImages);
 
     slotExportSizeChanged();
     updateVisibility(false); // no selection when we start
@@ -261,6 +256,14 @@ void ToolReferenceImagesWidget::slotExportSizeChanged()
     if (size.isEmpty()) {
         d->ui->bnExportAll->setEnabled(false);
     }
+}
+
+void ToolReferenceImagesWidget::slotExportReferenceImages()
+{
+    d->tool->exportReferenceImages(
+        d->ui->boxScale->value(),
+        d->ui->boxQuality->value()
+    );
 }
 
 void ToolReferenceImagesWidget::updateVisibility(bool hasSelection)
