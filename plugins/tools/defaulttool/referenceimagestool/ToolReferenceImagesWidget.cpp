@@ -18,6 +18,8 @@
 #include <KisReferenceImage.h>
 #include <KisSpinBoxI18nHelper.h>
 #include <kis_clipboard.h>
+#include <KisDocument.h>
+#include <KisReferenceImagesLayer.h>
 
 #include <QApplication>
 #include <QStandardItemModel>
@@ -92,7 +94,7 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     d->ui->bnSave->setIcon(KisIconUtils::loadIcon("document-save-16"));
     d->ui->bnSave->setIconSize(QSize(16, 16));
 
-    d->ui->bnExportAll->setToolTip(i18n("Export All Reference Images to Single PNG Image"));
+    d->ui->bnExportAll->setToolTip(i18n("Export All Reference Images as Single Image"));
 
 	connect(d->ui->bnDeleteSelectedImages, SIGNAL(clicked()), tool, SLOT(removeSelectedReferenceImages()));
     connect(d->ui->bnAddReferenceImage, SIGNAL(clicked()), tool, SLOT(addReferenceImage()));
@@ -107,7 +109,6 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     connect(d->ui->bnDelete, SIGNAL(clicked()), tool, SLOT(removeAllReferenceImages()));
     connect(d->ui->bnSave, SIGNAL(clicked()), tool, SLOT(saveReferenceImages()));
     connect(d->ui->bnLoad, SIGNAL(clicked()), tool, SLOT(loadReferenceImages()));
-    connect(d->ui->bnExportAll, SIGNAL(clicked()), tool, SLOT(exportReferenceImages()));
 
     connect(d->ui->chkKeepAspectRatio, SIGNAL(stateChanged(int)), this, SLOT(slotKeepAspectChanged()));
 
@@ -121,6 +122,16 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     d->ui->referenceImageLocationCombobox->addItem(i18n("Link to Image"));
     connect(d->ui->referenceImageLocationCombobox, SIGNAL(currentIndexChanged(int)), this, SLOT(slotSaveLocationChanged(int)));
 
+    connect(d->ui->boxScale, &QDoubleSpinBox::valueChanged, this, &ToolReferenceImagesWidget::slotExportSizeChanged);
+    connect(tool->m_layer, &KisReferenceImagesLayer::sigUpdateCanvas, this, &ToolReferenceImagesWidget::slotExportSizeChanged);
+    connect(d->ui->bnExportAll, &QPushButton::clicked, this, [this, tool]() {
+        tool->exportReferenceImages(
+            d->ui->boxScale->value(),
+            d->ui->boxQuality->value()
+        );
+    });
+
+    slotExportSizeChanged();
     updateVisibility(false); // no selection when we start
 }
 
@@ -236,6 +247,20 @@ void ToolReferenceImagesWidget::slotImageValuesChanged()
 {
     slotSaturationSliderChanged(d->ui->saturationSlider->value());
     slotOpacitySliderChanged(d->ui->opacitySlider->value());
+}
+
+void ToolReferenceImagesWidget::slotExportSizeChanged()
+{
+    QSizeF size = d->tool->m_layer->boundingImageRect().size() * d->ui->boxScale->value();
+    d->ui->lblResolutionValue->setText(
+        QString("%1 x %2 px")
+            .arg(QString::number(qRound(size.width())))
+            .arg(QString::number(qRound(size.height())))
+    );
+
+    if (size.isEmpty()) {
+        d->ui->bnExportAll->setEnabled(false);
+    }
 }
 
 void ToolReferenceImagesWidget::updateVisibility(bool hasSelection)

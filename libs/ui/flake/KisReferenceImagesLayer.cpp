@@ -187,29 +187,39 @@ KUndo2Command * KisReferenceImagesLayer::removeReferenceImages(KisDocument *docu
     return new RemoveReferenceImagesCommand(document, this, referenceImages);
 }
 
-bool KisReferenceImagesLayer::exportAllReferenceImages(const QString &filename) const
+QImage KisReferenceImagesLayer::exportAllReferenceImages(qreal scale) const
 {
-    QImage exportImage;
-    QPainter painter;
-
-    QRectF rect = converter()->documentToView(boundingRect());
-
-    if (rect.isEmpty()) {
-        return false;
+    const KisImageViewConverter *imageConverter = static_cast<const KisImageViewConverter*>(converter());
+    qreal originalZoomX, originalZoomY;
+    imageConverter->zoom(&originalZoomX, &originalZoomY);
+    KIS_SAFE_ASSERT_RECOVER(qFuzzyCompare(originalZoomX, originalZoomY)) {
+        qreal preferred = qMax(originalZoomX, originalZoomY);
+        originalZoomX = preferred;
+        originalZoomY = preferred;
     }
 
-    exportImage = QImage(rect.size().toSize(), QImage::Format_ARGB32_Premultiplied);
+    KoViewConverter exportConverter;
+    exportConverter.setZoom(scale * originalZoomX);
+    
+    QRectF rect = exportConverter.documentToView(boundingRect());
+    qDebug() << "Exporting reference images with size:" << rect.size() << " at scale " << exportConverter.zoom();
+
+    if (rect.isEmpty()) {
+        return QImage();
+    }
+
+    QImage exportImage(rect.size().toSize(), QImage::Format_ARGB32_Premultiplied);
     exportImage.fill(Qt::transparent);
 
-    painter.begin(&exportImage);
+    QPainter painter(&exportImage);
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
     painter.translate(-rect.topLeft());
-    painter.setTransform(converter()->documentToView(), true);
+    painter.setTransform(exportConverter.documentToView(), true);
     shapeManager()->paint(painter);
     painter.end();
 
-    return exportImage.save(filename, "PNG");
+    return exportImage;
 }
 
 QVector<KisReferenceImage*> KisReferenceImagesLayer::referenceImages() const

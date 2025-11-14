@@ -11,7 +11,7 @@
     <x>0</x>
     <y>0</y>
     <width>288</width>
-    <height>352</height>
+    <height>551</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -50,18 +50,15 @@
    <item>
     <widget class="QComboBox" name="referenceImageLocationCombobox"/>
    </item>
-
-
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout3">
      <property name="spacing">
       <number>0</number>
      </property>
-
      <item>
       <spacer name="horizontalSpacer">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
@@ -73,22 +70,19 @@
      </item>
      <item>
       <widget class="QPushButton" name="bnDeleteSelectedImages">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
         <string>Delete Selected Images</string>
        </property>
-       <property name="sizePolicy">
-          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
       </widget>
      </item>
     </layout>
    </item>
-
-
-
    <item>
     <widget class="QLabel" name="referenceImageOptionsLabel">
      <property name="text">
@@ -102,10 +96,10 @@
    <item>
     <spacer name="verticalSpacer">
      <property name="orientation">
-      <enum>Qt::Vertical</enum>
+      <enum>Qt::Orientation::Vertical</enum>
      </property>
      <property name="sizeType">
-      <enum>QSizePolicy::MinimumExpanding</enum>
+      <enum>QSizePolicy::Policy::MinimumExpanding</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>
@@ -118,11 +112,10 @@
    <item>
     <widget class="Line" name="line">
      <property name="orientation">
-      <enum>Qt::Horizontal</enum>
+      <enum>Qt::Orientation::Horizontal</enum>
      </property>
     </widget>
    </item>
-   
    <item>
     <widget class="QLabel" name="label">
      <property name="text">
@@ -201,7 +194,6 @@
        </property>
       </widget>
      </item>
-     
      <item>
       <widget class="QToolButton" name="bnAddReferenceImageFromVisible">
        <property name="sizePolicy">
@@ -224,11 +216,10 @@
        </property>
       </widget>
      </item>
-     
      <item>
       <spacer name="horizontalSpacer_2">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
@@ -238,47 +229,20 @@
        </property>
       </spacer>
      </item>
-     
     </layout>
    </item>
-   
    <item>
     <widget class="Line" name="line">
      <property name="orientation">
-      <enum>Qt::Horizontal</enum>
+      <enum>Qt::Orientation::Horizontal</enum>
      </property>
     </widget>
    </item>
-   <!--item>
-    <widget class="QLabel" name="label1">
-     <property name="text">
-      <string>Other options:</string>
-     </property>
-    </widget>
-   </item-->
-   
-   
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout2">
      <property name="spacing">
       <number>0</number>
      </property>
-     
-     <!--item>
-      <spacer name="horizontalSpacer">
-       <property name="orientation">
-        <enum>Qt::Horizontal</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>20</width>
-         <height>20</height>
-        </size>
-       </property>
-      </spacer>
-     </item-->
-     
-     
      <item>
       <widget class="QToolButton" name="bnLoad">
        <property name="sizePolicy">
@@ -324,16 +288,9 @@
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="bnExportAll">
-       <property name="text">
-        <string>Export All</string>
-       </property>
-      </widget>
-     </item>
-     <item>
       <spacer name="horizontalSpacer_2">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
@@ -373,6 +330,103 @@
      </item>
     </layout>
    </item>
+   <item>
+    <widget class="Line" name="line_2">
+     <property name="orientation">
+      <enum>Qt::Orientation::Horizontal</enum>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lblExport">
+     <property name="text">
+      <string>Export reference images:</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QVBoxLayout" name="verticalLayout_2">
+     <item>
+      <layout class="QFormLayout" name="formLayout">
+       <item row="0" column="0">
+        <widget class="QLabel" name="lblScale">
+         <property name="text">
+          <string>Scale</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="lblQuality">
+         <property name="text">
+          <string>Quality</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QSpinBox" name="boxQuality">
+         <property name="maximum">
+          <number>100</number>
+         </property>
+         <property name="value">
+          <number>70</number>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="lblResolution">
+         <property name="text">
+          <string>Resolution</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QLabel" name="lblResolutionValue">
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QDoubleSpinBox" name="boxScale">
+         <property name="minimum">
+          <double>0.100000000000000</double>
+         </property>
+         <property name="maximum">
+          <double>10.000000000000000</double>
+         </property>
+         <property name="value">
+          <double>1.000000000000000</double>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <layout class="QHBoxLayout" name="horizontalLayout_3">
+       <item>
+        <spacer name="horizontalSpacer_3">
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>40</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QPushButton" name="bnExportAll">
+         <property name="text">
+          <string>Export All</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+    </layout>
+   </item>
   </layout>
  </widget>
  <customwidgets>
@@ -385,4 +439,7 @@
  </customwidgets>
  <resources/>
  <connections/>
+ <buttongroups>
+  <buttongroup name="bnGroupFormat"/>
+ </buttongroups>
 </ui>

@@ -65,7 +65,7 @@ public Q_SLOTS:
     void removeAllReferenceImages();
     void saveReferenceImages();
     void loadReferenceImages();
-    void exportReferenceImages();
+    void exportReferenceImages(qreal scale, int quality = -1);
 
     void slotNodeAdded(KisNodeSP node);
     void slotNodeAdded(KisNodeSP node, KisNodeAdditionFlags flags);
