@@ -278,7 +278,11 @@ QRectF KisReferenceImagesLayer::boundingImageRect() const
 
 QColor KisReferenceImagesLayer::getPixel(QPointF position) const
 {
-    const QPointF docPoint = converter()->viewToDocument(position);
+    QPointF docPoint = converter()->viewToDocument(position);
+    if (!d->isLinkedToMainCanvas) {
+        QPointF widgetPoint = d->mainCanvas->coordinatesConverter()->documentToWidget(docPoint);
+        docPoint = d->viewConverter.widgetToDocument(widgetPoint);
+    }
 
     KoShape *shape = shapeManager()->shapeAt(docPoint);
 
