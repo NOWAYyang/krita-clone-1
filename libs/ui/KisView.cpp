@@ -87,6 +87,7 @@
 #include <KisScreenMigrationTracker.h>
 #include "kis_memory_statistics_server.h"
 #include "kformat.h"
+#include "KisReferenceImagesLayer.h"
 
 
 //static
@@ -606,13 +607,14 @@ void KisView::dropEvent(QDropEvent *event)
             KisPaintDeviceSP clip =
                 KisClipboard::instance()->clipFromMimeData(data, QRect(), true);
             if (clip) {
+                const KisCoordinatesConverter *converter = d->document->referenceImagesLayer()
+                    ? d->document->referenceImagesLayer()->viewConverter()
+                    : this->canvasBase()->coordinatesConverter();
                 KisImportCatcher::adaptClipToImageColorSpace(clip,
                                                              this->image());
 
                 auto *reference =
-                    KisReferenceImage::fromPaintDevice(clip,
-                                                       *this->viewConverter(),
-                                                       this);
+                    KisReferenceImage::fromPaintDevice(clip, *converter, this);
 
                 if (reference) {
                     if (data->hasUrls()) {
@@ -622,11 +624,8 @@ void KisView::dropEvent(QDropEvent *event)
                             reference->setFilename((*url).toLocalFile());
                         }
                     }
-                    const auto pos = this->canvasBase()
-                                         ->coordinatesConverter()
-                                         ->widgetToImage(event->pos());
-                    reference->setPosition(
-                        (*this->viewConverter()).imageToDocument(pos));
+                    const auto pos = converter->widgetToDocument(event->pos());
+                    reference->setPosition(pos);
                     this->canvasBase()
                         ->referenceImagesDecoration()
                         ->addReferenceImage(reference);
