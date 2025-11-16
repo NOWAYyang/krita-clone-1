@@ -144,9 +144,7 @@ public:
     inline bool hideHandlesDuringTransform() const {
         return m_hideHandlesDuringTransform;
     }
-    inline void setHideHandlesDuringTransform(bool hide) {
-        m_hideHandlesDuringTransform = hide;
-    }
+    void setHideHandlesDuringTransform(bool hide);
     inline bool defaultPoints() const {
         return m_defaultPoints;
     }
