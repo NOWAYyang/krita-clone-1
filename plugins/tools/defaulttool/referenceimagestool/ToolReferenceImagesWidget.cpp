@@ -82,6 +82,7 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     d->ui->bnAddReferenceImageFromVisible->setIcon(KisIconUtils::loadIcon("all-layers"));
 
     d->ui->chkLinkToMainCanvas->setToolTip(i18n("Link Reference Images to Main Canvas View"));
+    d->ui->chkLinkToMainCanvas->setEnabled(false);
 
     d->ui->bnDelete->setToolTip(i18n("Delete all Reference Images"));
     d->ui->bnDelete->setIcon(KisIconUtils::loadIcon("edit-delete"));
@@ -137,9 +138,15 @@ void ToolReferenceImagesWidget::referenceImagesLayerChanged(KisReferenceImagesLa
         oldLayer->disconnect(this);
         d->ui->chkLinkToMainCanvas->disconnect(oldLayer);
     }
-    d->ui->chkLinkToMainCanvas->setChecked(d->tool->m_layer->isLinkedToMainCanvas());
-    connect(d->ui->chkLinkToMainCanvas, &QCheckBox::toggled, d->tool->m_layer, &KisReferenceImagesLayer::setLinkedToMainCanvas);
-    connect(d->tool->m_layer, &KisReferenceImagesLayer::sigLinkedToMainCanvasChanged, d->ui->chkLinkToMainCanvas, &QCheckBox::setChecked);
+    if (KisReferenceImagesLayerSP newLayer = d->tool->m_layer.toStrongRef()) {
+        d->ui->chkLinkToMainCanvas->setEnabled(true);
+        d->ui->chkLinkToMainCanvas->setChecked(newLayer->isLinkedToMainCanvas());
+        connect(d->ui->chkLinkToMainCanvas, &QCheckBox::toggled, newLayer, &KisReferenceImagesLayer::setLinkedToMainCanvas);
+        connect(newLayer, &KisReferenceImagesLayer::sigLinkedToMainCanvasChanged, d->ui->chkLinkToMainCanvas, &QCheckBox::setChecked);
+    } else {
+        d->ui->chkLinkToMainCanvas->setEnabled(false);
+        d->ui->chkLinkToMainCanvas->setChecked(false);
+    }
 }
 
 void ToolReferenceImagesWidget::selectionChanged(KoSelection *selection)

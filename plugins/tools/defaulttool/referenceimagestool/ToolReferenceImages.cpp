@@ -59,8 +59,8 @@ void ToolReferenceImages::activate(const QSet<KoShape*> &shapes)
     auto referenceImageLayer = document()->referenceImagesLayer();
     if (referenceImageLayer) {
         setReferenceImageLayer(referenceImageLayer);
+        m_layer->setActive(true);
     }
-    m_layer->setActive(true);
 }
 
 void ToolReferenceImages::deactivate()
@@ -453,16 +453,20 @@ void ToolReferenceImages::mouseReleaseEvent(KoPointerEvent *event)
 
 KoPointerEvent ToolReferenceImages::transferDocumentPoint(KoPointerEvent *event)
 {
+    if (!m_layer.isValid()) {
+        return *event;
+    }
     KisCoordinatesConverter *originalConverter = dynamic_cast<KisCoordinatesConverter *>(canvas()->viewConverter());
     KoPointerEvent e(*event);
     e.point = m_layer->viewConverter()->widgetToDocument(originalConverter->documentToWidget(e.point));
     return e;
 }
 
-void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &)
+void ToolReferenceImages::paint(QPainter &painter, const KoViewConverter &mainConverter)
 {
     KoSelection *selection = koSelection();
-    const KisCoordinatesConverter *converter = m_layer->viewConverter();
+    const KisCoordinatesConverter *converter =
+        m_layer.isValid() ? m_layer->viewConverter() : static_cast<const KisCoordinatesConverter *>(&mainConverter);
     if (selection) {
         m_decorator.reset(new ReferenceImagesSelectionDecorator(canvas()->resourceManager()));
         m_decorator->setSelection(selection);
