@@ -329,6 +329,7 @@ void KisReferenceImagesLayer::setCanvas(KisCanvas2* canvas)
             d->viewConverter.setCanvasWidgetSizeKeepZoom(size);
         }
     );
+    d->viewConverter.setCanvasWidgetSizeKeepZoom(canvas->canvasWidget()->size());
     d->viewConverter.setImage(canvas->image());
     d->mainCanvas = canvas;
 }
