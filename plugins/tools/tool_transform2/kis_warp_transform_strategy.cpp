@@ -235,6 +235,9 @@ void KisWarpTransformStrategy::paint(QPainter &gc)
 
     gc.restore();
 
+    if (isTransforming()) {
+        return;
+    }
 
     gc.save();
     gc.setTransform(m_d->handlesTransform, true);

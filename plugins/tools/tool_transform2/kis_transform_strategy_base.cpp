@@ -9,6 +9,7 @@
 #include <QImage>
 #include <QPainterPath>
 #include <QTransform>
+#include <QApplication>
 #include "KoPointerEvent.h"
 
 
@@ -17,6 +18,7 @@ struct KisTransformStrategyBase::Private
     QTransform thumbToImageTransform;
     QImage originalImage;
     int decorationThickness = 1;
+    bool isTransforming = false;
 };
 
 
@@ -40,6 +42,22 @@ void KisTransformStrategyBase::activatePrimaryAction()
 
 void KisTransformStrategyBase::deactivatePrimaryAction()
 {
+}
+
+bool KisTransformStrategyBase::beginPrimaryAction(KoPointerEvent *event)
+{
+    m_d->isTransforming = true;
+    QApplication::setOverrideCursor(Qt::BlankCursor);
+    Q_UNUSED(event);
+    return false;
+}
+
+bool KisTransformStrategyBase::endPrimaryAction(KoPointerEvent *event)
+{
+    m_d->isTransforming = false;
+    QApplication::restoreOverrideCursor();
+    Q_UNUSED(event);
+    return false;
 }
 
 void KisTransformStrategyBase::setDecorationThickness(int thickness)
@@ -85,6 +103,8 @@ void KisTransformStrategyBase::deactivateAlternateAction(KisTool::AlternateActio
 
 bool KisTransformStrategyBase::beginAlternateAction(KoPointerEvent *event, KisTool::AlternateAction action)
 {
+    m_d->isTransforming = true;
+    QApplication::setOverrideCursor(Qt::BlankCursor);
     Q_UNUSED(event);
     Q_UNUSED(action);
     return false;
@@ -98,7 +118,14 @@ void KisTransformStrategyBase::continueAlternateAction(KoPointerEvent *event, Ki
 
 bool KisTransformStrategyBase::endAlternateAction(KoPointerEvent *event, KisTool::AlternateAction action)
 {
+    m_d->isTransforming = false;
+    QApplication::restoreOverrideCursor();
     Q_UNUSED(event);
     Q_UNUSED(action);
     return false;
+}
+
+bool KisTransformStrategyBase::isTransforming() const
+{
+    return m_d->isTransforming;
 }

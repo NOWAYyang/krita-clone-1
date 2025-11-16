@@ -48,9 +48,9 @@ public:
     virtual void setDecorationThickness(int thickness);
     virtual int decorationThickness() const;
 
-    virtual bool beginPrimaryAction(KoPointerEvent *event) = 0;
+    virtual bool beginPrimaryAction(KoPointerEvent *event);
     virtual void continuePrimaryAction(KoPointerEvent *event) = 0;
-    virtual bool endPrimaryAction(KoPointerEvent *event) = 0;
+    virtual bool endPrimaryAction(KoPointerEvent *event);
     virtual void hoverActionCommon(KoPointerEvent *event) = 0;
 
     virtual void activateAlternateAction(KisTool::AlternateAction action);
@@ -59,6 +59,8 @@ public:
     virtual bool beginAlternateAction(KoPointerEvent *event, KisTool::AlternateAction action);
     virtual void continueAlternateAction(KoPointerEvent *event, KisTool::AlternateAction action);
     virtual bool endAlternateAction(KoPointerEvent *event, KisTool::AlternateAction action);
+
+    bool isTransforming() const;
 
 private:
     struct Private;

@@ -224,6 +224,10 @@ void KisPerspectiveTransformStrategy::paint(QPainter &gc)
 
     gc.restore();
 
+    if (isTransforming()) {
+        return;
+    }
+
     // Draw Handles
     QPainterPath handles;
 
