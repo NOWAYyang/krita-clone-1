@@ -25,14 +25,6 @@ struct KisReferenceImagesDecoration::Private {
         : q(q)
     {}
 
-    void updateBuffer(const QRectF &dirtyCanvasRect)
-    {
-        if (auto layer = this->layer.toStrongRef()) {
-            QRectF dirtyWidgetRect = layer->viewConverter()->documentToWidget(dirtyCanvasRect);
-            updateBufferImpl(dirtyWidgetRect);
-        }
-    }
-
     void updateBuffer()
     {
         updateBufferImpl(q->view()->rect());
@@ -111,7 +103,6 @@ void KisReferenceImagesDecoration::drawDecoration(QPainter &gc, const QRectF &/*
         if (d->previousViewSize != viewSize || !KisAlgebra2D::fuzzyMatrixCompare(transform, d->previousTransform, 1e-4)) {
             d->previousViewSize = viewSize;
             d->previousTransform = transform;
-            d->buffer = QImage();
             d->updateBuffer();
         }
 
@@ -160,7 +151,7 @@ void KisReferenceImagesDecoration::slotLayersChanged()
 
 void KisReferenceImagesDecoration::slotReferenceImagesChanged(const QRectF &dirtyRect)
 {
-    d->updateBuffer(dirtyRect);
+    d->updateBuffer();
     if (d->layer->isLinkedToMainCanvas()) {
         view()->canvasBase()->updateCanvasDecorations(dirtyRect);
     } else {
