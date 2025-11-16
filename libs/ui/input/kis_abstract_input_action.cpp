@@ -279,7 +279,6 @@ const KisCoordinatesConverter* KisAbstractInputAction::coordinatesConverter() co
 {
     KisCanvas2* canvas = d->inputManager->canvas();
     auto refLayer = canvas->imageView()->document()->referenceImagesLayer();
-    if (!refLayer) return canvas->coordinatesConverter();
     const KisCoordinatesConverter* converter = refLayer && refLayer->isActive()
         ? refLayer->viewConverter()
         : canvas->coordinatesConverter();

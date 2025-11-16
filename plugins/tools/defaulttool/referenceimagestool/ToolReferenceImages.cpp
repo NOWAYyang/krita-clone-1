@@ -84,6 +84,7 @@ void ToolReferenceImages::slotNodeAdded(KisNodeSP node, KisNodeAdditionFlags fla
 
     if (referenceImagesLayer) {
         setReferenceImageLayer(referenceImagesLayer);
+        m_layer->setActive(true);
     }
 }
 
