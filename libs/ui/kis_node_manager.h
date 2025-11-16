@@ -230,10 +230,15 @@ public Q_SLOTS:
     void slotSplitAlphaWrite();
     void slotSplitAlphaSaveMerged();
 
-    void toggleLock();
-    void toggleVisibility();
-    void toggleAlphaLock();
-    void toggleInheritAlpha();
+    void changeLock();
+    void changeVisibility();
+    void changeAlphaLock();
+    void changeInheritAlpha();
+
+    void swapLock();
+    void swapVisibility();
+    void swapAlphaLock();
+    void swapInheritAlpha();
 
     /** Open a dialog to change layer's fast color overlay mask properties. */
     void colorOverlayMaskProperties(KisNodeSP node);
