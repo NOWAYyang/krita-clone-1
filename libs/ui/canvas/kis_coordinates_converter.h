@@ -188,13 +188,13 @@ public:
     template<class T> typename _Private::Traits<T>::Result
     widgetToImage(const T& obj) const { return _Private::Traits<T>::map(imageToWidgetTransform().inverted(), obj); }
 
-    QTransform imageToWidgetTransform() const;
-    QTransform imageToDocumentTransform() const;
-    QTransform documentToFlakeTransform() const;
-    QTransform imageToViewportTransform() const;
-    QTransform viewportToWidgetTransform() const;
-    QTransform flakeToWidgetTransform() const;
-    QTransform documentToWidgetTransform() const;
+    virtual QTransform imageToWidgetTransform() const;
+    virtual QTransform imageToDocumentTransform() const;
+    virtual QTransform documentToFlakeTransform() const;
+    virtual QTransform imageToViewportTransform() const;
+    virtual QTransform viewportToWidgetTransform() const;
+    virtual QTransform flakeToWidgetTransform() const;
+    virtual QTransform documentToWidgetTransform() const;
 
     void getQPainterCheckersInfo(QTransform *transform,
                                  QPointF *brushOrigin,
@@ -208,12 +208,12 @@ public:
                                QRectF *modelRect,
                                const bool scrollCheckers) const;
 
-    QPointF imageCenterInWidgetPixel() const;
-    QRectF imageRectInWidgetPixels() const;
-    QRectF imageRectInViewportPixels() const;
+    virtual QPointF imageCenterInWidgetPixel() const;
+    virtual QRectF imageRectInWidgetPixels() const;
+    virtual QRectF imageRectInViewportPixels() const;
     QSizeF imageSizeInFlakePixels() const;
-    QRectF widgetRectInFlakePixels() const;
-    QRectF widgetRectInImagePixels() const;
+    virtual QRectF widgetRectInFlakePixels() const;
+    virtual QRectF widgetRectInImagePixels() const;
     QRect imageRectInImagePixels() const;
     QRectF imageRectInDocumentPixels() const;
 
@@ -239,6 +239,8 @@ public:
 
     KoViewTransformStillPoint makeWidgetStillPoint(const QPointF &viewPoint) const override;
     KoViewTransformStillPoint makeDocStillPoint(const QPointF &docPoint) const override;
+
+    void copyFrom(const KisCoordinatesConverter &other);
 
 public:
     // overrides from KoViewConverter

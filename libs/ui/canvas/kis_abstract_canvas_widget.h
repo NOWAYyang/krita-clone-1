@@ -39,6 +39,8 @@ public:
 
     virtual ~KisAbstractCanvasWidget() {}
 
+    virtual void addExtraCanvas(KisCanvas2* canvas) = 0;
+
     virtual QWidget * widget() = 0;
 
     virtual KoToolProxy * toolProxy() const = 0;

@@ -87,6 +87,9 @@
 #include <KisScreenMigrationTracker.h>
 #include "kis_memory_statistics_server.h"
 #include "kformat.h"
+#include <KisReferenceImagesCanvas.h>
+#include <kis_abstract_canvas_widget.h>
+#include <KisReferenceImagesLayer.h>
 
 
 //static
@@ -106,10 +109,15 @@ public:
             KisDocument *document,
             KisViewManager *viewManager)
         : actionCollection(viewManager->actionCollection())
+
         , viewConverter()
         , canvasController(_q, viewManager->mainWindow(), viewManager->actionCollection())
         , canvas(&viewConverter, viewManager->canvasResourceProvider()->resourceManager(), viewManager->mainWindow(), _q, document->shapeController())
         , zoomManager(_q, &this->viewConverter, &this->canvasController)
+
+        , refViewConverter()
+        , refCanvas(&refViewConverter, viewManager->canvasResourceProvider()->resourceManager(), viewManager->mainWindow(), _q, document->shapeController(), &canvas)
+
         , viewManager(viewManager)
         , floatingMessageCompressor(100, KisSignalCompressor::POSTPONE)
         , screenMigrationTracker(_q)
@@ -122,10 +130,15 @@ public:
     QWidget *tempActiveWidget {nullptr};
 
     KisKActionCollection* actionCollection {nullptr};
+
     KisCoordinatesConverter viewConverter;
     KisCanvasController canvasController;
     KisCanvas2 canvas;
     KisZoomManager zoomManager;
+
+    KisCoordinatesConverter refViewConverter;
+    KisReferenceImagesCanvas refCanvas;
+
     KisViewManager *viewManager {nullptr};
     KisNodeSP currentNode;
     KisPaintingAssistantsDecorationSP paintingAssistantsDecoration;
@@ -143,6 +156,8 @@ public:
     KisSynchronizedConnection<KisNodeSP> removeNodeConnection;
 
     KisScreenMigrationTracker screenMigrationTracker;
+    bool destructing {false}; // This prevents reference image canvas (de)activation during destruction
+    bool switchedOutWithRefImgTool {false};
 
     // Hmm sorry for polluting the private class with such a big inner class.
     // At the beginning it was a little struct :)
@@ -219,12 +234,22 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     }
 
     d->canvas.setup();
+    d->refCanvas.setup(dynamic_cast<KisAbstractCanvasWidget*>(d->canvas.canvasWidget()));
+    qDebug() << "Main canvas:" << &d->canvas << "Ref canvas:" << &d->refCanvas;
 
     KisConfig cfg(false);
 
     d->canvasController.setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     d->canvasController.setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
-    d->canvasController.setCanvas(&d->canvas);
+    d->canvasController.addCanvas(&d->canvas);
+    qDebug() << "main canvas added to controller";
+    d->canvasController.addCanvas(&d->refCanvas);
+    d->canvasController.switchToCanvas(KisCanvasRole::MainCanvas);
+    qDebug() << "reference canvas added to controller";
+    viewManager->inputManager()->addTrackedCanvas(&d->refCanvas);
+    qDebug() << "added reference canvas";
+    viewManager->inputManager()->activeCanvas(&d->canvas);
+    qDebug() << "activated main canvas";
 
     d->zoomManager.setup(d->actionCollection);
 
@@ -252,10 +277,13 @@ KisView::KisView(KisDocument *document, KisViewManager *viewManager, QWidget *pa
     connect(document, SIGNAL(modified(bool)), this, SLOT(setWindowModified(bool)));
     slotUpdateDocumentTitle();
     setWindowModified(document->isModified());
+
+    d->document->referenceImagesLayer()->setCanvas(&d->refCanvas);
 }
 
 KisView::~KisView()
 {
+    d->destructing = true;
     if (d->viewManager) {
         if (d->viewManager->filterManager()->isStrokeRunning()) {
             d->viewManager->filterManager()->cancelDialog();
@@ -271,16 +299,63 @@ KisView::~KisView()
      * disconnect it from the image before the destruction process starts
      */
     d->canvas.disconnectImage();
+    d->refCanvas.disconnectImage();
 
     KoToolManager::instance()->removeCanvasController(&d->canvasController);
-    d->canvasController.setCanvas(0);
+    d->viewManager->inputManager()->removeWidget(d->canvas.canvasWidget());
+    d->canvasController.unsetAllCanvases();
 
     KisPart::instance()->removeView(this);
     delete d;
 }
 
+void KisView::activateReferenceCanvas()
+{
+    if (d->destructing) return;
+    qDebug() << "KisView::activateReferenceCanvas() called";
+    if (d->canvasController.canvas() == &d->refCanvas) {
+        return;
+    }
+
+    auto im = d->viewManager->inputManager();
+    im->activeCanvas(&d->refCanvas);
+    qDebug() << "Switched active canvas to reference canvas";
+    d->canvasController.switchToCanvas(KisCanvasRole::ReferenceCanvas);
+    KoToolManager::instance()->switchToolRequested("ToolReferenceImages");
+}
+
+void KisView::deactivateReferenceCanvas()
+{
+    if (d->destructing) return;
+    qDebug() << "KisView::deactivateReferenceCanvas() called";
+    if (d->canvasController.canvas() == &d->canvas) {
+        return;
+    }
+
+    auto activeTool = KoToolManager::instance()->activeToolId();
+    auto im = d->viewManager->inputManager();
+    im->activeCanvas(&d->canvas);
+    d->canvasController.switchToCanvas(KisCanvasRole::MainCanvas);
+    QMetaObject::invokeMethod(
+        KoToolManager::instance(),
+        [activeTool]() {
+            KoToolManager::instance()->switchToolRequested(activeTool);
+        },
+        Qt::QueuedConnection
+    );
+}
+
 void KisView::notifyCurrentStateChanged(bool isCurrent)
 {
+    if (isCurrent) {
+        if (d->switchedOutWithRefImgTool) {
+            activateReferenceCanvas();
+        }
+    } else {
+        d->switchedOutWithRefImgTool = d->canvasController.canvas() == &d->refCanvas;
+        deactivateReferenceCanvas();
+    }
+
     d->isCurrent = isCurrent;
 
     if (!d->isCurrent && d->savedFloatingMessage) {
@@ -339,6 +414,8 @@ void KisView::setViewManager(KisViewManager *view)
     d->viewManager = view;
 
     KoToolManager::instance()->addController(&d->canvasController);
+    KoToolManager::instance()->switchToolRequested("KritaShape/KisToolBrush");
+    qDebug() << "switched to main canvas";
     KisShapeController* shapeController = dynamic_cast<KisShapeController*>(d->document->shapeController());
     shapeController->setInitialShapeForCanvas(&d->canvas);
 
@@ -411,6 +488,11 @@ KisCanvasController *KisView::canvasController() const
     return &d->canvasController;
 }
 
+KisCanvasController *KisView::referenceCanvasController() const
+{
+    return 0;
+}
+
 KisCanvasResourceProvider *KisView::resourceProvider() const
 {
     if (d->viewManager) {
@@ -429,6 +511,11 @@ KisCanvas2 *KisView::canvasBase() const
     return &d->canvas;
 }
 
+KisReferenceImagesCanvas *KisView::referenceImagesCanvas() const
+{
+    return &d->refCanvas;
+}
+
 KisImageWSP KisView::image() const
 {
     if (d->document) {
@@ -441,6 +528,11 @@ KisImageWSP KisView::image() const
 KisCoordinatesConverter *KisView::viewConverter() const
 {
     return &d->viewConverter;
+}
+
+KisCoordinatesConverter *KisView::referenceViewConverter() const
+{
+    return &d->refViewConverter;
 }
 
 void KisView::dragEnterEvent(QDragEnterEvent *event)
@@ -1415,6 +1507,7 @@ void KisView::slotLoadingFinished()
     }
 
     canvasBase()->initializeImage();
+    referenceImagesCanvas()->initializeImage();
 
     connect(image(), SIGNAL(sigColorSpaceChanged(const KoColorSpace*)), this, SIGNAL(sigColorSpaceChanged(const KoColorSpace*)));
     connect(image(), SIGNAL(sigProfileChanged(const KoColorProfile*)), this, SIGNAL(sigProfileChanged(const KoColorProfile*)));

@@ -131,3 +131,8 @@ QTransform KoViewConverter::widgetToView() const
 {
     return QTransform();
 }
+
+void KoViewConverter::copyFrom(const KoViewConverter &other)
+{
+    m_zoomLevel = other.m_zoomLevel;
+}

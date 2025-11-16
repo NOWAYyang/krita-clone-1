@@ -24,6 +24,7 @@ class KoCanvasBase;
 class KoCanvasSupervisor;
 class KisCanvasState;
 class KoViewTransformStillPoint;
+enum class KisCanvasRole;
 
 /**
  * KoCanvasController implementation for QWidget based canvases
@@ -53,9 +54,15 @@ public:
      */
     virtual void activate();
 
-    void setCanvas(KoCanvasBase *canvas) override;
+    void addCanvas(KoCanvasBase *canvas) override;
+
+    void switchToCanvas(KisCanvasRole role) override;
 
     KoCanvasBase *canvas() const override;
+
+    QMap<KisCanvasRole, KoCanvasBase*> &canvases() const override;
+
+    void unsetAllCanvases() override;
 
     /**
      * Change the actual canvas widget used by the current canvas. This allows the canvas widget

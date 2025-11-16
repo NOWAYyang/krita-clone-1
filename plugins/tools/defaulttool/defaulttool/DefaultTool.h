@@ -56,7 +56,7 @@ public:
 public:
 
     bool wantsAutoScroll() const override;
-    void paint(QPainter &painter, const KoViewConverter &converter) override;
+    virtual void paint(QPainter &painter, const KoViewConverter &converter) override;
 
     QRectF decorationsRect() const override;
 
@@ -129,7 +129,7 @@ protected Q_SLOTS:
 public: // Events
 
     void mousePressEvent(KoPointerEvent *event) override;
-    void mouseMoveEvent(KoPointerEvent *event) override;
+    virtual void mouseMoveEvent(KoPointerEvent *event) override;
     void mouseReleaseEvent(KoPointerEvent *event) override;
     void mouseDoubleClickEvent(KoPointerEvent *event) override;
 

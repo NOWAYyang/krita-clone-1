@@ -9,60 +9,59 @@
  */
 // flake
 #include "KoToolManager.h"
-#include "KoToolManager_p.h"
-#include "KoToolRegistry.h"
-#include "KoToolProxy.h"
-#include "KoToolProxy_p.h"
-#include "KoSelection.h"
+#include "KoCanvasBase.h"
 #include "KoCanvasController.h"
+#include "KoCanvasResourceProvider.h"
+#include "KoPointerEvent.h"
+#include "KoSelectedShapesProxy.h"
+#include "KoSelection.h"
 #include "KoShape.h"
 #include "KoShapeLayer.h"
-#include "KoShapeRegistry.h"
 #include "KoShapeManager.h"
-#include "KoSelectedShapesProxy.h"
-#include "KoCanvasBase.h"
-#include "KoPointerEvent.h"
-#include "tools/KoZoomTool.h"
-#include "kis_action_registry.h"
+#include "KoShapeRegistry.h"
 #include "KoToolFactoryBase.h"
+#include "KoToolManager_p.h"
+#include "KoToolProxy.h"
+#include "KoToolProxy_p.h"
+#include "KoToolRegistry.h"
+#include "kis_action_registry.h"
 #include "kis_assert.h"
-#include "KoCanvasResourceProvider.h"
+#include "tools/KoZoomTool.h"
 
 #include <krita_container_utils.h>
 
 // Qt + kde
-#include <QWidget>
+#include <FlakeDebug.h>
+#include <QApplication>
 #include <QEvent>
-#include <QWheelEvent>
 #include <QMouseEvent>
 #include <QPaintEvent>
+#include <QStringList>
 #include <QTabletEvent>
 #include <QVBoxLayout>
-#include <QStringList>
-#include <QApplication>
-#include <kactioncollection.h>
+#include <QWheelEvent>
+#include <QWidget>
 #include <kactioncategory.h>
-#include <FlakeDebug.h>
+#include <kactioncollection.h>
 
 #include <QAction>
-#include <klocalizedstring.h>
-#include <QKeySequence>
-#include <QStack>
-#include <QLabel>
 #include <QGlobalStatic>
+#include <QKeySequence>
+#include <QLabel>
+#include <QStack>
+#include <klocalizedstring.h>
 
 Q_GLOBAL_STATIC(KoToolManager, s_instance)
-
 
 class CanvasData
 {
 public:
-    CanvasData(KoCanvasController *cc, const KoInputDevice &id)
-        : activeTool(0),
-          canvas(cc),
-          inputDevice(id),
-          dummyToolWidget(0),
-          dummyToolLabel(0)
+    CanvasData(KoCanvasBase *canvas, const KoInputDevice &id)
+        : activeTool(0)
+        , canvas(canvas)
+        , inputDevice(id)
+        , dummyToolWidget(0)
+        , dummyToolLabel(0)
     {
     }
 
@@ -77,7 +76,7 @@ public:
         toolActions.clear();
         disabledGlobalActions.clear();
 
-        KisKActionCollection *windowActionCollection = canvas->actionCollection();
+        KisKActionCollection *windowActionCollection = canvas->canvasController()->actionCollection();
 
         if (!windowActionCollection) {
             qWarning() << "We haven't got an action collection";
@@ -88,41 +87,37 @@ public:
 
         QMap<QKeySequence, QStringList> shortcutMap;
 
-//        qDebug() << "................... activating tool" << activeToolId;
+        //        qDebug() << "................... activating tool" << activeToolId;
 
-        Q_FOREACH(QAction *action, windowActionCollection->actions()) {
-
+        Q_FOREACH (QAction *action, windowActionCollection->actions()) {
             if (action->property("tool_action").isValid()) {
                 QStringList tools = action->property("tool_action").toStringList();
 
                 if (KoToolRegistry::instance()->keys().contains(action->objectName())) {
-                    //qDebug() << "This action needs to be enabled!";
+                    // qDebug() << "This action needs to be enabled!";
                     action->setEnabled(true);
                     toolActions << action->objectName();
-                }
-                else {
+                } else {
                     if (tools.contains(activeToolId) || action->property("always_enabled").toBool()) {
-                        //qDebug() << "\t\tenabling";
+                        // qDebug() << "\t\tenabling";
                         action->setEnabled(true);
                         toolActions << action->objectName();
-                    }
-                    else {
-                        //qDebug() << "\t\tDISabling";
+                    } else {
+                        // qDebug() << "\t\tDISabling";
                         action->setDisabled(true);
                     }
                 }
-            }
-            else {
+            } else {
                 globalActions << action->objectName();
             }
 
-            Q_FOREACH(QKeySequence keySequence, action->shortcuts()) {
-                // After loading a custom shortcut profile, shortcuts can be defined as an empty string, which is not an empty shortcut
+            Q_FOREACH (QKeySequence keySequence, action->shortcuts()) {
+                // After loading a custom shortcut profile, shortcuts can be defined as an empty string, which is not an
+                // empty shortcut
                 if (keySequence.toString() != "") {
                     if (shortcutMap.contains(keySequence)) {
                         shortcutMap[keySequence].append(action->objectName());
-                    }
-                    else {
+                    } else {
                         shortcutMap[keySequence] = QStringList() << action->objectName();
                     }
                 }
@@ -130,24 +125,24 @@ public:
         }
 
         // Make sure the tool's actions override the global actions that aren't associated with the tool.
-        Q_FOREACH(const QKeySequence &k, shortcutMap.keys()) {
+        Q_FOREACH (const QKeySequence &k, shortcutMap.keys()) {
             if (shortcutMap[k].size() > 1) {
                 QStringList actions = shortcutMap[k];
-                //qDebug() << k << actions;
+                // qDebug() << k << actions;
                 bool toolActionFound = false;
-                Q_FOREACH(const QString &action, actions) {
+                Q_FOREACH (const QString &action, actions) {
                     if (toolActions.contains(action)) {
                         toolActionFound = true;
                     }
                 }
-                Q_FOREACH(const QString &action, actions) {
+                Q_FOREACH (const QString &action, actions) {
                     if (toolActionFound && globalActions.contains(action)) {
-                        //qDebug() << "\tdisabling global action" << action;
+                        // qDebug() << "\tdisabling global action" << action;
                         windowActionCollection->action(action)->setEnabled(false);
                         disabledGlobalActions << action;
                     }
                 }
-                //qDebug() << k << shortcutMap[k];
+                // qDebug() << k << shortcutMap[k];
             }
         }
 
@@ -159,41 +154,43 @@ public:
         if (!activeTool)
             return;
 
-        //qDebug() << "............... deactivating previous tool because activating" << activeToolId;
+        // qDebug() << "............... deactivating previous tool because activating" << activeToolId;
 
-        KisKActionCollection *windowActionCollection = canvas->actionCollection();
+        KisKActionCollection *windowActionCollection = canvas->canvasController()->actionCollection();
 
-        Q_FOREACH(const QString &action, toolActions) {
-            //qDebug() << "disabling" << action;
+        Q_FOREACH (const QString &action, toolActions) {
+            // qDebug() << "disabling" << action;
             windowActionCollection->action(action)->setDisabled(true);
         }
-        Q_FOREACH(const QString &action, disabledGlobalActions) {
-            //qDebug() << "enabling" << action;
+        Q_FOREACH (const QString &action, disabledGlobalActions) {
+            // qDebug() << "enabling" << action;
             windowActionCollection->action(action)->setEnabled(true);
         }
     }
 
-    KoToolBase *activeTool;     // active Tool
-    QString activeToolId;   // the id of the active Tool
+    KoToolBase *activeTool; // active Tool
+    QString activeToolId; // the id of the active Tool
     QString activationShapeId; // the shape-type (KoShape::shapeId()) the activeTool 'belongs' to.
-    QHash<QString, KoToolBase*> allTools; // all the tools that are created for this canvas.
-    QList<KoToolBase*> mostRecentTools; // ordered unique list of tools starting from the most recently used, except for the active tool.
-    KoCanvasController *const canvas;
+    QHash<QString, KoToolBase *> allTools; // all the tools that are created for this canvas.
+    QList<KoToolBase *> mostRecentTools; // ordered unique list of tools starting from the most recently used, except
+                                         // for the active tool.
+    KoCanvasBase *const canvas;
     const KoInputDevice inputDevice;
-    QWidget *dummyToolWidget;  // the widget shown in the toolDocker.
+    QWidget *dummyToolWidget; // the widget shown in the toolDocker.
     QLabel *dummyToolLabel;
     QStringList toolActions;
     QStringList disabledGlobalActions;
 };
 
-
 // ******** KoToolManager **********
 KoToolManager::KoToolManager()
-    : QObject(),
-      d(new Private(this))
+    : QObject()
+    , d(new Private(this))
 {
-    connect(QApplication::instance(), SIGNAL(focusChanged(QWidget*,QWidget*)),
-            this, SLOT(movedFocus(QWidget*,QWidget*)));
+    connect(QApplication::instance(),
+            SIGNAL(focusChanged(QWidget *, QWidget *)),
+            this,
+            SLOT(movedFocus(QWidget *, QWidget *)));
 }
 
 KoToolManager::~KoToolManager()
@@ -201,15 +198,16 @@ KoToolManager::~KoToolManager()
     delete d;
 }
 
-QList<KoToolAction*> KoToolManager::toolActionList() const
+QList<KoToolAction *> KoToolManager::toolActionList() const
 {
     return d->toolActionList;
 }
 
-void KoToolManager::requestToolActivation(KoCanvasController * controller)
+void KoToolManager::requestToolActivation(KoCanvasController *controller)
 {
-    if (d->canvasses.contains(controller)) {
-        d->switchTool(d->canvasses.value(controller).first()->activeToolId);
+    auto canvas = controller->canvas();
+    if (d->canvasses.contains(canvas)) {
+        d->switchTool(d->canvasses.value(canvas).first()->activeToolId);
     }
 }
 
@@ -226,54 +224,69 @@ void KoToolManager::initializeToolActions()
 void KoToolManager::addController(KoCanvasController *controller)
 {
     Q_ASSERT(controller);
-    if (d->canvasses.contains(controller))
-        return;
     d->setup();
-    d->attachCanvas(controller);
-    connect(controller->proxyObject, SIGNAL(destroyed(QObject*)), this, SLOT(attemptCanvasControllerRemoval(QObject*)));
-    connect(controller->proxyObject, SIGNAL(canvasRemoved(KoCanvasController*)), this, SLOT(detachCanvas(KoCanvasController*)));
-    connect(controller->proxyObject, SIGNAL(canvasSet(KoCanvasController*)), this, SLOT(attachCanvas(KoCanvasController*)));
+    Q_FOREACH (KoCanvasBase *canvas, controller->canvases().values()) {
+        d->attachCanvas(canvas);
+    }
+    if (controller->canvas()) {
+        d->changeCanvas(controller, nullptr);
+    }
+    connect(controller->proxyObject,
+            SIGNAL(destroyed(QObject *)),
+            this,
+            SLOT(attemptCanvasControllerRemoval(QObject *)));
+    // connect(controller->proxyObject, SIGNAL(canvasRemoved(KoCanvasController*)), this,
+    // SLOT(detachCanvas(KoCanvasController*))); connect(controller->proxyObject,
+    // SIGNAL(canvasSet(KoCanvasController*)), this, SLOT(attachCanvas(KoCanvasController*)));
+    connect(controller->proxyObject,
+            SIGNAL(canvasChanged(KoCanvasController *, KoCanvasBase *)),
+            this,
+            SLOT(changeCanvas(KoCanvasController *, KoCanvasBase *)));
 }
 
 void KoToolManager::removeCanvasController(KoCanvasController *controller)
 {
     Q_ASSERT(controller);
-    disconnect(controller->proxyObject, SIGNAL(canvasRemoved(KoCanvasController*)), this, SLOT(detachCanvas(KoCanvasController*)));
-    disconnect(controller->proxyObject, SIGNAL(canvasSet(KoCanvasController*)), this, SLOT(attachCanvas(KoCanvasController*)));
-    d->detachCanvas(controller);
+    disconnect(controller->proxyObject, 0, this, 0);
+    Q_FOREACH (KoCanvasBase *canvas, controller->canvases().values()) {
+        d->detachCanvas(canvas);
+    }
 }
 
-void KoToolManager::attemptCanvasControllerRemoval(QObject* controller)
+void KoToolManager::attemptCanvasControllerRemoval(QObject *controller)
 {
-    KoCanvasControllerProxyObject* controllerActual = qobject_cast<KoCanvasControllerProxyObject*>(controller);
+    KoCanvasControllerProxyObject *controllerActual = qobject_cast<KoCanvasControllerProxyObject *>(controller);
     if (controllerActual) {
         removeCanvasController(controllerActual->canvasController());
     }
 }
 
-void KoToolManager::switchToolRequested(const QString & id)
+void KoToolManager::switchToolRequested(const QString &id)
 {
     d->switchTool(id);
 }
 
 void KoToolManager::switchInputDeviceRequested(const KoInputDevice &id)
 {
-    if (!d->canvasData) return;
+    if (!d->canvasData)
+        return;
     d->switchInputDevice(id);
 }
 
 void KoToolManager::switchBackRequested()
 {
-    if (!d->canvasData) return;
-    if (d->canvasData->mostRecentTools.isEmpty()) return;
+    if (!d->canvasData)
+        return;
+    if (d->canvasData->mostRecentTools.isEmpty())
+        return;
     d->switchTool(d->canvasData->mostRecentTools.first()->toolId());
 }
 
 KoToolBase *KoToolManager::toolById(KoCanvasBase *canvas, const QString &id) const
 {
     Q_ASSERT(canvas);
-    Q_FOREACH (KoCanvasController *controller, d->canvasses.keys()) {
-        if (controller->canvas() == canvas)
+    Q_FOREACH (KoCanvasBase *anotherCanvas, d->canvasses.keys()) {
+        if (anotherCanvas == canvas)
             return d->canvasData->allTools.value(id);
     }
     return 0;
@@ -281,17 +294,18 @@ KoToolBase *KoToolManager::toolById(KoCanvasBase *canvas, const QString &id) con
 
 KoCanvasController *KoToolManager::activeCanvasController() const
 {
-    if (! d->canvasData) return 0;
-    return d->canvasData->canvas;
+    if (!d->canvasData)
+        return 0;
+    return d->canvasData->canvas->canvasController();
 }
 
-QString KoToolManager::preferredToolForSelection(const QList<KoShape*> &shapes)
+QString KoToolManager::preferredToolForSelection(const QList<KoShape *> &shapes)
 {
     QSet<QString> shapeTypes;
     Q_FOREACH (KoShape *shape, shapes) {
         shapeTypes << shape->shapeId();
     }
-    //KritaUtils::makeContainerUnique(types);
+    // KritaUtils::makeContainerUnique(types);
 
     QString toolType = KoInteractionTool_ID;
     int prio = INT_MAX;
@@ -320,6 +334,7 @@ void KoToolManager::initializeCurrentToolForCanvas()
     KIS_ASSERT_RECOVER_RETURN(d->canvasData);
 
     // make a full reconnect cycle for the currently active tool
+    qDebug() << "Reinitializing current tool for canvas" << d->canvasData->canvas;
     d->disconnectActiveTool();
     d->connectActiveTool();
     d->postSwitchTool();
@@ -327,7 +342,7 @@ void KoToolManager::initializeCurrentToolForCanvas()
 
 void KoToolManager::themeChanged()
 {
-    Q_FOREACH (const QList<CanvasData*> &canvasDataList, d->canvasses) {
+    Q_FOREACH (const QList<CanvasData *> &canvasDataList, d->canvasses) {
         Q_FOREACH (CanvasData *canvasData, canvasDataList) {
             Q_FOREACH (KoToolBase *tool, canvasData->allTools) {
                 tool->updateOptionsWidgetIcons();
@@ -336,14 +351,15 @@ void KoToolManager::themeChanged()
     }
 }
 
-KoToolManager* KoToolManager::instance()
+KoToolManager *KoToolManager::instance()
 {
     return s_instance;
 }
 
 QString KoToolManager::activeToolId() const
 {
-    if (!d->canvasData) return QString();
+    if (!d->canvasData)
+        return QString();
     return d->canvasData->activeToolId;
 }
 
@@ -357,19 +373,17 @@ void KoToolManager::setAbstractResource(KoAbstractCanvasResourceInterfaceSP abst
     tool->setAbstractResource(abstractResource);
 }
 
-
 KoToolManager::Private *KoToolManager::priv()
 {
     return d;
 }
 
-
 /**** KoToolManager::Private ****/
 
 KoToolManager::Private::Private(KoToolManager *qq)
-    : q(qq),
-      canvasData(0),
-      layerExplicitlyDisabled(false)
+    : q(qq)
+    , canvasData(0)
+    , layerExplicitlyDisabled(false)
 {
 }
 
@@ -378,46 +392,62 @@ KoToolManager::Private::~Private()
     qDeleteAll(toolActionList);
 }
 
-// helper method.
-CanvasData *KoToolManager::Private::createCanvasData(KoCanvasController *controller, const KoInputDevice &device)
+void KoToolManager::Private::changeCanvas(KoCanvasController *controller, KoCanvasBase *old)
 {
-    QHash<QString, KoToolBase*> toolsHash;
+    qDebug() << "KoToolManager Changing canvas controller's canvas";
+    Q_UNUSED(old);
+    KoCanvasBase *current = controller->canvas();
+    if (current) {
+        qDebug() << "KoToolManager Changing canvas to" << current;
+        if (canvasses.contains(current)) {
+            switchCanvasData(canvasses.value(current).first());
+        } else {
+            attachCanvas(current);
+        }
+    }
+}
+
+// helper method.
+CanvasData *KoToolManager::Private::createCanvasData(KoCanvasBase *canvas, const KoInputDevice &device)
+{
+    QHash<QString, KoToolBase *> toolsHash;
     Q_FOREACH (KoToolAction *toolAction, toolActionList) {
-        KoToolBase* tool = createTool(controller, toolAction);
+        KoToolBase *tool = createTool(canvas, toolAction);
         if (tool) { // only if a real tool was created
             toolsHash.insert(tool->toolId(), tool);
             Q_EMIT q->createOpacityResource(tool->isOpacityPresetMode(), tool);
         }
     }
 
-    CanvasData *cd = new CanvasData(controller, device);
+    CanvasData *cd = new CanvasData(canvas, device);
     cd->allTools = toolsHash;
     return cd;
 }
 
-KoToolBase *KoToolManager::Private::createTool(KoCanvasController *controller, KoToolAction *toolAction)
+KoToolBase *KoToolManager::Private::createTool(KoCanvasBase *canvas, KoToolAction *toolAction)
 {
-    QHash<QString, KoToolBase*> origHash;
+    QHash<QString, KoToolBase *> origHash;
 
-    if (canvasses.contains(controller)) {
-        origHash = canvasses.value(controller).first()->allTools;
+    if (canvasses.contains(canvas)) {
+        origHash = canvasses.value(canvas).first()->allTools;
     }
 
     if (origHash.contains(toolAction->id())) {
         return origHash.value(toolAction->id());
     }
 
-    debugFlake << "Creating tool" << toolAction->id() << ". Activated on:" << toolAction->visibilityCode() << ", prio:" << toolAction->priority();
+    debugFlake << "Creating tool" << toolAction->id() << ". Activated on:" << toolAction->visibilityCode()
+               << ", prio:" << toolAction->priority();
 
-    KoToolBase *tool = toolAction->toolFactory()->createTool(controller->canvas());
+    KoToolBase *tool = toolAction->toolFactory()->createTool(canvas);
     if (tool) {
         tool->setFactory(toolAction->toolFactory());
         tool->setObjectName(toolAction->id());
     }
 
-    KoZoomTool *zoomTool = dynamic_cast<KoZoomTool*>(tool);
+    KoZoomTool *zoomTool = dynamic_cast<KoZoomTool *>(tool);
     if (zoomTool) {
-        zoomTool->setCanvasController(controller);
+        zoomTool->setCanvasController(canvas->canvasController());
     }
 
     return tool;
@@ -430,7 +460,7 @@ void KoToolManager::Private::setup()
 
     KoShapeRegistry::instance();
     KoToolRegistry *registry = KoToolRegistry::instance();
-    Q_FOREACH (const QString & id, registry->keys()) {
+    Q_FOREACH (const QString &id, registry->keys()) {
         toolActionList.append(new KoToolAction(registry->value(id)));
     }
 }
@@ -438,17 +468,13 @@ void KoToolManager::Private::setup()
 void KoToolManager::Private::connectActiveTool()
 {
     if (canvasData->activeTool) {
-        connect(canvasData->activeTool, SIGNAL(cursorChanged(QCursor)),
-                q, SLOT(updateCursor(QCursor)));
-        connect(canvasData->activeTool, SIGNAL(activateTool(QString)),
-                q, SLOT(switchToolRequested(QString)));
-        connect(canvasData->activeTool, SIGNAL(statusTextChanged(QString)),
-                q, SIGNAL(changedStatusText(QString)));
-        connect(canvasData->activeTool, SIGNAL(textModeChanged(bool)),
-                q, SIGNAL(textModeChanged(bool)));
+        connect(canvasData->activeTool, SIGNAL(cursorChanged(QCursor)), q, SLOT(updateCursor(QCursor)));
+        connect(canvasData->activeTool, SIGNAL(activateTool(QString)), q, SLOT(switchToolRequested(QString)));
+        connect(canvasData->activeTool, SIGNAL(statusTextChanged(QString)), q, SIGNAL(changedStatusText(QString)));
+        connect(canvasData->activeTool, SIGNAL(textModeChanged(bool)), q, SIGNAL(textModeChanged(bool)));
 
         {
-            KoCanvasResourceProvider *resourceManager = canvasData->canvas->canvas()->resourceManager();
+            KoCanvasResourceProvider *resourceManager = canvasData->canvas->resourceManager();
 
             const QHash<int, KoAbstractCanvasResourceInterfaceSP> abstractResources =
                 canvasData->activeTool->toolAbstractResources();
@@ -466,13 +492,11 @@ void KoToolManager::Private::connectActiveTool()
     updateCursor(Qt::BlankCursor);
 }
 
-
-
 void KoToolManager::Private::disconnectActiveTool()
 {
     if (canvasData->activeTool) {
         {
-            KoCanvasResourceProvider *resourceManager = canvasData->canvas->canvas()->resourceManager();
+            KoCanvasResourceProvider *resourceManager = canvasData->canvas->resourceManager();
 
             const QList<int> abstractKeys = canvasData->activeTool->toolAbstractResources().keys();
             const QList<int> derivedKeys = canvasData->activeTool->toolConverters().keys();
@@ -489,16 +513,12 @@ void KoToolManager::Private::disconnectActiveTool()
         canvasData->deactivateToolActions();
         // repaint the decorations before we deactivate the tool as it might deleted
         // data needed for the repaint
-        Q_EMIT q->aboutToChangeTool(canvasData->canvas);
+        Q_EMIT q->aboutToChangeTool(canvasData->canvas->canvasController());
         canvasData->activeTool->deactivate();
-        disconnect(canvasData->activeTool, SIGNAL(cursorChanged(QCursor)),
-                   q, SLOT(updateCursor(QCursor)));
-        disconnect(canvasData->activeTool, SIGNAL(activateTool(QString)),
-                   q, SLOT(switchToolRequested(QString)));
-        disconnect(canvasData->activeTool, SIGNAL(statusTextChanged(QString)),
-                   q, SIGNAL(changedStatusText(QString)));
-        disconnect(canvasData->activeTool, SIGNAL(textModeChanged(bool)),
-                   q, SIGNAL(textModeChanged(bool)));
+        disconnect(canvasData->activeTool, SIGNAL(cursorChanged(QCursor)), q, SLOT(updateCursor(QCursor)));
+        disconnect(canvasData->activeTool, SIGNAL(activateTool(QString)), q, SLOT(switchToolRequested(QString)));
+        disconnect(canvasData->activeTool, SIGNAL(statusTextChanged(QString)), q, SIGNAL(changedStatusText(QString)));
+        disconnect(canvasData->activeTool, SIGNAL(textModeChanged(bool)), q, SIGNAL(textModeChanged(bool)));
     }
 
     // Q_EMIT a empty status text to clear status text from last active tool
@@ -507,11 +527,14 @@ void KoToolManager::Private::disconnectActiveTool()
 
 void KoToolManager::Private::switchTool(const QString &id)
 {
-    if (!canvasData) return;
+    qDebug() << "KoToolManager::Private::switchTool: Request to switch tool to" << id << canvasData;
+    if (!canvasData)
+        return;
+    qDebug() << "Switching tool to" << id << "on canvas" << canvasData->canvas;
 
     canvasData->activeToolId = id;
     KoToolBase *tool = canvasData->allTools.value(id);
-    if (! tool) {
+    if (!tool) {
         return;
     }
 
@@ -520,6 +543,7 @@ void KoToolManager::Private::switchTool(const QString &id)
     if (canvasData->activeTool == tool && tool->toolId() != KoInteractionTool_ID)
         return;
 
+    qDebug() << "Tool to switch to found, proceeding with switch.";
     disconnectActiveTool();
 
     if (canvasData->activeTool) {
@@ -536,34 +560,35 @@ void KoToolManager::Private::postSwitchTool()
 {
 #ifndef NDEBUG
     int canvasCount = 1;
-    Q_FOREACH (QList<CanvasData*> list, canvasses) {
+    Q_FOREACH (QList<CanvasData *> list, canvasses) {
         bool first = true;
         Q_FOREACH (CanvasData *data, list) {
             if (first) {
                 debugFlake << "Canvas" << canvasCount++;
             }
-            debugFlake << "  +- Tool:" << data->activeToolId  << (data == canvasData ? " *" : "");
+            debugFlake << "  +- Tool:" << data->activeToolId << (data == canvasData ? " *" : "");
             first = false;
         }
     }
 #endif
     Q_ASSERT(canvasData);
-    if (!canvasData) return;
+    if (!canvasData)
+        return;
 
-    QSet<KoShape*> shapesToOperateOn;
-    if (canvasData->activeTool
-            && canvasData->activeTool->canvas()
-            && canvasData->activeTool->canvas()->shapeManager()) {
+    qDebug() << "KoToolManager::Private::postSwitchTool: Activating tool on canvas" << canvasData->canvas;
+
+    QSet<KoShape *> shapesToOperateOn;
+    if (canvasData->activeTool && canvasData->activeTool->canvas()
+        && canvasData->activeTool->canvas()->shapeManager()) {
         KoSelection *selection = canvasData->activeTool->canvas()->shapeManager()->selection();
         Q_ASSERT(selection);
         QList<KoShape *> shapesDelegatesList = selection->selectedEditableShapesAndDelegates();
         if (!shapesDelegatesList.isEmpty()) {
-            shapesToOperateOn = QSet<KoShape*>(shapesDelegatesList.begin(),
-                                               shapesDelegatesList.end());
+            shapesToOperateOn = QSet<KoShape *>(shapesDelegatesList.begin(), shapesDelegatesList.end());
         }
     }
 
-    if (canvasData->canvas->canvas()) {
+    if (canvasData->canvas) {
         // Caller of postSwitchTool expect this to be called to update the selected tool
         updateToolForProxy();
 
@@ -576,7 +601,6 @@ void KoToolManager::Private::postSwitchTool()
 
         canvasData->activeTool->activate(shapesToOperateOn);
     } else {
-
         // Activate the actions for the currently active tool
         //
         // We should do that **before** calling tool->activate(),
@@ -587,7 +611,7 @@ void KoToolManager::Private::postSwitchTool()
         canvasData->activeTool->activate(shapesToOperateOn);
     }
 
-    QList<QPointer<QWidget> > optionWidgetList = canvasData->activeTool->optionWidgets();
+    QList<QPointer<QWidget>> optionWidgetList = canvasData->activeTool->optionWidgets();
     if (optionWidgetList.empty()) { // no option widget.
         QWidget *toolWidget;
         QString title = canvasData->activeTool->factory()->toolTip();
@@ -606,12 +630,10 @@ void KoToolManager::Private::postSwitchTool()
         optionWidgetList.append(toolWidget);
     }
 
+    Q_EMIT q->changedTool(canvasData->canvas->canvasController());
 
-    Q_EMIT q->changedTool(canvasData->canvas);
-
-    Q_EMIT q->toolOptionWidgetsChanged(canvasData->canvas, optionWidgetList);
+    Q_EMIT q->toolOptionWidgetsChanged(canvasData->canvas->canvasController(), optionWidgetList);
 }
-
 
 void KoToolManager::Private::switchCanvasData(CanvasData *cd)
 {
@@ -621,10 +643,11 @@ void KoToolManager::Private::switchCanvasData(CanvasData *cd)
     KoInputDevice oldInputDevice;
 
     if (canvasData) {
-        oldCanvas = canvasData->canvas->canvas();
+        oldCanvas = canvasData->canvas;
         oldInputDevice = canvasData->inputDevice;
 
         if (canvasData->activeTool) {
+            qDebug() << "Switching away from canvas" << canvasData->canvas << "disconnecting active tool";
             disconnectActiveTool();
         }
 
@@ -645,43 +668,48 @@ void KoToolManager::Private::switchCanvasData(CanvasData *cd)
         Q_EMIT q->inputDeviceChanged(canvasData->inputDevice);
     }
 
-    if (oldCanvas != canvasData->canvas->canvas()) {
-        Q_EMIT q->changedCanvas(canvasData->canvas->canvas());
+    if (oldCanvas != canvasData->canvas) {
+        Q_EMIT q->changedCanvas(canvasData->canvas);
     }
 }
 
-void KoToolManager::Private::detachCanvas(KoCanvasController *controller)
+void KoToolManager::Private::detachCanvas(KoCanvasBase *canvas)
 {
-    Q_ASSERT(controller);
+    qDebug() << "Detaching canvas" << canvas;
+    if (!canvasses.contains(canvas)) {
+        return;
+    }
+    Q_ASSERT(canvas);
     // check if we are removing the active canvas controller
-    if (canvasData && canvasData->canvas == controller) {
-        KoCanvasController *newCanvas = 0;
+    if (canvasData && canvasData->canvas == canvas) {
+        KoCanvasBase *newCanvas = 0;
         // try to find another canvas controller beside the one we are removing
-        Q_FOREACH (KoCanvasController* canvas, canvasses.keys()) {
-            if (canvas != controller) {
+        Q_FOREACH (KoCanvasBase *anotherCanvas, canvasses.keys()) {
+            if (canvas != anotherCanvas) {
                 // yay found one
-                newCanvas = canvas;
+                newCanvas = anotherCanvas;
                 break;
             }
         }
         if (newCanvas) {
             switchCanvasData(canvasses.value(newCanvas).first());
         } else {
+            qDebug() << "No other canvas found, disconnecting active tool and clearing canvasData";
             disconnectActiveTool();
-            Q_EMIT q->toolOptionWidgetsChanged(controller, QList<QPointer<QWidget> >());
+            Q_EMIT q->toolOptionWidgetsChanged(canvas->canvasController(), QList<QPointer<QWidget>>());
             // as a last resort just set a blank one
             canvasData = 0;
         }
     }
 
-    KoToolProxy *proxy = proxies.value(controller->canvas());
+    KoToolProxy *proxy = proxies.value(canvas->canvasController()->canvas());
     if (proxy)
         proxy->setActiveTool(0);
 
     QList<KoToolBase *> tools;
-    Q_FOREACH (CanvasData *canvasData, canvasses.value(controller)) {
+    Q_FOREACH (CanvasData *canvasData, canvasses.value(canvas)) {
         Q_FOREACH (KoToolBase *tool, canvasData->allTools) {
-            if (! tools.contains(tool)) {
+            if (!tools.contains(tool)) {
                 tools.append(tool);
             }
         }
@@ -690,32 +718,36 @@ void KoToolManager::Private::detachCanvas(KoCanvasController *controller)
     Q_FOREACH (KoToolBase *tool, tools) {
         delete tool;
     }
-    canvasses.remove(controller);
-    Q_EMIT q->changedCanvas(canvasData ? canvasData->canvas->canvas() : 0);
+    canvasses.remove(canvas);
+    Q_EMIT q->changedCanvas(canvasData ? canvasData->canvas : 0);
 }
 
-void KoToolManager::Private::attachCanvas(KoCanvasController *controller)
+void KoToolManager::Private::attachCanvas(KoCanvasBase *canvas)
 {
-    Q_ASSERT(controller);
-    CanvasData *cd = createCanvasData(controller, KoInputDevice::mouse());
+    qDebug() << "Attaching canvas" << canvas;
+    if (canvasses.contains(canvas)) {
+        return;
+    }
+    Q_ASSERT(canvas);
+    CanvasData *cd = createCanvasData(canvas, KoInputDevice::mouse());
 
     // switch to new canvas as the active one.
     switchCanvasData(cd);
 
     inputDevice = cd->inputDevice;
-    QList<CanvasData*> canvasses_;
+    QList<CanvasData *> canvasses_;
     canvasses_.append(cd);
-    canvasses[controller] = canvasses_;
+    canvasses[canvas] = canvasses_;
 
-    KoToolProxy *tp = proxies[controller->canvas()];
+    KoToolProxy *tp = proxies[canvas];
     if (tp)
-        tp->priv()->setCanvasController(controller);
+        tp->priv()->setCanvasController(canvas->canvasController());
 
     if (cd->activeTool == 0) {
         // no active tool, so we activate the highest priority main tool
         int highestPriority = INT_MAX;
-        KoToolAction * helper = 0;
-        Q_FOREACH (KoToolAction * th, toolActionList) {
+        KoToolAction *helper = 0;
+        Q_FOREACH (KoToolAction *th, toolActionList) {
             if (th->section() == ToolBoxSection::Main) {
                 if (th->priority() < highestPriority) {
                     highestPriority = qMin(highestPriority, th->priority());
@@ -727,14 +759,14 @@ void KoToolManager::Private::attachCanvas(KoCanvasController *controller)
             switchTool(helper->id());
     }
 
-    Connector *connector = new Connector(controller->canvas()->shapeManager());
-    connect(connector, SIGNAL(selectionChanged(QList<KoShape*>)), q,
-            SLOT(selectionChanged(QList<KoShape*>)));
-    connect(controller->canvas()->selectedShapesProxy(),
-            SIGNAL(currentLayerChanged(const KoShapeLayer*)),
-            q, SLOT(currentLayerChanged(const KoShapeLayer*)));
+    Connector *connector = new Connector(canvas->shapeManager());
+    connect(connector, SIGNAL(selectionChanged(QList<KoShape *>)), q, SLOT(selectionChanged(QList<KoShape *>)));
+    connect(canvas->selectedShapesProxy(),
+            SIGNAL(currentLayerChanged(const KoShapeLayer *)),
+            q,
+            SLOT(currentLayerChanged(const KoShapeLayer *)));
 
-    Q_EMIT q->changedCanvas(canvasData ? canvasData->canvas->canvas() : 0);
+    Q_EMIT q->changedCanvas(canvasData ? canvasData->canvas : 0);
 }
 
 void KoToolManager::Private::movedFocus(QWidget *from, QWidget *to)
@@ -746,7 +778,7 @@ void KoToolManager::Private::movedFocus(QWidget *from, QWidget *to)
     }
 
     // focus returned to current canvas?
-    if (to == canvasData->canvas->canvas()->canvasWidget()) {
+    if (to == canvasData->canvas->canvasWidget()) {
         // nothing to do
         return;
     }
@@ -755,10 +787,10 @@ void KoToolManager::Private::movedFocus(QWidget *from, QWidget *to)
 
     // for code simplicity the current canvas will be checked again,
     // but would have been caught already in the lines above, so no issue
-    KoCanvasController *newCanvas = 0;
-    Q_FOREACH (KoCanvasController* canvas, canvasses.keys()) {
-        if (canvas->canvas()->canvasWidget() == to) {
-            newCanvas = canvas;
+    KoCanvasBase *newCanvas = 0;
+    Q_FOREACH (KoCanvasBase *anotherCanvas, canvasses.keys()) {
+        if (anotherCanvas->canvasWidget() == to) {
+            newCanvas = anotherCanvas;
             break;
         }
     }
@@ -783,22 +815,21 @@ void KoToolManager::Private::updateCursor(const QCursor &cursor)
 {
     Q_ASSERT(canvasData);
     Q_ASSERT(canvasData->canvas);
-    Q_ASSERT(canvasData->canvas->canvas());
-    canvasData->canvas->canvas()->setCursor(cursor);
+    canvasData->canvas->setCursor(cursor);
 }
 
-void KoToolManager::Private::selectionChanged(const QList<KoShape*> &shapes)
+void KoToolManager::Private::selectionChanged(const QList<KoShape *> &shapes)
 {
     QList<QString> types;
     Q_FOREACH (KoShape *shape, shapes) {
-        QSet<KoShape*> delegates = shape->toolDelegates();
+        QSet<KoShape *> delegates = shape->toolDelegates();
         if (delegates.isEmpty()) { // no delegates, just the orig shape
             delegates << shape;
         }
 
         foreach (KoShape *shape2, delegates) {
             Q_ASSERT(shape2);
-            if (! types.contains(shape2->shapeId())) {
+            if (!types.contains(shape2->shapeId())) {
                 types.append(shape2->shapeId());
             }
         }
@@ -811,10 +842,8 @@ void KoToolManager::Private::selectionChanged(const QList<KoShape*> &shapes)
 
     const QStringList activationShapeIds = canvasData->activationShapeId.split(',');
 
-    if (!(canvasData->activationShapeId.isNull() && shapes.size() > 0)
-            && !activationShapeIds.contains("flake/always")
-            && !activationShapeIds.contains("flake/edit")) {
-
+    if (!(canvasData->activationShapeId.isNull() && shapes.size() > 0) && !activationShapeIds.contains("flake/always")
+        && !activationShapeIds.contains("flake/edit")) {
         bool currentToolWorks = false;
         foreach (const QString &type, types) {
             if (activationShapeIds.contains(type)) {
@@ -832,7 +861,7 @@ void KoToolManager::Private::selectionChanged(const QList<KoShape*> &shapes)
 
 void KoToolManager::Private::currentLayerChanged(const KoShapeLayer *layer)
 {
-    Q_EMIT q->currentLayerChanged(canvasData->canvas, layer);
+    Q_EMIT q->currentLayerChanged(canvasData->canvas->canvasController(), layer);
     layerExplicitlyDisabled = layer && !layer->isShapeEditable();
     updateToolForProxy();
 
@@ -841,8 +870,9 @@ void KoToolManager::Private::currentLayerChanged(const KoShapeLayer *layer)
 
 void KoToolManager::Private::updateToolForProxy()
 {
-    KoToolProxy *proxy = proxies.value(canvasData->canvas->canvas());
-    if(!proxy) return;
+    KoToolProxy *proxy = proxies.value(canvasData->canvas);
+    if (!proxy)
+        return;
 
     bool canUseTool = !layerExplicitlyDisabled || canvasData->activationShapeId.endsWith(QLatin1String("/always"));
     proxy->setActiveTool(canUseTool ? canvasData->activeTool : 0);
@@ -851,9 +881,12 @@ void KoToolManager::Private::updateToolForProxy()
 void KoToolManager::Private::switchInputDevice(const KoInputDevice &device)
 {
     Q_ASSERT(canvasData);
-    if (!canvasData) return;
-    if (inputDevice == device) return;
-    if (inputDevice.isMouse() && device.isMouse()) return;
+    if (!canvasData)
+        return;
+    if (inputDevice == device)
+        return;
+    if (inputDevice.isMouse() && device.isMouse())
+        return;
     if (device.isMouse() && !inputDevice.isMouse()) {
         // we never switch back to mouse from a tablet input device, so the user can use the
         // mouse to edit the settings for a tool activated by a tablet. See bugs
@@ -862,7 +895,7 @@ void KoToolManager::Private::switchInputDevice(const KoInputDevice &device)
         return;
     }
 
-    QList<CanvasData*> items = canvasses[canvasData->canvas];
+    QList<CanvasData *> items = canvasses[canvasData->canvas];
 
     // search for a canvasdata object for the current input device
     Q_FOREACH (CanvasData *cd, items) {
@@ -893,13 +926,13 @@ void KoToolManager::Private::switchInputDevice(const KoInputDevice &device)
 void KoToolManager::Private::registerToolProxy(KoToolProxy *proxy, KoCanvasBase *canvas)
 {
     proxies.insert(canvas, proxy);
-    Q_FOREACH (KoCanvasController *controller, canvasses.keys()) {
-        if (controller->canvas() == canvas) {
-            proxy->priv()->setCanvasController(controller);
+    Q_FOREACH (KoCanvasBase *anotherCanvas, canvasses.keys()) {
+        if (anotherCanvas == canvas) {
+            proxy->priv()->setCanvasController(anotherCanvas->canvasController());
             break;
         }
     }
 }
 
-//have to include this because of Q_PRIVATE_SLOT
+// have to include this because of Q_PRIVATE_SLOT
 #include "moc_KoToolManager.cpp"

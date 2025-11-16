@@ -33,29 +33,24 @@
 struct KisCanvasWidgetBase::Private
 {
 public:
-    Private(KisCanvas2 *newCanvas, KisCoordinatesConverter *newCoordinatesConverter)
-        : canvas(newCanvas)
-        , coordinatesConverter(newCoordinatesConverter)
-        , viewConverter(newCanvas->viewConverter())
-        , toolProxy(newCanvas->toolProxy())
+    Private(KisCanvas2* newCanvas)
+        : canvases({{newCanvas->canvasRole(), newCanvas}})
         , ignorenextMouseEventExceptRightMiddleClick(0)
         , borderColor(Qt::gray)
     {}
 
     QList<KisCanvasDecorationSP> decorations;
-    KisCanvas2 * canvas;
-    KisCoordinatesConverter *coordinatesConverter;
-    const KoViewConverter * viewConverter;
-    KoToolProxy * toolProxy;
+    QMap<KisCanvasRole, KisCanvas2*> canvases;
     QTimer blockMouseEvent;
 
     bool ignorenextMouseEventExceptRightMiddleClick; // HACK work around Qt bug not sending tablet right/dblclick https://bugreports.qt.io/browse/QTBUG-8598
     QColor borderColor;
 };
 
-KisCanvasWidgetBase::KisCanvasWidgetBase(KisCanvas2 * canvas, KisCoordinatesConverter *coordinatesConverter)
-    : m_d(new Private(canvas, coordinatesConverter))
+KisCanvasWidgetBase::KisCanvasWidgetBase(KisCanvas2 *canvas)
+    : m_d(new Private(canvas))
 {
+    KIS_ASSERT(canvas->canvasRole() == KisCanvasRole::MainCanvas);
     m_d->blockMouseEvent.setSingleShot(true);
 }
 
@@ -72,9 +67,15 @@ KisCanvasWidgetBase::~KisCanvasWidgetBase()
     delete m_d;
 }
 
+void KisCanvasWidgetBase::addExtraCanvas(KisCanvas2* canvas)
+{
+    KIS_SAFE_ASSERT_RECOVER_NOOP(!m_d->canvases.contains(canvas->canvasRole()));
+    m_d->canvases.insert(canvas->canvasRole(), canvas);
+}
+
 void KisCanvasWidgetBase::drawDecorations(QPainter & gc, const QRect &updateWidgetRect) const
 {
-    if (!m_d->canvas) {
+    if (m_d->canvases.isEmpty()) {
         dbgFile<<"canvas doesn't exist, in canvas widget base!";
         return;
     }
@@ -90,13 +91,14 @@ void KisCanvasWidgetBase::drawDecorations(QPainter & gc, const QRect &updateWidg
     // gc.setRenderHint(QPainter::Antialiasing);
 
     gc.setRenderHint(QPainter::SmoothPixmapTransform);
+    KisCanvas2 *mainCanvas = m_d->canvases.value(KisCanvasRole::MainCanvas);
 
     {
         KisQPainterStateSaver paintShapesState(&gc);
-        gc.setTransform(m_d->coordinatesConverter->documentToWidgetTransform());
+        gc.setTransform(mainCanvas->coordinatesConverter()->documentToWidgetTransform());
 
         // Paint the shapes (other than the layers)
-        m_d->canvas->globalShapeManager()->paint(gc);
+        mainCanvas->globalShapeManager()->paint(gc);
 
     }
 
@@ -104,16 +106,16 @@ void KisCanvasWidgetBase::drawDecorations(QPainter & gc, const QRect &updateWidg
     // decorations are painted in "widget" coordinate system
     Q_FOREACH (KisCanvasDecorationSP deco, m_d->decorations) {
         if (deco->visible()) {
-            deco->paint(gc, m_d->coordinatesConverter->widgetToDocument(updateWidgetRect), m_d->coordinatesConverter,m_d->canvas);
+            deco->paint(gc, mainCanvas->coordinatesConverter()->widgetToDocument(updateWidgetRect), mainCanvas->coordinatesConverter(), mainCanvas);
         }
     }
 
-    {
+    Q_FOREACH (KisCanvas2* canvas, m_d->canvases) {
         KisQPainterStateSaver paintDecorationsState(&gc);
-        gc.setTransform(m_d->coordinatesConverter->flakeToWidgetTransform());
+        gc.setTransform(canvas->coordinatesConverter()->flakeToWidgetTransform());
 
         // - some tools do not restore gc, but that is not important here
-        toolProxy()->paint(gc, *m_d->viewConverter);
+        canvas->toolProxy()->paint(gc, *canvas->viewConverter());
     }
 
     gc.restore();
@@ -204,12 +206,12 @@ QColor KisCanvasWidgetBase::borderColor() const
 
 KisCanvas2 *KisCanvasWidgetBase::canvas() const
 {
-    return m_d->canvas;
+    return m_d->canvases.value(KisCanvasRole::MainCanvas);
 }
 
 KisCoordinatesConverter* KisCanvasWidgetBase::coordinatesConverter() const
 {
-    return m_d->coordinatesConverter;
+    return const_cast<KisCoordinatesConverter*>(m_d->canvases.value(KisCanvasRole::MainCanvas)->coordinatesConverter());
 }
 
 QVector<QRect> KisCanvasWidgetBase::updateCanvasProjection(const QVector<KisUpdateInfoSP> &infoObjects)
@@ -225,27 +227,27 @@ QVector<QRect> KisCanvasWidgetBase::updateCanvasProjection(const QVector<KisUpda
 
 KoToolProxy *KisCanvasWidgetBase::toolProxy() const
 {
-    return m_d->toolProxy;
+    return m_d->canvases.value(KisCanvasRole::MainCanvas)->toolProxy();
 }
 
 QVariant KisCanvasWidgetBase::processInputMethodQuery(Qt::InputMethodQuery query) const
 {
-    return m_d->toolProxy->inputMethodQuery(query);
+    return toolProxy()->inputMethodQuery(query);
 }
 
 void KisCanvasWidgetBase::processInputMethodEvent(QInputMethodEvent *event)
 {
-    m_d->toolProxy->inputMethodEvent(event);
+    toolProxy()->inputMethodEvent(event);
 }
 
 void KisCanvasWidgetBase::processFocusInEvent(QFocusEvent *event)
 {
-    m_d->toolProxy->focusInEvent(event);
+    toolProxy()->focusInEvent(event);
 }
 
 void KisCanvasWidgetBase::processFocusOutEvent(QFocusEvent *event)
 {
-    m_d->toolProxy->focusOutEvent(event);
+    toolProxy()->focusOutEvent(event);
 }
 
 KisAbstractCanvasWidget::BitDepthMode KisCanvasWidgetBase::currentBitDepthMode() const

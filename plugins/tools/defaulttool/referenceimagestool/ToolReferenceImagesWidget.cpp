@@ -18,6 +18,7 @@
 #include <KisReferenceImage.h>
 #include <KisSpinBoxI18nHelper.h>
 #include <kis_clipboard.h>
+#include <KisReferenceImagesCanvas.h>
 
 #include <QApplication>
 #include <QStandardItemModel>
@@ -36,8 +37,14 @@ struct ToolReferenceImagesWidget::Private {
 
 ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, KisCanvasResourceProvider */*provider*/, QWidget *parent)
     : QWidget(parent),
-      d(new Private(tool))
+    d(nullptr)
 {
+    KisReferenceImagesCanvas *refCanvas = dynamic_cast<KisReferenceImagesCanvas*>(tool->canvas());
+    if (!refCanvas) {
+        return;
+    }
+
+    d.reset(new Private(tool));
     d->ui = new Ui_WdgToolOptions();
     d->ui->setupUi(this);
 
@@ -80,6 +87,9 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     d->ui->bnAddReferenceImageFromVisible->setToolTip(i18n("Create Reference Image from Visible Canvas"));
     d->ui->bnAddReferenceImageFromVisible->setIcon(KisIconUtils::loadIcon("all-layers"));
 
+    d->ui->chkLinkToMainCanvas->setToolTip(i18n("Link Reference Images to Main Canvas View"));
+    d->ui->chkLinkToMainCanvas->setChecked(refCanvas->isLinkedToMainCanvas());
+
     d->ui->bnDelete->setToolTip(i18n("Delete all Reference Images"));
     d->ui->bnDelete->setIcon(KisIconUtils::loadIcon("edit-delete"));
     d->ui->bnDelete->setIconSize(QSize(16, 16));
@@ -98,6 +108,8 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
     connect(d->ui->bnPasteReferenceImage, SIGNAL(clicked()), tool, SLOT(pasteReferenceImage()));
     connect(d->ui->bnAddReferenceImageFromCurrentLayer, SIGNAL(clicked()), tool, SLOT(addReferenceImageFromLayer()));
     connect(d->ui->bnAddReferenceImageFromVisible, SIGNAL(clicked()), tool, SLOT(addReferenceImageFromVisible()));
+    connect(d->ui->chkLinkToMainCanvas, &QCheckBox::toggled, tool, &ToolReferenceImages::setLinkedToMainCanvas);
+    connect(refCanvas, &KisReferenceImagesCanvas::sigLinkedToMainCanvasChanged, d->ui->chkLinkToMainCanvas, &QCheckBox::setChecked);
 
     connect(KisClipboard::instance(), &KisClipboard::clipChanged, this, [&]() {
         d->ui->bnPasteReferenceImage->setEnabled(KisClipboard::instance()->hasClip() || KisClipboard::instance()->hasUrls());
@@ -124,12 +136,16 @@ ToolReferenceImagesWidget::ToolReferenceImagesWidget(ToolReferenceImages *tool, 
 
 ToolReferenceImagesWidget::~ToolReferenceImagesWidget()
 {
+    if (!d) return;
+
     delete d->ui;
     d->ui = nullptr;
 }
 
 void ToolReferenceImagesWidget::selectionChanged(KoSelection *selection)
 {
+    if (!d) return;
+    
     QList<KoShape*> shapes = selection->selectedEditableShapes();
 
     d->ui->opacitySlider->setSelection(shapes);
@@ -176,6 +192,8 @@ void ToolReferenceImagesWidget::selectionChanged(KoSelection *selection)
 
 void ToolReferenceImagesWidget::slotKeepAspectChanged()
 {
+    if (!d) return;
+    
     KoSelection *selection = d->tool->koSelection();
     QList<KoShape*> shapes = selection->selectedEditableShapes();
 
@@ -187,6 +205,8 @@ void ToolReferenceImagesWidget::slotKeepAspectChanged()
 
 void ToolReferenceImagesWidget::slotOpacitySliderChanged(qreal newOpacity)
 {
+    if (!d) return;
+    
     QList<KoShape*> shapes = d->ui->opacitySlider->selection();
     if (shapes.isEmpty()) return;
 
@@ -198,6 +218,8 @@ void ToolReferenceImagesWidget::slotOpacitySliderChanged(qreal newOpacity)
 
 void ToolReferenceImagesWidget::slotSaturationSliderChanged(qreal newSaturation)
 {
+    if (!d) return;
+    
     QList<KoShape*> shapes = d->ui->saturationSlider->selection();
     if (shapes.isEmpty()) return;
 
@@ -209,6 +231,8 @@ void ToolReferenceImagesWidget::slotSaturationSliderChanged(qreal newSaturation)
 
 void ToolReferenceImagesWidget::slotSaveLocationChanged(int index)
 {
+    if (!d) return;
+    
     KoSelection *selection = d->tool->koSelection();
     QList<KoShape*> shapes = selection->selectedEditableShapes();
 
@@ -232,12 +256,16 @@ void ToolReferenceImagesWidget::slotSaveLocationChanged(int index)
 
 void ToolReferenceImagesWidget::slotImageValuesChanged()
 {
+    if (!d) return;
+    
     slotSaturationSliderChanged(d->ui->saturationSlider->value());
     slotOpacitySliderChanged(d->ui->opacitySlider->value());
 }
 
 void ToolReferenceImagesWidget::updateVisibility(bool hasSelection)
 {
+    if (!d) return;
+    
     // hide UI elements if nothing is selected.
     d->ui->referenceImageLocationCombobox->setVisible(hasSelection);
     d->ui->chkKeepAspectRatio->setVisible(hasSelection);

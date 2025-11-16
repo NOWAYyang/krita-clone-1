@@ -102,6 +102,16 @@ void KisInputManager::removeTrackedCanvas(KisCanvas2 *canvas)
     d->canvasSwitcher.removeCanvas(canvas);
 }
 
+void KisInputManager::activeCanvas(KisCanvas2 *canvas)
+{
+    d->canvasSwitcher.activeCanvas(canvas);
+}
+
+void KisInputManager::removeWidget(QObject *widget)
+{
+    d->canvasSwitcher.removeWidget(widget);
+}
+
 void KisInputManager::registerPopupWidget(KisPopupWidgetInterface *popupWidget)
 {
     d->popupWidget = popupWidget;

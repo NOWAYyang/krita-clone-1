@@ -24,7 +24,7 @@ class SpecificColorSelectorDock : public QDockWidget, public KisMainwindowObserv
 public:
     SpecificColorSelectorDock();
     QString observerName() override { return "SpecificColorSelectorDock"; }
-    /// reimplemented from KoCanvasObserverBase/KisMainwindowObserver
+    /// reimplemented from KoMainCanvasObserverBase/KisMainwindowObserver
     void setCanvas(KoCanvasBase *canvas) override;
     void unsetCanvas() override;
     void setViewManager(KisViewManager* kisview) override;

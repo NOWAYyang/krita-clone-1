@@ -27,13 +27,14 @@ class KisCanvas2;
 class KRITAUI_EXPORT KisCanvasWidgetBase : public KisAbstractCanvasWidget
 {
 public:
-    KisCanvasWidgetBase(KisCanvas2 * canvas, KisCoordinatesConverter *coordinatesConverter);
+    KisCanvasWidgetBase(KisCanvas2 *canvas);
 
     ~KisCanvasWidgetBase() override;
 
 public: // KisAbstractCanvasWidget
 
     KoToolProxy *toolProxy() const override;
+    void addExtraCanvas(KisCanvas2* canvas) override;
 
     /**
      * Draw the specified decorations on the view.

@@ -315,14 +315,21 @@ KisCanvas2::KisCanvas2(KisCoordinatesConverter *coordConverter, KoCanvasResource
     snapGuide()->overrideSnapStrategy(KoSnapGuide::PixelSnapping, new KisSnapPixelStrategy());
 }
 
-void KisCanvas2::setup()
+void KisCanvas2::setup(KisAbstractCanvasWidget *parentWidget)
 {
     // a bit of duplication from slotConfigChanged()
     KisConfig cfg(true);
     m_d->lodPreferredInImage = cfg.levelOfDetailEnabled();
     m_d->regionOfInterestMargin = KisImageConfig(true).animationCacheRegionOfInterestMargin();
 
-    createCanvas(cfg.useOpenGL());
+    if (parentWidget) {
+        parentWidget->addExtraCanvas(this);
+        m_d->multiSurfaceState =
+            m_d->multiSurfaceSetupManager.createInitializingConfig(dynamic_cast<KisOpenGLCanvas2*>(parentWidget) != nullptr, m_d->currentScreenId(), m_d->proofingConfig);
+        setCanvasWidget(parentWidget);
+    } else {
+        createCanvas(cfg.useOpenGL());
+    }
 
     setLodPreferredInCanvas(m_d->lodPreferredInImage);
 
@@ -378,6 +385,7 @@ void KisCanvas2::setup()
 void KisCanvas2::initializeFpsDecoration()
 {
     KisConfig cfg(true);
+    qDebug() << "widget type:" << canvasWidget()->metaObject()->className();
 
     const bool shouldShowDebugOverlay =
         (canvasIsOpenGL() && cfg.enableOpenGLFramerateLogging()) ||
@@ -484,6 +492,11 @@ void KisCanvas2::setCanvasWidget(KisAbstractCanvasWidget *widget)
 bool KisCanvas2::canvasIsOpenGL() const
 {
     return m_d->currentCanvasIsOpenGL;
+}
+
+KisCanvasRole KisCanvas2::canvasRole() const
+{
+    return KisCanvasRole::MainCanvas;
 }
 
 KisOpenGL::FilterMode KisCanvas2::openGLFilterMode() const
@@ -648,7 +661,7 @@ void KisCanvas2::createQPainterCanvas()
     m_d->multiSurfaceState =
         m_d->multiSurfaceSetupManager.createInitializingConfig(false, m_d->currentScreenId(), m_d->proofingConfig);
 
-    KisQPainterCanvas * canvasWidget = new KisQPainterCanvas(this, m_d->coordinatesConverter, m_d->view);
+    KisQPainterCanvas * canvasWidget = new KisQPainterCanvas(this, m_d->view);
     m_d->prescaledProjection = new KisPrescaledProjection();
     m_d->prescaledProjection->setCoordinatesConverter(m_d->coordinatesConverter);
     m_d->prescaledProjection->setDisplayConfig(m_d->multiSurfaceState->multiConfig.canvasDisplayConfig());
@@ -673,7 +686,6 @@ void KisCanvas2::createOpenGLCanvas()
         KisOpenGLCanvas2::BitDepthMode::Depth8Bit;
 
     KisOpenGLCanvas2 *canvasWidget = new KisOpenGLCanvas2(this,
-                                                          m_d->coordinatesConverter,
                                                           0,
                                                           m_d->view->image(),
                                                           m_d->multiSurfaceState->multiConfig.canvasDisplayConfig(),
@@ -1269,7 +1281,7 @@ void KisCanvas2::slotUpdateReferencesBounds()
     QRectF referencesRect;
     KisReferenceImagesLayerSP layer = m_d->view->document()->referenceImagesLayer();
     if (layer) {
-        referencesRect = layer->boundingImageRect();
+        referencesRect = layer->boundingRect();
     }
 
     m_d->view->canvasController()->syncOnReferencesChange(referencesRect);

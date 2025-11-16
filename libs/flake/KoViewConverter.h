@@ -140,6 +140,8 @@ public:
      */
     virtual KoViewTransformStillPoint makeDocStillPoint(const QPointF &docPoint) const;
 
+    void copyFrom(const KoViewConverter &other);
+
     QTransform documentToView() const;
     QTransform viewToDocument() const;
 

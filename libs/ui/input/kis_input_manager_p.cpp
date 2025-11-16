@@ -266,15 +266,16 @@ void KisInputManager::Private::CanvasSwitcher::addCanvas(KisCanvas2 *canvas)
 
     QObject *canvasWidget = canvas->canvasWidget();
 
-    if (!canvasResolver.contains(canvasWidget)) {
-        canvasResolver.insert(canvasWidget, canvas);
+    if (canvasResolver.contains(canvasWidget)) {
+        TrackedCanvasWidget &tcw = canvasResolver[canvasWidget];
+        if (!tcw.allCanvases.contains(canvas)) {
+            tcw.allCanvases.append(canvas);
+        }
     } else {
-        // just a sanity cheek to find out if we are
-        // trying to add two canvases concurrently.
-        KIS_SAFE_ASSERT_RECOVER_NOOP(d->canvas == canvas);
-    }
-
-    if (canvas != d->canvas) {
+        TrackedCanvasWidget tcw;
+        tcw.activeCanvas = canvas;
+        tcw.allCanvases.append(canvas);
+        canvasResolver.insert(canvasWidget, tcw);
         d->q->setupAsEventFilter(canvasWidget);
         canvasWidget->installEventFilter(this);
 
@@ -288,7 +289,45 @@ void KisInputManager::Private::CanvasSwitcher::addCanvas(KisCanvas2 *canvas)
 
 void KisInputManager::Private::CanvasSwitcher::removeCanvas(KisCanvas2 *canvas)
 {
+    if (!canvas) return;
     QObject *widget = canvas->canvasWidget();
+
+    TrackedCanvasWidget &tcw = canvasResolver[widget];
+    tcw.allCanvases.removeAll(canvas);
+
+    if (d->canvas == canvas) {
+        d->canvas = 0;
+        d->toolProxy = 0;
+    }
+}
+
+void KisInputManager::Private::CanvasSwitcher::activeCanvas(KisCanvas2 *canvas)
+{
+    if (!canvas) return;
+    QObject *widget = canvas->canvasWidget();
+    if (!canvasResolver.contains(widget)) {
+        return;
+    }
+
+    TrackedCanvasWidget &tcw = canvasResolver[widget];
+
+    if (!tcw.allCanvases.contains(canvas)) {
+        tcw.allCanvases.append(canvas);
+    }
+
+    tcw.activeCanvas = canvas;
+
+    if (d->canvas && d->canvas->canvasWidget() == widget) {
+        d->canvas = canvas;
+        d->toolProxy = qobject_cast<KisToolProxy*>(canvas->toolProxy());
+    }
+}
+
+void KisInputManager::Private::CanvasSwitcher::removeWidget(QObject *widget)
+{
+    if (!canvasResolver.contains(widget)) {
+        return;
+    }
 
     canvasResolver.remove(widget);
 
@@ -298,7 +337,7 @@ void KisInputManager::Private::CanvasSwitcher::removeCanvas(KisCanvas2 *canvas)
 
     widget->removeEventFilter(this);
 
-    if (d->canvas == canvas) {
+    if (d->canvas && d->canvas->canvasWidget() == widget) {
         d->canvas = 0;
         d->toolProxy = 0;
     }
@@ -333,7 +372,7 @@ bool KisInputManager::Private::CanvasSwitcher::eventFilter(QObject* object, QEve
         switch (event->type()) {
         case QEvent::FocusIn: {
             QFocusEvent *fevent = static_cast<QFocusEvent*>(event);
-            KisCanvas2 *canvas = canvasResolver.value(object);
+            KisCanvas2 *canvas = canvasResolver.value(object).activeCanvas;
 
             // only relevant canvases from the same main window should be
             // registered in the switcher

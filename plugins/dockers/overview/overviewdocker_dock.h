@@ -12,12 +12,12 @@
 #include <QPointer>
 #include <QDockWidget>
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include <kis_canvas2.h>
 
 class OverviewWidget;
 
-class OverviewDockerDock : public QDockWidget, public KoCanvasObserverBase {
+class OverviewDockerDock : public QDockWidget, public KoMainCanvasObserverBase {
     Q_OBJECT
 public:
     OverviewDockerDock();

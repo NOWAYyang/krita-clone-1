@@ -22,6 +22,7 @@
 
 class ToolReferenceImagesWidget;
 class KisReferenceImagesLayer;
+class ReferenceImagesSelectionDecorator;
 
 class ToolReferenceImages : public DefaultTool
 {
@@ -35,6 +36,7 @@ public:
         return 3;
     }
 
+    void mouseMoveEvent(KoPointerEvent *event) override;
     void mouseDoubleClickEvent(KoPointerEvent */*event*/) override {}
 
     bool hasSelection() override;
@@ -42,6 +44,8 @@ public:
     void deleteSelection() override;
 
     QMenu* popupActionsMenu() override;
+
+    void paint(QPainter &painter, const KoViewConverter &converter) override;
 
 protected:
     QList<QPointer<QWidget>> createOptionWidgets() override;
@@ -65,6 +69,7 @@ public Q_SLOTS:
     void removeAllReferenceImages();
     void saveReferenceImages();
     void loadReferenceImages();
+    void setLinkedToMainCanvas(bool linked);
 
     void slotNodeAdded(KisNodeSP node);
     void slotNodeAdded(KisNodeSP node, KisNodeAdditionFlags flags);
@@ -85,6 +90,8 @@ private:
 
     KisDocument *document() const;
     void setReferenceImageLayer(KisSharedPtr<KisReferenceImagesLayer> layer);
+    QScopedPointer<ReferenceImagesSelectionDecorator> m_decorator;
+    bool m_isJustActivatedInMainCanvas = false;
 };
 
 

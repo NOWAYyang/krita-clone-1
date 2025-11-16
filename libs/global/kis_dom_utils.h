@@ -112,6 +112,26 @@ namespace KisDomUtils {
         return value;
     }
 
+    inline bool toBool(const QString &str, bool *ok=nullptr) {
+        if (str == "1") {
+            if (ok) {
+                *ok = true;
+            }
+            return true;
+        } else if (str == "0") {
+            if (ok) {
+                *ok = true;
+            }
+            return false;
+        } else {
+            if (ok) {
+                *ok = false;
+            }
+            warnKrita << "WARNING: KisDomUtils::toBool failed:" << ppVar(str);
+            return false;
+        }
+    }
+
 
     inline QString qColorToQString(QColor color)
     {

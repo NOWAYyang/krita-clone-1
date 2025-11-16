@@ -10,7 +10,7 @@
 #include <QDockWidget>
 #include <QPointer>
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 
 #include <kis_paint_device.h>
 #include <kis_canvas2.h>
@@ -20,7 +20,7 @@ class KisIdleWatcher;
 class KoHistogramProducer;
 class HistogramDockerWidget;
 
-class HistogramDockerDock : public QDockWidget, public KoCanvasObserverBase
+class HistogramDockerDock : public QDockWidget, public KoMainCanvasObserverBase
 {
 public:
     HistogramDockerDock();

@@ -78,6 +78,8 @@ public: // KoCanvasBase implementation
 
     bool canvasIsOpenGL() const override;
 
+    virtual KisCanvasRole canvasRole() const override;
+
     KisOpenGL::FilterMode openGLFilterMode() const;
 
     void gridSize(QPointF *offset, QSizeF *spacing) const override;
@@ -118,13 +120,13 @@ public: // KoCanvasBase implementation
 
     void updateCanvas(const QRectF& rc) override;
 
-    const KisCoordinatesConverter* coordinatesConverter() const;
-    const KoViewConverter *viewConverter() const override;
-    KoViewConverter *viewConverter() override;
+    virtual const KisCoordinatesConverter* coordinatesConverter() const;
+    virtual const KoViewConverter *viewConverter() const override;
+    virtual KoViewConverter *viewConverter() override;
 
-    QWidget* canvasWidget() override;
+    virtual QWidget* canvasWidget() override;
 
-    const QWidget* canvasWidget() const override;
+    virtual const QWidget* canvasWidget() const override;
 
     KoUnit unit() const override;
 
@@ -144,7 +146,7 @@ public: // KoCanvasBase implementation
      */
     KisInputManager* globalInputManager() const;
 
-    KisPaintingAssistantsDecorationSP paintingAssistantsDecoration() const;
+    virtual KisPaintingAssistantsDecorationSP paintingAssistantsDecoration() const;
     KisReferenceImagesDecorationSP referenceImagesDecoration() const;
 
 public: // KisCanvas2 methods
@@ -335,7 +337,7 @@ private:
     // To be called by KisView in its constructor, once it has been setup enough
     // (to be defined what that means) for things KisCanvas2 expects from KisView
     // TODO: see to avoid that
-    void setup();
+    void setup(KisAbstractCanvasWidget *parentWidget = nullptr);
 
     void initializeFpsDecoration();
 

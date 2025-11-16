@@ -38,7 +38,7 @@ private Q_SLOTS:
 
 private:
     struct Private;
-    const QScopedPointer<Private> d;
+    QScopedPointer<Private> d;
     void updateVisibility(bool hasSelection);
 };
 

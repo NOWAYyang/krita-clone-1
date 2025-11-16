@@ -83,17 +83,20 @@ KisCanvasController::~KisCanvasController()
     delete m_d;
 }
 
-void KisCanvasController::setCanvas(KoCanvasBase *canvas)
+void KisCanvasController::switchToCanvas(KisCanvasRole role)
 {
+    KoCanvasControllerWidget::switchToCanvas(role);
+
+    KoCanvasBase *canvas = this->canvas();
     if (canvas) {
         KisCanvas2 *kritaCanvas = qobject_cast<KisCanvas2*>(canvas);
         m_d->coordinatesConverter =
             const_cast<KisCoordinatesConverter*>(kritaCanvas->coordinatesConverter());
+            qDebug() << "Canvas switched to role" << static_cast<int>(role)
+                     << "with coordinates converter" << m_d->coordinatesConverter;
     } else {
         m_d->coordinatesConverter = 0;
     }
-
-    KoCanvasControllerWidget::setCanvas(canvas);
 }
 
 void KisCanvasController::updateScreenResolution(QWidget *parentWidget)

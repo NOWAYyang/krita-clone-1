@@ -472,7 +472,15 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         }
     }
 
-    Q_FOREACH (KoCanvasObserverBase* observer, canvasObservers()) {
+    Q_FOREACH (KoMainCanvasObserverBase* observer, mainCanvasObservers()) {
+        observer->setObservedCanvas(0);
+        KisMainwindowObserver* mainwindowObserver = dynamic_cast<KisMainwindowObserver*>(observer);
+        if (mainwindowObserver) {
+            mainwindowObserver->setViewManager(d->viewManager);
+        }
+    }
+
+    Q_FOREACH (KoGeneralCanvasObserverBase* observer, generalCanvasObservers()) {
         observer->setObservedCanvas(0);
         KisMainwindowObserver* mainwindowObserver = dynamic_cast<KisMainwindowObserver*>(observer);
         if (mainwindowObserver) {
@@ -2484,19 +2492,30 @@ QDockWidget* KisMainWindow::dockWidget(const QString &id)
     return d->dockWidgetsMap[id];
 }
 
-QList<KoCanvasObserverBase*> KisMainWindow::canvasObservers() const
+QList<KoGeneralCanvasObserverBase*> KisMainWindow::generalCanvasObservers() const
 {
-    QList<KoCanvasObserverBase*> observers;
-
-    observers.append(static_cast<KoCanvasObserverBase*>(KisPart::instance()->playbackEngine()));
+    QList<KoGeneralCanvasObserverBase*> observers;
 
     Q_FOREACH (QDockWidget *docker, dockWidgets()) {
-        KoCanvasObserverBase *observer = dynamic_cast<KoCanvasObserverBase*>(docker);
+        KoGeneralCanvasObserverBase *observer = dynamic_cast<KoGeneralCanvasObserverBase*>(docker);
         if (observer) {
             observers << observer;
         }
-        else {
-            warnKrita << docker << "is not a canvas observer";
+    }
+
+    return observers;
+}
+
+QList<KoMainCanvasObserverBase*> KisMainWindow::mainCanvasObservers() const
+{
+    QList<KoMainCanvasObserverBase*> observers;
+
+    observers.append(static_cast<KoMainCanvasObserverBase*>(KisPart::instance()->playbackEngine()));
+
+    Q_FOREACH (QDockWidget *docker, dockWidgets()) {
+        KoMainCanvasObserverBase *observer = dynamic_cast<KoMainCanvasObserverBase*>(docker);
+        if (observer) {
+            observers << observer;
         }
     }
 

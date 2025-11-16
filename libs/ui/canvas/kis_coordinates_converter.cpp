@@ -590,6 +590,7 @@ void KisCoordinatesConverter::rotate(const std::optional<KoViewTransformStillPoi
     KoViewTransformStillPoint effectiveStillPoint =
         stillPoint ? *stillPoint :
         KoViewTransformStillPoint(m_d->preferredTransformationCenterInDocumentPixels(), widgetCenterPoint());
+    qDebug() << "Rotating around" << effectiveStillPoint.docPoint() << "at widget point" << effectiveStillPoint.viewPoint();
 
     QTransform rot;
     rot.rotate(angle);
@@ -808,6 +809,36 @@ QPointF KisCoordinatesConverter::imageCenterInWidgetPixel() const
 {
     QPolygonF poly = imageToWidget(QPolygon(m_d->imageBounds));
     return (poly[0] + poly[1] + poly[2] + poly[3]) / 4.0;
+}
+
+void KisCoordinatesConverter::copyFrom(const KisCoordinatesConverter &other)
+{
+    m_d->imageBounds = other.m_d->imageBounds;
+    m_d->extraReferencesBounds = other.m_d->extraReferencesBounds;
+    m_d->imageXRes = other.m_d->imageXRes;
+    m_d->imageYRes = other.m_d->imageYRes;
+    m_d->isXAxisMirrored = other.m_d->isXAxisMirrored;
+    m_d->isYAxisMirrored = other.m_d->isYAxisMirrored;
+    m_d->isRotating = other.m_d->isRotating;
+    m_d->isNativeGesture = other.m_d->isNativeGesture;
+    m_d->rotationAngle = other.m_d->rotationAngle;
+    m_d->rotationBaseAngle = other.m_d->rotationBaseAngle;
+    m_d->rotationIsOrthogonal = other.m_d->rotationIsOrthogonal;
+    m_d->canvasWidgetSize = other.m_d->canvasWidgetSize;
+    m_d->devicePixelRatio = other.m_d->devicePixelRatio;
+    m_d->documentOffset = other.m_d->documentOffset;
+    m_d->preferredTransformationCenterImage = other.m_d->preferredTransformationCenterImage;
+    m_d->minimumOffset = other.m_d->minimumOffset;
+    m_d->maximumOffset = other.m_d->maximumOffset;
+    m_d->minZoom = other.m_d->minZoom;
+    m_d->maxZoom = other.m_d->maxZoom;
+    m_d->standardZoomLevels = other.m_d->standardZoomLevels;
+    m_d->flakeToWidget = other.m_d->flakeToWidget;
+    m_d->rotationBaseTransform = other.m_d->rotationBaseTransform;
+    m_d->imageToDocument = other.m_d->imageToDocument;
+    m_d->documentToFlake = other.m_d->documentToFlake;
+    m_d->widgetToViewport = other.m_d->widgetToViewport;
+    KoZoomHandler::copyFrom(other);
 }
 
 

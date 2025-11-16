@@ -51,6 +51,8 @@ public:
 
     void addTrackedCanvas(KisCanvas2 *canvas);
     void removeTrackedCanvas(KisCanvas2 *canvas);
+    void removeWidget(QObject *widget);
+    void activeCanvas(KisCanvas2 *canvas);
 
     void registerPopupWidget(KisPopupWidgetInterface *popupWidget);
 

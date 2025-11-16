@@ -14,7 +14,7 @@
 #include <QRadioButton>
 
 #include <KoDockFactoryBase.h>
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include <KisKineticScroller.h>
 #include <kconfiggroup.h>
 
@@ -59,7 +59,7 @@ public:
     }
 };
 
-class SvgSymbolCollectionDocker : public QDockWidget, public KoCanvasObserverBase
+class SvgSymbolCollectionDocker : public QDockWidget, public KoMainCanvasObserverBase
 {
     Q_OBJECT
 public:

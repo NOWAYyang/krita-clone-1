@@ -13,18 +13,20 @@
 
 class KisDocument;
 class KoCanvasBase;
+class KisReferenceImagesCanvas;
 
 class KRITAUI_EXPORT KisReferenceImagesLayer : public KisShapeLayer
 {
     Q_OBJECT
 
 public:
-    KisReferenceImagesLayer(KoShapeControllerBase* shapeController, KisImageWSP image);
+    KisReferenceImagesLayer(KoShapeControllerBase *shapeController, KisImageWSP image);
     KisReferenceImagesLayer(const KisReferenceImagesLayer &rhs);
+    ~KisReferenceImagesLayer() override;
 
-    static KUndo2Command * addReferenceImages(KisDocument *document, QList<KoShape*> referenceImages);
-    KUndo2Command * removeReferenceImages(KisDocument *document, QList<KoShape*> referenceImages);
-    QVector<KisReferenceImage*> referenceImages() const;
+    static KUndo2Command *addReferenceImages(KisDocument *document, QList<KoShape *> referenceImages);
+    KUndo2Command *removeReferenceImages(KisDocument *document, QList<KoShape *> referenceImages);
+    QVector<KisReferenceImage *> referenceImages() const;
 
     QRectF boundingImageRect() const;
     QColor getPixel(QPointF position) const;
@@ -33,20 +35,27 @@ public:
 
     bool allowAsChild(KisNodeSP) const override;
 
-    bool accept(KisNodeVisitor&) override;
+    bool accept(KisNodeVisitor &) override;
     void accept(KisProcessingVisitor &visitor, KisUndoAdapter *undoAdapter) override;
 
-    KisNodeSP clone() const override {
+    KisNodeSP clone() const override
+    {
         return new KisReferenceImagesLayer(*this);
     }
 
     bool isFakeNode() const override;
 
-    KUndo2Command* setProfile(const KoColorProfile *profile) override;
-    KUndo2Command* convertTo(const KoColorSpace * dstColorSpace,
-                                 KoColorConversionTransformation::Intent renderingIntent = KoColorConversionTransformation::internalRenderingIntent(),
-                                 KoColorConversionTransformation::ConversionFlags conversionFlags = KoColorConversionTransformation::internalConversionFlags()) override;
+    KUndo2Command *setProfile(const KoColorProfile *profile) override;
+    KUndo2Command *convertTo(const KoColorSpace *dstColorSpace,
+                             KoColorConversionTransformation::Intent renderingIntent =
+                                 KoColorConversionTransformation::internalRenderingIntent(),
+                             KoColorConversionTransformation::ConversionFlags conversionFlags =
+                                 KoColorConversionTransformation::internalConversionFlags()) override;
+    
+    void toXml(QDomElement &layerElement) const;
+    void applyXml(const QDomElement &layerElement);
 
+    void setCanvas(KisReferenceImagesCanvas *canvas);
 
 Q_SIGNALS:
     /**
@@ -59,10 +68,11 @@ private:
     void signalUpdate(const QRectF &rect);
     friend struct AddReferenceImagesCommand;
     friend struct RemoveReferenceImagesCommand;
-    friend class ReferenceImagesCanvas;
+    friend class ReferenceImagesShapeLayerCanvas;
+    class Private;
+    Private* d;
 };
 
 typedef KisSharedPtr<KisReferenceImagesLayer> KisReferenceImagesLayerSP;
 
-
-#endif //KRITA_KISREFERENCEIMAGESLAYER_H
+#endif // KRITA_KISREFERENCEIMAGESLAYER_H

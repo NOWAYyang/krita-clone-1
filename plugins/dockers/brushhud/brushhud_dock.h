@@ -10,11 +10,11 @@
 #include "kis_brush_hud.h"
 #include <QPointer>
 #include <QDockWidget>
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 #include <kis_canvas2.h>
 
 
-class BrushHudDock : public QDockWidget, public KoCanvasObserverBase {
+class BrushHudDock : public QDockWidget, public KoMainCanvasObserverBase {
     Q_OBJECT
 public:
     BrushHudDock( );

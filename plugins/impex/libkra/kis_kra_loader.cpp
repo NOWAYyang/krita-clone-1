@@ -136,6 +136,7 @@ public:
     QStringList errorMessages;
     QStringList warningMessages;
     QList<KisAnnotationSP> annotations;
+    KisReferenceImagesLayer *referenceImagesLayer;
 };
 
 void convertColorSpaceNames(QString &colorspacename, QString &profileProductName) {
@@ -352,6 +353,10 @@ KisImageSP KisKraLoader::loadXML(const QDomElement& imageElement)
                 dom.appendChild(dom.importNode(node, true));
                 QDomElement eq = dom.firstChildElement();
                 proofingConfig->warningColor = KoColor::fromXML(eq.firstChildElement(), Integer8BitsColorDepthID.id());
+            }
+
+            if (e.tagName() == REFERENCE_IMAGES_SETTINGS) {
+                loadReferenceImagesSettings(e, image);
             }
 
             // COMPATIBILITY -- Load Animation Metadata from OLD KRA files.
@@ -753,6 +758,10 @@ QString KisKraLoader::imageName() const
     return m_d->imageName;
 }
 
+void KisKraLoader::loadReferenceImagesSettings(const QDomElement &element, KisImageSP image)
+{
+    m_d->referenceImagesLayer->applyXml(element);
+}
 
 void KisKraLoader::loadAssistants(KoStore *store, const QString &uri, bool external)
 {
@@ -1555,6 +1564,7 @@ KisNodeSP KisKraLoader::loadReferenceImagesLayer(const QDomElement &elem, KisIma
             new KisReferenceImagesLayer(m_d->document->shapeController(), image);
 
     m_d->document->setReferenceImagesLayer(layer, false);
+    m_d->referenceImagesLayer = layer.data();
 
     for (QDomElement child = elem.firstChildElement(); !child.isNull(); child = child.nextSiblingElement()) {
         if (child.nodeName().toLower() == "referenceimage") {

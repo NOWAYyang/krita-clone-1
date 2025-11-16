@@ -48,6 +48,7 @@
 #include "kis_guides_config.h"
 #include "KisProofingConfiguration.h"
 #include "kis_asl_layer_style_serializer.h"
+#include "KisReferenceImagesLayer.h"
 
 #include <KisMirrorAxisConfig.h>
 
@@ -155,6 +156,7 @@ QDomElement KisKraSaver::saveXML(QDomDocument& doc,  KisImageSP image)
     m_d->keyframeFilenames = visitor.keyframeFileNames();
 
     saveBackgroundColor(doc, imageElement, image);
+    saveReferenceImagesSettings(doc, imageElement);
     saveAssistantsGlobalColor(doc, imageElement);
     saveWarningColor(doc, imageElement, image);
     saveCompositions(doc, imageElement, image);
@@ -699,6 +701,13 @@ void KisKraSaver::saveColorHistory(QDomDocument &doc, QDomElement &element)
     saveKoColors(doc, colorsElement, m_d->doc->colorHistory());
 
     element.appendChild(colorsElement);
+}
+
+void KisKraSaver::saveReferenceImagesSettings(QDomDocument& doc, QDomElement& element)
+{
+    QDomElement e = doc.createElement(REFERENCE_IMAGES_SETTINGS);
+    m_d->doc->referenceImagesLayer()->toXml(e);
+    element.appendChild(e);
 }
 
 void KisKraSaver::saveAssistantsGlobalColor(QDomDocument& doc, QDomElement& element)

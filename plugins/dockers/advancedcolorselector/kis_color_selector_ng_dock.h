@@ -9,17 +9,17 @@
 #define KIS_COLOR_SELECTOR_NG_DOCKER_H
 
 #include <QDockWidget>
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 
 class KisColorSelectorNgDockerWidget;
 
-class KisColorSelectorNgDock : public QDockWidget, public KoCanvasObserverBase
+class KisColorSelectorNgDock : public QDockWidget, public KoMainCanvasObserverBase
 {
     Q_OBJECT
 public:
     KisColorSelectorNgDock();
     QString observerName() override { return "KisColorSelectorNgDock"; }
-    /// reimplemented from KoCanvasObserverBase
+    /// reimplemented from KoMainCanvasObserverBase
     void setCanvas(KoCanvasBase *canvas) override;
     void unsetCanvas() override;
 private:

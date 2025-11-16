@@ -104,12 +104,21 @@ public:
         KisInputManager::Private *d;
     };
 
+    class TrackedCanvasWidget {
+    public:
+        KisCanvas2 *activeCanvas = nullptr;
+        QList<KisCanvas2*> allCanvases;
+        bool hasFocus = false;
+    };
+
     class CanvasSwitcher : public QObject
     {
     public:
         CanvasSwitcher(Private *_d, QObject *p);
         void addCanvas(KisCanvas2 *canvas);
         void removeCanvas(KisCanvas2 *canvas);
+        void activeCanvas(KisCanvas2 *canvas);
+        void removeWidget(QObject *widget);
         bool eventFilter(QObject* object, QEvent* event ) override;
 
     private:
@@ -117,7 +126,7 @@ public:
 
     private:
         KisInputManager::Private *d;
-        QMap<QObject*, QPointer<KisCanvas2>> canvasResolver;
+        QMap<QObject*, TrackedCanvasWidget> canvasResolver;
         int eatOneMouseStroke;
         KisTimedSignalThreshold focusSwitchThreshold;
         KisSignalAutoConnectionsStore thresholdConnections;

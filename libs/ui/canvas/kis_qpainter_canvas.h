@@ -31,7 +31,7 @@ class KisQPainterCanvas : public QWidget, public KisCanvasWidgetBase
 
 public:
 
-    KisQPainterCanvas(KisCanvas2 * canvas, KisCoordinatesConverter *coordinatesConverter, QWidget * parent);
+    KisQPainterCanvas(KisCanvas2 * canvas, QWidget * parent);
 
     ~KisQPainterCanvas() override;
 

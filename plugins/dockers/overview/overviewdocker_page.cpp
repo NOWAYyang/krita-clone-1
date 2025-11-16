@@ -127,6 +127,10 @@ void OverviewDockerPage::setCanvas(KoCanvasBase * canvas)
     m_overviewWidget->setCanvas(m_canvas);
     if (m_canvas && m_canvas->viewManager()) {
         bool usePrintResolutionMode = m_canvas->imageView()->canvasController()->usePrintResolutionMode();
+        qDebug() << m_canvas;
+        qDebug() << m_canvas->imageView();
+        qDebug() << m_canvas->imageView()->zoomManager();
+        qDebug() << m_canvas->imageView()->zoomManager()->zoomAction();
         m_zoomSlider = m_canvas->imageView()->zoomManager()->zoomAction()->createWidget(m_canvas->imageView()->KisView::statusBar());
         KoZoomWidget* zoomWidget = static_cast<KoZoomWidget*>(m_zoomSlider);
         zoomWidget->setZoomInputFlat(false);
@@ -212,7 +216,7 @@ void OverviewDockerPage::rotateCanvasView(qreal rotation)
 
 void OverviewDockerPage::updateRotationSlider(qreal angle)
 {
-    if (qAbs(m_rotateAngleSelector->angle() - angle) > 0.01) {
+    if (m_rotateAngleSelector && qAbs(m_rotateAngleSelector->angle() - angle) > 0.01) {
         KisSignalsBlocker l(m_rotateAngleSelector);
         m_rotateAngleSelector->setAngle(m_canvas->rotationAngle());
     }

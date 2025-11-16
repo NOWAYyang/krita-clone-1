@@ -38,6 +38,7 @@ public:
     KisShapeLayerCanvasBase(const KisShapeLayerCanvasBase &rhs, KisShapeLayer *parent);
 
     virtual void setImage(KisImageWSP image);
+    virtual KisCanvasRole canvasRole() const override;
     void prepareForDestroying();
     virtual void forceRepaint() = 0;
     virtual bool hasPendingUpdates() const = 0;

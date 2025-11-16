@@ -11,7 +11,7 @@
 #include <QModelIndex>
 #include <QPointer>
 
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 
 #include <kis_canvas2.h>
 
@@ -21,7 +21,7 @@
 class CompositionModel;
 class KisAction;
 
-class CompositionDockerDock : public QDockWidget, public KoCanvasObserverBase, public Ui_WdgCompositionDocker {
+class CompositionDockerDock : public QDockWidget, public KoMainCanvasObserverBase, public Ui_WdgCompositionDocker {
     Q_OBJECT
 public:
     CompositionDockerDock();

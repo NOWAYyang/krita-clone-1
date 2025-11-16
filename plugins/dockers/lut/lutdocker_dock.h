@@ -14,7 +14,7 @@
 #include <QDockWidget>
 
 #include <KoDockFactoryBase.h>
-#include <KoCanvasObserverBase.h>
+#include <KoMainCanvasObserverBase.h>
 
 #include <kis_types.h>
 #include <kis_canvas2.h>
@@ -43,7 +43,7 @@ class BlackWhitePointChooser;
 #include "kis_exposure_gamma_correction_interface.h"
 
 
-class LutDockerDock : public QDockWidget, public KoCanvasObserverBase, public Ui_WdgLut, public KisExposureGammaCorrectionInterface
+class LutDockerDock : public QDockWidget, public KoMainCanvasObserverBase, public Ui_WdgLut, public KisExposureGammaCorrectionInterface
 {
     Q_OBJECT
 
@@ -55,7 +55,7 @@ public:
     {
         return "LutDockerDock";
     }
-    /// reimplemented from KoCanvasObserverBase
+    /// reimplemented from KoMainCanvasObserverBase
     void setCanvas(KoCanvasBase *canvas) override;
     void unsetCanvas() override;
 

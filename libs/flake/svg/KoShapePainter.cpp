@@ -35,6 +35,11 @@ public:
     {
     }
 
+    KisCanvasRole canvasRole() const override
+    {
+        return KisCanvasRole::MainCanvas;
+    }
+
     void gridSize(QPointF *offset, QSizeF *spacing) const override
     {
         *offset = QPointF();

@@ -13,38 +13,45 @@
 #include "KoCanvasControllerWidget.h"
 #include "KoCanvasControllerWidget_p.h"
 
+#include "KoCanvasBase.h"
 #include "KoCanvasControllerWidgetViewport_p.h"
+#include "KoCanvasSupervisor.h"
+#include "KoGeneralCanvasObserverBase.h"
+#include "KoMainCanvasObserverBase.h"
 #include "KoShape.h"
+#include "KoToolManager_p.h"
 #include "KoViewConverter.h"
 #include <KoZoomHandler.h>
-#include "KoCanvasBase.h"
-#include "KoCanvasObserverBase.h"
-#include "KoCanvasSupervisor.h"
-#include "KoToolManager_p.h"
 
 #include <FlakeDebug.h>
+#include <QEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QScrollBar>
-#include <QEvent>
 #include <QTimer>
 
-#include <QOpenGLWidget>
 #include <KisCanvasState.h>
 #include <KoViewTransformStillPoint.h>
+#include <QOpenGLWidget>
 
-#include <math.h>
 #include <kis_debug.h>
+#include <math.h>
 
 void KoCanvasControllerWidget::Private::activate()
 {
+    qDebug() << "Activating canvas controller widget observers" << observerProvider;
     if (!observerProvider) {
         return;
     }
     KoCanvasBase *canvas = q->canvas();
-    Q_FOREACH (KoCanvasObserverBase *docker, observerProvider->canvasObservers()) {
-        KoCanvasObserverBase *observer = dynamic_cast<KoCanvasObserverBase*>(docker);
+    qDebug() << "Activating canvas" << canvas << "with role" << static_cast<int>(canvas->canvasRole());
+    Q_FOREACH (KoMainCanvasObserverBase *docker, observerProvider->mainCanvasObservers()) {
+        KoMainCanvasObserverBase *observer = docker;
+        if (canvas->canvasRole() != KisCanvasRole::MainCanvas) {
+            observer = dynamic_cast<KoGeneralCanvasObserverBase *>(docker);
+        }
         if (observer) {
+            qDebug() << "Setting observed canvas for observer" << observer->observerName();
             observer->setObservedCanvas(canvas);
         }
     }
@@ -55,18 +62,24 @@ void KoCanvasControllerWidget::Private::unsetCanvas()
     if (!observerProvider) {
         return;
     }
-    Q_FOREACH (KoCanvasObserverBase *docker, observerProvider->canvasObservers()) {
-        KoCanvasObserverBase *observer = dynamic_cast<KoCanvasObserverBase*>(docker);
-       if (observer) {
-            if (observer->observedCanvas() == q->canvas()) {
-                observer->unsetObservedCanvas();
-            }
+    KoCanvasBase *canvas = q->canvas();
+    qDebug() << "Unsetting canvas" << canvas << "with role" << static_cast<int>(canvas->canvasRole());
+    Q_FOREACH (KoMainCanvasObserverBase *docker, observerProvider->mainCanvasObservers()) {
+        KoMainCanvasObserverBase *observer = docker;
+        if (canvas->canvasRole() != KisCanvasRole::MainCanvas) {
+            observer = dynamic_cast<KoGeneralCanvasObserverBase *>(docker);
+        }
+        if (observer) {
+            qDebug() << "Unsetting observed canvas for observer" << observer->observerName();
+            observer->unsetObservedCanvas();
         }
     }
 }
 
 ////////////
-KoCanvasControllerWidget::KoCanvasControllerWidget(KisKActionCollection * actionCollection, KoCanvasSupervisor *observerProvider, QWidget *parent)
+KoCanvasControllerWidget::KoCanvasControllerWidget(KisKActionCollection *actionCollection,
+                                                   KoCanvasSupervisor *observerProvider,
+                                                   QWidget *parent)
     : QAbstractScrollArea(parent)
     , KoCanvasController(actionCollection)
     , d(new Private(this, observerProvider))
@@ -81,7 +94,7 @@ KoCanvasControllerWidget::KoCanvasControllerWidget(KisKActionCollection * action
     setFocusPolicy(Qt::NoFocus);
     setFrameStyle(0);
 
-    //setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+    // setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     setAutoFillBackground(false);
     /*
       Fixes:   apps starting at zero zoom.
@@ -96,11 +109,14 @@ KoCanvasControllerWidget::KoCanvasControllerWidget(KisKActionCollection * action
 
 KoCanvasControllerWidget::~KoCanvasControllerWidget()
 {
+    qDebug() << "Destroying KoCanvasControllerWidget" << this;
+    d->viewportWidget->setCanvas(nullptr);
     delete d;
 }
 
 void KoCanvasControllerWidget::activate()
 {
+    qDebug() << "Activating KoCanvasControllerWidget";
     d->activate();
 }
 
@@ -112,7 +128,8 @@ void KoCanvasControllerWidget::scrollContentsBy(int dx, int dy)
     const KisCanvasState oldCanvasState = canvasState();
 
     const QPoint pt(horizontalScrollBar()->value(), verticalScrollBar()->value());
-    if (oldCanvasState.documentOffset == pt) return;
+    if (oldCanvasState.documentOffset == pt)
+        return;
 
     updateCanvasOffsetInternal(pt);
 
@@ -144,40 +161,74 @@ void KoCanvasControllerWidget::resizeEvent(QResizeEvent *event)
     emitSignals(oldCanvasState, newCanvasState);
 }
 
-void KoCanvasControllerWidget::setCanvas(KoCanvasBase *canvas)
+void KoCanvasControllerWidget::addCanvas(KoCanvasBase *canvas)
 {
+    KIS_ASSERT_RECOVER_RETURN(canvas);
+    KIS_ASSERT(canvas->canvasRole() != KisCanvasRole::FakeCanvas);
+    KIS_SAFE_ASSERT_RECOVER_NOOP(!d->canvases.value(canvas->canvasRole(), nullptr));
+
+    d->canvases.insert(canvas->canvasRole(), canvas);
+    canvas->setCanvasController(this);
+}
+
+void KoCanvasControllerWidget::switchToCanvas(KisCanvasRole role)
+{
+    if (d->canvas && d->canvas->canvasRole() == role) {
+        return;
+    }
+    qDebug() << "Switching to canvas role" << static_cast<int>(role);
+
     if (d->canvas) {
         d->unsetCanvas();
-        proxyObject->emitCanvasRemoved(this);
-        d->canvas->setCanvasController(0);
         d->canvas->canvasWidget()->removeEventFilter(this);
     }
 
-    d->canvas = canvas;
+    KoCanvasBase *previousCanvas = d->canvas;
+    d->canvas = d->canvases.value(role, nullptr);
+    KIS_ASSERT_RECOVER_RETURN(d->canvas);
 
-    if (d->canvas) {
-        d->canvas->setCanvasController(this);
+    qDebug() << "Emitting canvas changed signal" << this << d->canvas << previousCanvas;
+    proxyObject->emitCanvasChanged(this, previousCanvas);
+
+    if (d->canvas->canvasRole() == KisCanvasRole::MainCanvas) {
         changeCanvasWidget(d->canvas->canvasWidget());
-
-        proxyObject->emitCanvasSet(this);
-        QTimer::singleShot(0, this, SLOT(activate()));
     }
+    QTimer::singleShot(0, this, SLOT(activate()));
 }
 
-KoCanvasBase* KoCanvasControllerWidget::canvas() const
+void KoCanvasControllerWidget::unsetAllCanvases()
 {
-    if (d->canvas.isNull()) return 0;
+    d->unsetCanvas();
+    proxyObject->emitCanvasChanged(this, d->canvas);
+    Q_FOREACH (KoCanvasBase *canvas, d->canvases) {
+        canvas->setCanvasController(nullptr);
+    }
+    d->canvas->canvasWidget()->removeEventFilter(this);
+}
+
+KoCanvasBase *KoCanvasControllerWidget::canvas() const
+{
+    if (d->canvas.isNull())
+        return 0;
     return d->canvas;
+}
+
+QMap<KisCanvasRole, KoCanvasBase *> &KoCanvasControllerWidget::canvases() const
+{
+    return d->canvases;
 }
 
 void KoCanvasControllerWidget::changeCanvasWidget(QWidget *widget)
 {
-    if (d->viewportWidget->canvas()) {
+    bool isNewWidget = !d->viewportWidget->canvas() || d->viewportWidget->canvas() != widget;
+    if (d->viewportWidget->canvas() && isNewWidget) {
         widget->setCursor(d->viewportWidget->canvas()->cursor());
         d->viewportWidget->canvas()->removeEventFilter(this);
     }
 
-    d->viewportWidget->setCanvas(widget);
+    if (isNewWidget) {
+        d->viewportWidget->setCanvas(widget);
+    }
     setFocusProxy(d->canvas->canvasWidget());
 }
 
@@ -196,10 +247,8 @@ void KoCanvasControllerWidget::emitSignals(const KisCanvasState &oldState, const
         proxyObject->emitSizeChanged(newState.canvasSize.toSize());
     }
 
-    if (oldState.documentOffset != newState.documentOffset ||
-        oldState.minimumOffset != newState.minimumOffset ||
-        oldState.maximumOffset != newState.maximumOffset) {
-
+    if (oldState.documentOffset != newState.documentOffset || oldState.minimumOffset != newState.minimumOffset
+        || oldState.maximumOffset != newState.maximumOffset) {
         resetScrollBars();
     }
 
@@ -217,7 +266,6 @@ void KoCanvasControllerWidget::emitSignals(const KisCanvasState &oldState, const
 
     if (oldState.mirrorHorizontally != newState.mirrorHorizontally
         || oldState.mirrorVertically != newState.mirrorVertically) {
-
         proxyObject->emitDocumentMirrorStatusChanged(newState.mirrorHorizontally, newState.mirrorVertically);
     }
 
@@ -295,14 +343,14 @@ void KoCanvasControllerWidget::dragLeaveEvent(QDragLeaveEvent *event)
 
 void KoCanvasControllerWidget::setZoom(KoZoomMode::Mode mode, qreal zoom)
 {
-    KoZoomHandler *zoomHandler = dynamic_cast<KoZoomHandler*>(d->canvas->viewConverter());
+    KoZoomHandler *zoomHandler = dynamic_cast<KoZoomHandler *>(d->canvas->viewConverter());
     KIS_SAFE_ASSERT_RECOVER_RETURN(zoomHandler);
     setZoom(mode, zoom, zoomHandler->resolutionX(), zoomHandler->resolutionY(), std::nullopt);
 }
 
 void KoCanvasControllerWidget::setZoom(KoZoomMode::Mode mode, qreal zoom, const KoViewTransformStillPoint &stillPoint)
 {
-    KoZoomHandler *zoomHandler = dynamic_cast<KoZoomHandler*>(d->canvas->viewConverter());
+    KoZoomHandler *zoomHandler = dynamic_cast<KoZoomHandler *>(d->canvas->viewConverter());
     KIS_SAFE_ASSERT_RECOVER_RETURN(zoomHandler);
     setZoom(mode, zoom, zoomHandler->resolutionX(), zoomHandler->resolutionY(), stillPoint);
 }
@@ -312,7 +360,11 @@ void KoCanvasControllerWidget::setZoom(KoZoomMode::Mode mode, qreal zoom, qreal 
     setZoom(mode, zoom, resolutionX, resolutionY, std::nullopt);
 }
 
-void KoCanvasControllerWidget::setZoom(KoZoomMode::Mode mode, qreal zoom, qreal resolutionX, qreal resolutionY, const std::optional<KoViewTransformStillPoint> &stillPoint)
+void KoCanvasControllerWidget::setZoom(KoZoomMode::Mode mode,
+                                       qreal zoom,
+                                       qreal resolutionX,
+                                       qreal resolutionY,
+                                       const std::optional<KoViewTransformStillPoint> &stillPoint)
 {
     const KisCanvasState oldCanvasState = canvasState();
     updateCanvasZoomInternal(mode, zoom, resolutionX, resolutionY, stillPoint);
@@ -327,7 +379,8 @@ bool KoCanvasControllerWidget::focusNextPrevChild(bool)
     return false;
 }
 
-bool KoCanvasControllerWidget::viewportEvent(QEvent *event) {
+bool KoCanvasControllerWidget::viewportEvent(QEvent *event)
+{
     // Workaround: Don't let QAbstractScrollArea handle Gesture events. Because
     // Qt's detection of touch point positions is a bit buggy, it is handled
     // with custom algorithms in the KisInputManager. But we must also not let
@@ -340,16 +393,16 @@ bool KoCanvasControllerWidget::viewportEvent(QEvent *event) {
 
 QPoint KoCanvasControllerWidget::scrollBarValue() const
 {
-    QScrollBar * hBar = horizontalScrollBar();
-    QScrollBar * vBar = verticalScrollBar();
+    QScrollBar *hBar = horizontalScrollBar();
+    QScrollBar *vBar = verticalScrollBar();
 
     return QPoint(hBar->value(), vBar->value());
 }
 
 void KoCanvasControllerWidget::setScrollBarValue(const QPoint &value)
 {
-    QScrollBar * hBar = horizontalScrollBar();
-    QScrollBar * vBar = verticalScrollBar();
+    QScrollBar *hBar = horizontalScrollBar();
+    QScrollBar *vBar = verticalScrollBar();
 
     hBar->setValue(value.x());
     vBar->setValue(value.y());
@@ -360,5 +413,5 @@ KoCanvasControllerWidget::Private *KoCanvasControllerWidget::priv()
     return d;
 }
 
-//have to include this because of Q_PRIVATE_SLOT
+// have to include this because of Q_PRIVATE_SLOT
 #include "moc_KoCanvasControllerWidget.cpp"

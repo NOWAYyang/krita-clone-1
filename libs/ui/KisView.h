@@ -29,6 +29,7 @@ class KisDocument;
 class KisCanvasResourceProvider;
 class KisCoordinatesConverter;
 class KisInputManager;
+class KisReferenceImagesCanvas;
 
 class KoCanvasResourceProvider;
 
@@ -136,6 +137,7 @@ public:
      * the document offset.
      */
     KisCanvasController *canvasController() const;
+    KisCanvasController *referenceCanvasController() const;
     KisCanvasResourceProvider *resourceProvider() const;
 
     /**
@@ -151,11 +153,18 @@ public:
      */
     KisCanvas2 *canvasBase() const;
 
+    KisReferenceImagesCanvas *referenceImagesCanvas() const;
+
     /// @return the image this view is displaying
     KisImageWSP image() const;
 
 
     KisCoordinatesConverter *viewConverter() const;
+
+    KisCoordinatesConverter *referenceViewConverter() const;
+
+    void activateReferenceCanvas();
+    void deactivateReferenceCanvas();
 
     void setCurrentNode(KisNodeSP node);
     KisNodeSP currentNode() const;

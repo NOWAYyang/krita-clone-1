@@ -36,6 +36,12 @@ class QSizeF;
 
 #include <QObject>
 
+enum class KisCanvasRole {
+    MainCanvas = 0,
+    ReferenceCanvas = 1,
+    FakeCanvas = 2,
+};
+
 /**
  * KoCanvasBase is the interface actual application canvas classes
  * should implement. Flake tools know about the canvas, so they can
@@ -60,6 +66,8 @@ public:
      * @return true if opengl can be used directly on the canvas
      */
     virtual bool canvasIsOpenGL() const { return false; }
+
+    virtual KisCanvasRole canvasRole() const = 0;
 
     /**
      * retrieve the grid size setting.
