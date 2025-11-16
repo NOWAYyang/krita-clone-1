@@ -236,7 +236,10 @@ void KisWarpTransformStrategy::paint(QPainter &gc)
     gc.restore();
 
     if (isTransforming()) {
-        return;
+        if (m_d->currentArgs.hideHandlesDuringTransform()) {
+            return;
+        }
+        gc.setOpacity(0.2);
     }
 
     gc.save();

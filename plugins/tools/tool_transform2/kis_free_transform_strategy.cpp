@@ -361,8 +361,11 @@ void KisFreeTransformStrategy::paint(QPainter &gc)
 
     gc.restore();
 
-    if (isTransforming() && !m_d->dontHideDecorations) {
-        return;
+    if (isTransforming()) {
+        if (!m_d->dontHideDecorations && m_d->currentArgs.hideHandlesDuringTransform()) {
+            return;
+        }
+        gc.setOpacity(0.2);
     }
 
     // Draw Handles

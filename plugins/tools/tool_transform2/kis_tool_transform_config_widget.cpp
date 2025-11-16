@@ -37,6 +37,9 @@ KisToolTransformConfigWidget::KisToolTransformConfigWidget(TransformTransactionP
 {
     setupUi(this);
 
+    connect(chkHideHandlesDuringTransform, SIGNAL(toggled(bool)),
+            this, SLOT(slotHideHandlesDuringTransformChanged(bool)));
+
     KConfigGroup group = KSharedConfig::openConfig()->group("KisToolTransform");
     bool useInStackPreview = !group.readEntry("useOverlayPreviewStyle", false);
     bool forceLodMode = group.readEntry("forceLodMode", true);
@@ -409,6 +412,15 @@ void KisToolTransformConfigWidget::updateLiquifyControls()
     unblockUiSlots();
 }
 
+void KisToolTransformConfigWidget::slotHideHandlesDuringTransformChanged(bool value)
+{
+    if (m_uiSlotsBlocked) return;
+    ToolTransformArgs *config = m_transaction->currentConfig();
+    config->setHideHandlesDuringTransform(value);
+
+    notifyConfigChanged(false);
+}
+
 void KisToolTransformConfigWidget::slotLiquifyModeChanged(int value)
 {
     if (m_uiSlotsBlocked) return;
@@ -534,6 +546,7 @@ void KisToolTransformConfigWidget::liquifyReverseDirectionChanged(bool value)
 void KisToolTransformConfigWidget::updateConfig(const ToolTransformArgs &config)
 {
     blockUiSlots();
+    chkHideHandlesDuringTransform->setChecked(config.hideHandlesDuringTransform());
  
     if (config.mode() == ToolTransformArgs::FREE_TRANSFORM ||
         config.mode() == ToolTransformArgs::PERSPECTIVE_4POINT) {
