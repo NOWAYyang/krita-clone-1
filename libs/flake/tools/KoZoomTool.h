@@ -50,6 +50,7 @@ private:
     QCursor m_inCursor;
     QCursor m_outCursor;
     bool m_zoomInMode;
+    bool m_otherKeyPressed = false;
 };
 
 #endif
