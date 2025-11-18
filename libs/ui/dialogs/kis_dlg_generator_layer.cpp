@@ -90,16 +90,16 @@ void KisDlgGeneratorLayer::saveLayer()
                     = new KisChangeFilterCmd(layer,
                                              configBefore,
                                              configAfter->cloneWithResourcesSnapshot());
+
+            auto document = m_view->document();
             m_view->undoAdapter()->addCommand(cmd);
-            m_view->document()->setModified(true);
+            document->setModified(true);
         }
     } else {
         KIS_ASSERT_RECOVER_RETURN(layer);
         layer->setFilter(configuration()->cloneWithResourcesSnapshot());
     }
 
-    //Manually delete itself so that we don't have a crash
-    delete this;
 }
 
 void KisDlgGeneratorLayer::restoreLayer()
@@ -108,9 +108,6 @@ void KisDlgGeneratorLayer::restoreLayer()
     {
         layer->setFilter(configBefore);
     }
-
-    //Manually delete itself so that we don't have a crash
-    delete this;
 }
 
 KisDlgGeneratorLayer::~KisDlgGeneratorLayer()

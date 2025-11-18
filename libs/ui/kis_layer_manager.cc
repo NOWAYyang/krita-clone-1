@@ -348,8 +348,7 @@ void KisLayerManager::layerProperties()
         }
 
         dlg->resize(dlg->minimumSizeHint());
-        // In qt 6 this deletes the dialog while it is still doing work
-        // dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
 
         const Qt::WindowFlags flags = dlg->windowFlags();
 #ifdef Q_OS_ANDROID
