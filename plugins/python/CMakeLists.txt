@@ -37,6 +37,9 @@ function(install_pykrita_plugin name)
                 PATTERN "*.txt"
                 PATTERN "*.csv"
                 PATTERN "*.html"
+                PATTERN "*.bin"
+                PATTERN "*.xml"
+                PATTERN "*.yaml"
                 PATTERN "__pycache__*" EXCLUDE
                 PATTERN "tests*" EXCLUDE
            )
@@ -80,6 +83,8 @@ install_pykrita_plugin(mutator)
 install_pykrita_plugin(channels2layers)
 install_pykrita_plugin(photobash_images)
 install_pykrita_plugin(workflow_buttons)
+install_pykrita_plugin(fast_sketch_cleanup)
+
 
 # if(PYTHON_VERSION_MAJOR VERSION_EQUAL 3)
 #     install_pykrita_plugin(cmake_utils)

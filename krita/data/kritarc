@@ -375,6 +375,7 @@ enable_tenbrushes=true
 enable_tenscripts=true
 enable_plugin_importer=true
 enable_workflow_buttons=true
+enable_fast_sketch_cleanup=true
 
 [SPenSettings]
 actionButtonClick=spen_show_popup_palette

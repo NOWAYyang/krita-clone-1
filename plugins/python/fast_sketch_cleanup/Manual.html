@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<!--BBD's Krita Script Starter, Feb 2018 -->
+<head><title>Fast Sketch Cleanup</title>
+</head>
+<body>
+<h3>Fast Sketch Cleanup</h3>
+
+This is a plugin that allows you to process the canvas with a neural network model of a specific type.
+Currently the available models allow you to clean up the sketch, extract pencil lines from a photographed pencil sketch, and create a lineart from a digital sketch.
+
+
+
+<h3>Usage</h3>
+
+<ol>
+	<li>Open or create a white canvas with grey-white strokes (note that the plugin will take the current projection of the canvas, not the current layer).</li>
+	<li>Go to Tools → Fast Sketch Cleanup to open the plugin dialog.</li>
+	<li>Select the model (recommended one: SketchyModel.xml). Advanced Options will be automatically selected for you.</li>
+	<li>Wait until it finishes processing (the dialog will then close automatically).</li>
+	<li>See that it created a new layer with the result.</li>
+</ol>
+
+<h3>Training a new model</h3>
+
+To train the model:
+
+<ol>	
+	<li>  
+		Clone the repository at <a href="https://invent.kde.org/tymond/fast-line-art">https://invent.kde.org/tymond/fast-line-art</a>:<br>
+		<code>git clone https://invent.kde.org/tymond/fast-line-art.git</code>
+	</li>
+	<li>
+		Then, prepare the folder:<br>
+		<ol>
+			<li>
+				Create a new folder for the training. 
+			</li>
+			<li> 
+				In the folder, run:<br>
+				<code>python3 [repository folder]/spawnExperiment.py --path [path to new folder, either relative or absolute] --note "[your personal note about the experiment]"</code>
+			</li>
+		</ol>
+	</li>
+	<li>
+		Prepare data:
+		<ol>
+			<li> 
+				If you have existing data, put it all in <code>data/training/</code> and <code>data/verify/</code>, 
+				keeping in mind that paired pictures in <code>ink/</code> and <code>sketch/</code> subfolders must have the exact same names 
+				(for example if you have sketch.png and ink.png as data, you need to put one in <code>sketch/</code> as <code>picture.png</code> and another in <code>ink/</code> as <code>picture.png</code> to be paired).
+			</li>
+			<li>
+				If you don't have existing data:  <br>
+					<ol>
+						<li>
+							Put all your raw data in <code>data/raw/</code>, keeping in mind that paired pictures should have the exact same names 
+							with added prefix either <code>ink_</code> or <code>sketch_</code>
+							(for example if you have <code>picture_1.png</code> being the sketch picture and <code>picture_2.png</code> 
+							being the ink picture, you need to name them <code>sketch_picture.png</code> and <code>ink_picture.png</code> respectively.)
+						</li>
+
+						<li>
+							Run the data preparer script:<br>
+							<code>python3 [repository folder]/dataPreparer.py -t taskfile.yml </code> <br>
+							That will augment the data in the <code>raw</code> directory in order for the training to be more successful.
+						</li>
+					</ol>
+			</li>
+		</ol>
+	</li> 
+	<li>
+		Edit the <code>taskfile.yml</code> file to your liking. The most important parts you want to change are:
+		<ul>
+			<li><b>model type</b> - code name for the model type, use <code>tinyTinier</code>, <code>tooSmallConv</code>, <code>typicalDeep</code> or <code>tinyNarrowerShallow</code></li>
+			<li><b>optimizer</b> - type of optimizer, use <code>adadelta</code> or <code>sgd</code></li>
+			<li><b>learning rate</b> - learning rate for <code>sgd</code> if in use</li>
+			<li><b>loss function</b> - code name for loss function, use <code>mse</code> for mean squared error or <code>blackWhite</code> for a custom loss function based on mse, 
+				but a bit smaller for pixels where the target image pixel value is close to 0.5</li>
+			</ul>
+	</li>
+	<li>
+		Run the training code:<br>
+		<code>python3 [repository folder]/train.py -t taskfile.yml -d "cpu"</code> <br>
+		
+	</li>
+	<li>
+		Convert the model to an openvino model:<br>
+		<code>python3 [repository folder]/modelConverter.py -s [size of the input, recommended 256] -t [input model name, from pytorch] -o [openvino model name, must end with .xml]</code>
+	</li>
+
+	<li>
+		Place both the <code>.xml</code> and <code>.bin</code> model files in your Krita resource folder alongside other models to use them in the plugin.
+	</li>
+
+</ol>
+
+
+
+
+
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=Krita/PythonPlugin
+X-KDE-Library=fast_sketch_cleanup
+X-Python-2-Compatible=false
+X-Krita-Manual=Manual.html
+Name=Fast Sketch Cleanup
+Comment=Automatically clean up sketches using narrow AI model
