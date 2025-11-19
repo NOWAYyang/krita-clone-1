@@ -91,9 +91,8 @@ void KisDlgGeneratorLayer::saveLayer()
                                              configBefore,
                                              configAfter->cloneWithResourcesSnapshot());
 
-            auto document = m_view->document();
             m_view->undoAdapter()->addCommand(cmd);
-            document->setModified(true);
+            m_view->document()->setModified(true);
         }
     } else {
         KIS_ASSERT_RECOVER_RETURN(layer);
