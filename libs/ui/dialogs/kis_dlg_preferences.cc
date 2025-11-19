@@ -268,6 +268,42 @@ GeneralTab::GeneralTab(QWidget *_parent, const char *_name)
     eraserCursorColor.fromQColor(cfg.getEraserCursorMainColor());
     eraserCursorColorButton->setColor(eraserCursorColor);
 
+    // Color sampler
+
+    setColorSamplerPreviewStyleItems(m_cmbColorSamplerPreviewStyle);
+    setColorSamplerPreviewStyleIndexByValue(m_cmbColorSamplerPreviewStyle, cfg.colorSamplerPreviewStyle());
+    connect(m_cmbColorSamplerPreviewStyle,
+            QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this,
+            &GeneralTab::colorSamplePreviewStyleChanged);
+    colorSamplePreviewStyleChanged(m_cmbColorSamplerPreviewStyle->currentIndex());
+
+    m_nmbColorSamplerPreviewSize->setRange(1, 400);
+    m_nmbColorSamplerPreviewSize->setValue(cfg.colorSamplerPreviewCircleDiameter());
+    m_lblColorSamplerPreviewSizePreview->setDiameter(cfg.colorSamplerPreviewCircleDiameter());
+    connect(m_nmbColorSamplerPreviewSize,SIGNAL(valueChanged(int)), SLOT(colorSamplePreviewSizeChanged(int)));
+
+    m_ssbColorSamplerPreviewThickness->setRange(1, 50);
+    m_ssbColorSamplerPreviewThickness->setValue(cfg.colorSamplerPreviewCircleThickness());
+    m_lblColorSamplerPreviewSizePreview->setThickness(cfg.colorSamplerPreviewCircleThickness()/100.0);
+    connect(m_ssbColorSamplerPreviewThickness,SIGNAL(valueChanged(qreal)), SLOT(colorSamplePreviewThicknessChanged(qreal)));
+
+    m_chkColorSamplerPreviewOutlineEnabled->setChecked(cfg.colorSamplerPreviewCircleOutlineEnabled());
+    m_lblColorSamplerPreviewSizePreview->setOutlineEnabled(cfg.colorSamplerPreviewCircleOutlineEnabled());
+    connect(m_chkColorSamplerPreviewOutlineEnabled,SIGNAL(stateChanged(int)), SLOT(colorSamplePreviewOutlineEnabledChanged(int)));
+
+    m_chkColorSamplerPreviewExtraCircles->setChecked(cfg.colorSamplerPreviewCircleExtraCirclesEnabled());
+
+
+    KisSpinBoxI18nHelper::setText(m_ssbColorSamplerPreviewThickness, i18nc("{n} is the number value, % is the percent sign", "{n}%"));
+
+
+
+
+
+
+
+
     //
     // Window Tab
     //
@@ -706,6 +742,11 @@ void GeneralTab::setDefault()
     m_chkSeparateEraserCursor->setChecked(cfg.readEntry<bool>("separateEraserCursor", false));
     m_cmbEraserCursorShape->setCurrentIndex(cfg.eraserCursorStyle(true));
     m_cmbEraserOutlineShape->setCurrentIndex(cfg.eraserOutlineStyle(true));
+    setColorSamplerPreviewStyleIndexByValue(m_cmbColorSamplerPreviewStyle, cfg.colorSamplerPreviewStyle(true));
+    m_ssbColorSamplerPreviewThickness->setValue(cfg.colorSamplerPreviewCircleThickness(true));
+    m_nmbColorSamplerPreviewSize->setValue(cfg.colorSamplerPreviewCircleDiameter(true));
+    m_chkColorSamplerPreviewOutlineEnabled->setChecked(cfg.colorSamplerPreviewCircleOutlineEnabled(true));
+
 
     chkShowRootLayer->setChecked(cfg.showRootLayer(true));
     m_autosaveCheckBox->setChecked(cfg.autoSaveInterval(true) > 0);
@@ -813,6 +854,27 @@ void GeneralTab::showAdvancedCumulativeUndoSettings()
     }
 }
 
+void GeneralTab::colorSamplePreviewStyleChanged(int index)
+{
+    bool circleSettingsVisible = index == int(KisConfig::ColorSamplerPreviewStyle::Circle);
+    m_frmColorSamplerCircleSettings->setVisible(circleSettingsVisible);
+}
+
+void GeneralTab::colorSamplePreviewSizeChanged(int value)
+{
+    m_lblColorSamplerPreviewSizePreview->setDiameter(value);
+}
+
+void GeneralTab::colorSamplePreviewThicknessChanged(qreal value)
+{
+    m_lblColorSamplerPreviewSizePreview->setThickness(value/100.0);
+}
+
+void GeneralTab::colorSamplePreviewOutlineEnabledChanged(int value)
+{
+    m_lblColorSamplerPreviewSizePreview->setOutlineEnabled(value);
+}
+
 CursorStyle GeneralTab::cursorStyle()
 {
     return (CursorStyle)m_cmbCursorShape->currentIndex();
@@ -832,6 +894,32 @@ OutlineStyle GeneralTab::eraserOutlineStyle()
 {
     return (OutlineStyle)m_cmbEraserOutlineShape->currentIndex();
 }
+
+KisConfig::ColorSamplerPreviewStyle GeneralTab::colorSamplerPreviewStyle() const
+{
+    return getColorSamplerPreviewStyleValue(m_cmbColorSamplerPreviewStyle);
+}
+
+int GeneralTab::colorSamplerPreviewCircleDiameter() const
+{
+    return m_nmbColorSamplerPreviewSize->value();
+}
+
+qreal GeneralTab::colorSamplerPreviewCircleThickness() const
+{
+    return m_ssbColorSamplerPreviewThickness->value();
+}
+
+bool GeneralTab::colorSamplerPreviewCircleOutlineEnabled() const
+{
+    return m_chkColorSamplerPreviewOutlineEnabled->isChecked();
+}
+
+bool GeneralTab::colorSamplerPreviewCircleExtraCirclesEnabled() const
+{
+    return m_chkColorSamplerPreviewExtraCircles->isChecked();
+}
+
 
 KisConfig::SessionOnStartup GeneralTab::sessionOnStartup() const
 {
@@ -972,6 +1060,28 @@ bool GeneralTab::autoZoomTimelineToPlaybackRange()
 int GeneralTab::forcedFontDpi()
 {
     return chkForcedFontDPI->isChecked() ? intForcedFontDPI->value() : -1;
+}
+
+void GeneralTab::setColorSamplerPreviewStyleItems(QComboBox *cmb)
+{
+    // Order is synchronized with KisConfig::ColorSamplerPreviewStyle.
+    cmb->addItems({
+        i18nc("Preview option for no color sampler", "None"),
+        i18nc("Preview option for a circular/ring-shaped color sampler", "Circle"),
+        i18nc("Preview option for a rectangular color sampler left of the cursor", "Rectangle Left"),
+        i18nc("Preview option for a rectangular color sampler right of the cursor", "Rectangle Right"),
+        i18nc("Preview option for a rectangular color sampler above the cursor", "Rectangle Above"),
+    });
+}
+
+void GeneralTab::setColorSamplerPreviewStyleIndexByValue(QComboBox *cmb, KisConfig::ColorSamplerPreviewStyle style)
+{
+    cmb->setCurrentIndex(int(style));
+}
+
+KisConfig::ColorSamplerPreviewStyle GeneralTab::getColorSamplerPreviewStyleValue(const QComboBox *cmb)
+{
+    return KisConfig::ColorSamplerPreviewStyle(cmb->currentIndex());
 }
 
 bool GeneralTab::renameMergedLayers()
@@ -2579,6 +2689,12 @@ bool KisDlgPreferences::editPreferences()
         cfg.setSeparateEraserCursor(m_general->m_chkSeparateEraserCursor->isChecked());
         cfg.setEraserCursorStyle(m_general->eraserCursorStyle());
         cfg.setEraserOutlineStyle(m_general->eraserOutlineStyle());
+        cfg.setColorSamplerPreviewStyle(m_general->colorSamplerPreviewStyle());
+        cfg.setColorSamplerPreviewCircleDiameter(m_general->colorSamplerPreviewCircleDiameter());
+        cfg.setColorSamplerPreviewCircleThickness(m_general->colorSamplerPreviewCircleThickness());
+        cfg.setColorSamplerPreviewCircleOutlineEnabled(m_general->colorSamplerPreviewCircleOutlineEnabled());
+        cfg.setColorSamplerPreviewCircleExtraCirclesEnabled(m_general->colorSamplerPreviewCircleExtraCirclesEnabled());
+
         cfg.setShowRootLayer(m_general->showRootLayer());
         cfg.setShowOutlineWhilePainting(m_general->showOutlineWhilePainting());
         cfg.setForceAlwaysFullSizedOutline(!m_general->m_changeBrushOutline->isChecked());
