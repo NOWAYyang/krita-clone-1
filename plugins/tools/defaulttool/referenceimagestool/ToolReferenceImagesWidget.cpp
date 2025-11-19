@@ -246,7 +246,11 @@ void ToolReferenceImagesWidget::slotImageValuesChanged()
 
 void ToolReferenceImagesWidget::slotExportSizeChanged()
 {
-    QSizeF size = d->tool->m_layer->boundingImageRect().size() * d->ui->boxScale->value();
+    QSizeF size(0.0f, 0.0f);
+    if (d->tool->m_layer) {
+        size = d->tool->m_layer->boundingImageRect().size() * d->ui->boxScale->value();
+    }
+
     d->ui->lblResolutionValue->setText(
         QString("%1 x %2 px")
             .arg(QString::number(qRound(size.width())))
