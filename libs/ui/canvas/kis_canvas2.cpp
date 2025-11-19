@@ -32,6 +32,7 @@
 #include <KoSelection.h>
 #include <KoShapeController.h>
 #include <KisReferenceImagesLayer.h>
+#include <KoSvgTextShape.h>
 
 #include <KisUsageLogger.h>
 
@@ -189,6 +190,7 @@ public:
     KoShapeManager shapeManager;
     KisSelectedShapesProxy selectedShapesProxy;
     bool currentCanvasIsOpenGL = true;
+    KoSvgTextShape *textShape = nullptr;
     int openGLFilterMode = 0;
     KisToolProxy toolProxy;
     KisPrescaledProjectionSP prescaledProjection;
@@ -574,10 +576,30 @@ KoShapeManager* KisCanvas2::globalShapeManager() const
     return &m_d->shapeManager;
 }
 
+KoSvgTextShape *KisCanvas2::textShapeManagerEnabled() const
+{
+    return m_d->textShape;
+}
+
+void KisCanvas2::setTextShapeManagerEnabled(KoSvgTextShape *source)
+{
+    if (m_d->textShape == source) return;
+    m_d->textShape = source;
+    slotTrySwitchShapeManager();
+}
+
 KoShapeManager *KisCanvas2::localShapeManager() const
 {
     KisNodeSP node = m_d->view->currentNode();
     KoShapeManager *localShapeManager = fetchShapeManagerFromNode(node);
+
+    if (m_d->textShape) {
+        if (localShapeManager && localShapeManager->shapes().contains(m_d->textShape)) {
+            localShapeManager = m_d->textShape->internalShapeManager();
+        } else {
+            m_d->textShape = nullptr;
+        }
+    }
 
     if (localShapeManager != m_d->currentlyActiveShapeManager) {
         m_d->setActiveShapeManager(localShapeManager);
@@ -1292,12 +1314,16 @@ KisPopupPalette *KisCanvas2::popupPalette()
 
 void KisCanvas2::slotTrySwitchShapeManager()
 {
+    // Just call localShapeManager to sync the shape manager.
+    localShapeManager();
+    /*
     KisNodeSP node = m_d->view->currentNode();
 
     QPointer<KoShapeManager> newManager;
     newManager = fetchShapeManagerFromNode(node);
 
     m_d->setActiveShapeManager(newManager);
+    */
 }
 
 void KisCanvas2::notifyLevelOfDetailChange()

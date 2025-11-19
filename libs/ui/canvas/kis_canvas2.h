@@ -47,6 +47,7 @@ class KisCoordinatesConverter;
 class KoViewConverter;
 class KisAbstractCanvasWidget;
 class KisPopupPalette;
+class KoSvgTextShape;
 
 
 /**
@@ -108,6 +109,9 @@ public: // KoCanvasBase implementation
      * Return the shape manager associated with this canvas
      */
     KoShapeManager *globalShapeManager() const;
+
+    KoSvgTextShape *textShapeManagerEnabled() const override;
+    void setTextShapeManagerEnabled(KoSvgTextShape *source) override;
 
     /**
      * Return shape manager associated with the currently active node.
