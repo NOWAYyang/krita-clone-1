@@ -776,6 +776,22 @@ void KisDlgAnimationRenderer::slotDialogAccepted()
 
 void KisDlgAnimationRenderer::slotExportTypeChanged()
 {
+    /**
+     * Prevent both checkboxes being unchecked
+     */
+    if (!m_page->shouldExportOnlyVideo->isChecked() &&
+        !m_page->shouldExportOnlyImageSequence->isChecked()) {
+
+        if (sender() == m_page->shouldExportOnlyImageSequence) {
+            KisSignalsBlocker b(m_page->shouldExportOnlyImageSequence);
+            m_page->shouldExportOnlyImageSequence->setChecked(true);
+        } else {
+            KisSignalsBlocker b(m_page->shouldExportOnlyVideo);
+            m_page->shouldExportOnlyVideo->setChecked(true);
+        }
+        return;
+    }
+
     KisConfig cfg(false);
 
     const bool willEncodeVideo = m_page->shouldExportOnlyVideo->isChecked();
@@ -783,19 +799,9 @@ void KisDlgAnimationRenderer::slotExportTypeChanged()
     // if a video format needs to be outputted
     if (willEncodeVideo) {
          // videos always uses PNG for creating video, so disable the ability to change the format
-         m_page->cmbMimetype->setEnabled(false);
          m_page->cmbMimetype->setCurrentIndex(m_page->cmbMimetype->findData("image/png"));
     }
-
-    /**
-     * A fallback fix for a case when both checkboxes are unchecked
-     */
-    if (!m_page->shouldExportOnlyVideo->isChecked() &&
-        !m_page->shouldExportOnlyImageSequence->isChecked()) {
-
-         KisSignalsBlocker b(m_page->shouldExportOnlyImageSequence);
-         m_page->shouldExportOnlyImageSequence->setChecked(true);
-    }
+    m_page->cmbMimetype->setEnabled(!willEncodeVideo);
 }
 
 void KisDlgAnimationRenderer::frameRateChanged(int framerate)
