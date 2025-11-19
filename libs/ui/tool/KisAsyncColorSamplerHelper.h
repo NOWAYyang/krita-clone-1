@@ -29,7 +29,7 @@ public:
 
     bool isActive() const;
 
-    void activate(bool sampleCurrentLayer, bool pickFgColor);
+    void activate(bool sampleCurrentLayer, bool pickFgColor, bool userEnabledColorPreview);
     void deactivate();
 
     void startAction(const QPointF &docPoint, int radius, int blend);

@@ -127,7 +127,7 @@ void KisToolColorSampler::beginPrimaryAction(KoPointerEvent *event)
 
     bool useOtherColor = canvas()->resourceManager()->boolResource(KoCanvasResource::UsingOtherColor);
     // if useOtherColor is true, apply to the other color than that configured in the tool options
-    m_helper.activate(!m_config->sampleMerged, m_config->toForegroundColor != useOtherColor);
+    m_helper.activate(!m_config->sampleMerged, m_config->toForegroundColor != useOtherColor, m_config->enablePreview);
     m_helper.startAction(event->point, m_config->radius, m_config->blend);
     requestUpdateOutline(event->point, event);
 
@@ -286,6 +286,7 @@ QWidget* KisToolColorSampler::createOptionWidget()
 
     connect(m_optionsWidget->cbUpdateCurrentColor, SIGNAL(toggled(bool)), SLOT(slotSetUpdateColor(bool)));
     connect(m_optionsWidget->cbNormaliseValues, SIGNAL(toggled(bool)), SLOT(slotSetNormaliseValues(bool)));
+    connect(m_optionsWidget->cbEnablePreview, SIGNAL(toggled(bool)), SLOT(slotSetEnablePreview(bool)));
     connect(m_optionsWidget->cbPalette, SIGNAL(toggled(bool)),
             SLOT(slotSetAddPalette(bool)));
     connect(m_optionsWidget->radius, SIGNAL(valueChanged(int)),
@@ -325,6 +326,7 @@ void KisToolColorSampler::updateOptionWidget()
 
     m_optionsWidget->cbNormaliseValues->setChecked(m_config->normaliseValues);
     m_optionsWidget->cbUpdateCurrentColor->setChecked(m_config->updateColor);
+    m_optionsWidget->cbEnablePreview->setChecked(m_config->enablePreview);
     m_optionsWidget->cmbSources->setCurrentIndex(SAMPLE_MERGED + !m_config->sampleMerged);
     m_optionsWidget->cbPalette->setChecked(m_config->addColorToCurrentPalette);
     m_optionsWidget->radius->setValue(m_config->radius);
@@ -340,6 +342,11 @@ void KisToolColorSampler::slotSetNormaliseValues(bool state)
 {
     m_config->normaliseValues = state;
     displaySampledColor(m_sampledColor);
+}
+
+void KisToolColorSampler::slotSetEnablePreview(bool state)
+{
+    m_config->enablePreview = state;
 }
 
 void KisToolColorSampler::slotSetAddPalette(bool state)

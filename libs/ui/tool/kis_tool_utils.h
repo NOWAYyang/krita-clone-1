@@ -26,6 +26,7 @@ struct KRITAUI_EXPORT ColorSamplerConfig {
     bool addColorToCurrentPalette;
     bool normaliseValues;
     bool sampleMerged;
+    bool enablePreview;
     int radius;
     int blend;
 

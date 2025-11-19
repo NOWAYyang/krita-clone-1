@@ -51,6 +51,7 @@ public:
         bool addPalette;
         bool normaliseValues;
         bool sampleMerged;
+        bool enablePreview;
         int radius;
         int blend;
 
@@ -79,6 +80,7 @@ protected:
 public Q_SLOTS:
     void slotSetUpdateColor(bool);
     void slotSetNormaliseValues(bool);
+    void slotSetEnablePreview(bool);
     void slotSetAddPalette(bool);
     void slotChangeRadius(int);
     void slotChangeBlend(int);

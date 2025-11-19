@@ -267,6 +267,7 @@ namespace KisToolUtils {
         , addColorToCurrentPalette(false)
         , normaliseValues(false)
         , sampleMerged(true)
+        , enablePreview(true)
         , radius(1)
         , blend(100)
     {
@@ -280,6 +281,7 @@ namespace KisToolUtils {
         props.setProperty("addPalette", addColorToCurrentPalette);
         props.setProperty("normaliseValues", normaliseValues);
         props.setProperty("sampleMerged", sampleMerged);
+        props.setProperty("enablePreview", enablePreview);
         props.setProperty("radius", radius);
         props.setProperty("blend", blend);
 
@@ -300,6 +302,7 @@ namespace KisToolUtils {
         addColorToCurrentPalette = props.getBool("addPalette", false);
         normaliseValues = props.getBool("normaliseValues", false);
         sampleMerged = props.getBool("sampleMerged", true);
+        enablePreview = props.getBool("enablePreview", true);
         radius = props.getInt("radius", 1);
         blend = props.getInt("blend", 100);
     }
