@@ -496,14 +496,77 @@ void KisConfig::setEraserOutlineStyle(OutlineStyle style)
     m_cfg.writeEntry("eraserOutlineStyle", (int)style);
 }
 
-QRect KisConfig::colorPreviewRect() const
+KisConfig::ColorSamplerPreviewStyle KisConfig::colorSamplerPreviewStyle(bool defaultValue) const
 {
-    return m_cfg.readEntry("colorPreviewRect", QVariant(QRect(32, 32, 48, 48))).toRect();
+    if (!defaultValue) {
+        int style = m_cfg.readEntry("colorSamplerPreviewStyle", int(ColorSamplerPreviewStyle::Circle));
+        if (style >= 0 && style < int(ColorSamplerPreviewStyle::Count)) {
+            return ColorSamplerPreviewStyle(style);
+        }
+    }
+    return ColorSamplerPreviewStyle::Circle;
 }
 
-void KisConfig::setColorPreviewRect(const QRect &rect)
+void KisConfig::setColorSamplerPreviewStyle(ColorSamplerPreviewStyle style)
 {
-    m_cfg.writeEntry("colorPreviewRect", QVariant(rect));
+    m_cfg.writeEntry("colorSamplerPreviewStyle", int(style));
+    KisConfigNotifier::instance()->notifyColorSamplerPreviewStyleChanged();
+}
+
+int KisConfig::colorSamplerPreviewCircleDiameter(bool defaultValue) const
+{
+    int def = 180;
+    if (!defaultValue) {
+        return m_cfg.readEntry("colorSamplerPreviewCircleDiameter", def);
+    }
+    return def;
+}
+
+void KisConfig::setColorSamplerPreviewCircleDiameter(int diameter)
+{
+    m_cfg.writeEntry("colorSamplerPreviewCircleDiameter", diameter);
+}
+
+qreal KisConfig::colorSamplerPreviewCircleThickness(bool defaultValue) const
+{
+    qreal def = 12; // percentage
+    if (!defaultValue) {
+        return m_cfg.readEntry("colorSamplerPreviewCircleThickness", def);
+    }
+    return def;
+}
+
+void KisConfig::setColorSamplerPreviewCircleThickness(qreal thickness)
+{
+    m_cfg.writeEntry("colorSamplerPreviewCircleThickness", thickness);
+}
+
+bool KisConfig::colorSamplerPreviewCircleOutlineEnabled(bool defaultValue) const
+{
+    bool def = true;
+    if (!defaultValue) {
+        return m_cfg.readEntry("colorSamplerPreviewCircleOutlineEnabled", def);
+    }
+    return def;
+}
+
+void KisConfig::setColorSamplerPreviewCircleOutlineEnabled(bool enabled)
+{
+    m_cfg.writeEntry("colorSamplerPreviewCircleOutlineEnabled", enabled);
+}
+
+bool KisConfig::colorSamplerPreviewCircleExtraCirclesEnabled(bool defaultValue) const
+{
+    bool def = true;
+    if (!defaultValue) {
+        return m_cfg.readEntry("colorSamplerPreviewCircleExtraCirclesEnabled", def);
+    }
+    return def;
+}
+
+void KisConfig::setColorSamplerPreviewCircleExtraCirclesEnabled(bool enabled)
+{
+    m_cfg.writeEntry("colorSamplerPreviewCircleExtraCirclesEnabled", enabled);
 }
 
 bool KisConfig::useDirtyPresets(bool defaultValue) const

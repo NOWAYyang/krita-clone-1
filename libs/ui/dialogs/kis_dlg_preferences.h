@@ -52,7 +52,7 @@ public:
     }
 };
 
-class GeneralTab : public WdgGeneralSettings
+class KRITAUI_EXPORT GeneralTab : public WdgGeneralSettings
 {
     Q_OBJECT
 
@@ -64,6 +64,11 @@ public:
     OutlineStyle outlineStyle();
     CursorStyle eraserCursorStyle();
     OutlineStyle eraserOutlineStyle();
+    KisConfig::ColorSamplerPreviewStyle colorSamplerPreviewStyle() const;
+    int colorSamplerPreviewCircleDiameter() const;
+    qreal colorSamplerPreviewCircleThickness() const;
+    bool colorSamplerPreviewCircleOutlineEnabled() const;
+    bool colorSamplerPreviewCircleExtraCirclesEnabled() const;
 
     KisConfig::SessionOnStartup sessionOnStartup() const;
     bool saveSessionOnQuit() const;
@@ -98,6 +103,10 @@ public:
 
     int forcedFontDpi();
 
+    static void setColorSamplerPreviewStyleItems(QComboBox *cmb);
+    static void setColorSamplerPreviewStyleIndexByValue(QComboBox *cmb, KisConfig::ColorSamplerPreviewStyle style);
+    static KisConfig::ColorSamplerPreviewStyle getColorSamplerPreviewStyleValue(const QComboBox *cmb);
+
 private Q_SLOTS:
     void getBackgroundImage();
     void clearBackgroundImage();
@@ -105,6 +114,10 @@ private Q_SLOTS:
     void enableSubWindowOptions(int);
     void showAdvancedCumulativeUndoSettings();
 
+    void colorSamplePreviewStyleChanged(int index);
+    void colorSamplePreviewSizeChanged(int value);
+    void colorSamplePreviewThicknessChanged(qreal value);
+    void colorSamplePreviewOutlineEnabledChanged(int value);
 public:
     QButtonGroup m_pasteFormatGroup;
     KisCumulativeUndoData m_cumulativeUndoData;
