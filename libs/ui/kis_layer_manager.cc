@@ -328,22 +328,24 @@ void KisLayerManager::layerProperties()
                 m_view->undoAdapter()->addCommand(cmd);
             }
         }
-    } else if (generatorLayer && !multipleLayersSelected) {
-        KisFilterConfigurationSP configBefore(generatorLayer->filter());
-        Q_ASSERT(configBefore);
+    } else {
+        QDialog* dlg = nullptr;
 
-        KisDlgGeneratorLayer dlg(generatorLayer->name(), m_view, m_view->canvas(), generatorLayer, configBefore, KisStrokeId());
-        dlg.setWindowTitle(i18n("Fill Layer Properties"));
-        dlg.setConfiguration(configBefore.data());
+        if (generatorLayer && !multipleLayersSelected) {
+            KisFilterConfigurationSP configBefore(generatorLayer->filter());
+            Q_ASSERT(configBefore);
 
-        connect(&dlg, SIGNAL(destroyed()), this, SLOT(layerPropertiesDialogClosed()));
-        m_layerPropertiesDialogActive = true;
+            auto* genDlg = new KisDlgGeneratorLayer(generatorLayer->name(), m_view, m_view->canvas(), generatorLayer, configBefore, KisStrokeId());
+            genDlg->setWindowTitle(i18n("Fill Layer Properties"));
+            genDlg->setConfiguration(configBefore.data());
 
-        dlg.exec();
-    }
-    else {
+            dlg = genDlg;
+        }
+
         // Handle these layer(s) as normal painting layer, vector layer, or group layer
-         QDialog* dlg = new KisDlgLayerProperties(selectedNodes, m_view, m_view->canvas());
+        if (!dlg) {
+            dlg = new KisDlgLayerProperties(selectedNodes, m_view, m_view->canvas());
+        }
 
         dlg->resize(dlg->minimumSizeHint());
         dlg->setAttribute(Qt::WA_DeleteOnClose);
@@ -361,7 +363,6 @@ void KisLayerManager::layerProperties()
         dlg->show();
         dlg->activateWindow();
     }
-
 }
 
 void KisLayerManager::layerPropertiesDialogClosed()
