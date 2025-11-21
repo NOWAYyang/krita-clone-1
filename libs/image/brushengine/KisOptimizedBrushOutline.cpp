@@ -174,6 +174,11 @@ const QTransform *KisOptimizedBrushOutline::transform() const
     return &m_transform;
 }
 
+const std::optional<QRectF> &KisOptimizedBrushOutline::explicitBounds() const
+{
+    return m_explicitBounds;
+}
+
 QPolygonF KisOptimizedBrushOutline::const_iterator::dereference() const
 {
     int index = m_index;

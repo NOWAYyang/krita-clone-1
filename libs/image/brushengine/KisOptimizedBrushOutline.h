@@ -79,6 +79,7 @@ public:
     void scale(qreal sx, qreal sy);
 
     const QTransform* transform() const;
+    const std::optional<QRectF>& explicitBounds() const;
 
     /**
      * Transforms all the polygons belonging to the outline.

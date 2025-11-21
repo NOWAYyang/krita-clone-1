@@ -562,12 +562,18 @@ void KisOpenGLCanvasRenderer::paintToolOutline(const KisOptimizedBrushOutline &p
             glDrawArrays(GL_LINE_STRIP, 0, verticesCount);
 
             // Draw shell for extra visibility
-            const float SHELL_SCALE = 1.1f;
+            const float SHELL_SCALE = 1.05f;
 
             glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ONE, GL_ONE);
             glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
 
-            combinedMatrix = projectionMatrix * viewMatrix * *path.transform() * QTransform::fromScale(SHELL_SCALE, SHELL_SCALE);
+            QTransform origin_offset = QTransform::fromTranslate(0,0);
+            if (path.explicitBounds()) {
+                const QRectF& brush_bounds = path.explicitBounds().value();
+                origin_offset.translate( -1 * brush_bounds.center().x(), -1 * brush_bounds.center().y());
+            }
+
+            combinedMatrix = projectionMatrix * viewMatrix * *path.transform() * origin_offset.inverted() * QTransform::fromScale(SHELL_SCALE, SHELL_SCALE) * origin_offset;
 
             d->solidColorShader->setUniformValue(d->solidColorShader->location(Uniform::ModelViewProjection), combinedMatrix);
 
