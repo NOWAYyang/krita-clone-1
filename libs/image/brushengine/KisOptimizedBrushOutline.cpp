@@ -164,17 +164,27 @@ void KisOptimizedBrushOutline::translate(const QPointF &offset)
     translate(offset.x(), offset.y());
 }
 
+void KisOptimizedBrushOutline::scale(qreal sx, qreal sy)
+{
+    map(QTransform::fromScale(sx, sy));
+}
+
+const QTransform *KisOptimizedBrushOutline::transform() const
+{
+    return &m_transform;
+}
+
 QPolygonF KisOptimizedBrushOutline::const_iterator::dereference() const
 {
     int index = m_index;
 
     if (index < m_outline->m_subpaths.size()) {
-        return m_outline->m_transform.map(m_outline->m_subpaths.at(index));
+        return m_outline->m_subpaths.at(index);
     }
 
     index -= m_outline->m_subpaths.size();
     KIS_SAFE_ASSERT_RECOVER_RETURN_VALUE(index >= 0, QPolygonF());
     KIS_SAFE_ASSERT_RECOVER_RETURN_VALUE(index < m_outline->m_additionalDecorations.size(), QPolygonF());
 
-    return m_outline->m_transform.map(m_outline->m_additionalDecorations.at(index));
+    return m_outline->m_additionalDecorations.at(index);
 }
