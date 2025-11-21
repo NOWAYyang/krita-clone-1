@@ -560,43 +560,15 @@ void KisOpenGLCanvasRenderer::paintToolOutline(const KisOptimizedBrushOutline &p
             glBlendEquationSeparate(GL_FUNC_SUBTRACT, GL_FUNC_ADD);
 
             glDrawArrays(GL_LINE_STRIP, 0, verticesCount);
-        }
 
-        // Exterior shell outline...
-        combinedMatrix = projectionMatrix * viewMatrix * *path.transform() * QTransform::fromScale(1.01, 1.01);
-
-        d->solidColorShader->setUniformValue(d->solidColorShader->location(Uniform::ModelViewProjection), combinedMatrix);
-
-        for (auto it = path.begin(); it != path.end(); ++it) {
-            const QPolygonF& polygon = *it;
-
-            if (KisAlgebra2D::maxDimension(polygon.boundingRect()) < 0.5) {
-                continue;
-            }
-
-            const int verticesCount = polygon.count();
-
-            if (verticesBuffer.size() < verticesCount) {
-                verticesBuffer.resize(verticesCount);
-            }
-
-            for (int vertIndex = 0; vertIndex < verticesCount; vertIndex++) {
-                QPointF point = polygon.at(vertIndex);
-                verticesBuffer[vertIndex].setX(point.x());
-                verticesBuffer[vertIndex].setY(point.y());
-            }
-
-            if (KisOpenGL::supportsVAO()) {
-                d->lineVertexBuffer.bind();
-                d->lineVertexBuffer.allocate(verticesBuffer.constData(), 3 * verticesCount * sizeof(float));
-            }
-            else {
-                d->solidColorShader->enableAttributeArray(PROGRAM_VERTEX_ATTRIBUTE);
-                d->solidColorShader->setAttributeArray(PROGRAM_VERTEX_ATTRIBUTE, verticesBuffer.constData());
-            }
+            // Draw shell for extra visibility
 
             glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ONE, GL_ONE);
             glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
+
+            combinedMatrix = projectionMatrix * viewMatrix * *path.transform() * QTransform::fromScale(1.05, 1.05);
+
+            d->solidColorShader->setUniformValue(d->solidColorShader->location(Uniform::ModelViewProjection), combinedMatrix);
 
             glDrawArrays(GL_LINE_STRIP, 0, verticesCount);
         }
