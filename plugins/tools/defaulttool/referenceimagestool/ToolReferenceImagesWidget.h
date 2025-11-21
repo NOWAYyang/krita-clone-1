@@ -35,6 +35,8 @@ private Q_SLOTS:
     void slotSaveLocationChanged(int index);
 
     void slotImageValuesChanged();
+    void slotExportSizeChanged();
+    void slotExportReferenceImages();
 
 private:
     struct Private;

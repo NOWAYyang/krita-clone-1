@@ -187,6 +187,41 @@ KUndo2Command * KisReferenceImagesLayer::removeReferenceImages(KisDocument *docu
     return new RemoveReferenceImagesCommand(document, this, referenceImages);
 }
 
+QImage KisReferenceImagesLayer::exportAllReferenceImages(qreal scale) const
+{
+    const KisImageViewConverter *imageConverter = static_cast<const KisImageViewConverter*>(converter());
+    qreal originalZoomX, originalZoomY;
+    imageConverter->zoom(&originalZoomX, &originalZoomY);
+    KIS_SAFE_ASSERT_RECOVER(qFuzzyCompare(originalZoomX, originalZoomY)) {
+        qreal preferred = qMax(originalZoomX, originalZoomY);
+        originalZoomX = preferred;
+        originalZoomY = preferred;
+    }
+
+    KoViewConverter exportConverter;
+    exportConverter.setZoom(scale * originalZoomX);
+    
+    QRectF rect = exportConverter.documentToView(boundingRect());
+    qDebug() << "Exporting reference images with size:" << rect.size() << " at scale " << exportConverter.zoom();
+
+    if (rect.isEmpty()) {
+        return QImage();
+    }
+
+    QImage exportImage(rect.size().toSize(), QImage::Format_ARGB32_Premultiplied);
+    exportImage.fill(Qt::transparent);
+
+    QPainter painter(&exportImage);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    painter.translate(-rect.topLeft());
+    painter.setTransform(exportConverter.documentToView(), true);
+    shapeManager()->paint(painter);
+    painter.end();
+
+    return exportImage;
+}
+
 QVector<KisReferenceImage*> KisReferenceImagesLayer::referenceImages() const
 {
     QVector<KisReferenceImage*> references;

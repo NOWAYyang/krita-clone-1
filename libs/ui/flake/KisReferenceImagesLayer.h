@@ -24,6 +24,7 @@ public:
 
     static KUndo2Command * addReferenceImages(KisDocument *document, QList<KoShape*> referenceImages);
     KUndo2Command * removeReferenceImages(KisDocument *document, QList<KoShape*> referenceImages);
+    QImage exportAllReferenceImages(qreal scale) const;
     QVector<KisReferenceImage*> referenceImages() const;
 
     QRectF boundingImageRect() const;
