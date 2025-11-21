@@ -398,8 +398,6 @@ void KisOpenGLCanvasRenderer::paintToolOutline(const KisOptimizedBrushOutline &p
         return;
     }
 
-    const float SHELL_SCALE = 1.1f;
-
     // Set view/projection matrices
     const QTransform viewTransform = coordinatesConverter()->flakeToWidgetTransform();
     QMatrix4x4 viewMatrix(viewTransform);
@@ -440,6 +438,8 @@ void KisOpenGLCanvasRenderer::paintToolOutline(const KisOptimizedBrushOutline &p
         // Because glLineWidth is not supported on all versions of OpenGL (or rather,
         // is limited to 1, as returned by GL_ALIASED_LINE_WIDTH_RANGE),
         // we'll instead generate mitered-triangles.
+
+        // TODO: handle translation of this gizmo
 
         const qreal halfWidth = (thickness * 0.5) / devicePixelRatioF();
         const qreal miterLimit = (5 * thickness) / devicePixelRatioF();
@@ -562,11 +562,12 @@ void KisOpenGLCanvasRenderer::paintToolOutline(const KisOptimizedBrushOutline &p
             glDrawArrays(GL_LINE_STRIP, 0, verticesCount);
 
             // Draw shell for extra visibility
+            const float SHELL_SCALE = 1.1f;
 
             glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ONE, GL_ONE);
             glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
 
-            combinedMatrix = projectionMatrix * viewMatrix * *path.transform() * QTransform::fromScale(1.05, 1.05);
+            combinedMatrix = projectionMatrix * viewMatrix * *path.transform() * QTransform::fromScale(SHELL_SCALE, SHELL_SCALE);
 
             d->solidColorShader->setUniformValue(d->solidColorShader->location(Uniform::ModelViewProjection), combinedMatrix);
 
