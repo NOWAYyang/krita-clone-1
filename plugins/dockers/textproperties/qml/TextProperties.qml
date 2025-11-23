@@ -61,10 +61,10 @@ Control {
         anchors.left: parent.left;
         anchors.top: parent.top;
         Kis.TabButtonBase {
-            text: i18nc("@title:tab", "Character")
+            text: i18nc("@title:tab", "Paragraph")
         }
         Kis.TabButtonBase {
-            text: i18nc("@title:tab", "Paragraph")
+            text: i18nc("@title:tab", "Character")
         }
         Kis.TabButtonBase {
             text: i18nc("@title:tab", "Preset")
@@ -79,8 +79,8 @@ Control {
         anchors.top: tabs.bottom;
 
         TextPropertyBaseList {
-            id: characterPropertyList;
-            propertyType: TextPropertyConfigModel.Character;
+            id: paragraphPropertyList;
+            propertyType: TextPropertyConfigModel.Paragraph;
             configModel: root.configModel;
             canvasDPI: root.canvasDPI;
             locales: canvasObserver.locales;
@@ -90,12 +90,13 @@ Control {
         }
 
         TextPropertyBaseList {
-            id: paragraphPropertyList;
-            propertyType: TextPropertyConfigModel.Paragraph;
+            id: characterPropertyList;
+            propertyType: TextPropertyConfigModel.Character;
             configModel: root.configModel;
             canvasDPI: root.canvasDPI;
             locales: canvasObserver.locales;
-            propertiesModel: canvasObserver.textProperties;
+            enabled: canvasObserver.characterProperties.enabled;
+            propertiesModel: canvasObserver.characterProperties;
 
             onCallPropertyVisibilityConfig: canvasObserver.callModalTextPropertyConfigDialog();
         }
