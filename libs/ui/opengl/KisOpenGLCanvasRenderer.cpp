@@ -398,35 +398,33 @@ void KisOpenGLCanvasRenderer::paintToolOutline(const KisOptimizedBrushOutline &p
         return;
     }
 
-    const QSizeF &widgetSize = d->pixelAlignedWidgetSize;
+    // Set view/projection matrices
+    const QTransform viewTransform = coordinatesConverter()->flakeToWidgetTransform();
+    QMatrix4x4 viewMatrix(viewTransform);
+    viewMatrix.optimize();
 
     // setup the mvp transformation
     QMatrix4x4 projectionMatrix;
     projectionMatrix.setToIdentity();
+    const QSizeF &canvasWidgetSize = d->pixelAlignedWidgetSize;
     // FIXME: It may be better to have the projection in device pixel, but
     //       this requires introducing a new coordinate system.
-    projectionMatrix.ortho(0, widgetSize.width(), widgetSize.height(), 0, NEAR_VAL, FAR_VAL);
+    projectionMatrix.ortho(0, canvasWidgetSize.width(), canvasWidgetSize.height(), 0, NEAR_VAL, FAR_VAL);
+    QMatrix4x4 combinedMatrix = projectionMatrix * viewMatrix * *path.transform();
 
-    // Set view/projection matrices
-    QMatrix4x4 modelMatrix(coordinatesConverter()->flakeToWidgetTransform());
-    modelMatrix.optimize();
-    modelMatrix = projectionMatrix * modelMatrix;
-    d->solidColorShader->setUniformValue(d->solidColorShader->location(Uniform::ModelViewProjection), modelMatrix);
+    d->solidColorShader->setUniformValue(d->solidColorShader->location(Uniform::ModelViewProjection), combinedMatrix);
 
     d->solidColorShader->setUniformValue(
                 d->solidColorShader->location(Uniform::FragmentColor),
                 QVector4D(d->cursorColor.redF(), d->cursorColor.greenF(), d->cursorColor.blueF(), 1.0f));
-
-    glEnable(GL_BLEND);
-    glBlendFuncSeparate(GL_ONE, GL_SRC_COLOR, GL_ONE, GL_ONE);
-    glBlendEquationSeparate(GL_FUNC_SUBTRACT, GL_FUNC_ADD);
-
 
     if (!viewportUpdateRect.isEmpty()) {
         const QRect deviceUpdateRect = widgetToSurface(viewportUpdateRect).toAlignedRect();
         glScissor(deviceUpdateRect.x(), deviceUpdateRect.y(), deviceUpdateRect.width(), deviceUpdateRect.height());
         glEnable(GL_SCISSOR_TEST);
     }
+
+    glEnable(GL_BLEND);
 
     // Paint the tool outline
     if (KisOpenGL::supportsVAO()) {
@@ -440,6 +438,8 @@ void KisOpenGLCanvasRenderer::paintToolOutline(const KisOptimizedBrushOutline &p
         // Because glLineWidth is not supported on all versions of OpenGL (or rather,
         // is limited to 1, as returned by GL_ALIASED_LINE_WIDTH_RANGE),
         // we'll instead generate mitered-triangles.
+
+        // TODO: handle translation of this gizmo
 
         const qreal halfWidth = (thickness * 0.5) / devicePixelRatioF();
         const qreal miterLimit = (5 * thickness) / devicePixelRatioF();
@@ -525,8 +525,9 @@ void KisOpenGLCanvasRenderer::paintToolOutline(const KisOptimizedBrushOutline &p
 
             glDrawArrays(GL_TRIANGLES, 0, triangleCount * 3);
         }
-    } else {
-        // Convert every disjointed subpath to a polygon and draw that polygon
+    } else { // Convert every disjointed subpath to a polygon and draw that polygon with shell
+
+        // Interior poly outline...
         for (auto it = path.begin(); it != path.end(); ++it) {
             const QPolygonF& polygon = *it;
 
@@ -545,6 +546,7 @@ void KisOpenGLCanvasRenderer::paintToolOutline(const KisOptimizedBrushOutline &p
                 verticesBuffer[vertIndex].setX(point.x());
                 verticesBuffer[vertIndex].setY(point.y());
             }
+
             if (KisOpenGL::supportsVAO()) {
                 d->lineVertexBuffer.bind();
                 d->lineVertexBuffer.allocate(verticesBuffer.constData(), 3 * verticesCount * sizeof(float));
@@ -554,7 +556,26 @@ void KisOpenGLCanvasRenderer::paintToolOutline(const KisOptimizedBrushOutline &p
                 d->solidColorShader->setAttributeArray(PROGRAM_VERTEX_ATTRIBUTE, verticesBuffer.constData());
             }
 
+            glBlendFuncSeparate(GL_ONE, GL_SRC_COLOR, GL_ONE, GL_ONE);
+            glBlendEquationSeparate(GL_FUNC_SUBTRACT, GL_FUNC_ADD);
 
+            glDrawArrays(GL_LINE_STRIP, 0, verticesCount);
+
+            // Draw shell for extra visibility
+            const float SHELL_SCALE = 1.05f;
+
+            glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ONE, GL_ONE);
+            glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
+
+            QTransform origin_offset = QTransform::fromTranslate(0,0);
+            if (path.explicitBounds()) {
+                const QRectF& brush_bounds = path.explicitBounds().value();
+                origin_offset.translate( -1 * brush_bounds.center().x(), -1 * brush_bounds.center().y());
+            }
+
+            combinedMatrix = projectionMatrix * viewMatrix * *path.transform() * origin_offset.inverted() * QTransform::fromScale(SHELL_SCALE, SHELL_SCALE) * origin_offset;
+
+            d->solidColorShader->setUniformValue(d->solidColorShader->location(Uniform::ModelViewProjection), combinedMatrix);
 
             glDrawArrays(GL_LINE_STRIP, 0, verticesCount);
         }
