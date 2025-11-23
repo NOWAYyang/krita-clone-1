@@ -64,6 +64,12 @@ qreal norm(const T &a)
     return std::sqrt(pow2(a.x()) + pow2(a.y()));
 }
 
+template <class T>
+qreal normSquared(const T &a)
+{
+    return pow2(a.x()) + pow2(a.y());
+}
+
 template <class Point>
 Point normalize(const Point &a)
 {
@@ -797,6 +803,74 @@ bool fuzzyCompareRects(const Rect &r1, const Rect &r2, Difference tolerance) {
 
     const Difference maxError = std::max({d1.x(), d1.y(), d2.x(), d2.y()});
     return maxError < tolerance;
+}
+
+
+
+template<class Polygon, typename Difference = decltype(Polygon::first())>
+bool isPolygonRect(const Polygon &poly, Difference tolerance) {
+    typedef decltype(poly.first()) Point;
+
+    auto sameVert = [tolerance] (Point p1, Point p2) {
+        return std::abs(p2.x() - p1.x()) < tolerance;
+    };
+
+
+    auto sameHoriz = [tolerance] (Point p1, Point p2) {
+        return std::abs(p2.y() - p1.y()) < tolerance;
+    };
+
+    const int rectCorners = 4;
+    if (poly.length() != rectCorners) {
+        if (poly.length() != rectCorners + 1 || !fuzzyPointCompare(poly[0], poly[rectCorners], tolerance)) {
+            return false;
+        }
+    }
+
+    bool correctRect = sameVert(poly[0], poly[1]) && sameHoriz(poly[1], poly[2]) && sameVert(poly[2], poly[3]) && sameHoriz(poly[3], poly[0]);
+    if (correctRect) {
+        return true;
+    }
+    return sameHoriz(poly[0], poly[1]) && sameVert(poly[1], poly[2]) && sameHoriz(poly[2], poly[3]) && sameVert(poly[3], poly[0]);
+
+}
+
+
+template <class T>
+bool isPolygonTrulyConvex(const QVector<T> &polygon) {
+    const int numPoints = polygon.size();
+    if (numPoints < 3)
+        return true;
+
+    qreal baseAngle = std::atan2(polygon[1].y() - polygon[0].y(), polygon[1].x() - polygon[0].x());
+    qreal secondAngle = std::atan2(polygon[2].y() - polygon[1].y(), polygon[2].x() - polygon[1].x());
+
+
+    qreal prevAngle = secondAngle;
+    secondAngle -= baseAngle;
+
+    qreal sign = signZZ(secondAngle);
+    for (int i = 2; i < numPoints; i++) {
+        int next = i == (numPoints - 1) ? 0 : i + 1;
+        if (next == 0 && fuzzyPointCompare(polygon[next], polygon[i])) {
+            break;
+        }
+        qreal nextAngle = std::atan2(polygon[next].y() - polygon[i].y(), polygon[next].x() - polygon[i].x());
+
+        qreal newPrevAngle = nextAngle;
+        nextAngle -= baseAngle;
+        nextAngle -= prevAngle;
+        prevAngle = newPrevAngle;
+        if (nextAngle < -M_PI) {
+            nextAngle += 2*M_PI;
+        } else if (nextAngle > M_PI) {
+            nextAngle -= 2*M_PI;
+        }
+        if (int(signZZ(nextAngle)) != sign) {
+            return false;
+        }
+    }
+    return true;
 }
 
 struct KRITAGLOBAL_EXPORT DecomposedMatrix {
