@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="Scripts">
+  <Actions category="Scripts">
+    <text>Photobash Images</text>
+    <Action name="PhotobashDocker">
+      <icon>document-open</icon>
+      <text>Photobash Images Docker</text>
+      <whatsThis></whatsThis>
+      <toolTip>Photobash Images Docker</toolTip>
+      <iconText>Photobash Images Docker</iconText>
+      <shortcut></shortcut>
+      <isCheckable>True</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+  </Actions>
+</ActionCollection>

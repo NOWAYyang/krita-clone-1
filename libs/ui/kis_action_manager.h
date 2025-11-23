@@ -62,6 +62,12 @@ public:
     KisAction *createAction(const QString &name);
 
     /**
+     * Does the same as standard createAction, except it applies it to an existing one.  Looks up data from the .action data files.
+     * Returns false if the action already exists.
+     */
+    bool prepareAction(const QString &name, KisAction* action);
+
+    /**
      * Look up an action by name.
      */
     KisAction *actionByName(const QString &name) const;

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="Scripts">
+  <Actions category="Scripts">
+    <text>Workflow Buttons</text>
+    <Action name="pykrita_workflow_buttons">
+      <icon>krita_tool_grid</icon>
+      <text>Workflow Buttons Docker</text>
+      <whatsThis></whatsThis>
+      <toolTip>Workflow Buttons Docker</toolTip>
+      <iconText>Workflow Buttons Docker</iconText>
+      <shortcut></shortcut>
+      <isCheckable>True</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+  </Actions>
+</ActionCollection>

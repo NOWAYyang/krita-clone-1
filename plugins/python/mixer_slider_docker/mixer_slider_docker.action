@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="Scripts">
+  <Actions category="Scripts">
+    <text>Mixer Slider</text>
+    <Action name="mixer_slider_docker">
+      <icon>krita-tool-gradient</icon>
+      <text>Mixer Slider Docker</text>
+      <whatsThis></whatsThis>
+      <toolTip>Mixer Slider Docker</toolTip>
+      <iconText>Mixer Slider Docker</iconText>
+      <shortcut></shortcut>
+      <isCheckable>True</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+  </Actions>
+</ActionCollection>

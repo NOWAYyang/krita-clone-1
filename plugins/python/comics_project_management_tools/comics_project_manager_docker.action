@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="Scripts">
+  <Actions category="Scripts">
+    <text>Comic Project Manager</text>
+    <Action name="comics_project_manager_docker">
+      <icon>distribute-vertical</icon>
+      <text>Comics Manager Docker</text>
+      <whatsThis></whatsThis>
+      <toolTip>Comics Manager Docker</toolTip>
+      <iconText>Comics Manager Docker</iconText>
+      <shortcut></shortcut>
+      <isCheckable>True</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+  </Actions>
+</ActionCollection>

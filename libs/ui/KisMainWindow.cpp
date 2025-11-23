@@ -154,6 +154,7 @@
 #include "KisWidgetConnectionUtils.h"
 #include "KisToolBarStateModel.h"
 #include <config-qmdiarea-always-show-subwindow-title.h>
+#include <actions/KisToggleDockerAction.h>
 
 #include <mutex>
 
@@ -402,19 +403,44 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         KoDockFactoryBase *factory = KoDockRegistry::instance()->value(docker);
         QDockWidget *dw = createDockWidget(factory);
         if (dw) {
+            KisToggleDockerAction* kisAction = new KisToggleDockerAction();
+            if (d->actionManager()->actionByName(docker)) {
+                continue;
+            }
+            bool correct = d->actionManager()->prepareAction(docker, kisAction);
+            KIS_SAFE_ASSERT_RECOVER(correct) { delete kisAction; continue; }
+
+            kisAction->setCheckable(true);
+            connect(kisAction, SIGNAL(sigToggleDocker()), dw->toggleViewAction(), SLOT(trigger()));
+            connect(dw->toggleViewAction(), SIGNAL(toggled(bool)), kisAction, SLOT(dockerVisibilityChanged(bool)));
+
             dockwidgetActions[dw->toggleViewAction()->text()] = dw->toggleViewAction();
         }
+
     }
 
     if (d->toolOptionsDocker) {
-        dockwidgetActions[d->toolOptionsDocker->toggleViewAction()->text()] = d->toolOptionsDocker->toggleViewAction();
+        KisToggleDockerAction* kisAction = new KisToggleDockerAction();
+        QString dockerName = "toolOptionsDocker";
+        if (!d->actionManager()->actionByName(dockerName)) {
+            bool correct = d->actionManager()->prepareAction(dockerName, kisAction);
+            KIS_SAFE_ASSERT_RECOVER(correct) { delete kisAction; }
+
+            if (correct) {
+                kisAction->setCheckable(true);
+                connect(kisAction, SIGNAL(sigToggleDocker()), d->toolOptionsDocker->toggleViewAction(), SLOT(trigger()));
+                connect(d->toolOptionsDocker->toggleViewAction(), SIGNAL(toggled(bool)), kisAction, SLOT(dockerVisibilityChanged(bool)));
+
+                dockwidgetActions[d->toolOptionsDocker->toggleViewAction()->text()] = d->toolOptionsDocker->toggleViewAction();
+            }
+        }
     }
+
     connect(KoToolManager::instance(), SIGNAL(toolOptionWidgetsChanged(KoCanvasController*,QList<QPointer<QWidget> >)), this, SLOT(newOptionWidgets(KoCanvasController*,QList<QPointer<QWidget> >)));
 
     Q_FOREACH (QString title, dockwidgetActions.keys()) {
         d->dockWidgetMenu->addAction(dockwidgetActions[title]);
     }
-
 
     // Style menu actions
     d->styleActions = new QActionGroup(this);

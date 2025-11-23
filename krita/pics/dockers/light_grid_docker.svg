@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="22"
+   height="22"
+   viewBox="0 0 5.8208331 5.8208331"
+   version="1.1"
+   id="svg169"
+   inkscape:version="1.1.2 (0a00cf5339, 2022-02-04)"
+   sodipodi:docname="light_grid_docker_10.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview171"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:document-units="px"
+     showgrid="true"
+     height="16mm"
+     units="px"
+     inkscape:zoom="14.493388"
+     inkscape:cx="2.3113989"
+     inkscape:cy="22.18253"
+     inkscape:window-width="2560"
+     inkscape:window-height="1528"
+     inkscape:window-x="0"
+     inkscape:window-y="40"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1"
+     width="22px">
+    <inkscape:grid
+       type="xygrid"
+       id="grid173" />
+  </sodipodi:namedview>
+  <defs
+     id="defs166" />
+  <g
+     inkscape:label="Warstwa 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.21938"
+       id="rect380"
+       width="5.8208332"
+       height="0.52916664"
+       x="-1.6547932e-16"
+       y="0" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.155125"
+       id="rect384"
+       width="0.26458332"
+       height="5.8208332"
+       x="-4.5042364e-07"
+       y="0" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.155125"
+       id="rect390"
+       width="5.8208337"
+       height="0.26458332"
+       x="0"
+       y="1.8520832" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.157607"
+       id="rect392"
+       width="5.8208337"
+       height="0.26458335"
+       x="5.2939559e-23"
+       y="3.4395833" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.155125"
+       id="rect396"
+       width="5.8208337"
+       height="0.26458341"
+       x="0"
+       y="5.0270834" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.155125"
+       id="rect396-6"
+       width="5.8208337"
+       height="0.26458341"
+       x="0"
+       y="5.5562496" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.155125"
+       id="rect402"
+       width="0.26458329"
+       height="5.8208332"
+       x="1.5874999"
+       y="0" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.155125"
+       id="rect404"
+       width="0.26458332"
+       height="5.8208332"
+       x="4.7624998"
+       y="0" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.155125"
+       id="rect404-3"
+       width="0.26458332"
+       height="5.8208332"
+       x="5.5562501"
+       y="0" />
+    <rect
+       style="fill:#d2d2d2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.155125"
+       id="rect406"
+       width="0.26458317"
+       height="5.8208332"
+       x="3.1749995"
+       y="0" />
+  </g>
+</svg>

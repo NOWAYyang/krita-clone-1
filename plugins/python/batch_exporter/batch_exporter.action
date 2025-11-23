@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="Scripts">
+  <Actions category="Scripts">
+    <text>Batch Exporter</text>
+    <Action name="pykrita_gdquest_art_tools">
+      <icon>drive-harddisk</icon>
+      <text>Batch Exporter Docker</text>
+      <whatsThis></whatsThis>
+      <toolTip>Batch Exporter Docker</toolTip>
+      <iconText>Batch Exporter Docker</iconText>
+      <shortcut></shortcut>
+      <isCheckable>True</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+  </Actions>
+</ActionCollection>
