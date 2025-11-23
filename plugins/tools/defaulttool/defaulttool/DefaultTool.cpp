@@ -111,28 +111,6 @@ enum BooleanOp {
 
 }
 
-class NopInteractionStrategy : public KoInteractionStrategy
-{
-public:
-    explicit NopInteractionStrategy(KoToolBase *parent)
-        : KoInteractionStrategy(parent)
-    {
-    }
-
-    KUndo2Command *createCommand() override
-    {
-        return 0;
-    }
-
-    void handleMouseMove(const QPointF & /*mouseLocation*/, Qt::KeyboardModifiers /*modifiers*/) override {}
-    void finishInteraction(Qt::KeyboardModifiers /*modifiers*/) override {}
-
-    void paint(QPainter &painter, const KoViewConverter &converter) override {
-        Q_UNUSED(painter);
-        Q_UNUSED(converter);
-    }
-};
-
 class SelectionInteractionStrategy : public KoShapeRubberSelectStrategy
 {
 public:
@@ -2020,7 +1998,7 @@ KoInteractionStrategy *DefaultTool::createStrategy(KoPointerEvent *event)
 
         if (m_hotPosition != newHotPosition) {
             canvas()->resourceManager()->setResource(HotPosition, newHotPosition);
-            return new NopInteractionStrategy(this);
+            return nullptr;
         }
     }
 
@@ -2029,8 +2007,12 @@ KoInteractionStrategy *DefaultTool::createStrategy(KoPointerEvent *event)
         if (handle != KoFlake::NoHandle) {
             // resizing or shearing only with left mouse button
             if (insideSelection) {
-                bool forceUniformScaling = m_tabbedOptionWidget && m_tabbedOptionWidget->useUniformScaling();
-                return new ShapeResizeStrategy(this, selection, event->point, handle, forceUniformScaling);
+                if (!selectMultiple) {
+                    bool forceUniformScaling = m_tabbedOptionWidget && m_tabbedOptionWidget->useUniformScaling();
+                    return new ShapeResizeStrategy(this, selection, event->point, handle, forceUniformScaling);
+                } else {
+                    return nullptr;
+                }
             }
 
             if (handle == KoFlake::TopMiddleHandle || handle == KoFlake::RightMiddleHandle ||
@@ -2075,11 +2057,11 @@ KoInteractionStrategy *DefaultTool::createStrategy(KoPointerEvent *event)
         selection->select(shape);
         // tablet selection isn't precise and may lead to a move, preventing that
         if (event->isTabletEvent()) {
-            return new NopInteractionStrategy(this);
+            return nullptr;
         }
         return new ShapeMoveStrategy(this, selection, event->point);
     }
-    return 0;
+    return nullptr;
 }
 
 void DefaultTool::updateActions()

@@ -49,6 +49,7 @@ struct KisReferenceImage::Private : public QSharedData
     qreal saturation{1.0};
     int id{-1};
     bool embed{true};
+    QRectF cropRect{QRectF(QPointF(0,0), QSizeF(1,1))};
 
     bool loadFromFile() {
         KIS_SAFE_ASSERT_RECOVER_RETURN_VALUE(!externalFilename.isEmpty(), false);
@@ -252,7 +253,7 @@ void KisReferenceImage::paint(QPainter &gc) const
     } else {
         gc.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
     }
-    gc.setClipRect(QRectF(QPointF(), shapeSize), Qt::IntersectClip);
+    gc.setClipRect(unnormalizedCropRect(), Qt::IntersectClip);
     gc.setTransform(transform, true);
     gc.drawImage(QPoint(), prescaled);
 
@@ -279,6 +280,25 @@ void KisReferenceImage::setEmbed(bool embed)
 bool KisReferenceImage::embed()
 {
     return d->embed;
+}
+
+QRectF KisReferenceImage::cropRect() const
+{
+    return d->cropRect;
+}
+
+QRectF KisReferenceImage::unnormalizedCropRect() const
+{
+    QSizeF shapeSize = size();
+    return QRectF(d->cropRect.left() * shapeSize.width(),
+                  d->cropRect.top() * shapeSize.height(),
+                  d->cropRect.width() * shapeSize.width(),
+                  d->cropRect.height() * shapeSize.height());
+}
+
+void KisReferenceImage::setCropRect(const QRectF &rect)
+{
+    d->cropRect = rect;
 }
 
 bool KisReferenceImage::hasLocalFile()
@@ -341,6 +361,11 @@ void KisReferenceImage::saveXml(QDomDocument &document, QDomElement &parentEleme
     element.setAttribute("opacity", KisDomUtils::toString(1.0 - transparency()));
     element.setAttribute("saturation", KisDomUtils::toString(d->saturation));
 
+    element.setAttribute("cropLeft", KisDomUtils::toString(d->cropRect.left()));
+    element.setAttribute("cropTop", KisDomUtils::toString(d->cropRect.top()));
+    element.setAttribute("cropWidth", KisDomUtils::toString(d->cropRect.width()));
+    element.setAttribute("cropHeight", KisDomUtils::toString(d->cropRect.height()));
+
     parentElement.appendChild(element);
 }
 
@@ -371,6 +396,12 @@ KisReferenceImage * KisReferenceImage::fromXml(const QDomElement &elem)
 
     qreal saturation = KisDomUtils::toDouble(elem.attribute("saturation", "1"));
     reference->setSaturation(saturation);
+
+    qreal cropLeft = KisDomUtils::toDouble(elem.attribute("cropLeft", "0"));
+    qreal cropTop = KisDomUtils::toDouble(elem.attribute("cropTop", "0"));
+    qreal cropWidth = KisDomUtils::toDouble(elem.attribute("cropWidth", "1"));
+    qreal cropHeight = KisDomUtils::toDouble(elem.attribute("cropHeight", "1"));
+    reference->setCropRect(QRectF(cropLeft, cropTop, cropWidth, cropHeight));
 
     return reference;
 }
