@@ -64,6 +64,8 @@ QPointF KisSimplifiedActionPolicyStrategy::snapDocPoint(const QPointF &point, Qt
 
 bool KisSimplifiedActionPolicyStrategy::beginPrimaryAction(KoPointerEvent *event)
 {
+    KisTransformStrategyBase::beginPrimaryAction(event);
+
     const QPointF rawImagePoint = m_d->converter->documentToImage(event->point);
     const QPointF snappedImagePoint = handleSnapPoint(rawImagePoint);
 
@@ -121,6 +123,8 @@ void KisSimplifiedActionPolicyStrategy::hoverActionCommon(KoPointerEvent *event)
 
 bool KisSimplifiedActionPolicyStrategy::endPrimaryAction(KoPointerEvent *event)
 {
+    KisTransformStrategyBase::endPrimaryAction(event);
+
     const QPointF pos = snapDocPoint(event->point, event->modifiers());
     QPointF imagePos = m_d->converter->documentToImage(pos);
     m_d->lastImagePos = imagePos;
@@ -162,7 +166,7 @@ void KisSimplifiedActionPolicyStrategy::deactivateAlternateAction(KisTool::Alter
 
 bool KisSimplifiedActionPolicyStrategy::beginAlternateAction(KoPointerEvent *event, KisTool::AlternateAction action)
 {
-    Q_UNUSED(action);
+    KisTransformStrategyBase::beginAlternateAction(event, action);
 
     if (!m_d->changeSizeModifierActive && !m_d->anySamplerModifierActive) return false;
 
@@ -189,7 +193,7 @@ void KisSimplifiedActionPolicyStrategy::continueAlternateAction(KoPointerEvent *
 
 bool KisSimplifiedActionPolicyStrategy::endAlternateAction(KoPointerEvent *event, KisTool::AlternateAction action)
 {
-    Q_UNUSED(action);
+    KisTransformStrategyBase::endAlternateAction(event, action);
 
     if (!m_d->changeSizeModifierActive && !m_d->anySamplerModifierActive) return false;
 

@@ -141,6 +141,10 @@ public:
     inline double alpha() const {
         return m_alpha;
     }
+    inline bool hideHandlesDuringTransform() const {
+        return m_hideHandlesDuringTransform;
+    }
+    void setHideHandlesDuringTransform(bool hide);
     inline bool defaultPoints() const {
         return m_defaultPoints;
     }
@@ -340,6 +344,7 @@ private:
     KisWarpTransformWorker::WarpType m_warpType {KisWarpTransformWorker::WarpType_::RIGID_TRANSFORM};
     KisWarpTransformWorker::WarpCalculation m_warpCalculation {KisWarpTransformWorker::WarpCalculation::DRAW}; // DRAW or GRID
     double m_alpha {1.0};
+    bool m_hideHandlesDuringTransform {false};
 
     //'free transform'-related
     // basically the arguments taken by the transform worker

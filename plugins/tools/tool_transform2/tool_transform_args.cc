@@ -29,6 +29,7 @@ ToolTransformArgs::ToolTransformArgs()
     m_meshShowHandles = configGroup.readEntry("meshShowHandles", true);
     m_meshSymmetricalHandles = configGroup.readEntry("meshSymmetricalHandles", true);
     m_meshScaleHandles = configGroup.readEntry("meshScaleHandles", false);
+    m_hideHandlesDuringTransform = configGroup.readEntry("hideHandlesDuringTransform", false);
 }
 
 void ToolTransformArgs::setFilterId(const QString &id) {
@@ -51,6 +52,7 @@ void ToolTransformArgs::setTransformAroundRotationCenter(bool value)
 void ToolTransformArgs::init(const ToolTransformArgs& args)
 {
     m_mode = args.mode();
+    m_hideHandlesDuringTransform = args.hideHandlesDuringTransform();
     m_transformedCenter = args.transformedCenter();
     m_originalCenter = args.originalCenter();
     m_rotationCenterOffset = args.rotationCenterOffset();
@@ -100,6 +102,14 @@ void ToolTransformArgs::setMeshScaleHandles(bool meshScaleHandles)
 
     KConfigGroup configGroup =  KSharedConfig::openConfig()->group("KisToolTransform");
     configGroup.writeEntry("meshScaleHandles", meshScaleHandles);
+}
+
+void ToolTransformArgs::setHideHandlesDuringTransform(bool hide)
+{
+    m_hideHandlesDuringTransform = hide;
+
+    KConfigGroup configGroup =  KSharedConfig::openConfig()->group("KisToolTransform");
+    configGroup.writeEntry("hideHandlesDuringTransform", int(hide));
 }
 
 void ToolTransformArgs::clear()

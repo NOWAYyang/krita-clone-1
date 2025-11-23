@@ -270,6 +270,13 @@ void KisMeshTransformStrategy::paint(QPainter &gc)
 
     gc.restore();
 
+    if (isTransforming()) {
+        if (m_d->currentArgs.hideHandlesDuringTransform()) {
+            return;
+        }
+        gc.setOpacity(0.2);
+    }
+
     gc.save();
     gc.setTransform(KisTransformUtils::imageToFlakeTransform(m_d->converter), true);
 

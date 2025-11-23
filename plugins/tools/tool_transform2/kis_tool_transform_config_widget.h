@@ -41,6 +41,7 @@ Q_SIGNALS:
     void sigEditingFinished();
 
 public Q_SLOTS:
+    void slotHideHandlesDuringTransformChanged(bool value);
 
     void slotFilterChanged(const KoID &filter);
     void slotWarpTypeChanged(int index);
