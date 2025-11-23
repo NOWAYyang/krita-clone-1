@@ -634,7 +634,17 @@ namespace Private {
                 mergedLayerName = m_name;
             }
 
-            KisPaintLayer *dstPaintLayer = new KisPaintLayer(m_info->image, mergedLayerName, OPACITY_OPAQUE_U8);
+            const KoColorSpace *colorSpace;
+
+            if (m_info->mergedNodes.first()->inherits("KisPaintLayer")) {
+                colorSpace = m_info->mergedNodes.first()->paintDevice()->colorSpace();
+            } else if (m_info->mergedNodes.first()->inherits("KisGroupLayer")) {
+                colorSpace = m_info->mergedNodes.first()->colorSpace();
+            } else {
+                colorSpace = m_info->image->colorSpace();
+            }
+
+            KisPaintLayer *dstPaintLayer = new KisPaintLayer(m_info->image, mergedLayerName, OPACITY_OPAQUE_U8, colorSpace);
             m_info->dstNode = dstPaintLayer;
 
             if (m_info->frames.size() > 0) {
